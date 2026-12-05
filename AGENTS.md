@@ -79,6 +79,19 @@ instructions have propagated through Git or copy them into unrelated projects.
 | UI changes affecting interaction, focus, layout or loading states; before reporting any visual change; the owner's screen recordings | `.agents/skills/mulassacat-validacio-visual/SKILL.md` |
 | Proposals, review pages, prototypes and decisions with the owner | `.agents/skills/mulassacat-revisio-amb-marc/SKILL.md` |
 
+Third-party skills for 3D characters and Three.js (sources, commits and licences in `.agents/skills/THIRD_PARTY.md`). They are general guides: the Mulassa rules above and in `docs/agents/` win where they differ. Tripo spends paid credits: every generation, rig, retexture or export that costs credits needs the owner's explicit confirmation first.
+
+| When | Skill entrypoint |
+| --- | --- |
+| Images or turnarounds to prepare for Tripo; game-ready models, face budgets, LOD, rig for Three.js | `.agents/skills/tripo-game-asset/SKILL.md` |
+| Tripo through its CLI or API (text, image or multiview to 3D, convert, decimate) | `.agents/skills/tripo-3d/SKILL.md` |
+| Tripo Studio through its MCP (needs the MCP connected and signed in) | `.agents/skills/tripo-studio-mcp/SKILL.md` |
+| A model from reference images in Blender: UVs, bakes, rig, GLB export | `.agents/skills/blender-image-to-3d/SKILL.md` |
+| Art direction, asset manifests and licence records for generated game art | `.agents/skills/create-game-assets/SKILL.md` |
+| Loading GLB into three.js, decoders, clones with their own skeleton | `.agents/skills/threejs-gltf-loading/SKILL.md`, `.agents/skills/threejs-loaders/SKILL.md` |
+| Materials, decals on a character, skeletal animation, custom shaders | `.agents/skills/threejs-materials/SKILL.md`, `.agents/skills/threejs-animation/SKILL.md`, `.agents/skills/threejs-shaders/SKILL.md` |
+| Three.js basics (renderer, cameras, transforms, cleanup) | `.agents/skills/threejs-fundamentals/SKILL.md` |
+
 These guides do not authorize delegation, production access, publication or Git history
 operations. Preserve the existing confirmation and no-messaging rules. Historical thread
 results are examples, not proof about today's checkout, device or deployed release.
