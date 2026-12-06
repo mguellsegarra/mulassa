@@ -255,7 +255,8 @@ addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = 
   var seen = 0, phaseAt = 0, last = Date.now(), hidden = document.hidden, away = false;
   var elapsed = function () {
     var now = Date.now();
-    if (!hidden) seen += Math.max(0, now - last);
+    // a tick is a second: a longer gap is a page iOS froze (a locked phone, no visibilitychange), not loading time on screen
+    if (!hidden) seen += Math.min(Math.max(0, now - last), 2000);
     last = now; hidden = document.hidden || away;
   };
   // Only owners crossing actual milestones renew the stall budget; repeated labels cannot keep a hang alive.
