@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>bake</title>
+<script type="module">
+import { loadRig } from './src/rig.js';
+import { bake } from './src/bake.js';
+const rig = await loadRig(new URL('./', location.href));
+const { atlases, json } = bake(rig);
+window.BAKED = { atlases: Object.fromEntries(Object.entries(atlases).map(([v, c]) => [v, c.toDataURL('image/png')])), json };
+document.title = 'baked';
+</script>

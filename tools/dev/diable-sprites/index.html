@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ca">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diable sprites</title>
+<style>
+  :root {
+    --bg: #f5f0eb; --card: #fffdfb; --ink: #2a1f1a; --muted: #7a6a60; --line: #e4d9cf; --accent: #c8231d; --on-accent: #fff;
+    --stage: #f0dfd7; --ground: #b9a899;   /* the sheet's own paper, so its crop sits in it */
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #1b1614; --card: #241d1a; --ink: #f1e8e1; --muted: #a8988d; --line: #3a302b; --stage: #2c2420; --ground: #5d5049; color-scheme: dark; }
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 16px 16px 48px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 12px }
+  h1 { font-size: 22px; margin: 0 }
+  header nav { display: flex; gap: 16px; font-size: 14px }
+  a { color: var(--accent) }
+  .sheet { margin: 0 0 16px; }
+  .sheet button { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); cursor: zoom-in }
+  .sheet img { display: block; width: 100%; height: auto }
+  .controls { background: var(--bg); padding: 8px 0 12px; display: grid; gap: 8px; border-bottom: 1px solid var(--line); margin-bottom: 16px }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+  .seg { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; background: var(--card); border: 1px solid var(--line); border-radius: 10px }
+  .seg button, .tp button { font: inherit; font-size: 14px; color: var(--ink); background: none; border: 0; border-radius: 7px; padding: 6px 10px; min-height: 34px; cursor: pointer }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent) }
+  .tp { display: flex; gap: 4px; padding: 3px; background: var(--card); border: 1px solid var(--line); border-radius: 10px }
+  .tp button { min-width: 40px }
+  #frame { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; margin-left: auto }
+  @media (min-width: 720px) { .controls { position: sticky; top: 0; z-index: 2 } }
+  @media (max-width: 480px) { .seg button { padding: 6px 7px; font-size: 13px } .seg { gap: 2px } }
+  @media (max-width: 350px) { .seg button { padding: 6px 5px; font-size: 12px } }
+  #cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px }
+  #cards.big { grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)) }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .card h2 { font-size: 15px; margin: 0 0 6px; display: flex; justify-content: space-between }
+  .card h2 span { font-weight: 400; font-size: 13px; color: var(--muted) }
+  .card canvas { display: block; width: 100%; border-radius: 8px; background: var(--stage) }
+  dialog { padding: 0; border: 0; border-radius: 12px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); background: var(--card) }
+  dialog::backdrop { background: rgb(0 0 0 / .6) }
+  dialog .scroll { overflow: auto; max-height: calc(100vh - 96px) }
+  dialog img { display: block; width: 1600px; max-width: none; height: auto }
+  dialog form { display: flex; justify-content: flex-end; padding: 8px }
+  dialog button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink) }
+</style>
+<main>
+  <header>
+    <h1>Diable</h1>
+    <nav><a href="layers.html">Peces</a><a href="contact.html">Tots els fotogrames</a></nav>
+  </header>
+  <figure class="sheet"><button id="sheet" aria-label="Amplia el full original"><img src="original.png" alt="Full original del diable" width="1600" height="800"></button></figure>
+  <section class="controls" aria-label="Controls">
+    <div class="row">
+      <div class="seg" id="anim">
+        <button data-v="idle" aria-pressed="true">Repòs</button><button data-v="walk">Camina</button><button data-v="lift">Alça la maça</button><button data-v="shoot">Dispara</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="seg" id="view">
+        <button data-v="all" aria-pressed="true">Totes</button><button data-v="front">Frontal</button><button data-v="q34">Tres quarts</button><button data-v="side">Perfil</button><button data-v="back">Esquena</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="seg" id="size"><button data-v="80" aria-pressed="true">Mida de joc</button><button data-v="240">Gran 3×</button></div>
+      <div class="seg" id="speed"><button data-v=".25">¼</button><button data-v=".5">½</button><button data-v="1" aria-pressed="true">1×</button></div>
+      <div class="tp"><button id="prev" aria-label="Fotograma anterior">◀</button><button id="play" aria-label="Pausa">❚❚</button><button id="next" aria-label="Fotograma següent">▶</button></div>
+      <span id="frame"></span>
+    </div>
+  </section>
+  <section id="cards"></section>
+</main>
+<dialog id="zoom"><div class="scroll"><img src="original.png" alt="Full original del diable" width="1600" height="800"></div><form method="dialog"><button>Tanca</button></form></dialog>
+<script type="module">
+import { createFx, FIRE_DIR } from './src/fx.js';
+
+const NAMES = { front: 'Frontal', q34: 'Tres quarts', side: 'Perfil', back: 'Esquena' };
+const BODY = 455, TOP_STAGE = -330, GROUND = 508, BOTTOM = 530;   // sheet px: the body's height, the stage's top, floor, bottom
+const CROP = { front: [262, 515], q34: [522, 790], side: [780, 1035], back: [1040, 1316] };   // each view on the sheet, without its labels
+const HIDE = { front: [503, 0, 12, 62], q34: [778, 0, 12, 62] };   // the next view's maça head, painted out (x, y, w, h)
+const J = await (await fetch('sprites/diable.json')).json();
+const load = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
+const sheet = await load('original.png');
+const atlas = Object.fromEntries(await Promise.all(Object.entries(J.views).map(async ([v, f]) => [v, await load('sprites/' + f)])));
+
+// what plays: a list of { k, dur } per animation; lift holds the maça up while the carretilla sprays, then lowers it
+const A = J.anims, frame = (a, k, dur) => ({ a, k, dur: dur ?? 1 / A[a].fps });
+const range = (a, from, to) => Array.from({ length: to - from + 1 }, (_, i) => frame(a, from + i));
+const PLAY = {
+  idle: [...range('idle', 0, 7), ...range('idle', 0, 7), frame('idle', 0), frame('idle', 1), frame('blink', 0, .13), ...range('idle', 3, 7)],
+  walk: range('walk', 0, 11),
+  lift: [...range('lift', 0, 3), ...Array(3).fill(0).flatMap(() => range('lift', A.lift.hold[0], A.lift.hold[1])), ...range('lift', 8, 10), frame('lift', 10, .7)],
+  shoot: [...range('shoot', 0, 9), frame('shoot', 9, .8)],
+};
+const state = { anim: 'idle', view: 'all', body: 80, speed: 1, playing: true, pos: 0, acc: 0 };
+const dpr = () => Math.min(3, window.devicePixelRatio || 1);
+const cardsEl = document.getElementById('cards');
+const cards = Object.keys(J.views).map(v => {
+  const el = document.createElement('article'); el.className = 'card';
+  el.innerHTML = `<h2>${NAMES[v]}<span>original · sprite</span></h2><canvas></canvas>`;
+  cardsEl.append(el);
+  return { v, el, cv: el.querySelector('canvas'), fx: createFx(), tip: null, ground: 0 };
+});
+
+function layout() {
+  const f = state.body / BODY;
+  cardsEl.classList.toggle('big', state.body > 100);
+  for (const c of cards) {
+    c.el.hidden = state.view !== 'all' && state.view !== c.v;
+    const w = c.cv.clientWidth || 300, h = Math.round((BOTTOM - TOP_STAGE) * f);
+    c.cv.style.height = h + 'px'; c.cv.width = Math.round(w * dpr()); c.cv.height = Math.round(h * dpr());
+    // the original's crop and the sprite's cell side by side, both at f css px per sheet px, on one floor
+    const [x0, x1] = CROP[c.v], wo = (x1 - x0) * f, ws = J.cell[0] / J.scale * f, gap = Math.min(16, w * .04);
+    const left = Math.max(0, (w - wo - gap - ws) / 2);
+    c.box = { f, w, h, ox: left, sx: left + wo + gap, x0, x1 };
+  }
+}
+const cur = () => PLAY[state.anim][state.pos % PLAY[state.anim].length];
+
+function draw() {
+  const e = cur(), idx = A[e.a].start + e.k;
+  document.getElementById('frame').textContent = `${e.a === 'blink' ? 'parpelleig' : `fotograma ${e.k + 1}/${A[e.a].n}`}`;
+  for (const c of cards) {
+    if (c.el.hidden) continue;
+    const g = c.cv.getContext('2d'), { f, w, h, ox, sx, x0, x1 } = c.box, Y = (y) => (y - TOP_STAGE) * f;
+    g.setTransform(dpr(), 0, 0, dpr(), 0, 0); g.clearRect(0, 0, w, h);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    // floor; on the side and three-quarter walks it runs under her at her walking speed, so a planted foot stays put
+    const gy = Y(GROUND) + .5, ink = getComputedStyle(document.body).getPropertyValue('--ground');
+    g.strokeStyle = ink; g.lineWidth = 1; g.beginPath(); g.moveTo(8, gy); g.lineTo(w - 8, gy); g.stroke();
+    if (state.anim === 'walk' && J.walkSpeed[c.v] > 0) {
+      const step = 40 * f, off = (c.ground * f) % step;
+      g.beginPath(); for (let x = sx + off - step; x < sx + J.cell[0] / J.scale * f; x += step) if (x > sx) { g.moveTo(x, gy); g.lineTo(x - 5 * f, gy + 7 * f); } g.stroke();
+    }
+    g.drawImage(sheet, x0, 0, x1 - x0, 525, ox, Y(0), (x1 - x0) * f, 525 * f);
+    if (HIDE[c.v]) { const [hx, hy, hw, hh] = HIDE[c.v]; g.fillStyle = '#f0dfd7'; g.fillRect(ox + (hx - x0) * f, Y(hy), hw * f + 1, hh * f); }
+    const cw = J.cell[0], ch = J.cell[1], col = idx % J.cols, row = Math.floor(idx / J.cols), k = f / J.scale;
+    const top = Y(GROUND) - J.feet[1] * k;
+    g.drawImage(atlas[c.v], col * cw, row * ch, cw, ch, sx, top, cw * k, ch * k);
+    const t = J.tip[c.v][idx]; c.tip = [sx + t[0] * k, top + t[1] * k];
+    c.fx.draw(g, f);
+  }
+}
+
+// one playlist step: effects follow the frame entered
+function enter() {
+  const e = cur();
+  for (const c of cards) {
+    if (e.a === 'shoot' && e.k === A.shoot.fire && c.tip) { const [d, grow] = FIRE_DIR[c.v]; c.fx.fire(c.tip[0], c.tip[1], d, c.box.f, grow); }
+  }
+}
+function advance(dt) {
+  const e = cur();
+  for (const c of cards) {
+    if (!c.tip) continue;
+    if (e.a === 'lift' && e.k >= 3 && e.k <= 8) c.fx.spray(c.tip[0], c.tip[1], dt, c.box.f);
+    c.fx.step(dt, c.box.f);
+  }
+  if (state.anim === 'walk') for (const c of cards) c.ground += dt * J.walkSpeed[c.v] / J.scale;
+}
+let last = performance.now();
+function tick(now) {
+  const dt = Math.min(.05, (now - last) / 1000) * state.speed; last = now;
+  if (state.playing) {
+    state.acc += dt;
+    while (state.acc >= cur().dur) { state.acc -= cur().dur; state.pos = (state.pos + 1) % PLAY[state.anim].length; enter(); }
+    advance(dt);
+  }
+  draw();
+  requestAnimationFrame(tick);
+}
+function stepBy(n) {
+  state.playing = false; syncPlay();
+  const L = PLAY[state.anim].length;
+  const d = cur().dur;
+  state.pos = (state.pos + n + L) % L; state.acc = 0;
+  if (n > 0) { enter(); advance(d); }
+}
+function syncPlay() { const b = document.getElementById('play'); b.textContent = state.playing ? '❚❚' : '▶︎'; b.setAttribute('aria-label', state.playing ? 'Pausa' : 'Reprodueix'); }
+function seg(id, key, parse = (x) => x) {
+  const el = document.getElementById(id);
+  el.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    for (const o of el.querySelectorAll('button')) o.setAttribute('aria-pressed', o === b);
+    state[key] = parse(b.dataset.v);
+    if (key === 'anim') { state.pos = 0; state.acc = 0; for (const c of cards) c.fx.clear(); }
+    layout();
+  });
+}
+seg('anim', 'anim'); seg('view', 'view'); seg('size', 'body', Number); seg('speed', 'speed', Number);
+document.getElementById('play').onclick = () => { state.playing = !state.playing; syncPlay(); };
+document.getElementById('prev').onclick = () => stepBy(-1);
+document.getElementById('next').onclick = () => stepBy(1);
+document.getElementById('sheet').onclick = () => document.getElementById('zoom').showModal();
+addEventListener('resize', layout);
+const q = new URLSearchParams(location.search);   // ?anim=lift&view=side&size=240 opens there (for links and captures)
+for (const [id, key] of [['anim', 'anim'], ['view', 'view'], ['size', 'size']]) if (q.get(key)) document.querySelector(`#${id} [data-v="${q.get(key)}"]`)?.click();
+window.viewer = state;   // captures wait on state.pos
+layout(); requestAnimationFrame(tick);
+</script>
+</html>
