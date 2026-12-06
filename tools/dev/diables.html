@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Diable noia · model</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0b0d1c;font-family:system-ui}canvas{display:block;width:100%;height:100%;touch-action:none}
+#bar{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#bar button{font:15px system-ui;padding:9px 12px;border-radius:10px;border:1px solid #6b4a3c;background:#fff8ee;color:#2a1712}
+#bar button[aria-pressed=true]{background:#2a1712;color:#fff8ee}
+#msg{position:fixed;left:16px;right:16px;top:max(16px,env(safe-area-inset-top));color:#fff8ee;font:15px system-ui;text-align:center}#msg[hidden]{display:none}</style></head>
+<body><canvas id="c"></canvas>
+<div id="bar"><button data-m="stand" aria-pressed="true">Quieta</button><button data-m="walk">Camina</button><button data-m="jump">Salta</button>
+<button data-v="front">Davant</button><button data-v="back">Darrere</button><button data-v="side">Costat</button><button data-v="face">Cara</button><button id="blink">Parpelleja</button><button id="fire" aria-pressed="true">Carretilla</button></div>
+<div id="msg">Carregant…</div>
+<script type="module" src="./diables/main.js"></script>
+</body></html>

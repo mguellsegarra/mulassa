@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="500 350 260 170.6">
+<!-- The diable noia's face, redrawn from the approved original front view (tools/dev/diables/originals/front.png): its
+     coordinates are that image's pixels, so bake/faceproj.py places it as it placed the original. Symmetric about x 629.
+     Each group is one decal layer (eyes, mouth, blush); bake/facepng.mjs renders them one at a time. -->
+<defs>
+  <radialGradient id="iris" cx=".5" cy=".75" r=".75"><stop offset="0" stop-color="#9a4a22"/><stop offset=".55" stop-color="#7a3816"/><stop offset="1" stop-color="#5a250c"/></radialGradient>
+  <linearGradient id="white" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2d2c4"/><stop offset=".3" stop-color="#f6ebe0"/><stop offset="1" stop-color="#fbf3ea"/></linearGradient>
+  <radialGradient id="blush"><stop offset="0" stop-color="#f4927a" stop-opacity=".42"/><stop offset=".6" stop-color="#f4927a" stop-opacity=".2"/><stop offset="1" stop-color="#f4927a" stop-opacity="0"/></radialGradient>
+  <clipPath id="eyeL"><ellipse cx="571" cy="423" rx="29" ry="31"/></clipPath>
+  <g id="eye">
+    <ellipse cx="571" cy="423" rx="29" ry="31" fill="url(#white)"/>
+    <g clip-path="url(#eyeL)">
+      <ellipse cx="581" cy="427" rx="18.5" ry="28" fill="url(#iris)"/>
+      <ellipse cx="581" cy="425" rx="9" ry="17" fill="#3e1c0a"/>
+    </g>
+    <circle cx="582.5" cy="410" r="6.5" fill="#fffaf4"/>
+    <!-- as in the original: a dark line round the top and both sides, open at the bottom, thickest on top; two flicks at the
+         outer top -->
+    <path d="M543 434 A29 31 0 1 1 599 434" fill="none" stroke="#321303" stroke-width="4" stroke-linecap="round"/>
+    <path d="M548 404 A29 31 0 0 1 594 404" fill="none" stroke="#321303" stroke-width="7" stroke-linecap="round"/>
+    <path d="M545 405 Q535 401 531 395 Q539 397 548 399 Z" fill="#321303"/>
+    <path d="M543 415 Q533 413 527 408 Q536 408 545 409 Z" fill="#321303"/>
+  </g>
+</defs>
+<g id="eyes"><use href="#eye"/><use href="#eye" transform="translate(1258 0) scale(-1 1)"/></g>
+<g id="brows"><path id="brow" d="M565 377 Q583 358 604 368" fill="none" stroke="#3f1703" stroke-width="10" stroke-linecap="round"/><use href="#brow" transform="translate(1258 0) scale(-1 1)"/></g>
+<g id="mouth"><path d="M594 480 Q629 506 664 480" fill="none" stroke="#411b05" stroke-width="3.6" stroke-linecap="round"/></g>
+<g id="blush"><ellipse cx="556" cy="470" rx="34" ry="22" fill="url(#blush)"/><ellipse cx="702" cy="470" rx="34" ry="22" fill="url(#blush)"/></g>
+</svg>
