@@ -8,7 +8,7 @@ export const PITCH = 0.943;
 export const BOARD_DZ = BLOCK.front - (BLOCK.top + BLOCK.front - 1) / 2;
 const SHADOW = { px: 48, pad: 2, dx: -0.55, dz: -0.45, alpha: 0.2 };
 
-export function createBlocks({ scene, camElev, makeSprite }) {
+export function createBlocks({ scene, camElev }) {
   const sinE = Math.sin(camElev), cosE = Math.cos(camElev);
   const blockDepth = BLOCK.top / sinE, blockHeight = BLOCK.front / cosE;
   const row = 1 / sinE;
@@ -32,10 +32,10 @@ export function createBlocks({ scene, camElev, makeSprite }) {
   let blockGeoCache, blockHullCache;
   const blockGeo = () => (blockGeoCache ||= blockShape(0));
   const blockHull = () => (blockHullCache ||= blockShape(BLOCK.outline));
-  const blockHullMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, toneMapped: !makeSprite });
+  const blockHullMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, toneMapped: false });
   const blockMatCache = {};
   const blockMat = (hex) => (blockMatCache[hex] ||= new THREE.MeshPhysicalMaterial({
-    color: hex, roughness: 0.2, ior: 2.333, envMap: scene.environment, envMapIntensity: 0.06, toneMapped: !makeSprite,
+    color: hex, roughness: 0.2, ior: 2.333, envMap: scene.environment, envMapIntensity: 0.06, toneMapped: false,
   }));
 
   const rowAt = (world, r) => (r - (world.H - 1) / 2) * PITCH + (world.H - 1) / 2;

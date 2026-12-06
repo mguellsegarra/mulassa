@@ -1,6 +1,7 @@
 # usage: cut.py <clean4x.png> <outdir> [overlay]
 # Cuts the layers from the re-inked sheet (clean.py), adds the hidden cloth under every joint and outlines each cut edge,
 # so no turn of a limb opens a gap. `overlay` writes coloured QA overlays of the claims instead.
+# Legs come out as a trouser (bent by the rig as a mesh: thigh, knee, shin) and a foot; arms as a sleeve and a glove.
 import sys, os, json, numpy as np, cv2
 sys.path.insert(0, os.path.dirname(__file__))
 from cuts import VIEWS, EYES
@@ -9,6 +10,7 @@ im = cv2.imread(src, cv2.IMREAD_UNCHANGED).astype(np.float32)   # BGRA, 4 px per
 K, OUT = 4, 2                  # source scale, texture pixels per sheet pixel
 LINE = 3.2 * K                 # the sheet's outline width
 INK = np.array([17, 18, 22], np.float32)   # BGR of the outline (#161211)
+HEM = 489                      # sheet y of the trouser hems' bottom (where the espardenya's black upper begins)
 
 def poly(pts, shape, ox, oy):
     m = np.zeros(shape, np.uint8)
@@ -20,6 +22,7 @@ def spread(rgb, w, s):         # normalised convolution: a smooth continuation o
     return num / np.maximum(den, 1e-4)
 
 is_red = lambda c: (c[..., 2] > 140) & (c[..., 1] < 90) & (c[..., 0] < 90)
+dil = lambda m, r: cv2.dilate(m.astype(np.uint8), np.ones((int(r),) * 2, np.uint8)) > 0
 
 def outline(rgba, edge_ok, width=LINE):    # outline (inside the piece) along the edges in edge_ok
     U = rgba[..., 3] > 127
@@ -27,29 +30,31 @@ def outline(rgba, edge_ok, width=LINE):    # outline (inside the piece) along th
     s = np.clip(width - dt + .5, 0, 1) * U * edge_ok
     rgba[..., :3] = rgba[..., :3] * (1 - s[..., None]) + INK * s[..., None]
 
-def save(rgba, x0, y0, name, view, meta, pivot, extra=None):
+def save(rgba, x0, y0, name, view, meta, info, flip=False, dx=0., dy=0., sx=1.):
     a = rgba[..., 3] > 0; ys, xs = np.where(a)
     pad = 8; by0, by1, bx0, bx1 = max(0, ys.min() - pad), ys.max() + pad, max(0, xs.min() - pad), xs.max() + pad
     by0 -= by0 % 2; bx0 -= bx0 % 2
     crop = rgba[by0:by1, bx0:bx1]
-    crop = cv2.resize(crop, (crop.shape[1] * OUT // K, crop.shape[0] * OUT // K), interpolation=cv2.INTER_AREA)
+    if flip: crop = crop[:, ::-1]
+    crop = cv2.resize(crop, (round(crop.shape[1] * OUT * sx / K), crop.shape[0] * OUT // K), interpolation=cv2.INTER_AREA)
     os.makedirs(f'{out}/{view}', exist_ok=True)
     cv2.imwrite(f'{out}/{view}/{name}.png', np.clip(crop, 0, 255).astype(np.uint8))
     if meta is not None:
-        meta[name] = {'x': x0 + bx0 / K, 'y': y0 + by0 / K, 'w': crop.shape[1], 'h': crop.shape[0], 'pivot': pivot, **(extra or {})}
+        meta[name] = {'x': round(x0 + bx0 / K + dx, 2), 'y': y0 + by0 / K + dy, 'w': crop.shape[1], 'h': crop.shape[0], **info}
     return crop
 
-cols = [(0,0,255),(0,200,0),(255,0,0),(0,200,200),(200,0,200),(200,200,0),(0,128,255)]
+cols = [(0,0,255),(0,200,0),(255,0,0),(0,200,200),(200,0,200),(200,200,0),(0,128,255),(128,0,255)]
 meta = {}
 for v, d in VIEWS.items():
     x0, y0, x1, y1 = d['box']
     sub = im[y0*K:y1*K, x0*K:x1*K]; H, W = sub.shape[:2]
     fig = sub[..., 3] > 20
     P = lambda pts: poly(pts, (H, W), x0, y0)
+    X = lambda x: (x - x0) * K; Y = lambda y: (y - y0) * K
     corridor = np.zeros((H, W), bool)
     if d['pole']:
         ax, ay, bx, by, hw = d['pole']; c = np.zeros((H, W), np.uint8)
-        cv2.line(c, (int((ax-x0)*K), int((ay-y0)*K)), (int((bx-x0)*K), int((by-y0)*K)), 255, int(hw * 2 * K))
+        cv2.line(c, (int(X(ax)), int(Y(ay))), (int(X(bx)), int(Y(by))), 255, int(hw * 2 * K))
         corridor = c > 0
     RED = np.median(sub[fig & is_red(sub)][:, :3], axis=0)
     taken = corridor.copy(); masks = {}
@@ -58,7 +63,7 @@ for v, d in VIEWS.items():
         m = P(pts) & fig & ~taken
         if name == 'fist' and d['pole']:   # the fist keeps the pole pixels it covers (none: the fingers are in front)
             m = P(pts) & fig & ~(taken & ~corridor)
-            glove = cv2.dilate((m & is_red(sub)).astype(np.uint8), np.ones((int(LINE) + 4,) * 2, np.uint8)) > 0
+            glove = dil(m & is_red(sub), LINE + 4)
             m &= ~corridor | glove   # the pole above and below the fist goes; the fist's own outline stays
         n, lab, st, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8), connectivity=8)
         if n > 2 and name != 'torso': m = lab == 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])
@@ -69,28 +74,53 @@ for v, d in VIEWS.items():
             c = np.array(cols[i % len(cols)], np.float32); o[m] = o[m] * .5 + c * .5
     if overlay:
         for name, ps in d['extra'].items():
-            for pts in ps: cv2.polylines(o, [np.array([((x - x0) * K, (y - y0) * K) for x, y in pts], np.int32)], True, (255, 255, 0), 3)
+            for pts in ps: cv2.polylines(o, [np.array([(X(x), Y(y)) for x, y in pts], np.int32)], True, (255, 255, 0), 3)
+        for y in range(y0 - y0 % 10 + 10, y1, 10): cv2.line(o, (0, int(Y(y))), (8 if y % 50 else 24, int(Y(y))), (0, 0, 0), 2)
         cv2.imwrite(f'{out}/ov_{v}.png', cv2.resize(o, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)); continue
-    meta[v] = {'box': d['box'], 'grip': d['grip'], 'pieces': {}}
+
+    # legs: the trouser above the hem, the espardenya below it
+    rows = np.arange(H)[:, None]
+    hem = int(Y(HEM))
+    for leg in ('leg_a', 'leg_b'):
+        if leg not in masks: continue
+        m = masks[leg]; masks[leg] = m & (rows < hem); masks['foot' + leg[3:]] = m & (rows >= hem)
+    if v == 'side':   # the near trouser: the front of the barrel (the far one is drawn from it, further back)
+        cols_ = np.arange(W)[None, :]
+        masks['leg_a'] &= cols_ < X(d['near'][1])
+
+    meta[v] = {'box': d['box'], 'grip': d['grip'], 'wrist': d['wrist'], 'shoulder': d['shoulder'], 'pieces': {}}
     others_all = fig & ~corridor
+    rgbas = {}
     for name, m in masks.items():
         rgba = np.zeros((H, W, 4), np.float32); rgba[..., :3] = sub[..., :3]; rgba[..., 3] = sub[..., 3] * m
+        if name != 'head':   # specks of paper left by the pole and the matte (pale and grey: skin and jute are warmer)
+            c = sub[..., :3]; paper = (c.min(2) > 165) & (c.max(2) - c.min(2) < 40); rgba[paper, 3] = 0
+        if name == 'leg_a' and v == 'side':   # the near trouser above the glove is plain cloth: the clean row below it, run up
+            r0, t0 = int(Y(424)), int(Y(372)); rgba[t0:r0] = rgba[r0]; m = m.copy(); m[t0:r0] = m[r0]; masks[name] = m
         own = m & is_red(sub)
         synth = np.zeros((H, W), bool)
         for pts in d['extra'].get(name, []): synth |= P(pts)
-        if name in d.get('caps', {}):
-            c = np.zeros((H, W), np.uint8); px, py = d['pivots'][name]
-            cv2.circle(c, (int((px - x0) * K), int((py - y0) * K)), int(d['caps'][name] * K), 255, -1); synth |= c > 0
         if name == 'torso' and 'head' in masks:   # cloth under the hood too, so a nodding head never shows a gap
-            synth |= masks['head'] & (cv2.dilate(m.astype(np.uint8), np.ones((40, 40), np.uint8)) > 0)
+            synth |= masks['head'] & dil(m, 40)
+        if name == 'torso':   # and under the free arm where it lies over the jacket, so a swinging arm uncovers jacket, not a seam
+            hull = np.zeros((H, W), np.uint8); cv2.fillPoly(hull, [cv2.convexHull(np.argwhere(m)[:, ::-1].astype(np.int32))], 255)
+            for a_ in ('arm_free', 'hand'):
+                if a_ in masks: synth |= masks[a_] & (hull > 0)
         if name.startswith('leg'):   # a trouser's hidden cloth stays inside its own outline, except the top under the jacket
             hull = np.zeros((H, W), np.uint8); cv2.fillPoly(hull, [cv2.convexHull(np.argwhere(m)[:, ::-1].astype(np.int32))], 255)
-            synth &= (hull > 0) | (np.arange(H)[:, None] < np.argwhere(m)[:, 0].min() + 8 * K)
+            synth &= (hull > 0) | (rows < np.argwhere(m)[:, 0].min() + 8 * K)
+            if v == 'side': synth &= np.arange(W)[None, :] < X(d['near'][1])
         synth &= ~m
         if synth.any():
             fill = spread(sub[..., :3], own, 14 * K) if own.any() else np.broadcast_to(RED, (H, W, 3))
-            fill = np.where(np.isfinite(fill), fill, RED) * .88   # hidden cloth is in the shade of what covered it
+            fill = np.where(np.isfinite(fill), fill, RED) * (1. if name == 'torso' else .88)   # hidden cloth is in the shade of what covered it (the jacket under an arm shows when it swings)
             rgba[synth, :3] = fill[synth]; rgba[synth, 3] = 255
+        if name.startswith('foot'):   # the espardenya's black upper goes on up under the hem, so a rolling foot shows no gap
+            ys, xs = np.where(m & (rows < hem + 6 * K))
+            if len(xs):
+                up = np.zeros((H, W), bool); up[hem - 12 * K:hem + 2 * K, xs.min() + 6 * K:xs.max() - 6 * K] = True
+                up &= ~m; black = np.median(sub[m & (sub[..., :3].max(2) < 70)][:, :3], axis=0)
+                rgba[up, :3] = black; rgba[up, 3] = 255; synth |= up
         if name == 'torso' and d.get('hem_clone'):   # the hem flames hidden by the arm: the visible ones, repeated, mirrored
             sx0, sy0, sx1, sy1 = d['hem_clone']; tx0, tx1 = d['hem_span']
             src_ = rgba[(sy0-y0)*K:(sy1-y0)*K, (sx0-x0)*K:(sx1-x0)*K].copy(); tw = src_.shape[1]
@@ -99,60 +129,109 @@ for v, d in VIEWS.items():
                 reg = rgba[(sy0-y0)*K:(sy1-y0)*K, tx:tx + tw]; t = t[:, :reg.shape[1]]
                 ok = synth[(sy0-y0)*K:(sy1-y0)*K, tx:tx + tw] & (t[..., 3] > 200)
                 reg[ok] = t[ok]
-        if name.startswith('leg'):   # the floor line under the feet is not part of the shoe
-            fl = np.zeros((H, W), bool); fl[int((509 - y0) * K):] = True
-            rgba[fl, 3] = 0
+        if name.startswith('foot'):   # the floor line under the feet is not part of the shoe: only the shoe's own blob stays
+            rgba[rows[:, 0] >= int(Y(509.5)), :, 3] = 0
+            n_, lab, st, _ = cv2.connectedComponentsWithStats((rgba[..., 3] > 40).astype(np.uint8), connectivity=8)
+            if n_ > 2: rgba[lab != 1 + np.argmax(st[1:, cv2.CC_STAT_AREA]), 3] = 0
         # outline every edge that was cut against another part of the figure (a sheet edge already has its own)
         # (a seam inside the figure gets a fold-weight line; where cloth meets the air, the full outline)
         U = rgba[..., 3] > 127
-        seam = cv2.dilate((others_all & ~U).astype(np.uint8), np.ones((int(LINE) + 3,) * 2, np.uint8)) > 0
-        air = cv2.dilate((~fig).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & synth   # invented cloth meets air
-        if name in d.get('caps', {}): air |= synth   # the cap is hidden at rest: outline all of it for when it shows
+        seam = dil(others_all & ~U, LINE + 3)
+        air = dil(~fig, 5) & synth   # invented cloth meets air
+        if name == 'leg_a' and v == 'side': air |= dil(others_all & (np.arange(W)[None, :] >= X(d['near'][1])), LINE + 3)
+        if name.startswith('leg') or name.startswith('foot'): air |= dil(others_all & ~U, LINE + 3) & ~dil(masks['torso'], 6 * K)   # legs and feet part from each other
+        if name in d.get('full', ()): air |= seam
         for pts in d.get('nostroke', {}).get(name, []): seam &= ~P(pts); air &= ~P(pts)
         outline(rgba, (seam & ~air).astype(np.float32), 2.0 * K)
         outline(rgba, air.astype(np.float32))
-        crop = save(rgba, x0, y0, name, v, meta[v]['pieces'], d['pivots'].get(name, d['grip']))
+        rgbas[name] = rgba
+
+    pv, pcs = d['pivots'], meta[v]['pieces']
+    def ankle(trouser):   # the trouser's centre just above the hem, at the hem line
+        ys, xs = np.where(trouser[hem - 8 * K:hem])
+        return [round(x0 + (xs.min() + xs.max()) / 2 / K, 1), HEM]
+    def sole(foot):       # toe and heel: the sole's ends
+        ys, xs = np.where(foot[int(Y(500)):int(Y(508))])
+        return [round(x0 + xs.min() / K, 1), round(x0 + xs.max() / K, 1)]
+    legs = {}
+    for s in ('a', 'b'):
+        if 'leg_' + s in masks: legs[s] = {'root': list(pv['leg_' + s]), 'end': ankle(masks['leg_' + s])}
+    if v == 'side':   # the far leg: the near one with its flames mirrored, in shadow, further back
+        legs['b'] = {'root': list(pv['leg_b']), 'end': [legs['a']['end'][0] + d['far'], HEM]}
+    for s, L in legs.items():
+        L['end'][1] = HEM
+    for name, rgba in rgbas.items():
+        if name.startswith('leg'):
+            s = name[-1]
+            save(rgba, x0, y0, name, v, pcs, {'pivot': legs[s]['root'], 'root': legs[s]['root'], 'end': legs[s]['end']})
+        elif name.startswith('foot'):
+            continue
+        elif name == 'arm_free':
+            save(rgba, x0, y0, name, v, pcs, {'pivot': list(pv['arm_free']), 'root': list(pv['arm_free']), 'end': list(pv['hand'])})
+        elif name == 'hand':
+            save(rgba, x0, y0, name, v, pcs, {'pivot': list(pv['hand'])})
+        elif name == 'sleeve_hold':   # the back view's own sleeve
+            save(rgba, x0, y0, name, v, pcs, {'pivot': list(d['shoulder']), 'root': list(d['shoulder']), 'end': list(d['wrist'])})
+        elif name == 'fist':
+            save(rgba, x0, y0, name, v, pcs, {'pivot': list(d['grip']), 'wrist': list(d['wrist'])})
+        else:
+            save(rgba, x0, y0, name, v, pcs, {'pivot': list(pv[name])})
         if name == 'head' and EYES[v]:
             b = rgba.copy(); px = b[b[..., 3] > 200][:, :3]
             skin = px[(px[:, 2] > 215) & (px[:, 1] > 150) & (px[:, 1] < 210) & (px[:, 0] > 110) & (px[:, 0] < 190)]
             sk = tuple(float(t) for t in np.median(skin, axis=0))
             for ex, ey, er in EYES[v]:
-                c = (int((ex - x0) * K), int((ey - y0) * K)); r = int(er * K)
+                c = (int(X(ex)), int(Y(ey))); r = int(er * K)
                 cv2.circle(b, c, int(r * .78), sk + (255.,), -1, cv2.LINE_AA)
                 cv2.ellipse(b, (c[0], c[1] - int(r * .12)), (int(r * .55), int(r * .3)), 0, 15, 165, (22., 18., 17., 255.), int(r * .2), cv2.LINE_AA)
             save(b, x0, y0, 'head_blink', v, None, None)
-        if name == 'leg_a' and v == 'side':   # the far leg: the near one with its flames mirrored, in shadow
-            f = rgba.copy(); inner = cv2.erode((f[..., 3] > 200).astype(np.uint8), np.ones((int(LINE * 1.6),) * 2, np.uint8)) > 0
-            shoe = int((488 - y0) * K)
-            for yy in range(shoe):
-                xs = np.flatnonzero(inner[yy])
-                if len(xs) > 1:
-                    a, b2 = xs[0], xs[-1] + 1; f[yy, a:b2, :3] = f[yy, a:b2, :3][::-1]
-            f[..., :3] *= np.array([.74, .74, .8], np.float32)   # in shadow, a touch cooler
-            p = meta[v]['pieces']['leg_a']
-            save(f, x0, y0, 'leg_b', v, meta[v]['pieces'], p['pivot'])
-    # the holding arm's sleeve when the sheet hides it: a tube from the shoulder to the grip, cuff band and flame at the wrist
-    if 'sleeve' in d:
-        sx, sy = d['sleeve']['shoulder']; gx, gy = d['grip']; w = d['sleeve']['w']
-        rgba = np.zeros((H, W, 4), np.float32)
-        S = np.array([(sx - x0) * K, (sy - y0) * K]); G = np.array([(gx - x0) * K, (gy - y0) * K])
-        tube = np.zeros((H, W), np.uint8); cv2.line(tube, tuple(S.astype(int)), tuple(G.astype(int)), 255, int(w * K)); cv2.circle(tube, tuple(S.astype(int)), int(w * K / 2), 255, -1)
-        tube = tube > 0
-        ax_ = (G - S) / np.linalg.norm(G - S); nrm = np.array([-ax_[1], ax_[0]])
-        yy, xx = np.mgrid[0:H, 0:W]; along = (xx - S[0]) * ax_[0] + (yy - S[1]) * ax_[1]; across = (xx - S[0]) * nrm[0] + (yy - S[1]) * nrm[1]
-        L = np.linalg.norm(G - S)
-        shade = np.clip(1 + .18 * np.sign(nrm[0] or 1) * across / (w * K / 2) * -1, .8, 1.15)   # lit from the upper left like the sheet
-        rgba[tube, :3] = RED * shade[tube][:, None]; rgba[tube, 3] = 255
-        cuff = tube & (along > L - 10 * K) & (along < L - 2 * K)
-        rgba[cuff, :3] = np.array([26, 30, 42], np.float32)
-        outline(rgba, np.ones((H, W), np.float32))
-        save(rgba, x0, y0, 'sleeve_hold', v, meta[v]['pieces'], [sx, sy], {'end': [gx, gy]})
-    if v == 'back':   # the front fist, mirrored, grips the maça on the back view
-        fg = VIEWS['front']['grip']; p = meta['front']['pieces']['fist']
-        bx = d['grip'][0] - (p['x'] + p['w'] / OUT - fg[0])
-        by = d['grip'][1] - (fg[1] - p['y'])
-        os.makedirs(f'{out}/back', exist_ok=True)
-        img = cv2.imread(f'{out}/front/fist.png', cv2.IMREAD_UNCHANGED)[:, ::-1]
-        cv2.imwrite(f'{out}/back/fist.png', img)
-        meta[v]['pieces']['fist'] = {'x': bx, 'y': by, 'w': p['w'], 'h': p['h'], 'pivot': d['grip']}
+
+    shade = lambda r, k: np.concatenate([r[..., :3] * np.array([k, k, k * 1.06], np.float32), r[..., 3:]], 2)
+    if v == 'side':
+        f = rgbas['leg_a'].copy(); inner = cv2.erode((f[..., 3] > 200).astype(np.uint8), np.ones((int(LINE * 1.6),) * 2, np.uint8)) > 0
+        for yy in range(hem - 2 * K):
+            xs = np.flatnonzero(inner[yy])
+            if len(xs) > 1: a, b2 = xs[0], xs[-1] + 1; f[yy, a:b2, :3] = f[yy, a:b2, :3][::-1]
+        save(shade(f, .74), x0, y0, 'leg_b', v, pcs, {'pivot': legs['b']['root'], 'root': legs['b']['root'], 'end': legs['b']['end']}, dx=d['far'])
+
+    # feet: pivot at the ankle; toe and heel are the sole's ends. A shoe crossed by the pole is the other shoe, copied
+    for s in legs:
+        name = 'foot_' + s; fm = masks.get(name)
+        src_s, how = s, None
+        if d.get('shoe') and d['shoe'][0] == 'leg_b' and s == 'a': src_s, how = 'b', d['shoe'][1]
+        if v == 'side' and s == 'b': src_s, how = 'a', 'shade'
+        rgba = rgbas['foot_' + src_s]; L = legs[s]
+        if how is None:
+            th = sole(masks[name]); save(rgba, x0, y0, name, v, pcs, {'pivot': L['end'], 'toe': th[0], 'heel': th[1]}, sx=.88 if v == 'side' else 1)
+            if v == 'side':   # the side shoe is a little shorter than the sheet's, so a narrower trouser stands on it; toe kept
+                p = pcs[name]; t0 = th[0]; p['x'] = round(t0 - (t0 - p['x']) * .88, 2); p['heel'] = round(t0 + (th[1] - t0) * .88, 1)
+            continue
+        th = sole(masks['foot_' + src_s]); Ls = legs[src_s]
+        if how == 'mirror':   # flipped round the source ankle, then moved to this ankle
+            save(rgba, x0, y0, name, v, pcs, {}, flip=True)
+            p = pcs[name]; ps = None
+            wsh = p['w'] / OUT; src_x = p['x']   # x of the unflipped crop
+            p['x'] = round(L['end'][0] - (src_x + wsh - Ls['end'][0]), 2)
+            p.update(pivot=L['end'], toe=round(L['end'][0] - (th[1] - Ls['end'][0]), 1), heel=round(L['end'][0] + (Ls['end'][0] - th[0]), 1))
+        elif how == 'copy':
+            save(rgba, x0, y0, name, v, pcs, {}, dx=L['end'][0] - Ls['end'][0])
+            pcs[name].update(pivot=L['end'], toe=round(th[0] + L['end'][0] - Ls['end'][0], 1), heel=round(th[1] + L['end'][0] - Ls['end'][0], 1))
+        else:   # the far foot, in shadow
+            a = pcs['foot_a']; dxf = L['end'][0] - Ls['end'][0]
+            save(shade(rgba, .74), x0, y0, name, v, pcs, {}, dx=dxf, sx=.88)
+            pcs[name].update(x=round(a['x'] + dxf, 2), pivot=L['end'], toe=round(a['toe'] + dxf, 1), heel=round(a['heel'] + dxf, 1))
+
+    # the holding arm's sleeve: the free sleeve of the same view (mirrored on front and three-quarter; in shadow on the side,
+    # where it is the far arm); the back view cut its own. Root at the shoulder, end at the wrist that meets the fist.
+    if v != 'back':
+        a = pcs['arm_free']; R, E, S = a['root'], a['end'], d['shoulder']
+        if v == 'side':
+            dxs, dys = S[0] - R[0], S[1] - R[1]
+            save(shade(rgbas['arm_free'], .78), x0, y0, 'sleeve_hold', v, pcs, {}, dx=dxs, dy=dys)
+            pcs['sleeve_hold'].update(pivot=list(S), root=list(S), end=[E[0] + dxs, E[1] + dys])
+        else:
+            mid = (R[0] + S[0]) / 2; dys = S[1] - R[1]
+            save(rgbas['arm_free'], x0, y0, 'sleeve_hold', v, pcs, {}, flip=True, dy=dys)
+            p = pcs['sleeve_hold']; p['x'] = round(2 * mid - (p['x'] + p['w'] / OUT), 2)
+            p.update(pivot=list(S), root=list(S), end=[round(2 * mid - E[0], 1), E[1] + dys])
 if not overlay: json.dump(meta, open(f'{out}/cuts.json', 'w'), indent=1)

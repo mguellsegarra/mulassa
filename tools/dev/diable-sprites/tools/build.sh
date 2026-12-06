@@ -7,4 +7,4 @@ TMP=${TMPDIR:-/tmp}/diable-sprites; mkdir -p "$TMP"
 PY="uv run -q --python 3.11 --with opencv-python-headless --with numpy --with scipy python"
 $PY tools/clean.py original.png "$TMP/clean4x.png"
 $PY tools/cut.py "$TMP/clean4x.png" pieces
-$PY tools/maca.py pieces
+$PY tools/maca.py "$TMP/clean4x.png" pieces

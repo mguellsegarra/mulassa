@@ -13,7 +13,7 @@ const FRAG = `uniform sampler2D uMap, uMask; uniform vec4 uCell; uniform vec3 uT
     if (c.a < .02) discard;
     // the suit takes the colour, keeping the baked shading (its red channel)
     if (uTinted > .5) c.rgb = mix(c.rgb, uTint * c.r * 1.15, texture2D(uMask, uv).r);
-    gl_FragColor = c;   // no tone mapping: in ?sprites' darker night she keeps her full light, as the blocks do
+    gl_FragColor = c;   // no tone mapping: in the game's darker night she keeps her full light, as the blocks do
     #include <colorspace_fragment>
   }`;
 const RED = '#e8261c';   // the suit as baked: this colour needs no tint

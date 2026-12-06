@@ -1,79 +1,64 @@
-# usage: maca.py <outdir>   Draws the Valls maça as its own piece, in the sheet's style (thick dark outline, flat colours,
-# soft shading): a long dark wooden pole as tall as the diable, a chunky charred mallet head across it near the top,
-# and the carretilla on a thin spike on top. Units are sheet pixels; drawn at 8x, saved at 2x like the other pieces.
+# usage: maca.py <clean4x.png> <outdir>   The Valls maça as its own piece, straight from the sheet: the mallet head and the
+# pole are cut from the sheet's own «MAÇA» panel (where it is drawn upright), the pole run down to the diable's length.
+# On top: the thin iron spike through the head and the carretilla impaled on it, drawn in the sheet's chunky style.
+# Units are sheet pixels; worked at 4x, saved at 2x like the other pieces.
 import sys, os, json, numpy as np, cv2
-out = sys.argv[1]
-S, OUT = 8, 2
-INK = (17, 18, 22)                                   # BGR #161211
-WOOD, WOOD_HI, CHAR = (26, 31, 42), (52, 64, 86), (16, 18, 24)   # #2a1f1a dark wood, its light side, char
-GOLD, GOLD_HI, GOLD_LO = (58, 162, 212), (110, 200, 236), (40, 112, 160)   # #d4a23a
-LINE = 3.0
-# geometry, origin at the pole's foot, y up (negative in image space)
-POLE_W, POLE_TOP = 11, 470                            # the pole runs from the ground to the head
-HEAD_W, HEAD_H, HEAD_Y = 62, 28, 470                 # mallet head centre height
-SPIKE_W, SPIKE_TOP = 3.6, 532
-CAR_W, CAR_H, CAR_Y0 = 17, 34, 500                   # the carretilla tube sits on the spike from y0 up
-W, H = 84, 560
-ox, oy = W / 2, H - 6                                # pole foot in the image (sheet px)
-img = np.zeros((H * S, W * S, 4), np.float32)
-P = lambda x, y: (int(round((ox + x) * S)), int(round((oy - y) * S)))
-
-def shape(draw):                                     # a filled shape mask at 8x
-    m = np.zeros(img.shape[:2], np.uint8); draw(m); return m > 0
-
-def paint(mask, col, hi=None, lo=None, axis='x', line=LINE):    # flat fill with soft side shading and the thick outline
-    ys, xs = np.where(mask)
-    if not len(xs): return
-    rgb = np.zeros(img.shape[:2] + (3,), np.float32); rgb[:] = col
-    if hi is not None:
-        t = (np.arange(img.shape[1]) - xs.min()) / max(1, xs.max() - xs.min()) if axis == 'x' else None
-        if axis == 'x':
-            g = np.clip(1 - np.abs(t - .3) / .3, 0, 1)[None, :, None]; rgb = rgb * (1 - .7 * g) + np.array(hi) * .7 * g
-            if lo is not None: d = np.clip((t - .65) / .35, 0, 1)[None, :, None]; rgb = rgb * (1 - .6 * d) + np.array(lo) * .6 * d
-        else:
-            t = (np.arange(img.shape[0]) - ys.min()) / max(1, ys.max() - ys.min())
-            g = np.clip(1 - np.abs(t - .28) / .25, 0, 1)[:, None, None]; rgb = rgb * (1 - .6 * g) + np.array(hi) * .6 * g
-            if lo is not None: d = np.clip((t - .6) / .4, 0, 1)[:, None, None]; rgb = rgb * (1 - .5 * d) + np.array(lo) * .5 * d
-    dt = cv2.distanceTransform(mask.astype(np.uint8), cv2.DIST_L2, 5)
-    ink = np.clip(line * S - dt + .5, 0, 1)[..., None]
-    rgb = rgb * (1 - ink) + np.array(INK) * ink
-    img[mask, :3] = rgb[mask]; img[mask, 3] = 255
-
-# pole (the foot rounded), then a metal collar under the head
-paint(shape(lambda m: (cv2.rectangle(m, P(-POLE_W / 2, POLE_TOP), P(POLE_W / 2, 2), 255, -1), cv2.circle(m, P(0, POLE_W / 2 - 1), int(POLE_W / 2 * S), 255, -1))), WOOD, WOOD_HI)
-paint(shape(lambda m: cv2.rectangle(m, P(-POLE_W / 2 - 2.5, HEAD_Y - HEAD_H / 2 + 1), P(POLE_W / 2 + 2.5, HEAD_Y - HEAD_H / 2 - 7), 255, -1)), (70, 80, 92), (130, 140, 150))
-# spike: a thin tapered iron rod through the head
-spike = np.array([P(-SPIKE_W / 2, HEAD_Y), P(SPIKE_W / 2, HEAD_Y), P(.6, SPIKE_TOP), P(-.6, SPIKE_TOP)], np.int32)
-paint(shape(lambda m: cv2.fillPoly(m, [spike], 255)), (60, 62, 66), (120, 120, 124), line=1.2)
-# mallet head: a chunky cylinder across the pole, rounded ends, charred towards the ends
-hx, hy = HEAD_W / 2, HEAD_H / 2
-head = shape(lambda m: (cv2.rectangle(m, P(-hx + 5, HEAD_Y + hy), P(hx - 5, HEAD_Y - hy), 255, -1),
-                        cv2.ellipse(m, P(-hx + 5, HEAD_Y), (int(5 * S), int(hy * S)), 0, 0, 360, 255, -1),
-                        cv2.ellipse(m, P(hx - 5, HEAD_Y), (int(5 * S), int(hy * S)), 0, 0, 360, 255, -1)))
-paint(head, WOOD, WOOD_HI, CHAR, axis='y')
-xs = (np.arange(img.shape[1]) / S - ox) / hx                           # charring: darker towards both ends
-char = np.clip((np.abs(xs) - .45) / .55, 0, 1)[None, :] * head
-img[..., :3] = img[..., :3] * (1 - .55 * char[..., None]) + np.array(CHAR) * .55 * char[..., None]
-for x in (-hx + 6, hx - 6):                                            # the end faces' rim
-    cv2.ellipse(img, P(x, HEAD_Y), (int(3.4 * S), int((hy - 3) * S)), 0, 0, 360, INK + (255,), int(1.6 * S), cv2.LINE_AA)
-for y, x0, x1 in ((HEAD_Y + 5, -18, 10), (HEAD_Y - 4, -8, 20)):         # a little wood grain
-    cv2.line(img, P(x0, y), P(x1, y), (14, 16, 20, 255), int(1.2 * S), cv2.LINE_AA)
-outline_head = cv2.distanceTransform(head.astype(np.uint8), cv2.DIST_L2, 5)
-o = np.clip(LINE * S - outline_head + .5, 0, 1) * head
-img[..., :3] = img[..., :3] * (1 - o[..., None]) + np.array(INK) * o[..., None]
-# carretilla: a paper tube impaled on the spike, two string ties, a charred mouth on top
-cx0, cy0, cy1 = -CAR_W / 2, CAR_Y0, CAR_Y0 + CAR_H
-tube = shape(lambda m: (cv2.rectangle(m, P(cx0, cy1), P(-cx0, cy0 + 2), 255, -1),
-                        cv2.ellipse(m, P(0, cy0 + 2), (int(CAR_W / 2 * S), int(2.5 * S)), 0, 0, 360, 255, -1)))
-paint(tube, GOLD, GOLD_HI, GOLD_LO, line=2.2)
-for y in (cy0 + 9, cy1 - 9):
-    cv2.line(img, P(cx0 + 1.5, y), P(-cx0 - 1.5, y + 1.2), (30, 52, 92, 255), int(2.2 * S), cv2.LINE_AA)
-cv2.ellipse(img, P(0, cy1), (int(CAR_W / 2 * S), int(3.4 * S)), 0, 0, 360, INK + (255,), -1, cv2.LINE_AA)
-cv2.ellipse(img, P(0, cy1), (int((CAR_W / 2 - 2.4) * S), int(1.9 * S)), 0, 0, 360, (36, 70, 120, 255), -1, cv2.LINE_AA)
-cv2.ellipse(img, P(0, cy1), (int((CAR_W / 2 - 4.2) * S), int(1.1 * S)), 0, 0, 360, (12, 14, 18, 255), -1, cv2.LINE_AA)
+src, out = sys.argv[1:3]
+K, OUT = 4, 2
+sheet = cv2.imread(src, cv2.IMREAD_UNCHANGED).astype(np.float32)
+INK = np.array([17, 18, 22], np.float32)                  # BGR #161211
+HEAD_BOX = (1362, 49, 1430, 87)                            # the panel's mallet head (x0, y0, x1, y1), pole joins at y 82
+POLE_X, POLE_ROWS = (1389, 1405), (100, 228)               # a clean stretch of the panel's pole, repeated down
+POLE_CX = 1396.5
+LENGTH = 486                                               # head centre to the pole's foot, as long as on the figure views
+HEAD_CY = 68
+SPIKE, CAR_GAP, CAR_W, CAR_H = 34, 6, 14, 26               # spike above the head top; carretilla: gap, width, height
+W, H = 84, LENGTH + 14 + SPIKE + 12
+ox, oy = W / 2, H - 4                                      # the pole's foot in the image (sheet px)
+img = np.zeros((H * K, W * K, 4), np.float32)
+def put(part, x, y):                                       # paste a 4x part with its top-left at sheet (x, y) of the image
+    X, Y = int(round(x * K)), int(round(y * K)); h, w = part.shape[:2]
+    a = part[..., 3:] / 255; reg = img[Y:Y + h, X:X + w]
+    reg[..., :3] = reg[..., :3] * (1 - a) + part[..., :3] * a; reg[..., 3:] = np.maximum(reg[..., 3:], part[..., 3:])
+# the pole: the panel's stretch from the head down to the foot, its foot rounded
+px0, px1 = POLE_X; seg = sheet[POLE_ROWS[0] * K:POLE_ROWS[1] * K, px0 * K:px1 * K]
+top = oy - LENGTH + 12   # the stretch drawn out to length (the pole is even along it, so no seam shows)
+put(cv2.resize(seg, (seg.shape[1], int((oy - top) * K)), interpolation=cv2.INTER_LINEAR), ox - (POLE_CX - px0), top)
+yy, xx = np.mgrid[0:H * K, 0:W * K] / K
+r = 4.6; foot = (yy > oy - r) & ((xx - ox) ** 2 + (yy - (oy - r)) ** 2 > r * r)
+img[foot, 3] = 0
+# the head from the panel
+hx0, hy0, hx1, hy1 = HEAD_BOX
+put(sheet[hy0 * K:hy1 * K, hx0 * K:hx1 * K], ox - (POLE_CX - hx0), oy - LENGTH - (HEAD_CY - hy0))
+head_top = oy - LENGTH - 14
+# the spike: a thin tapered iron rod out of the head's top
+spike = np.array([(ox - 1.8, head_top + 1), (ox + 1.8, head_top + 1), (ox + .5, head_top - SPIKE), (ox - .5, head_top - SPIKE)])
+m = np.zeros(img.shape[:2], np.uint8); cv2.fillPoly(m, [(spike * K).astype(np.int32)], 255, cv2.LINE_AA)
+a = m[..., None] / 255.; img[..., :3] = img[..., :3] * (1 - a) + np.array([44, 42, 46], np.float32) * a; img[..., 3:] = np.maximum(img[..., 3:], a * 255)
+# the carretilla: a brown-paper tube on the spike, tied with two strings, its mouth charred; the sheet's thick outline
+cy1 = head_top - CAR_GAP; cy0 = cy1 - CAR_H                # bottom, top
+tube = np.zeros(img.shape[:2], bool)
+tube |= (np.abs(xx - ox) <= CAR_W / 2) & (yy >= cy0) & (yy <= cy1)
+tube |= ((xx - ox) / (CAR_W / 2)) ** 2 + ((yy - cy1) / 2.6) ** 2 <= 1
+t = np.clip((xx - (ox - CAR_W / 2)) / CAR_W, 0, 1)
+PAPER, HI, LO = np.array([86, 132, 178.]), np.array([140, 186, 222.]), np.array([52, 82, 118.])   # BGR kraft paper
+col = PAPER * (1 - 0) + 0
+g = np.clip(1 - np.abs(t - .3) / .3, 0, 1)[..., None]; d = np.clip((t - .62) / .38, 0, 1)[..., None]
+col = PAPER * (1 - .7 * g) + HI * .7 * g; col = col * (1 - .6 * d) + LO * .6 * d
+for sy in (cy0 + 7, cy1 - 7):                              # string ties
+    band = np.abs(yy - sy - (xx - ox) * .08) < .9; col[band] = (40, 52, 74)
+dt = cv2.distanceTransform(tube.astype(np.uint8), cv2.DIST_L2, 5) / K
+ink = np.clip(2.4 - dt + .5, 0, 1)[..., None]; col = col * (1 - ink) + INK * ink
+img[tube, :3] = col[tube]; img[tube, 3] = 255
+mouth = ((xx - ox) / (CAR_W / 2)) ** 2 + ((yy - cy0) / 3.2) ** 2 <= 1
+img[mouth, :3] = INK; img[mouth, 3] = 255
+burn = ((xx - ox) / (CAR_W / 2 - 2.6)) ** 2 + ((yy - cy0) / 1.8) ** 2 <= 1
+img[burn, :3] = (30, 58, 110)
+coal = ((xx - ox) / (CAR_W / 2 - 4.6)) ** 2 + ((yy - cy0) / 1.0) ** 2 <= 1
+img[coal, :3] = (12, 14, 18)
 small = cv2.resize(img, (W * OUT, H * OUT), interpolation=cv2.INTER_AREA)
 os.makedirs(out, exist_ok=True)
 cv2.imwrite(f'{out}/maca.png', np.clip(small, 0, 255).astype(np.uint8))
-# foot: the pole's foot in the image; tip: the carretilla's mouth (sparks and the fireball leave from it); sheet px
-json.dump({'w': W * OUT, 'h': H * OUT, 'foot': [ox, oy], 'tip': [ox, oy - cy1], 'head': [ox, oy - HEAD_Y]},
-          open(f'{out}/maca.json', 'w'), indent=1)
+# foot: the pole's foot in the image; tip: the carretilla's mouth (sparks and the fireball leave from it); head: the mallet's
+# centre; all in sheet px of the image. LENGTH: head centre to foot.
+json.dump({'w': W * OUT, 'h': H * OUT, 'foot': [ox, oy], 'tip': [ox, cy0], 'head': [ox, oy - LENGTH]}, open(f'{out}/maca.json', 'w'), indent=1)

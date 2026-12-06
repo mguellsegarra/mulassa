@@ -1,29 +1,21 @@
 // Paving (rotllana belt, waiting slots), ammo labels and diable actor meshes for Mulassa Pixel Fire.
 import * as THREE from 'three';
-import { PALETTE } from './levels.js';
 
 const RIBBON_PROFILE = [[-0.5, 0], [-0.5, 1], [0.5, 1], [0.5, 0]];
 
-export function createPaving({ terra, sinE, row, night, makeSprite }) {
-  const pawnMats = {};
-  const pawnMat = (hex) => (pawnMats[hex] ||= new THREE.MeshStandardMaterial({ color: hex, roughness: 0.6 }));
-  const pawnGeo = {
-    base: new THREE.CylinderGeometry(0.42, 0.5, 0.9, 24).translate(0, 0.45, 0),
-    head: new THREE.SphereGeometry(0.34, 24, 16).translate(0, 1.15, 0),
-  };
+export function createPaving({ terra, sinE, row, makeSprite }) {
 
-  function makeDiable(colorKey) {
-    const g = new THREE.Group(), body = new THREE.Group(), m = pawnMat(PALETTE[colorKey]);
-    const sp = makeSprite?.(1.5, PALETTE[colorKey]);
-    if (!sp) body.add(new THREE.Mesh(pawnGeo.base, m), new THREE.Mesh(pawnGeo.head, m));
-    const arm = new THREE.Object3D(), tip = new THREE.Object3D(), legL = new THREE.Object3D(), legR = new THREE.Object3D();
-    arm.position.set(0.35, 0.9, 0); tip.position.set(0, 0.6, 0.3); arm.add(tip);
-    body.add(arm, legL, legR);
+  function makeDiable(hex) {
+    // body and arm carry no mesh: the tweens move them and the sprite follows their scale and swing
+    const g = new THREE.Group(), body = new THREE.Group(), sp = makeSprite(1.5, hex);
+    const arm = new THREE.Object3D();
+    arm.position.set(0.35, 0.9, 0);
+    body.add(arm);
     g.add(body);
     const hit = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.7, 1.1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
     hit.position.y = 0.8;
     g.add(hit);
-    return { g, body, arm, tip: sp?.tip ?? tip, legL, legR, hit, sp };
+    return { g, body, arm, tip: sp.tip, hit, sp };
   }
 
   function makeLabel() {
@@ -149,9 +141,9 @@ export function createPaving({ terra, sinE, row, night, makeSprite }) {
     g.setIndex(idx);
     g.computeVertexNormals();
     return new THREE.Mesh(g, new THREE.MeshStandardMaterial({
-      map: map || ribbonTex(rows), color: night ? '#d6a57c' : '#ffffff', roughness: 0.85, side: THREE.DoubleSide, alphaTest: 0.5,
+      map: map || ribbonTex(rows), color: '#d6a57c', roughness: 0.85, side: THREE.DoubleSide, alphaTest: 0.5,
     }));
   }
 
-  return { pawnMat, makeDiable, makeLabel, roundRect, trackTex, rampTex, rotllanaMesh };
+  return { makeDiable, makeLabel, roundRect, trackTex, rampTex, rotllanaMesh };
 }

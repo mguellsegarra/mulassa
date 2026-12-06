@@ -25,10 +25,6 @@
   "board.restart": "Torna a començar",
   "board.next": "Següent dibuix",
   "board.retry": "Torna-ho a provar",
-  "level.0.name": "La flama",
-  "level.0.hint": "Toca un diable: dona la volta i crema els quadres del seu color que té al davant",
-  "level.1.name": "L’escut de Valls",
-  "level.1.hint": "Si li queda foc en acabar la volta, espera a baix. Toca’l per tornar-lo a enviar",
-  "level.2.name": "La Mulassa",
-  "level.2.hint": "Quatre colors: pensa quin diable envies primer"
+  "level.hard": "Difícil",
+  "level.veryHard": "Molt difícil"
 }

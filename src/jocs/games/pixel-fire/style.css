@@ -29,8 +29,22 @@ canvas#home-bg { z-index: 1; }
 #hud button { pointer-events: auto; }
 #restart { grid-column: 3; }
 .stat { display: none; }
+/* A hard level says so as it starts, then the tag goes; a very hard one in full ember */
+#levelTag { grid-column: 2; grid-row: 1; justify-self: center; align-self: center; padding: 6px 14px; border-radius: 999px;
+  border: 2px solid var(--button-border); background: var(--button-bg); color: var(--button-text); font-weight: 800; font-size: 15px; line-height: 1.2;
+  animation: levelTagIn .5s cubic-bezier(.2, 1.4, .4, 1) both, levelTagOut .4s ease-in 2.2s forwards; }
+#levelTag[hidden] { display: none; }
+#levelTag.veryHard { background: linear-gradient(180deg, #ff5a1a, #b81b09); border-color: #ffd15c; }
+@keyframes levelTagIn { from { opacity: 0; transform: scale(.6); } }
+@keyframes levelTagOut { to { opacity: 0; transform: scale(.8); visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { #levelTag { animation: levelTagOut 0s 2.6s forwards; } }
 #over .sheet { display: grid; gap: 16px; padding: 24px 16px; text-align: center; }
 #over h2 { margin: 0; }
+/* The end modal's title and button come in one after the other once .on is set */
+#over h2, #over .btn { opacity: 0; transform: translateY(14px) scale(.92); transition: opacity .3s ease-out, transform .4s cubic-bezier(.2, 1.4, .4, 1); }
+#over.on h2, #over.on .btn { opacity: 1; transform: none; }
+#over.on .btn { transition-delay: .35s; }
+@media (prefers-reduced-motion: reduce) { #over h2, #over .btn { opacity: 1; transform: none; transition: none; } }
 :root.fons #hud, :root.fons #menu, :root.fons #home-bg { display: none; }
 
 /* The home: MULASSA PIXEL FIRE logo + Juga button over the live magma backdrop */
@@ -66,3 +80,7 @@ canvas#home-bg { z-index: 1; }
 .sp-home #play, .sp-home #back, .sp-home .home-cover .corner-r { display: none; }
 .sp-in #play, .sp-in #back, .sp-in .home-cover .corner-r { animation: sp-fade .3s ease-out .05s both; }
 @media (prefers-reduced-motion: reduce) { .sp-in .home-cover * { animation: none !important; } }
+
+/* A lost level: the board behind the modal dims and greys out */
+canvas.board-canvas { transition: filter .6s ease-out; }
+body:has(#over.lose:not([hidden])) canvas.board-canvas { filter: brightness(.45) saturate(.55); }

@@ -30,9 +30,19 @@ export function createParticles(scene) {
   const sParts = [];
   const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), tmpC = new THREE.Color();
 
-  function spark(p, v, life = 0.6, hot = 1) {
+  function spark(p, v, life = 0.6, hot = 1, smoke = false) {
     if (sParts.length >= MAXS) sParts.shift();
-    sParts.push({ p: p.clone(), v, life, max: life, hot });
+    sParts.push({ p: p.clone(), v, life, max: life, hot, smoke });
+  }
+  // A flat ring of dust (a landing) and a grey puff that drifts up (a spent diable leaving); both ride the spark pool
+  function ring(p, n = 10, speed = 3) {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      spark(p, new THREE.Vector3(Math.cos(a) * speed, 0.15, Math.sin(a) * speed * 0.8), 0.3, 0, true);
+    }
+  }
+  function smoke(p, n = 6) {
+    for (let i = 0; i < n; i++) spark(p, new THREE.Vector3((Math.random() - 0.5) * 1.2, 1.2 + Math.random(), (Math.random() - 0.5) * 1.2), 0.5 + Math.random() * 0.3, 0, true);
   }
   function burstSparks(p, n, speed = 4) {
     for (let i = 0; i < n; i++) {
@@ -82,7 +92,7 @@ export function createParticles(scene) {
     sParts.forEach((s, i) => {
       const k = s.life / s.max;
       sparkPos.set([s.p.x, s.p.y, s.p.z], i * 3);
-      tmpC.setRGB(1, 0.45 + 0.55 * k * s.hot, 0.15 * k).multiplyScalar(k);
+      if (s.smoke) tmpC.setScalar(0.42 * k); else tmpC.setRGB(1, 0.45 + 0.55 * k * s.hot, 0.15 * k).multiplyScalar(k);
       sparkCol.set([tmpC.r, tmpC.g, tmpC.b], i * 3);
     });
     sparkGeo.setDrawRange(0, sParts.length);
@@ -91,5 +101,5 @@ export function createParticles(scene) {
   }
   function clear() { dParts.length = sParts.length = 0; }
 
-  return { debris, sparks, spark, burstSparks, burstDebris, step, clear };
+  return { debris, sparks, spark, ring, smoke, burstSparks, burstDebris, step, clear };
 }

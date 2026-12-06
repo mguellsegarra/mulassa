@@ -1,4 +1,4 @@
-// ?sprites' night in a stone square (Neon's look, 6 Dec 2026): a dark floor of large rectangular slabs in running bond.
+// The game's night in a stone square (Neon's look, 6 Dec 2026): a dark floor of large rectangular slabs in running bond.
 // The only light is each carretilla's, up on its pole (sprite.js); the owner turned down light pools at the diables' feet,
 // a fire glow round the blocks, braziers and any light that changes over the whole square.
 import * as THREE from 'three';
