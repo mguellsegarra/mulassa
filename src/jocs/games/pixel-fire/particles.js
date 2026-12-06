@@ -1,0 +1,95 @@
+// Debris cubes and additive fire sparks for Mulassa Pixel Fire.
+import * as THREE from 'three';
+
+const MAXD = 500;
+const MAXS = 900;
+
+export function createParticles(scene) {
+  const debris = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), new THREE.MeshLambertMaterial(), MAXD);
+  debris.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  debris.frustumCulled = false;
+  scene.add(debris);
+  const dParts = [];
+
+  const sparkGeo = new THREE.BufferGeometry();
+  const sparkPos = new Float32Array(MAXS * 3), sparkCol = new Float32Array(MAXS * 3);
+  sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+  sparkGeo.setAttribute('color', new THREE.BufferAttribute(sparkCol, 3));
+  const sparkTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, '#fff'); gr.addColorStop(0.3, '#ffd27a'); gr.addColorStop(1, '#ff600000');
+    x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  })();
+  const sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({
+    size: 0.38, map: sparkTex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+  }));
+  sparks.frustumCulled = false;
+  scene.add(sparks);
+  const sParts = [];
+  const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), tmpC = new THREE.Color();
+
+  function spark(p, v, life = 0.6, hot = 1) {
+    if (sParts.length >= MAXS) sParts.shift();
+    sParts.push({ p: p.clone(), v, life, max: life, hot });
+  }
+  function burstSparks(p, n, speed = 4) {
+    for (let i = 0; i < n; i++) {
+      const v = new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.9 + 0.2, Math.random() - 0.5).normalize().multiplyScalar(speed * (0.4 + Math.random()));
+      spark(p, v, 0.4 + Math.random() * 0.5);
+    }
+  }
+  function burstDebris(p, hex, n = 7, up = 3.5) {
+    for (let i = 0; i < n; i++) {
+      if (dParts.length >= MAXD) dParts.shift();
+      dParts.push({
+        p: p.clone(),
+        v: new THREE.Vector3((Math.random() - 0.5) * 4, up * (0.6 + Math.random() * 0.6), (Math.random() - 0.5) * 4),
+        r: new THREE.Euler(Math.random() * 3, Math.random() * 3, 0),
+        w: (Math.random() - 0.5) * 12,
+        life: 0.9, max: 0.9, col: new THREE.Color(hex),
+      });
+    }
+  }
+  function step(dt) {
+    for (let i = dParts.length - 1; i >= 0; i--) {
+      const d = dParts[i];
+      d.life -= dt;
+      d.v.y -= 14 * dt;
+      d.p.addScaledVector(d.v, dt);
+      if (d.p.y < 0.1) { d.p.y = 0.1; d.v.y *= -0.35; d.v.x *= 0.6; d.v.z *= 0.6; }
+      d.r.x += d.w * dt; d.r.y += d.w * dt;
+      if (d.life <= 0) dParts.splice(i, 1);
+    }
+    dParts.forEach((d, i) => {
+      tmpS.setScalar(Math.min(1, d.life / (d.max * 0.5)));
+      tmpM.compose(d.p, tmpQ.setFromEuler(d.r), tmpS);
+      debris.setMatrixAt(i, tmpM);
+      debris.setColorAt(i, d.col);
+    });
+    debris.count = dParts.length;
+    debris.instanceMatrix.needsUpdate = true;
+    if (debris.instanceColor) debris.instanceColor.needsUpdate = true;
+    for (let i = sParts.length - 1; i >= 0; i--) {
+      const s = sParts[i];
+      s.life -= dt;
+      s.v.y -= 6 * dt;
+      s.v.multiplyScalar(1 - 1.5 * dt);
+      s.p.addScaledVector(s.v, dt);
+      if (s.life <= 0) sParts.splice(i, 1);
+    }
+    sParts.forEach((s, i) => {
+      const k = s.life / s.max;
+      sparkPos.set([s.p.x, s.p.y, s.p.z], i * 3);
+      tmpC.setRGB(1, 0.45 + 0.55 * k * s.hot, 0.15 * k).multiplyScalar(k);
+      sparkCol.set([tmpC.r, tmpC.g, tmpC.b], i * 3);
+    });
+    sparkGeo.setDrawRange(0, sParts.length);
+    sparkGeo.attributes.position.needsUpdate = true;
+    sparkGeo.attributes.color.needsUpdate = true;
+  }
+  function clear() { dParts.length = sParts.length = 0; }
+
+  return { debris, sparks, spark, burstSparks, burstDebris, step, clear };
+}

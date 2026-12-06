@@ -1,0 +1,68 @@
+/* Mulassa Pixel Fire's own screens: the infernal background canvas and the home (G1: Forja de Magma).
+   The look is the base (Plassa's base.css and game.css); this file sets its colour tokens and wordmark. */
+:root {
+  --accent: #ff6a1a;
+  --button-border: #ff9436;
+  --button-gold-bg: linear-gradient(180deg, #ffd15c 0%, #ff6a1a 54%, #b81b09 100%);
+  --button-bg: #220907e8;
+  --ink: #260603;
+  --button-text: #fff4e4;
+  --sheet-color: #260a08;
+  --sheet-bg: linear-gradient(#3d120c, #1a0605);
+  --sheet-radius: 24px;
+  --page-edge: #140404;
+  --page-bg: radial-gradient(ellipse at 50% 100%, #63160a 0%, #140404 72%) #140404;
+  --boot-bg: radial-gradient(ellipse 110% 44% at 50% 42%, #e04414, #7a1006) #7a1006;
+  --boot-tile: #1a040328;
+  --boot-card: #1a040380;
+  --game: #ff6a1a;
+  --score: #ffad42;
+}
+
+canvas#home-bg, canvas.board-canvas { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; touch-action: none; }
+canvas#home-bg { z-index: 1; }
+:root:not(.ready) #menu { visibility: hidden; }
+
+/* HUD during play: pause left, restart right */
+#hud { position: fixed; z-index: 2; top: calc(var(--sat) + 16px); left: 16px; right: 16px; display: grid; grid-template-columns: var(--round-size, 44px) 1fr var(--round-size, 44px); align-items: start; pointer-events: none; }
+#hud[hidden] { display: none; }
+#hud button { pointer-events: auto; }
+#restart { grid-column: 3; }
+.stat { display: none; }
+#over .sheet { display: grid; gap: 16px; padding: 24px 16px; text-align: center; }
+#over h2 { margin: 0; }
+:root.fons #hud, :root.fons #menu, :root.fons #home-bg { display: none; }
+
+/* The home: MULASSA PIXEL FIRE logo + Juga button over the live magma backdrop */
+.home-cover { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding-top: calc(var(--sat) + 16px + var(--round-size, 44px) + 12px); padding-bottom: calc(var(--sab) + clamp(24px, 6dvh, 56px)); transition: opacity .35s ease, display .35s allow-discrete; }
+.home-cover[hidden] { opacity: 0; }
+@starting-style { .home-cover:not([hidden]) { opacity: 0; } }
+
+.home-cover .sheet { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 16px; width: min(380px, 100%); height: 100%; max-height: none; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; text-align: center; }
+.logo-band { flex: 1 1 0; min-height: 0; width: 100%; display: grid; place-items: center; container-type: size; }
+.pf-title { --word: var(--accent); display: grid; justify-items: center; width: min(100cqw, 260cqh, 340px); margin: 0; container-type: inline-size; }
+.pf-title .logo-box, .pf-title .logo { width: 100%; }
+.pf-title .logo-box { translate: -1.3%; }
+.pf-title .logo-word { display: flex; align-items: center; justify-content: center; gap: .36em; font-size: 13.4cqi; letter-spacing: 1.1cqi; white-space: nowrap; -webkit-text-stroke: 0; filter: drop-shadow(0 2px 0 #260603) drop-shadow(0 -2px 0 #260603) drop-shadow(2px 0 0 #260603) drop-shadow(-2px 0 0 #260603) drop-shadow(0 5px 14px rgba(255, 90, 20, .65)); }
+.pf-title .logo-word-group { display: inline-flex; }
+.pf-title .logo-word i { background: linear-gradient(180deg, #fff7c2 0%, #ffc436 40%, #ff5a14 78%, #d4140a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0; }
+.home-cover .sheet-actions { flex: none; width: 100%; margin: 0; }
+
+@media (orientation: landscape) {
+  :root { --col: clamp(320px, min(28vw, 46dvh), 400px); --btn-big-h: 60px; --btn-big-font: 22px; }
+  .home-cover .sheet { width: 100%; justify-content: center; gap: clamp(20px, 4dvh, 40px); }
+  .logo-band { flex: none; height: auto; container-type: normal; }
+  .pf-title { width: clamp(260px, min(34vw, 52dvh), 560px); }
+  .home-cover .sheet-actions { width: min(var(--col), 100%); }
+}
+
+/* First screen waiting for tap (tap-start.js): logo big in the middle, tap button at the bottom */
+.sp-home .home-cover { justify-content: center; padding-bottom: calc(var(--sab) + clamp(32px, 8dvh, 72px)); }
+.sp-home .home-cover .sheet { width: min(560px, 100%); gap: 0; }
+.sp-home .logo-band { display: contents; }
+.sp-home .pf-title { width: min(100%, 52dvh); margin: auto 0; }
+.sp-home .home-cover .sheet-actions { display: flex; justify-content: center; margin: 0; }
+.sp-home #tap-start { width: min(100%, 380px); }
+.sp-home #play, .sp-home #back, .sp-home .home-cover .corner-r { display: none; }
+.sp-in #play, .sp-in #back, .sp-in .home-cover .corner-r { animation: sp-fade .3s ease-out .05s both; }
+@media (prefers-reduced-motion: reduce) { .sp-in .home-cover * { animation: none !important; } }
