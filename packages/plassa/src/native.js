@@ -7,6 +7,7 @@ export const CAP_APP = !!capPlugins;
 export const nativeHaptics = capPlugins?.Haptics ?? null;
 // The app locks what the web can only ask for with the «gira» cover (phones upright, tablets and free play sideways).
 export const nativeLock = orientation => capPlugins?.ScreenOrientation?.lock({ orientation }).catch(() => {});
+export const nativeUnlock = () => capPlugins?.ScreenOrientation?.unlock().catch(() => {});
 capPlugins?.StatusBar?.hide().catch(() => {});
 // Low Power Mode (iOS) / Battery Saver (Android), from the app's own plugin (SceneDelegate.swift, PowerPlugin.java): the web only
 // guesses the first from its frames (render-quality.js) and cannot see the second. Asked once, then told on every change.

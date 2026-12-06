@@ -27,7 +27,7 @@ The owner's choices. A game takes its name when it enters this branch; folders, 
 | Mulassa Memory | `memory` | `jocs/memory` |
 | Mulassa Crush | `crush` | `jocs/crush` |
 | Mulassa Drop | `suika` | `jocs/suika` |
-| Mulassa Alchemy | `alquimia` | `jocs/alquimia` |
+| Mulassa Alchemy | `alquimia` (page and pictures at `jocs/alchemy/`) | here (2.0.0, from `release/1.8.0`) |
 | Mulassa City | `subara` | `jocs/subara` |
 | Mulassoku | `murdoku`; players must never read «Murdoku» | `jocs/murdoku` |
 | Mulassa Run | `corre` | `jocs/corre` |
@@ -109,14 +109,16 @@ are in `packages/plassa/docs/inventari.md`.
 - A home's music from a rendered file: `menu-music.js` (Pop's home and the selector).
 - Words and state: `music-pref.js` (Plassa's one music switch, mulassa.cat's `menu-music` key), `words.js` (a game's `locales/*.json`) over `locale.js` (the saved language), `storage.js`, `best.js`,
   `haptics.js`, `countdown.js`.
+- The way back: `exit.js` (a game's a.exit to Mulassa Games, its «Més jocs!» bubble kept clear of the corner row, the app's launcher).
 - Boards: `board.js` (a board's row and a player's name with its badge, as mulassa.cat's; the game brings the art, the words
   and its own cells) over `badge-tip.js`.
 - Settings and account (one account everywhere, inventari §2): `sheets.css` (the modal sheets' corner × and scrolling body,
   Configuració's «Sobre el joc», Privadesa, the Turnstile box) and `scoped-css.js` (another page's CSS kept inside some of
   this page's elements). The sheets themselves stay mulassa.cat's: a page asks for them by id with
   `<!-- mulassa-sheets: settings-menu account-menu … -->` (vite.config.js copies those `<dialog>`s from index.html into a
-  `<template>`), and the game runs them with mulassa.cat's own code, loaded at boot while the boot screen runs, so the first ⚙ tap opens at once (Pop's `settings.js`: Perfil,
-  the badge, the Bústia, the language, Privadesa; its CSS through `scoped-css.js`). When mulassa.cat moves onto Plassa,
+  `<template>`), and the game runs them with mulassa.cat's own code, loaded at boot while the boot screen runs, so the first ⚙ tap opens at once (`src/jocs/settings.js`, mounted with the game's options and loaded by
+  `src/jocs/settings-load.js`: Perfil, the badge, the Bústia, the language, Privadesa; its CSS through `scoped-css.js`). It sits in
+  `src/jocs/`, not in Plassa, because it runs mulassa.cat's `services/` and `ui/`. When mulassa.cat moves onto Plassa,
   that code moves with it.
 - Imports: `packages/plassa/src/` reaches outside itself only for `core/` and data (`i18n/meta.json`, the loading lines'
   `i18n/locales/*/boot.json`); mulassa.cat never imports it yet; a game never imports another game. Pop still imports

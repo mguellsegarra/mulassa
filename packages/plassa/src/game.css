@@ -139,10 +139,10 @@ body.tablet #rotate .r-tablet { display: inline; }
 body.tablet #rotate .r-phone { display: none; }
 body.tablet #rotate .ph { animation-direction: reverse; }
 body.tablet #rotate .arr { transform: scaleX(-1); }
-/* the same rule from the first paint, before orientation.js runs: a sideways phone, or an upright tablet (only a tablet is 600 px wide upright) */
+/* the same rule from the first paint, before orientation.js runs: a sideways phone, or an upright tablet (only a tablet is 600 px wide upright) unless the page lets it stand */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 599px) { body:not(.tablet) #rotate { display: flex; } }
 @media (pointer: coarse) and (orientation: portrait) and (min-width: 600px) {
-  body:not(.tablet) #rotate { display: flex; }
+  body:not(.tablet):not(.tablet-free) #rotate { display: flex; }
   body:not(.tablet) #rotate .r-tablet { display: inline; }
   body:not(.tablet) #rotate .r-phone { display: none; }
   body:not(.tablet) #rotate .ph { animation-direction: reverse; }

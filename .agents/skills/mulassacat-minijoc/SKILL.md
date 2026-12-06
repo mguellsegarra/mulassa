@@ -61,10 +61,11 @@ selector or a page that skips the base.
 | Phone portrait / tablet landscape cover | `orientation.js` |
 | Words per game (`locales/*.json`) and the saved language | `words.js`, `locale.js` |
 | A board's row and a player's name with its badge (the badge's tap tip) | `board.js`, `badge-tip.js` |
+| The way back to Mulassa Games (a.exit, its bubble, the app's launcher) | `exit.js` |
 | Best score on this device | `best.js` |
 | A run's 3, 2, 1 | `countdown.js` |
 | Storage, haptics, double-tap zoom guard, shader warmup | `storage.js`, `haptics.js`, `double-tap.js`, `boot.js` |
-| ⚙ Configuració, Perfil, Bústia, idioma, Privadesa (mulassa.cat's sheets and code; Pop's `settings.js` is the model) | `sheets.css`, `scoped-css.js`, `<!-- mulassa-sheets: … -->` |
+| ⚙ Configuració, Perfil, Bústia, idioma, Privadesa (mulassa.cat's sheets and code: `src/jocs/settings-load.js`'s `settingsLoader({ game, home })`) | `sheets.css`, `scoped-css.js`, `<!-- mulassa-sheets: … -->` |
 
 ## Adding to the base
 

@@ -6,7 +6,7 @@ export function setupGamesCarousel(doc = document) {
   const by = id => doc.getElementById(id), row = by('games-grid'), hero = by('games-hero');
   const cards = [...row.querySelectorAll('[data-game]')];
   const heroName = by('games-hero-name'), heroDesc = by('games-hero-desc');
-  let on = -1, wheelAt = 0, drag = null, dragged = false, stillTurn = 0, syncQueued = 0;
+  let on = -1, aim = null, wheelAt = 0, drag = null, dragged = false, stillTurn = 0, syncQueued = 0;
 
   const wide = matchMedia('(min-width: 701px)'), art = by('games-hero-art');
   const clip = setupHeroVideo({ video: by('games-hero-video'), wide });
@@ -45,13 +45,19 @@ export function setupGamesCarousel(doc = document) {
       const r = card.getBoundingClientRect(), gap = Math.abs(r.left - rest);
       if (gap < least) { least = gap; best = i; }
     });
+    // scrolled to the end, the last cards never reach the rest: one of them chosen by a click or a key stays chosen
+    const end = row.scrollLeft >= row.scrollWidth - row.clientWidth - 1;
+    if (aim !== null) { if (best !== aim && !end) return; choose(aim); aim = null; return; } // a goTo's scroll on its way: the cards it passes are not chosen
+    if (end && on > best) return;
     choose(best);
   };
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fits = () => row.scrollWidth <= row.clientWidth + 1; // a big screen shows every card: nothing scrolls, a click chooses
   const goTo = (i, smooth = !reduced()) => {
     i = Math.max(0, Math.min(cards.length - 1, i));
-    if (fits()) { choose(i); return; }
+    choose(i); // at once: a card past the last the row can scroll to the rest is chosen all the same (sync keeps it)
+    if (fits()) return;
+    aim = i;
     cards[i].scrollIntoView({ inline: 'start', block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
   };
 
@@ -66,13 +72,14 @@ export function setupGamesCarousel(doc = document) {
   });
   // a mouse wheel moves one card, so a big screen needs no scrollbar
   row.addEventListener('wheel', e => {
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { aim = null; return; } // a trackpad's sideways swipe scrolls natively: its scroll chooses
     e.preventDefault();
     if (performance.now() - wheelAt < 220) return;
     wheelAt = performance.now(); goTo(on + Math.sign(e.deltaY));
   }, { passive: false });
   // mouse drag; touch already scrolls natively
-  row.addEventListener('pointerdown', e => { dragged = false; if (e.pointerType === 'mouse' && e.button === 0) drag = { x: e.clientX, from: row.scrollLeft, moved: false }; });
+  row.addEventListener('pointerdown', e => { dragged = false; aim = null; // a finger or the mouse takes the row: its scroll chooses again
+    if (e.pointerType === 'mouse' && e.button === 0) drag = { x: e.clientX, from: row.scrollLeft, moved: false }; });
   const endDrag = () => {
     if (!drag) return;
     dragged = drag.moved; drag = null;

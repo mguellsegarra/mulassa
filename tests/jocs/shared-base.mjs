@@ -9,7 +9,8 @@ const root = new URL('../../', import.meta.url).pathname;
 const read = p => readFileSync(join(root, p), 'utf8');
 const games = readdirSync(join(root, 'src/jocs/games'));
 assert(games.length > 0, 'no games found');
-const pageOf = id => (id === 'pop' ? 'pop/index.html' : `jocs/${id}/index.html`);
+const PAGE_DIR = { alquimia: 'alchemy' }; // Mulassa Alchemy: source in games/alquimia, page and pictures in jocs/alchemy (docs/jocs/README.md)
+const pageOf = id => (id === 'pop' ? 'pop/index.html' : `jocs/${PAGE_DIR[id] ?? id}/index.html`);
 
 // the selectors a CSS file defines (comments, at-rule preludes, keyframe steps and font faces left out)
 function selectors(css) {

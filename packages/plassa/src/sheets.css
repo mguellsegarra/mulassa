@@ -109,3 +109,9 @@ body.wrong-orient dialog[open] { visibility: hidden; } body.wrong-orient dialog:
 #privacy-menu p a, #privacy-menu p a:visited, .feedback-small a, .feedback-small a:visited { color: var(--button-text); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; overflow-wrap: anywhere; border-radius: 3px; }
 #privacy-menu p a:hover, .feedback-small a:hover { color: #ff9a4a; }
 .about-links a:visited { color: var(--accent); }
+/* ⚙ and «Instal·la l'app» on a game's corner row, drawn as lines; mulassa.cat's sheets run by src/jocs/settings.js: Perfil is
+   the profile block alone (no statistics, decision 3), as tall as that (auto would stretch a modal between its insets); the
+   Bústia's field in the game's colours, not mulassa.cat's gold on brown (first Pop's style.css) */
+:is(#settings, #menu-install) svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+dialog#account-menu { height: fit-content; }
+dialog .feedback-field { border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: var(--page-edge); }

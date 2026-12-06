@@ -35,6 +35,10 @@ https://beta.mulassa.cat/*
   Cache-Control: no-cache
 /pop/index.html
   Cache-Control: no-cache
+/jocs/alchemy/
+  Cache-Control: no-cache
+/jocs/alchemy/index.html
+  Cache-Control: no-cache
 
 # the app's live update (tools/deploy/app-bundle.mjs): asked for from the app's own origin, and replaced on every deploy
 /app-bundle.json

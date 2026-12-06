@@ -31,7 +31,7 @@ export async function player(publicId) {
   return wait(r && { ...r, best: r.score, runs: 3 + r.score % 17, average: Math.round(r.score * .6) });
 }
 export async function publish(run) {
-  if (!named && !(await import('./settings.js')).mockNamed()) throw fail('noname'); // ?sense-nom until the name step makes one
+  if (!named && !(await import('../../settings.js')).mockNamed()) throw fail('noname'); // ?sense-nom until the name step makes one
   const improved = mine == null || run.points > mine;
   if (improved) { mine = run.points; mineHits = run.hits; mineLevel = run.level; }
   return wait({ score: run.points, best: mine, improved, position: ranked().find(r => r.is_self).position });

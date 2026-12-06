@@ -11,6 +11,7 @@ export const MIN_BRIDGE = 1;
 const LAUNCHER = {
   tap: { path: '/index.html', short: 'Tap Tap', color: '#f5c518', ink: '#3a2208', category: 'ritme' },
   pop: { path: '/pop/index.html', short: 'Pop', color: '#ff7ac8', ink: '#3d0f2a', category: 'accio' },
+  alchemy: { path: '/jocs/alchemy/index.html', short: 'Alchemy', color: '#e58bff', ink: '#33103d', category: 'enginy' },
 };
 const SOON = { short: null, color: '#ff9d3b', ink: '#4a2400', category: null };
 const PROPER = { tap: 'Mulassa Tap Tap Dance' }; // a name with no translation key stays as it is
