@@ -42,7 +42,7 @@
   concatenates `src/` in dependency order, so a new `import` changes when every module's top level runs, and the seeded
   crowd tests can move (a near-still check went from under 0.01 rad to 0.0105 with no change in the game): prefer no new
   module edge in a hot path, and compare with the untouched `HEAD` in a separate worktree before loosening any threshold.
-- **Blocking cost on the real phones** (AGENTS.md, Process): `docs/agents/device-profiling.md` (the S10 over adb, the
+- **Blocking cost on the real phones**, for a performance hunt (never a done gate or a question to the owner: AGENTS.md, Process): `docs/agents/device-profiling.md` (the S10 over adb, the
   iPhone through the LAN probe proxy or `ios_webkit_debug_proxy`, the review's flows and sizes, the traps met).
 - Real iPhone Safari over WebDriver (not tried; `docs/agents/device-profiling.md` covers the inspector bridge used instead): `safaridriver` drives Safari over USB, so an agent can open a build with `?perf` and read `window.__perf` through WebDriver to compare builds. Setup once: `safaridriver --enable` on the Mac (admin), and Web Inspector and Remote Automation on the iPhone (Settings → Safari → Advanced). Safari runs in an automation window with the other tabs hidden, and WebDriver input is not a finger, so it says nothing about touch latency or game feel. CPU, GPU and thermal data come from Xcode Instruments. A real-device check still follows the rule in `docs/agents/graphics.md`: a full song, reporting device, thermal state, refresh rate and the `?perf` summary.
 - The first game ever is the practice; SALTA or `__dbg.startPractice/endPractice` to control it.

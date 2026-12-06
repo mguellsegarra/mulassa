@@ -15,7 +15,7 @@ selector or a page that skips the base.
 ## Start here
 
 1. Read `docs/jocs/README.md` («Shared base») and the base files you will use; `AGENTS.md` rules hold (owner's OK before
-   tests, LAN links, `uipolish`, blocking cost on the S10, player-facing words by Codex).
+   tests, LAN links, `uipolish`, player-facing words by Codex).
 2. The page (`jocs/<id>/index.html`, Pop's is `pop/index.html`): copy Pop's `<head>` metas, then link
    `/packages/plassa/src/base.css`, `/packages/plassa/src/game.css`, then the game's own CSS. Before the module:
    `<script id="boot-watchdog" src="/packages/plassa/src/boot-watchdog.js"></script>` (vite.config.js inlines it). Markup the

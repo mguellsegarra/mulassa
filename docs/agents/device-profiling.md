@@ -1,7 +1,7 @@
 # Measuring on real phones
 
-How to measure what blocks the game on the owner's phones, as AGENTS.md (Process, "Blocking cost in ms") requires before
-anything is called done. Built from the 2026-11-03 review (Galaxy S10 and an iPhone in Low Power Mode). The rules these measurements produced are in `docs/agents/graphics.md` ("DOM blocking costs",
+How to measure what blocks the game on the owner's phones, when a performance hunt needs it (never a condition for
+calling work done, and never a question to the owner: AGENTS.md, Process). Built from the 2026-11-03 review (Galaxy S10 and an iPhone in Low Power Mode). The rules these measurements produced are in `docs/agents/graphics.md` ("DOM blocking costs",
 "iPhones before iOS 18, and first draws"); the case notes are in the performance-diagnosis skill (P07, P08); past numbers
 to compare against are in [reference/device-baselines.md](reference/device-baselines.md).
 A desktop browser, headless Chrome with CPU throttling or a simulator never closes a phone symptom: at 4× throttling a
@@ -118,8 +118,7 @@ Android / Chrome:
   start built none. That also leaves the phone warm for every later run: use the switch, not the leftovers.
   The compositor thread's own programs (6 a start, 5 of them at the selector's opening, ~65 ms) are never saved.
 - The S10 is shared by every agent on mac-studio. `android-cost.mjs` and `android-frames.mjs` stop Chrome at each run,
-  which ends any other agent's session on it: ask the owner that the phone is free before starting, and say so when
-  done. A phone another agent is using also measures wrong: with 100+ tabs left open and two pages at 60-110% CPU the
+  which ends any other agent's session on it: do not ask the owner whether it is free; check it yourself (below). A phone another agent is using also measures wrong: with 100+ tabs left open and two pages at 60-110% CPU the
   same build read 12 fps instead of 58, the Mulassa as slow as the Bou (2026-11-11). Before a session, check
   `adb shell top -b -n 1 -m 5` and the tab list (`/json/list`); a selector at rest should read 57-60 fps at `medium`
   (`?perf`). Stopping Chrome closes none of those tabs, only their processes.

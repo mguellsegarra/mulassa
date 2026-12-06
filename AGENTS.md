@@ -125,17 +125,11 @@ Read-only issue inspection (organization `ondori`, project `mulassa-tap-tap-danc
 - **The owner validates first, tests come after.** For anything with a visible result (UI, model, dance, camera, effect), the order is: edit, look at it yourself, give the owner the captures and URLs, wait for their OK, and only then write the tests and run them with `npm run check`. Before that OK, run no render tests, no other test files and no `npm run check`: a change the owner rejects or adjusts would waste them. Say in that report that the tests have not run yet, and do not call the work finished or commit it until the check is green, even when the owner asks for a commit: run the check first. Changes with nothing to see (logic, data, security, build) keep testing as they work. This order overrides any skill or reference that puts tests earlier.
 - **Never go quiet on a wait.** When a background command, a delegated agent, a deploy or a CI run you started finishes, its notification is your cue to act in that same turn: read the result, do the next step you announced (check the deployed `version.json`, hand over the link, run the next check) and report to the owner. Never answer a completion notification with an empty or «no response» turn; the owner should never have to ask «com va?». Follow a deploy or CI run to the end: before ending the turn, start the wait in the background (`gh run watch <id> --exit-status`) and register it with the host's wait tool (T3: `t3_background_wait`); when it finishes, verify the result yourself before reporting. If the next step needs the owner's confirmation, ask for it in that same report.
 - **Give the links before you start looking.** With anything visible, as soon as the edit is in and before your own captures, say in the chat where to try it: the LAN URL (`http://<lan-ip>:<port>/…`), never `localhost`, from the server of this worktree, so the owner can try it while you check. Every server link given to the owner is a LAN link. Carry on without waiting for an answer. How: `.agents/skills/mulassacat-validacio-visual/SKILL.md`, «Handing over a link».
-- **Blocking cost in ms, before anything is called done.** Every new or changed screen, sheet, transition, interaction,
-  CSS rule, DOM structure, SVG or 3D object states what it blocks, measured on the reference Android (Galaxy S10 over adb,
-  Chrome DevTools Protocol) before and after: the longest main-thread task and frame of the interaction, and the GPU raster
-  when a screen first shows. Budget: no task or frame over 50 ms for an interaction (a tap, a sheet opening, a figure change,
-  the UI hiding); a screen's first show says its total. Report the numbers with the device and state; over budget, find the
-  owner or ask the owner before shipping it. Nothing is assumed cheap. How, with the tools and the traps met:
-  `docs/agents/device-profiling.md`; the owners found so far: `docs/agents/graphics.md` ("DOM blocking costs").
 - **First paints and layer changes cost on a phone** (100-400 ms frames on the S10 with no long JavaScript): anything in
   HTML and CSS that first shows after the page cover, or that gains or loses a layer, follows the rules in
-  `docs/agents/graphics.md` ("DOM blocking costs") and is measured with `tools/qa/device/android-frames.mjs`. The S10 is
-  shared: ask the owner that it is free before a run.
+  `docs/agents/graphics.md` ("DOM blocking costs").
+- **Never ask the owner about the S10** (the owner's call, 6 Dec 2026): no question whether it is free, no pending S10
+  measurement in a report, no measurement on it as a condition for calling work done.
 - **A performance complaint: ask where, read the verdict, then measure.** First the exact flow (which screen, playing or
   watching, which phone, Low Power Mode), then the game's own `[quality]` lines with `?perf`, then the device the owner
   holds, not a stand-in that cannot reproduce it. Read `docs/agents/device-profiling.md` ("A performance hunt") and
