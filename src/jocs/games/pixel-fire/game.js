@@ -1,49 +1,24 @@
 // Mulassa Pixel Fire — 3D board, belt simulation, input and level lifecycle.
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { PALETTE } from './levels.js';
+import { createStage, CAM_ELEV, SIN_E, COS_E, ROW, REF } from './stage.js';
+import { createActors } from './actors.js';
+import { PALETTE, loadLevels } from './levels.js';
 import { ammoMismatch } from './logic.js';
 import { createSim, groupFor, send as simSend, step as simStep, stuck, solve } from './sim.js';
 import { loadDiableSprite } from './sprite.js';
 import { createNight } from './night.js';
 import { createParticles } from './particles.js';
-import { BLOCK, PITCH, BOARD_DZ, createBlocks } from './blocks.js';
+import { createBlocks } from './blocks.js';
+import { beltAt as beltAtOn, stationTable } from './track.js';
 import { createPaving } from './paving.js';
 import { createShots } from './shots.js';
 import { ease, createTweens } from './tweens.js';
 import { t } from './i18n.js';
 import { haptic } from '#plassa/haptics.js';
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.domElement.classList.add('board-canvas');
-document.body.prepend(renderer.domElement);
+const { renderer, scene, camera, fitCamera } = createStage();
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color('#0c0f22');
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.35;
-
-const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 3000);
-const CAM_ELEV = THREE.MathUtils.degToRad(45);
-const SIN_E = Math.sin(CAM_ELEV), COS_E = Math.cos(CAM_ELEV), ROW = 1 / SIN_E;
-const REF = {
-  aspect: 1440 / 3040, beltHalfW: 0.431, beltHalfH: 0.2354, beltMidY: 0.3496, corner: 0.08, track: 0.102,
-  board: 0.658, slotY: 0.7075, slot: 0.151, pitch: 0.171, queueY: 0.779, queueStep: 0.079, diable: 0.11,
-  speed: 0.667, shot: 2.9, countX: 0.102, countY: 0.633,
-};
-scene.add(new THREE.HemisphereLight('#ffffff', '#ff6a10', 1.2));
-const sun = new THREE.DirectionalLight('#ffffff', 1.4);
-sun.position.set(0, 8, 5.5);
-scene.add(sun);
-
-const BODY_Y = 0;
-// A linked pair's rope: a bar from one to the other while both stand in the queues or the waiting slots.
-// shortcut: it joins the first two members only; a link of three or more needs a bar per neighbouring pair.
-const linkGeo = new THREE.BoxGeometry(1, 1, 1), linkMat = new THREE.MeshStandardMaterial({ color: '#c9c3b8', roughness: 0.5 });
 const EMBER = new THREE.Color('#a3200c');
-const HOOD = '#3b2a4d'; // a hooded diable's colour and count stay hidden until it reaches the head of its queue
 const terra = { ground: '#5a5049', band: '#8f8983', mortar: '#3f3833' };
 const onlyRing = new URLSearchParams(location.search).has('fons');
 document.documentElement.classList.toggle('fons', onlyRing);
@@ -65,13 +40,12 @@ const paving = createPaving({ terra, sinE: SIN_E, row: ROW, makeSprite });
 const labels = new Set();
 document.fonts?.load("800 62px 'Baloo 2'").then(() => labels.forEach((l) => l.redraw()));
 
-const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), tmpV = new THREE.Vector3(), tmpC = new THREE.Color();
-const SIDES = ['bottom', '', 'right', '', 'top', '', 'left', ''];
+const tmpV = new THREE.Vector3();
 const beltRect = () => ({ cx: (world.xL + world.xR) / 2, cz: ((world.zT + world.zB) / 2) * SIN_E, hx: (world.xR - world.xL) / 2, hz: ((world.zB - world.zT) / 2) * SIN_E, R: world.corner });
 const colX = (c) => (c - (cols.length - 1) / 2) * world.pitch;
 const slotX = (k) => (k - (L.wait - 1) / 2) * world.pitch;
 
-let sim, plan, stationS, tickAcc = 0, tickRate = 1, L, PAL, links = [], slots = [], li, board, world, beltCount, voxels, voxelEdge, voxelShadow, voxelIndex, cols, belt, waiting, all, level, over;
+let sim, plan, stationS, tickAcc = 0, tickRate = 1, L, PAL, slots = [], li, board, world, beltCount, voxels, voxelEdge, voxelShadow, voxelIndex, cols, belt, waiting, all, level, over;
 let paused = false, seenWait = false, won = false, entering = false, timeScale = 1, countBase;
 export function setPaused(v) { paused = !!v; }
 export const boardCanvas = renderer.domElement;
@@ -79,6 +53,7 @@ const shots = createShots({
   blocks, particles, cosE: COS_E, tween, ease, updateHud, onWin: win,
   getState: () => ({ board, world, voxelIndex, voxelEdge, belt, level, over, pal: PAL }),
 });
+const actors = createActors({ paving, particles, tween, ease, labels, camera, groundCol, getState: () => ({ world, level, pal: PAL }) });
 
 function clearLevel() {
   slots = [];
@@ -121,26 +96,7 @@ function start(i) {
   world.speed = REF.speed * w * u;
   world.shot = REF.shot * w * u;
 
-  voxels = new THREE.Group();
-  voxelEdge = new THREE.InstancedMesh(blocks.blockHull(), blocks.blockHullMat, board.left);
-  voxelIndex = [];
-  const byColor = {}, tint = new THREE.Color();
-  board.cells.forEach((row) => row.forEach((ch) => { if (ch) byColor[ch] = (byColor[ch] || 0) + 1; }));
-  for (const ch in byColor) { const m = new THREE.InstancedMesh(blocks.blockGeo(), blocks.blockMat(PAL[ch]), byColor[ch]); byColor[ch] = m; m.count = 0; voxels.add(m); }
-  let n = 0;
-  board.cells.forEach((row, r) => row.forEach((ch, c) => {
-    if (!ch) return;
-    const m = byColor[ch], idx = m.count++;
-    voxelIndex[r * W + c] = [m, idx, n];
-    tmpM.makeTranslation(blocks.blockPos(world, c, r, tmpV));
-    m.setMatrixAt(idx, tmpM);
-    m.setColorAt(idx, tint.setScalar(0.93 + 0.07 * Math.random()));
-    voxelEdge.setMatrixAt(n, tmpM.setPosition(tmpV.add(blocks.hullBack)));
-    tint.set(PAL[ch]).multiplyScalar(0.06);
-    if (tint.r > tint.g) tint.g *= 0.4;
-    voxelEdge.setColorAt(n, tint);
-    n++;
-  }));
+  ({ voxels, edge: voxelEdge, index: voxelIndex } = blocks.buildVoxels(board, world, PAL));
   voxelShadow = blocks.buildBlockShadow(board, world);
   level.add(voxels, voxelEdge, voxelShadow, paving.rotllanaMesh(world, world.track, beltRect(), paving.trackTex()));
   { const b = beltRect(); night.level(level, { x: b.cx, z: b.cz * ROW, size: 16 * b.hx, slab: 1.35 * sc, y: -0.125 }); }
@@ -163,18 +119,14 @@ function start(i) {
   }
   all = [];
   // The actors draw the simulator's diables (`d`), which hold the rules' state: ammo, place in the queues, the belt.
-  cols = queues.map((col, c) => col.map((d) => Object.assign(makeActor(d, c), { d })));
-  links = [...new Set(all.map((a) => a.link).filter((k) => k != null))].map((k) => {
-    const bar = new THREE.Mesh(linkGeo, linkMat);
-    level.add(bar);
-    return { bar, members: all.filter((a) => a.link === k) };
-  });
+  cols = queues.map((col, c) => col.map((d) => { const a = Object.assign(actors.make(d, c), { d }); all.push(a); return a; }));
+  actors.link(all, level);
   cols.forEach((col, c) => col.forEach((a, j) => placeInColumn(a, c, j, true)));
   belt = []; waiting = [];
-  stationS = stationTable();
+  stationS = stationTable(world, sim.lap);
   tickRate = (world.speed * sim.lap.length) / world.per; // a lap takes as long as the drawn belt at world.speed
   if (onlyRing) { voxels.visible = voxelEdge.visible = voxelShadow.visible = false; for (const a of all) a.g.visible = false; }
-  fitCamera(); updateHud();
+  fitCamera(world); updateHud();
   countBase = beltCount.sprite.scale.clone();
   enter();
 }
@@ -185,20 +137,9 @@ async function enter() {
   const mine = level, DROP = 8, ROWS = board.H;
   voxelShadow.visible = false;
   for (const a of all) a.g.visible = false;
-  const place = (k) => {
-    for (let r = 0; r < board.H; r++) for (let c = 0; c < board.W; c++) {
-      const v = voxelIndex[r * board.W + c];
-      if (!v) continue;
-      const kk = Math.min(1, Math.max(0, (k * 0.6 - ((ROWS - 1 - r) / ROWS) * 0.35) / 0.25)); // bottom row first so falling rows never cross landed ones; 0.25 s drop
-      blocks.blockPos(world, c, r, tmpV);
-      tmpV.y += (1 - ease.out(kk)) * DROP;
-      tmpM.makeTranslation(tmpV.x, tmpV.y, tmpV.z);
-      v[0].setMatrixAt(v[1], tmpM);
-      voxelEdge.setMatrixAt(v[2], tmpM.setPosition(tmpV.add(blocks.hullBack)));
-    }
-    voxels.children.forEach((m) => (m.instanceMatrix.needsUpdate = true));
-    voxelEdge.instanceMatrix.needsUpdate = true;
-  };
+  const vox = { voxels, edge: voxelEdge, index: voxelIndex };
+  // bottom row first so falling rows never cross landed ones; a 0.25 s drop
+  const place = (k) => blocks.placeVoxels(vox, board, world, (c, r, p) => { p.y += (1 - ease.out(Math.min(1, Math.max(0, (k * 0.6 - ((ROWS - 1 - r) / ROWS) * 0.35) / 0.25)))) * DROP; });
   place(0);
   await tween(0.6, (k, raw) => place(raw), ease.lin);
   if (mine !== level) return;
@@ -220,57 +161,8 @@ function bumpCount() {
   tween(full ? 0.5 : 0.2, (k, raw) => s.scale.copy(base).multiplyScalar(1 + (full ? 0.3 * Math.abs(Math.sin(raw * Math.PI * 2)) : 0.25 * Math.sin(Math.PI * raw))), ease.lin);
 }
 
-function beltAt(s) { const [x, z, k, u] = world.rr.at(s); return { x, z, side: SIDES[k], rot: Math.PI + (k % 2 ? (k - 1) / 2 + u : k / 2) * (Math.PI / 2) }; }
-function laneOf(p) {
-  if (!p.side) return -1;
-  const lane = p.side === 'bottom' || p.side === 'top' ? Math.round(p.x + (world.W - 1) / 2) : Math.round((p.z / ROW - (BOARD_DZ - BLOCK.front)) / PITCH + (world.H - 1) / 2);
-  const max = p.side === 'bottom' || p.side === 'top' ? world.W : world.H;
-  return lane >= 0 && lane < max ? lane : -1;
-}
-function makeActor(d, c) {
-  const a = { ...d, ...paving.makeDiable(PAL[d.color]), col: c, state: 'col', s: 0, lane: '', pending: 0, phase: Math.random() * 6, sq: 0 }; // sq: a decaying squash (+) or stretch (-) the frame loop adds to the body
-  a.g.scale.set(world.ds, world.ds * 0.6, world.ds);
-  const label = paving.makeLabel(); labels.add(label); a.label = label; label.draw(a.ammo);
-  label.sprite.scale.y /= 0.6; a.g.add(label.sprite); a.hit.userData.actor = a; level.add(a.g); all.push(a);
-  return a;
-}
-function placeInColumn(a, c, j, instant) {
-  const to = new THREE.Vector3(colX(c), 0, world.colZ + j * world.colStep);
-  a.g.visible = j < 5;
-  const reveal = !instant && !j && a.hooded; // the hood comes off at the head of its queue, once it has got there
-  if (!j && a.hooded) a.hooded = false;
-  const paint = (hex, text) => {
-    a.sp.setTint(hex); if (text) a.label.draw(a.hooded ? '?' : a.ammo, j > 0);
-  };
-  const hex = a.hooded ? HOOD : j ? '#' + tmpC.set(PAL[a.color]).lerp(groundCol, 0.5).getHexString() : PAL[a.color];
-  paint(reveal ? HOOD : hex, !reveal); if (reveal) a.label.draw('?'); a.g.rotation.y = 0;
-  if (instant) { a.g.position.copy(to); return; }
-  // the queue closes up from the head back, each diable a beat after the one in front, with a little hop and landing squash
-  (j ? tween(0.05 * j, () => {}) : Promise.resolve()).then(() => {
-    if (a.state !== 'col') return;
-    const from = a.g.position.clone();
-    return tween(0.25, (k, raw) => { a.g.position.lerpVectors(from, to, k); a.g.position.y = Math.sin(Math.PI * raw) * 0.3 * world.sc; }, ease.back);
-  }).then(() => {
-    if (a.state !== 'col') return;
-    a.g.position.y = 0; squash(a, 0.7);
-    if (!reveal) return;
-    // hood pop: a puff of sparks and a stretch, the suit's colour and the count fading in
-    particles.burstSparks(tmpV.set(to.x, 0.9 * world.ds, to.z), 18, 5); squash(a, -1.2); a.label.draw(a.ammo);
-    const goal = new THREE.Color(PAL[a.color]), from = new THREE.Color(HOOD);
-    tween(0.3, (k) => paint('#' + tmpC.copy(from).lerp(goal, Math.round(k * 4) / 4).getHexString()), ease.lin);
-  });
-}
-// Squash (+) or stretch (-) that rings out and settles; the frame loop reads a.sq
-const squash = (a, q) => tween(0.35, (k, raw) => (a.sq = q * (1 - raw) * Math.cos(raw * 8)), ease.lin);
-function fitCamera() {
-  const w = innerWidth, h = innerHeight;
-  renderer.setSize(w, h, false);
-  camera.top = (h / 2) * world.u; camera.bottom = -camera.top; camera.right = (w / 2) * world.u; camera.left = -camera.right;
-  camera.updateProjectionMatrix();
-  const aim = new THREE.Vector3(0, 0, world.aimZ);
-  camera.position.copy(aim).addScaledVector(new THREE.Vector3(0, SIN_E, COS_E), 400);
-  camera.lookAt(aim); camera.updateMatrixWorld();
-}
+const beltAt = (s) => beltAtOn(world, s);
+const placeInColumn = (a, c, j, instant) => actors.placeInColumn(a, j, new THREE.Vector3(colX(c), 0, world.colZ + j * world.colStep), instant);
 addEventListener('resize', () => world && start(li));
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -285,17 +177,10 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
   send(hit.object.userData.actor);
 });
 
-function moveTo(a, to, dur) {
-  const from = a.g.position.clone(), landing = a.state === 'toWait'; // a diable coming off the belt, not one shuffling along
-  return tween(dur, (k, raw) => {
-    a.g.position.lerpVectors(from, to, k);
-    a.g.position.y = Math.sin(Math.PI * raw) * 0.5 * world.sc;
-  }).then(() => { if (landing) { particles.ring(tmpV.set(to.x, 0.1, to.z), 12, world.ds * 1.4); squash(a, 1); } });
-}
 function nudge(a) {
   const x = a.g.position.x, m = beltCount.sprite.material;
   tween(0.35, (k, raw) => (a.g.position.x = x + Math.sin(raw * Math.PI * 5) * 0.2 * (1 - raw)), ease.lin);
-  squash(a, -0.8);
+  actors.squash(a, -0.8);
   // the counter flashes ember red, then back
   tween(0.5, (k, raw) => m.color.setRGB(1, 0.25 + 0.75 * raw, 0.2 + 0.8 * raw), ease.lin).then(() => m.color.setRGB(1, 1, 1));
   hintEl.textContent = t('board.beltFull', { max: L.belt });
@@ -312,40 +197,14 @@ function send(a) {
     b.state = 'jump'; belt.push(b);
   }
   new Set(group.map((b) => b.col)).forEach((c) => cols[c].forEach((b, j) => b.state === 'col' && placeInColumn(b, c, j)));
-  waiting.forEach((b, k) => moveTo(b, new THREE.Vector3(slotX(k), 0, world.waitZ), 0.25));
+  waiting.forEach((b, k) => actors.moveTo(b, new THREE.Vector3(slotX(k), 0, world.waitZ), 0.25));
   updateHud(); bumpCount();
   // A linked group gets on one after another, a diable's length apart, as the reference's train.
-  group.forEach((b, i) => hop(b, (i * sim.spacing) / tickRate));
-}
-async function hop(a, delay) {
-  if (delay) await tween(delay, () => {});
-  const rope = a.link != null && links.find((l) => l.members.includes(a));
-  // the rope snaps as the pair is sent: sparks at its middle
-  if (rope && !delay) { const [m, n] = rope.members; particles.burstSparks(tmpV.addVectors(m.g.position, n.g.position).multiplyScalar(0.5).setY(0.45 * world.ds), 16, 4); }
-  const from = a.g.position.clone(), p0 = beltAt(0), to = new THREE.Vector3(p0.x, 0, p0.z), r0 = a.g.rotation.y;
-  await tween(sim.spacing / tickRate, (k, raw) => { // lands as the simulator puts it on station 0
-    a.g.position.lerpVectors(from, to, k); a.g.position.y = Math.sin(Math.PI * raw) * 0.5 * world.sc;
-    a.g.rotation.y = r0 + (Math.PI - r0) * k; a.body.scale.set(1 - 0.15 * Math.sin(Math.PI * raw), 1 + 0.2 * Math.sin(Math.PI * raw), 1);
-  });
-  a.state = 'belt';
-  if (rope) particles.burstSparks(tmpV.set(to.x, 0.3 * world.ds, to.z), 6, 3);
+  const p0 = beltAt(0), to = new THREE.Vector3(p0.x, 0, p0.z);
+  group.forEach((b, i) => actors.hop(b, (i * sim.spacing) / tickRate, to, sim.spacing / tickRate));
 }
 
 const tipWorld = new THREE.Vector3();
-
-// Where each simulator station sits on the drawn belt: a lane's station where the belt crosses that lane's middle, the
-// empty stations shared out evenly between their neighbours.
-function stationTable() {
-  const n = sim.lap.length, S = Array(n + 1).fill(null), at = {};
-  for (let s = 0; s < world.per; s += world.per / 4000) { const p = beltAt(s), lane = laneOf(p); if (lane >= 0) (at[p.side + lane] ??= []).push(s); }
-  sim.lap.forEach((st, k) => { const ss = st && at[st[0] + st[1]]; if (ss) S[k] = (ss[0] + ss[ss.length - 1]) / 2; });
-  S[0] ??= 0; S[n] = world.per;
-  for (let k = 1; k < n; k++) if (S[k] == null) {
-    let j = k; while (S[j] == null) j++;
-    for (let m = k; m < j; m++) S[m] = S[k - 1] + ((S[j] - S[k - 1]) * (m - k + 1)) / (j - k + 1);
-  }
-  return S;
-}
 
 // The simulator runs the rules in steps; between steps the walkers glide from one station to the next.
 function stepBelt(dt, time) {
@@ -375,7 +234,7 @@ async function leaveBelt(a) {
   if (waiting.length >= L.wait) { a.state = 'wait'; lose(); return; }
   a.state = 'toWait'; waiting.push(a); updateHud();
   if (waiting.length === L.wait - 1) haptic('miss'); // one slot left
-  await moveTo(a, new THREE.Vector3(slotX(waiting.indexOf(a)), 0, world.waitZ), 0.2);
+  await actors.moveTo(a, new THREE.Vector3(slotX(waiting.indexOf(a)), 0, world.waitZ), 0.2);
   a.g.rotation.y = 0; if (a.state === 'toWait') a.state = 'wait';
   if (!seenWait && li === 0) { seenWait = true; hintEl.textContent = t('board.waitHint'); }
 }
@@ -401,17 +260,9 @@ function lose() {
   tween(0.7, (k, raw) => {
     if (mine !== level) return;
     const amp = (1 - raw) * 0.09;
-    for (let r = 0; r < board.H; r++) for (let c = 0; c < board.W; c++) {
-      const v = voxelIndex[r * board.W + c];
-      if (!v || !board.cells[r][c]) continue;
-      blocks.blockPos(world, c, r, tmpV);
-      if (raw < 1) { tmpV.x += Math.sin(raw * 50 + c * 1.7 + r) * amp; tmpV.y += Math.abs(Math.sin(raw * 41 + r * 2.3 + c)) * amp * 0.6; }
-      tmpM.makeTranslation(tmpV.x, tmpV.y, tmpV.z);
-      v[0].setMatrixAt(v[1], tmpM);
-      voxelEdge.setMatrixAt(v[2], tmpM.setPosition(tmpV.add(blocks.hullBack)));
-    }
-    voxels.children.forEach((m) => (m.instanceMatrix.needsUpdate = true));
-    voxelEdge.instanceMatrix.needsUpdate = true;
+    blocks.placeVoxels({ voxels, edge: voxelEdge, index: voxelIndex }, board, world, (c, r, p) => {
+      if (raw < 1) { p.x += Math.sin(raw * 50 + c * 1.7 + r) * amp; p.y += Math.abs(Math.sin(raw * 41 + r * 2.3 + c)) * amp * 0.6; }
+    });
   }, ease.lin);
   setTimeout(() => showOver(false), 700);
 }
@@ -433,45 +284,16 @@ function frame(now) {
   if (paused) { requestAnimationFrame(frame); return; }
   timeScale += ((won && belt.some((a) => a.state === 'belt') ? 2.5 : 1) - timeScale) * 0.1;
   time += dt; stepTweens(dt); if (!over || won) stepBelt(dt, time); particles.step(dt);
-  for (const a of all) {
-    if (a.state === 'col' || a.state === 'wait') {
-      const front = a.state === 'wait' || cols[a.col][0] === a;
-      a.body.position.y = BODY_Y + (front ? Math.abs(Math.sin(time * 4 + a.phase)) * 0.06 : 0);
-      if (!a.slump) a.body.scale.set(1 + 0.25 * a.sq, 1 - 0.25 * a.sq + Math.sin(time * 2 + a.phase) * 0.02, 1);
-      // the head of a queue glances about, out of phase; a waiting one taps its foot
-      if (front && a.state === 'col' && !a.sq) a.g.rotation.y = Math.sin(time * 1.4 + a.phase) * 0.3;
-      a.label.sprite.visible = true;
-    }
-    a.sp.follow(a.g, a.body, -a.arm.rotation.x, a.state === 'jump' ? 'jump' : ['belt', 'burning'].includes(a.state) ? 'belt' : a.state === 'toWait' ? 'walk' : 'stand', dt, camera, 0.2);
-    a.sp.umbrella(['belt', 'burning'].includes(a.state));
-    a.sp.root.updateMatrixWorld(true);
-    a.g.updateMatrixWorld(true);
-    const side = a.sp.tip.position.x > 0 ? -1 : 1;
-    a.g.worldToLocal(a.sp.root.localToWorld(a.label.sprite.position.set(side * 0.6, 0.8, 0)));
-  }
+  actors.pose(all, cols, time, dt);
   // One free waiting slot left: the free slots glow like embers, as the reference reddens its slots' edges.
   const danger = waiting && slots.length && waiting.length >= L.wait - 1 && !over;
   slots.forEach((m, k) => m.color.set('#0b0a0f').lerp(EMBER, danger && k >= waiting.length ? 0.35 + 0.25 * Math.sin(time * 6) : 0));
-  for (const { bar, members } of links) {
-    const [a, b] = members.filter((m) => ['col', 'wait'].includes(m.state) && m.g.visible);
-    bar.visible = !!b;
-    if (!b) continue;
-    const d = tmpV.subVectors(b.g.position, a.g.position);
-    bar.position.copy(a.g.position).addScaledVector(d, 0.5).setY(0.45 * world.ds);
-    bar.scale.set(0.12 * world.ds, 0.12 * world.ds, d.length());
-    bar.lookAt(b.g.position.x, bar.position.y, b.g.position.z);
-  }
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
 
-// The game plays the reference puzzle's own levels (the owner's call, 6 Dec 2026), from level 1 or from ?pf=N.
-// shortcut: they come from tools/dev/pixel-fire/pf-export.mjs, are gitignored and served only by the dev server, so a
-// production build has no levels until our own drawings replace them.
-const pfFrom = +(new URLSearchParams(location.search).get('pf') ?? 1);
-const PF_DIR = '/tools/dev/pixel-fire/pf-levels/', pfIndex = await (await fetch(PF_DIR + 'index.json')).json();
-const pfNs = pfIndex.filter((l) => l.n >= pfFrom && !l.missing.length).slice(0, 30).map((l) => l.n); // the next 30 playable
-const list = await Promise.all(pfNs.map(async (n) => (await fetch(`${PF_DIR}${n}.json`)).json()));
+const list = await loadLevels(+(new URLSearchParams(location.search).get('pf') ?? 1));
 if (new URLSearchParams(location.search).has('visor')) blocks.runBlockViewer({ camera, renderer, particles });
 else { start(Math.min(+(new URLSearchParams(location.search).get('l') ?? 0), list.length - 1)); requestAnimationFrame(frame); }
-window.__flow = { get board() { return board; }, get level() { return level; }, get cols() { return cols; }, get waiting() { return waiting; }, get belt() { return belt; }, get sim() { return sim; }, send, camera };
+window.__flow = { get board() { return board; }, get level() { return level; }, get cols() { return cols; },
+  get waiting() { return waiting; }, get belt() { return belt; }, get sim() { return sim; }, send, camera };

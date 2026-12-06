@@ -113,5 +113,42 @@ export function createBlocks({ scene, camElev }) {
     });
   }
 
-  return { blockHeight, sight, hullBack, blockGeo, blockHull, blockHullMat, blockMat, blockPos, drawBlockShadow, buildBlockShadow, runBlockViewer };
+  // The board's blocks: one instanced mesh per colour and their dark hulls; index[r * W + c] = [mesh, instance, hull].
+  function buildVoxels(board, world, pal) {
+    const voxels = new THREE.Group(), edge = new THREE.InstancedMesh(blockHull(), blockHullMat, board.left), index = [];
+    const byColor = {}, tint = new THREE.Color(), m4 = new THREE.Matrix4(), p = new THREE.Vector3();
+    board.cells.forEach((cellsRow) => cellsRow.forEach((ch) => { if (ch) byColor[ch] = (byColor[ch] || 0) + 1; }));
+    for (const ch in byColor) { const m = new THREE.InstancedMesh(blockGeo(), blockMat(pal[ch]), byColor[ch]); byColor[ch] = m; m.count = 0; voxels.add(m); }
+    let n = 0;
+    board.cells.forEach((cellsRow, r) => cellsRow.forEach((ch, c) => {
+      if (!ch) return;
+      const m = byColor[ch], idx = m.count++;
+      index[r * board.W + c] = [m, idx, n];
+      m4.makeTranslation(blockPos(world, c, r, p));
+      m.setMatrixAt(idx, m4);
+      m.setColorAt(idx, tint.setScalar(0.93 + 0.07 * Math.random()));
+      edge.setMatrixAt(n, m4.setPosition(p.add(hullBack)));
+      tint.set(pal[ch]).multiplyScalar(0.06);
+      if (tint.r > tint.g) tint.g *= 0.4;
+      edge.setColorAt(n, tint);
+      n++;
+    }));
+    return { voxels, edge, index };
+  }
+  // Puts every block still on the board at its place moved by offset(c, r, pos): the entry drop, the losing shudder.
+  const placeM = new THREE.Matrix4(), placeP = new THREE.Vector3();
+  function placeVoxels({ voxels, edge, index }, board, world, offset) {
+    for (let r = 0; r < board.H; r++) for (let c = 0; c < board.W; c++) {
+      const v = index[r * board.W + c];
+      if (!v || !board.cells[r][c]) continue;
+      offset(c, r, blockPos(world, c, r, placeP));
+      placeM.makeTranslation(placeP.x, placeP.y, placeP.z);
+      v[0].setMatrixAt(v[1], placeM);
+      edge.setMatrixAt(v[2], placeM.setPosition(placeP.add(hullBack)));
+    }
+    voxels.children.forEach((m) => (m.instanceMatrix.needsUpdate = true));
+    edge.instanceMatrix.needsUpdate = true;
+  }
+
+  return { blockHeight, sight, hullBack, blockGeo, blockHull, blockHullMat, blockMat, blockPos, drawBlockShadow, buildBlockShadow, buildVoxels, placeVoxels, runBlockViewer };
 }
