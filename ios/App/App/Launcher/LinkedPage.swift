@@ -80,21 +80,23 @@ final class LinkedPageController: UIViewController, WKScriptMessageHandler {
         web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(web)
 
-        var look = UIButton.Configuration.filled()
-        look.image = UIImage(systemName: "xmark", withConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .bold))
-        look.baseBackgroundColor = UIColor.black.withAlphaComponent(0.35)
-        look.baseForegroundColor = .white
-        look.cornerStyle = .capsule
-        let close = UIButton(configuration: look, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
-        close.accessibilityLabel = "Tanca"
-        close.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(close)
-        NSLayoutConstraint.activate([
-            close.widthAnchor.constraint(equalToConstant: 32), close.heightAnchor.constraint(equalToConstant: 32),
-            close.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 8),
-            close.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 4),
-        ])
         [light, medium, heavy, rigid, soft].forEach { $0.prepare() }; notice.prepare()
+    }
+
+    // No ✕ over the game (owner, 7 Dec 2026): shaking the phone asks whether to go back to the menu.
+    // The shake climbs the responder chain from the web view up to here.
+    override var canBecomeFirstResponder: Bool { true }
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        becomeFirstResponder()
+    }
+    override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+        guard motion == .motionShake, presentedViewController == nil else { return super.motionEnded(motion, with: event) }
+        // shortcut: provisional Catalan copy for a test-only screen; Codex writes the final strings if it ever ships
+        let ask = UIAlertController(title: "Tornar al menú?", message: nil, preferredStyle: .alert)
+        ask.addAction(UIAlertAction(title: "Continua jugant", style: .cancel))
+        ask.addAction(UIAlertAction(title: "Torna al menú", style: .destructive) { [weak self] _ in self?.dismiss(animated: true) })
+        present(ask, animated: true)
     }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
