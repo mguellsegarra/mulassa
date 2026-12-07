@@ -168,7 +168,6 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
   const targets = [...cols.map((col) => col[0]).filter(Boolean), ...waiting].map((a) => a.hit);
   const hit = ray.intersectObjects(targets, false)[0];
   if (!hit) return;
-  haptic('tap');
   send(hit.object.userData.actor);
 });
 
@@ -176,6 +175,7 @@ function nudge(a) {
   const x = a.g.position.x;
   tween(0.35, (k, raw) => (a.g.position.x = x + Math.sin(raw * Math.PI * 5) * 0.2 * (1 - raw)), ease.lin);
   actors.squash(a, -0.8);
+  haptic('cannot');
   counter.flash();
   hintEl.textContent = t('board.beltFull', { max: L.belt });
 }
@@ -184,6 +184,7 @@ function send(a) {
   const from = a.state === 'col' ? { col: a.col } : { wait: waiting.indexOf(a) };
   const group = groupFor(sim, from)?.map((d) => all.find((b) => b.d === d));
   if (!group) { nudge(a); return; }
+  haptic('press');
   simSend(sim, from);
   for (const b of group) {
     if (b.state === 'col') cols[b.col].splice(cols[b.col].indexOf(b), 1);
@@ -227,7 +228,6 @@ async function leaveBelt(a, gone) {
   if (won || gone) { a.state = 'gone'; level.remove(a.g); return; } // victory, or nothing left of its colour: the walkers just leave
   if (waiting.length >= L.wait) { a.state = 'wait'; lose(); return; }
   a.state = 'toWait'; waiting.push(a); updateHud();
-  if (waiting.length === L.wait - 1) haptic('miss'); // one slot left
   await actors.moveTo(a, waitAt(waiting.indexOf(a)), 0.2);
   a.g.rotation.y = 0; if (a.state === 'toWait') a.state = 'wait';
   if (!seenWait && li === 0) { seenWait = true; hintEl.textContent = t('board.waitHint'); }
@@ -241,11 +241,11 @@ async function win() {
   for (let t0 = 0; belt.some((a) => a.state === 'belt') && t0 < 1.5; t0 += 0.1) await tween(0.1, () => {});
   for (let k = 0; k < 7; k++) {
     particles.burstSparks(tmpV.set((Math.random() - 0.5) * world.W, 3 + k * 0.9, (Math.random() - 0.5) * world.H * 0.6), 60, 7);
-    haptic('tap');
+    haptic(k % 2 ? 'fireworkSoft' : 'fireworkHeavy');
     await tween(0.14, () => {});
   }
   await tween(0.5, () => {});
-  if (mine === level) { pfReached(li + 1, list.length); showOver(true); }
+  if (mine === level) { haptic('win'); pfReached(li + 1, list.length); showOver(true); }
 }
 function lose(why = 'board.lost') {
   over = true;

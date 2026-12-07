@@ -29,3 +29,14 @@ test('iPhone: the switch ticks once for a tap, twice for a miss, four times for 
     assert.equal(clicks, ticks, kind);
   }
 });
+
+test("the app's linked page: Pixel Flow's kinds name their preset, with a length for builds that don't know presets", () => {
+  const sent = [];
+  globalThis.window = { webkit: { messageHandlers: { vibrate: { postMessage: m => sent.push(m) } } } };
+  globalThis.navigator = { vibrate: p => buzz.push(p) };
+  buzz.length = 0; clicks = 0;
+  haptic('shoot'); haptic('win'); haptic('tap');
+  assert.deepEqual(sent, [{ at: 0, ms: 5, preset: 'rigid' }, { at: 0, ms: 10, preset: 'success' }]);
+  assert.deepEqual(buzz, [8], 'a kind without a preset keeps navigator.vibrate');
+  delete globalThis.window;
+});

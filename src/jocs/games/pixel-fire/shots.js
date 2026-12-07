@@ -1,6 +1,7 @@
 // Shots (each drawn as a spark, spark.js), voxel pop animation and burnout exit for Mulassa Pixel Fire.
 import * as THREE from 'three';
 import { createSparks } from './spark.js';
+import { haptic } from '#plassa/haptics.js';
 
 const POP = {
   dur: 12 / 60,
@@ -100,6 +101,7 @@ export function createShots({ scene, camera, blocks, particles, cosE, tween, eas
     const dur = Math.max(2 / 60, tipWorld.distanceTo(to) / world.shot);
     sparks.fire(a, to, dur);
     await tween(dur, () => {});
+    haptic('shoot'); // Pixel Flow's Shoot Haptic, on the block it pops
     if (!voxelIndex.hz.impact(e, { tween, ease, particles })) { explodeVoxel(c, r, pal[a.color], lastOfColour); jiggle(c, r); }
     a.pending--;
     if (last && a.pending === 0) burnOut(a);
