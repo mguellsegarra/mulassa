@@ -41,8 +41,17 @@
         </h1>
       </div>
       <div class="sheet-actions">
-        <button id="play" class="btn btn-primary btn-big btn-invite" data-keys-first><span data-t="play">Juga</span></button>
+        <button id="play" class="btn btn-primary btn-big btn-invite" data-keys-first><span id="playLabel" data-t="play">Juga</span></button>
+        <button id="levels" class="btn btn-secondary" data-t="levels">Nivells</button>
       </div>
+    </div>
+  </div>
+
+  <div id="levels-menu" class="cover" hidden>
+    <div class="sheet levels-sheet">
+      <h2 data-t="levels">Nivells</h2>
+      <div id="levelGrid" class="level-grid"></div>
+      <div class="sheet-actions"><button id="levelsClose" class="btn" data-t="close">Tanca</button></div>
     </div>
   </div>
 

@@ -14,6 +14,7 @@ import { createPaving } from './paving.js';
 import { createShots } from './shots.js';
 import { ease, createTweens } from './tweens.js';
 import { t } from './i18n.js';
+import { pfStartIndex, pfReached } from './progress.js';
 import { haptic } from '#plassa/haptics.js';
 
 const { renderer, scene, camera, fitCamera } = createStage();
@@ -26,7 +27,6 @@ scene.background.set(terra.ground);
 
 const groundCol = new THREE.Color(terra.ground);
 const hintEl = document.getElementById('hint');
-const beltEl = document.getElementById('belt');
 const { tween, step: stepTweens, clear: clearTweens } = createTweens();
 
 // the night square (approved 6 Dec 2026): sprite diables lit only by their carretilles, on dark slabs
@@ -49,6 +49,7 @@ let sim, plan, stationS, tickAcc = 0, tickRate = 1, L, PAL, slots = [], li, boar
 let paused = false, seenWait = false, won = false, entering = false, timeScale = 1, countBase;
 export function setPaused(v) { paused = !!v; }
 export const boardCanvas = renderer.domElement;
+export function play(i) { if (i !== li || over) start(Math.min(i, list.length - 1)); }
 const shots = createShots({
   blocks, particles, cosE: COS_E, tween, ease, updateHud, onWin: win,
   getState: () => ({ board, world, voxelIndex, voxelEdge, belt, level, over, pal: PAL }),
@@ -203,7 +204,6 @@ function send(a) {
   const p0 = beltAt(0), to = new THREE.Vector3(p0.x, 0, p0.z);
   group.forEach((b, i) => actors.hop(b, (i * sim.spacing) / tickRate, to, sim.spacing / tickRate));
 }
-
 const tipWorld = new THREE.Vector3();
 
 // The simulator runs the rules in steps; between steps the walkers glide from one station to the next.
@@ -238,7 +238,7 @@ async function leaveBelt(a) {
   a.g.rotation.y = 0; if (a.state === 'toWait') a.state = 'wait';
   if (!seenWait && li === 0) { seenWait = true; hintEl.textContent = t('board.waitHint'); }
 }
-function updateHud() { beltEl.textContent = t('board.belt', { n: belt.length, max: L.belt }); beltCount.draw(`${L.belt - belt.length}/${L.belt}`); }
+function updateHud() { beltCount.draw(`${L.belt - belt.length}/${L.belt}`); }
 // Victory: the rest of the motion speeds up while the diables still walk, then a castell de focs, then the modal.
 async function win() {
   over = won = true;
@@ -250,7 +250,7 @@ async function win() {
     await tween(0.14, () => {});
   }
   await tween(0.5, () => {});
-  if (mine === level) showOver(true);
+  if (mine === level) { pfReached(li + 1, list.length); showOver(true); }
 }
 function lose() {
   over = true;
@@ -294,6 +294,6 @@ function frame(now) {
 
 const list = await loadLevels(+(new URLSearchParams(location.search).get('pf') ?? 1));
 if (new URLSearchParams(location.search).has('visor')) blocks.runBlockViewer({ camera, renderer, particles });
-else { start(Math.min(+(new URLSearchParams(location.search).get('l') ?? 0), list.length - 1)); requestAnimationFrame(frame); }
+else { start(pfStartIndex(list)); requestAnimationFrame(frame); }
 window.__flow = { get board() { return board; }, get level() { return level; }, get cols() { return cols; },
   get waiting() { return waiting; }, get belt() { return belt; }, get sim() { return sim; }, send, camera };

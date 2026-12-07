@@ -14,6 +14,9 @@ import { setupSheetKeys } from '#plassa/sheet-keys.js';
 import { closeOnBackdrop } from '#plassa/backdrop.js';
 import { waitForTap } from '#plassa/tap-start.js';
 import { musicPref } from '#plassa/music-pref.js';
+import { scrollHints } from '#plassa/scroll-hint.js';
+import { levelIndex } from './levels.js';
+import { pfReachedIndex, pfPick } from './progress.js';
 import '#plassa/focus.js';
 
 const $ = id => document.getElementById(id);
@@ -72,15 +75,42 @@ function ensureBoard() {
   return boardPromise;
 }
 
-async function start() {
+// The home's button plays the furthest level reached («Nivell N»); the selector plays any level up to it.
+const levels = await levelIndex();
+const reached = () => Math.min(pfReachedIndex(), levels.length - 1);
+const syncPlay = () => { $('playLabel').textContent = t('level.n', { n: reached() + 1 }); };
+syncPlay();
+const grid = $('levelGrid');
+grid.append(...levels.map(({ difficulty }, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = i + 1;
+  b.className = { Hard: 'hard', 'Very Hard': 'veryHard' }[difficulty] ?? '';
+  b.addEventListener('click', () => start(i));
+  return b;
+}));
+scrollHints([grid]);
+function openLevels() {
+  const at = reached();
+  [...grid.children].forEach((b, i) => { b.disabled = i > at; b.classList.toggle('done', i < at); b.classList.toggle('now', i === at); });
+  show('levels-menu', true);
+  grid.children[at].scrollIntoView({ block: 'center' });
+  grid.children[at].focus({ preventScroll: true });
+}
+const closeLevels = () => show('levels-menu', false);
+
+async function start(i = reached()) {
   mode = 'run';
+  closeLevels();
   show('menu', false);
   show('pause-menu', false);
   show('over', false);
   homeCanvas.hidden = true;
   show('hud', true);
   audioPage?.wake?.();
+  const fresh = !boardPromise;
+  pfPick(i); // a board loading now starts on this level
   const mod = await ensureBoard();
+  if (!fresh) mod.play(i);
   mod.setPaused(false);
 }
 
@@ -105,10 +135,13 @@ function toMenu() {
   show('over', false);
   show('hud', false);
   homeCanvas.hidden = false;
+  syncPlay();
   show('menu', true);
 }
 
-$('play').addEventListener('click', start);
+$('play').addEventListener('click', () => start());
+$('levels').addEventListener('click', openLevels);
+$('levelsClose').addEventListener('click', closeLevels);
 $('pause').addEventListener('click', pause);
 $('resume').addEventListener('click', resume);
 $('quit').addEventListener('click', toMenu);
@@ -133,9 +166,9 @@ $('back').addEventListener('click', e => {
 $('settings').hidden = true;
 
 // Plassa shared contracts
-const topCover = () => (!$('pause-menu').hidden ? $('pause-menu') : !$('over').hidden ? $('over') : $('menu'));
+const topCover = () => (!$('levels-menu').hidden ? $('levels-menu') : !$('pause-menu').hidden ? $('pause-menu') : !$('over').hidden ? $('over') : $('menu'));
 setupSheetKeys({ top: topCover });
-closeOnBackdrop(() => { if (mode === 'paused') resume(); });
+closeOnBackdrop(() => { if (!$('levels-menu').hidden) closeLevels(); else if (mode === 'paused') resume(); });
 onEveryGesture(() => audioPage?.wake?.());
 onPageLeave(() => pause());
 setupOrientation(() => pause());

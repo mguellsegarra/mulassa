@@ -47,6 +47,17 @@ canvas#home-bg { z-index: 1; }
 @media (prefers-reduced-motion: reduce) { #over h2, #over .btn { opacity: 1; transform: none; transition: none; } }
 :root.fons #hud, :root.fons #menu, :root.fons #home-bg { display: none; }
 
+/* The level selector: a numbered tile per level; the furthest one reached in gold, the ones past it locked */
+.levels-sheet { display: flex; flex-direction: column; gap: 16px; min-height: 0; max-height: 100%; box-sizing: border-box; }
+.levels-sheet .sheet-actions { margin: 0; }
+.level-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 8px; min-height: 0; overflow: auto; padding: 2px; margin: 0 -2px; } /* the padding keeps the focus ring; the margin lines the tiles up with the button */
+.level-grid button { aspect-ratio: 1; padding: 0; border: 2px solid var(--button-border); border-radius: 12px; background: var(--button-bg); color: var(--button-text); font: 800 18px/1 'Baloo 2', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.level-grid .done { background: color-mix(in srgb, var(--accent) 28%, var(--button-bg)); }
+.level-grid .now { background: var(--button-gold-bg); border-color: #ffd15c; color: var(--ink); }
+.level-grid .hard:not(.now) { border-color: #ff3b1f; }
+.level-grid .veryHard:not(.now) { border-color: #ff3b1f; box-shadow: inset 0 0 0 2px #ff3b1f; }
+.level-grid button:disabled { opacity: .35; }
+
 /* The home: MULASSA PIXEL FIRE logo + Juga button over the live magma backdrop */
 .home-cover { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding-top: calc(var(--sat) + 16px + var(--round-size, 44px) + 12px); padding-bottom: calc(var(--sab) + clamp(24px, 6dvh, 56px)); transition: opacity .35s ease, display .35s allow-discrete; }
 .home-cover[hidden] { opacity: 0; }

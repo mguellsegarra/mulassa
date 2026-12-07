@@ -25,6 +25,9 @@
   "board.restart": "Torna a començar",
   "board.next": "Següent dibuix",
   "board.retry": "Torna-ho a provar",
+  "levels": "Nivells",
+  "level.n": "Nivell {n}",
+  "close": "Tanca",
   "level.hard": "Difícil",
   "level.veryHard": "Molt difícil"
 }

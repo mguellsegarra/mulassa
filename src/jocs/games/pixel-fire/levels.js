@@ -5,11 +5,13 @@ export const PALETTE = {
 };
 
 
-// The game plays the reference puzzle's own levels (the owner's call, 6 Dec 2026): the next 30 playable from level `from`.
+// The game plays the reference puzzle's own levels (the owner's call, 6 Dec 2026): every playable one from level `from`.
 // shortcut: they come from tools/dev/pixel-fire/pf-export.mjs and only the dev server serves them, so Pixel Fire stays
 // out of the build (vite.config.js) until our own drawings replace them.
+const DIR = '/tools/dev/pixel-fire/pf-levels/';
+// The playable levels' index entries ({ n, difficulty }), for the level selector, without loading the levels themselves.
+export const levelIndex = async (from = 1) => (await (await fetch(DIR + 'index.json')).json()).filter((l) => l.n >= from && !l.missing.length);
+// shortcut: all ~390 levels (1.5 MB) load at once; load each on start if the board's boot gets slow.
 export async function loadLevels(from) {
-  const dir = '/tools/dev/pixel-fire/pf-levels/', index = await (await fetch(dir + 'index.json')).json();
-  const ns = index.filter((l) => l.n >= from && !l.missing.length).slice(0, 30).map((l) => l.n);
-  return Promise.all(ns.map(async (n) => (await fetch(`${dir}${n}.json`)).json()));
+  return Promise.all((await levelIndex(from)).map(async ({ n }) => (await fetch(`${DIR}${n}.json`)).json()));
 }
