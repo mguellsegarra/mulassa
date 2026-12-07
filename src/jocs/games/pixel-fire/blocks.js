@@ -2,6 +2,9 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { PALETTE } from './levels.js';
+import { bigAt } from './logic.js';
+import { buildHazards } from './hazards.js';
+import { stockOf } from './pipes.js';
 
 export const BLOCK = { top: 0.72, front: 0.9, radius: 0.17, outline: 0.045, pillow: 0.6, dash: 0.5 };
 export const PITCH = 0.943;
@@ -16,14 +19,15 @@ export function createBlocks({ scene, camElev }) {
   const blockLift = sight.clone().multiplyScalar(1.3);
   const hullBack = sight.clone().multiplyScalar(-0.3);
 
-  function blockShape(grow) {
+  // w × h cells: a big pixel is the same block stretched over its cells, with the pillow shading per cell width
+  function blockShape(grow, w = 1, h = 1) {
     const k = Math.SQRT1_2, sy = k / cosE, sz = k / sinE;
-    const g = new RoundedBoxGeometry(1 + 2 * grow, blockHeight / sy + 2 * grow, blockDepth / sz + 2 * grow, 4, BLOCK.radius + grow);
+    const g = new RoundedBoxGeometry(w + 2 * grow, blockHeight / sy + 2 * grow, (blockDepth + (h - 1) * PITCH * row) / sz + 2 * grow, 4, BLOCK.radius + grow);
     g.scale(1, sy, sz).translate(0, -blockHeight / 2, 0);
     const pos = g.attributes.position, nor = g.attributes.normal, v = new THREE.Vector3();
     for (let i = 0; i < pos.count; i++) {
       v.fromBufferAttribute(nor, i);
-      v.x += BLOCK.pillow * (pos.getX(i) * 2 + BLOCK.dash);
+      v.x += BLOCK.pillow * ((pos.getX(i) / w) * 2 + BLOCK.dash);
       nor.setXYZ(i, ...v.normalize().toArray());
     }
     return g;
@@ -115,13 +119,17 @@ export function createBlocks({ scene, camElev }) {
 
   // The board's blocks: one instanced mesh per colour and their dark hulls; index[r * W + c] = [mesh, instance, hull].
   function buildVoxels(board, world, pal) {
-    const voxels = new THREE.Group(), edge = new THREE.InstancedMesh(blockHull(), blockHullMat, board.left), index = [];
+    const solo = (c, r) => bigAt(board, c, r) < 0; // a big pixel's cells are one mesh of its own (hazards.js)
+    const voxels = new THREE.Group(), index = [];
     const byColor = {}, tint = new THREE.Color(), m4 = new THREE.Matrix4(), p = new THREE.Vector3();
-    board.cells.forEach((cellsRow) => cellsRow.forEach((ch) => { if (ch) byColor[ch] = (byColor[ch] || 0) + 1; }));
+    board.cells.forEach((cellsRow, r) => cellsRow.forEach((ch, c) => { if (ch && solo(c, r)) byColor[ch] = (byColor[ch] || 0) + 1; }));
+    const solos = Object.values(byColor).reduce((a, n) => a + n, 0);
+    const edge = new THREE.InstancedMesh(blockHull(), blockHullMat, solos + stockOf(board.pipes)); // room for the pixels the pipes will put back
+    edge.count = solos;
     for (const ch in byColor) { const m = new THREE.InstancedMesh(blockGeo(), blockMat(pal[ch]), byColor[ch]); byColor[ch] = m; m.count = 0; voxels.add(m); }
     let n = 0;
     board.cells.forEach((cellsRow, r) => cellsRow.forEach((ch, c) => {
-      if (!ch) return;
+      if (!ch || !solo(c, r)) return;
       const m = byColor[ch], idx = m.count++;
       index[r * board.W + c] = [m, idx, n];
       m4.makeTranslation(blockPos(world, c, r, p));
@@ -133,6 +141,8 @@ export function createBlocks({ scene, camElev }) {
       edge.setColorAt(n, tint);
       n++;
     }));
+    index.hz = buildHazards({ board, world, pal, blockPos, drawShadow: drawBlockShadow, blockShape, blockMat, hullBack, sight, outline: BLOCK.outline, index, edge });
+    voxels.add(index.hz.group);
     return { voxels, edge, index };
   }
   // Puts every block still on the board at its place moved by offset(c, r, pos): the entry drop, the losing shudder.
@@ -146,8 +156,9 @@ export function createBlocks({ scene, camElev }) {
       v[0].setMatrixAt(v[1], placeM);
       edge.setMatrixAt(v[2], placeM.setPosition(placeP.add(hullBack)));
     }
-    voxels.children.forEach((m) => (m.instanceMatrix.needsUpdate = true));
+    voxels.children.forEach((m) => m.isInstancedMesh && (m.instanceMatrix.needsUpdate = true));
     edge.instanceMatrix.needsUpdate = true;
+    index.hz.place(board, offset); // the big pixels and the rest of the board's mechanics follow the same entry drop and shudder
   }
 
   return { blockHeight, sight, hullBack, blockGeo, blockHull, blockHullMat, blockMat, blockPos, drawBlockShadow, buildBlockShadow, buildVoxels, placeVoxels, runBlockViewer };

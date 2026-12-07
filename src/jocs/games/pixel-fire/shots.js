@@ -89,8 +89,9 @@ export function createShots({ blocks, particles, cosE, tween, ease, getState, up
     level.remove(a.g);
   }
 
-  async function shoot(a, [c, r], side) {
-    const { board, world, level, pal } = getState();
+  // `e`: the simulator's shot event, for a mechanic's own look (hazards.js draws a big pixel's hit)
+  async function shoot(a, [c, r], side, e = {}) {
+    const { board, world, level, pal, voxelIndex } = getState();
     // sim.js has already taken the block off the board and the shot off the diable's count; this only draws it
     const lastOfColour = !board.cells.some((row) => row.includes(a.color));
     a.pending++;
@@ -122,8 +123,7 @@ export function createShots({ blocks, particles, cosE, tween, ease, getState, up
       tail.scale.z = Math.max(0.05, Math.min(full, (k * dist) / (3 * ball.scale.x)));
     }, ease.lin);
     level.remove(ball);
-    explodeVoxel(c, r, pal[a.color], lastOfColour);
-    jiggle(c, r);
+    if (!voxelIndex.hz.impact(e, { tween, ease, particles })) { explodeVoxel(c, r, pal[a.color], lastOfColour); jiggle(c, r); }
     a.pending--;
     if (last && a.pending === 0) burnOut(a);
     if (board.left === 0 && !getState().over) onWin();

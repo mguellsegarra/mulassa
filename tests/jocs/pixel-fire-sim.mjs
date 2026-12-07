@@ -14,7 +14,8 @@ test('a diable shoots only the first block of its lane, and only when it is its 
 });
 
 test('a full waiting area loses the level when one more diable comes back', () => {
-  const r = replay({ art: ['rr'], belt: 5, wait: 1, queues: [[{ color: 'y', ammo: 1 }], [{ color: 'y', ammo: 1 }]] }, [{ col: 0 }, { col: 1 }]);
+  // the yellow block hides inside a red ring, so both yellow diables come back with their shot
+  const r = replay({ art: ['rrr', 'ryr', 'rrr'], belt: 5, wait: 1, queues: [[{ color: 'y', ammo: 1 }], [{ color: 'y', ammo: 1 }]] }, [{ col: 0 }, { col: 1 }]);
   assert.equal(r.over, 'lost');
 });
 
@@ -33,4 +34,14 @@ test('the solver says when no order wins, and which first taps still can', () =>
   assert.equal(solve({ art: ['rr'], belt: 5, wait: 5, queues: [[{ color: 'r', ammo: 1 }]] }).result, 'lost');
   const first = openings({ art: ['ry'], belt: 5, wait: 5, queues: [[{ color: 'r', ammo: 1 }], [{ color: 'y', ammo: 1 }]] });
   assert.deepEqual(first.map((o) => [o.color, o.result]), [['r', 'won'], ['y', 'won']]);
+});
+
+test('the solver parks a diable that cannot shoot yet, to reach the hammer behind it', () => {
+  // the only pixel lies under wood, and the hammer that breaks it stands behind the diable of its colour; only the parking playouts run
+  const level = { art: ['o'], belt: 5, wait: 5, slabs: [{ kind: 'wood', c: 0, r: 0, w: 1, h: 1, size: 1, hp: 1 }],
+    queues: [[{ color: 'o', ammo: 1 }, { color: '#', ammo: 1, hammer: true }]] };
+  const only = { budget: 0, looks: [], beams: [] }, r = solve(level, only);
+  assert.equal(r.result, 'won');
+  assert.equal(replay(level, r.moves).over, 'won');
+  assert.equal(solve(level, { ...only, parks: 0 }).result, 'unknown');
 });

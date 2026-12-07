@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { createStage, CAM_ELEV, SIN_E, COS_E, ROW, REF } from './stage.js';
 import { createActors } from './actors.js';
+import { createMouths, slotOf, HIDDEN } from './mouths.js';
 import { PALETTE, loadLevels } from './levels.js';
 import { ammoMismatch } from './logic.js';
 import { createSim, groupFor, send as simSend, step as simStep, stuck, solve } from './sim.js';
@@ -14,18 +15,20 @@ import { createPaving } from './paving.js';
 import { createShots } from './shots.js';
 import { ease, createTweens } from './tweens.js';
 import { t } from './i18n.js';
+import { showIntro } from './intro.js';
+import { createBeltCounter } from './counter.js';
+import { showLevelTitle } from './levelTitle.js';
+import { buildWaitSlots, glowWaitSlots } from './waitSlots.js';
 import { pfStartIndex, pfReached } from './progress.js';
 import { haptic } from '#plassa/haptics.js';
 
 const { renderer, scene, camera, fitCamera } = createStage();
 
-const EMBER = new THREE.Color('#a3200c');
 const terra = { ground: '#5a5049', band: '#8f8983', mortar: '#3f3833' };
 const onlyRing = new URLSearchParams(location.search).has('fons');
 document.documentElement.classList.toggle('fons', onlyRing);
 scene.background.set(terra.ground);
 
-const groundCol = new THREE.Color(terra.ground);
 const hintEl = document.getElementById('hint');
 const { tween, step: stepTweens, clear: clearTweens } = createTweens();
 
@@ -45,8 +48,8 @@ const beltRect = () => ({ cx: (world.xL + world.xR) / 2, cz: ((world.zT + world.
 const colX = (c) => (c - (cols.length - 1) / 2) * world.pitch;
 const slotX = (k) => (k - (L.wait - 1) / 2) * world.pitch;
 
-let sim, plan, stationS, tickAcc = 0, tickRate = 1, L, PAL, slots = [], li, board, world, beltCount, voxels, voxelEdge, voxelShadow, voxelIndex, cols, belt, waiting, all, level, over;
-let paused = false, seenWait = false, won = false, entering = false, timeScale = 1, countBase;
+let sim, plan, stationS, tickAcc = 0, tickRate = 1, L, PAL, slots = [], li, board, world, voxels, voxelEdge, voxelShadow, voxelIndex, cols, belt, waiting, all, level, over;
+let paused = false, seenWait = false, won = false, entering = false, timeScale = 1;
 export function setPaused(v) { paused = !!v; }
 export const boardCanvas = renderer.domElement;
 export function play(i) { if (i !== li || over) start(Math.min(i, list.length - 1)); }
@@ -54,7 +57,10 @@ const shots = createShots({
   blocks, particles, cosE: COS_E, tween, ease, updateHud, onWin: win,
   getState: () => ({ board, world, voxelIndex, voxelEdge, belt, level, over, pal: PAL }),
 });
-const actors = createActors({ paving, particles, tween, ease, labels, camera, groundCol, getState: () => ({ world, level, pal: PAL }) });
+const counter = createBeltCounter({ paving, labels, tween, ease });
+const slotAt = (c, i) => new THREE.Vector3(colX(c), 0, world.colZ + i * world.colStep);
+const mouths = createMouths({ getState: () => ({ world, level }), at: slotAt });
+const actors = createActors({ paving, particles, tween, ease, labels, camera, getState: () => ({ world, level, pal: PAL }) });
 
 function clearLevel() {
   slots = [];
@@ -70,12 +76,7 @@ function start(i) {
   li = i; L = list[i]; PAL = L.palette ?? PALETTE; clearLevel(); over = false; won = false; timeScale = 1;
   document.getElementById('over').hidden = true;
   document.getElementById('over').classList.remove('on');
-  // the reference's levels carry their own difficulty ('Very Hard' → veryHard)
-  const hard = (L.difficulty ?? '').replace(/ (\w)/, (m, c) => c.toUpperCase()).replace(/^\w/, (c) => c.toLowerCase());
-  document.getElementById('title').textContent = [L.name, `${i + 1}/${list.length}`, /hard/i.test(hard) && t(`level.${hard}`)].filter(Boolean).join(' · ');
-  const tag = document.getElementById('levelTag');
-  tag.hidden = !/hard/i.test(hard); tag.className = hard; tag.textContent = tag.hidden ? '' : t(`level.${hard}`);
-  tag.style.animation = 'none'; void tag.offsetWidth; tag.style.animation = ''; // a retry shows it again
+  showLevelTitle(L, i, list.length);
   hintEl.textContent = '';
   sim = createSim(L); board = sim.board; tickAcc = 0;
   // ?solve (dev only): the game plays the solver's winning taps by itself, on the ticks the solver made them
@@ -106,29 +107,19 @@ function start(i) {
   ramp.position.set(end[0], -0.12 + 0.03 * sc + 0.01, end[1] - (len * ROW) / 2);
   level.add(ramp);
 
-  beltCount = paving.makeLabel(); labels.add(beltCount);
-  beltCount.sprite.scale.set(0.15 * w * u, 0.075 * w * u, 1);
-  beltCount.sprite.position.set((REF.countX - 0.5) * w * u, 0, dz(REF.countY));
-  if (!onlyRing) level.add(beltCount.sprite);
-  if (!onlyRing) for (let k = 0; k < L.wait; k++) {
-    const b = 0.2 * sc, hs = world.slot / 2 - b / 2, at = { cx: slotX(k), cz: world.waitZ * SIN_E, hx: hs, hz: hs, R: 0.3 * sc };
-    const insetGeo = new THREE.PlaneGeometry(2 * hs - 0.06 * sc, (2 * hs - 0.06 * sc) * ROW).rotateX(-Math.PI / 2);
-    const insetMat = new THREE.MeshBasicMaterial({ color: '#0b0a0f', toneMapped: false });
-    const inset = new THREE.Mesh(insetGeo, insetMat);
-    slots.push(insetMat);
-    level.add(inset.translateX(at.cx).translateY(-0.118).translateZ(world.waitZ), paving.rotllanaMesh(world, b, at));
-  }
+  counter.mount(level, { x: (REF.countX - 0.5) * w * u, z: dz(REF.countY), w: 0.15 * w * u, h: 0.075 * w * u }, !onlyRing);
+  if (!onlyRing) slots = buildWaitSlots({ level, world, paving, n: L.wait, x: slotX, z: world.waitZ * SIN_E, row: ROW });
   all = [];
   // The actors draw the simulator's diables (`d`), which hold the rules' state: ammo, place in the queues, the belt.
   cols = queues.map((col, c) => col.map((d) => { const a = Object.assign(actors.make(d, c), { d }); all.push(a); return a; }));
   actors.link(all, level);
+  voxelIndex.hz.dress(all, { tween, ease, particles });
   cols.forEach((col, c) => col.forEach((a, j) => placeInColumn(a, c, j, true)));
   belt = []; waiting = [];
   stationS = stationTable(world, sim.lap);
   tickRate = (world.speed * sim.lap.length) / world.per; // a lap takes as long as the drawn belt at world.speed
   if (onlyRing) { voxels.visible = voxelEdge.visible = voxelShadow.visible = false; for (const a of all) a.g.visible = false; }
   fitCamera(world); updateHud();
-  countBase = beltCount.sprite.scale.clone();
   enter();
 }
 
@@ -147,7 +138,7 @@ async function enter() {
   voxelShadow.visible = true;
   const hops = [];
   cols.forEach((col, c) => col.forEach((a, j) => {
-    if (j >= 5) return;
+    if (slotOf(col, j).i >= 5 || slotOf(col, j).hidden) return;
     hops.push(tween(0.04 * c + 0.06 * j, () => {}).then(() => {
       a.g.visible = true;
       const y = a.g.scale.y / a.g.scale.x;
@@ -155,15 +146,15 @@ async function enter() {
     }).then(() => { a.g.scale.set(world.ds, world.ds * 0.6, world.ds); a.g.position.y = 0; }));
   }));
   await Promise.all(hops);
-  if (mine === level) entering = false;
-}
-function bumpCount() {
-  const full = belt.length === L.belt, base = countBase, s = beltCount.sprite;
-  tween(full ? 0.5 : 0.2, (k, raw) => s.scale.copy(base).multiplyScalar(1 + (full ? 0.3 * Math.abs(Math.sin(raw * Math.PI * 2)) : 0.25 * Math.sin(Math.PI * raw))), ease.lin);
+  if (mine === level && await showIntro(L)) entering = false; // a mechanic's first card comes before the first tap
 }
 
 const beltAt = (s) => beltAtOn(world, s);
-const placeInColumn = (a, c, j, instant) => actors.placeInColumn(a, j, new THREE.Vector3(colX(c), 0, world.colZ + j * world.colStep), instant);
+const placeInColumn = (a, c, j, instant) => {
+  const { i, hidden } = slotOf(cols[c], j); // a pipe's diables share one slot, and only the front one shows (mouths.js)
+  actors.placeInColumn(a, hidden ? HIDDEN : i, slotAt(c, i), instant);
+  mouths.sync(cols[c], c);
+};
 addEventListener('resize', () => world && start(li));
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -179,11 +170,10 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
 });
 
 function nudge(a) {
-  const x = a.g.position.x, m = beltCount.sprite.material;
+  const x = a.g.position.x;
   tween(0.35, (k, raw) => (a.g.position.x = x + Math.sin(raw * Math.PI * 5) * 0.2 * (1 - raw)), ease.lin);
   actors.squash(a, -0.8);
-  // the counter flashes ember red, then back
-  tween(0.5, (k, raw) => m.color.setRGB(1, 0.25 + 0.75 * raw, 0.2 + 0.8 * raw), ease.lin).then(() => m.color.setRGB(1, 1, 1));
+  counter.flash();
   hintEl.textContent = t('board.beltFull', { max: L.belt });
 }
 function send(a) {
@@ -197,15 +187,22 @@ function send(a) {
     else waiting.splice(waiting.indexOf(b), 1);
     b.state = 'jump'; belt.push(b);
   }
-  new Set(group.map((b) => b.col)).forEach((c) => cols[c].forEach((b, j) => b.state === 'col' && placeInColumn(b, c, j)));
+  new Set(group.map((b) => b.col)).forEach((c) => { cols[c].forEach((b, j) => b.state === 'col' && placeInColumn(b, c, j)); mouths.sync(cols[c], c); });
   waiting.forEach((b, k) => actors.moveTo(b, new THREE.Vector3(slotX(k), 0, world.waitZ), 0.25));
-  updateHud(); bumpCount();
+  updateHud(); counter.bump(sim.belt.length === L.belt);
   // A linked group gets on one after another, a diable's length apart, as the reference's train.
   const p0 = beltAt(0), to = new THREE.Vector3(p0.x, 0, p0.z);
   group.forEach((b, i) => actors.hop(b, (i * sim.spacing) / tickRate, to, sim.spacing / tickRate));
 }
-const tipWorld = new THREE.Vector3();
 
+// A hammer has reached the front of its queue and goes up to its wood (sim.js's swing): out of the queue, the others close up.
+function takeOut(a) {
+  const c = a.col;
+  cols[c].splice(cols[c].indexOf(a), 1); a.state = 'gone';
+  cols[c].forEach((b, j) => b.state === 'col' && placeInColumn(b, c, j)); mouths.sync(cols[c], c);
+}
+
+const tipWorld = new THREE.Vector3();
 // The simulator runs the rules in steps; between steps the walkers glide from one station to the next.
 function stepBelt(dt, time) {
   const act = (d) => all.find((b) => b.d === d);
@@ -214,10 +211,11 @@ function stepBelt(dt, time) {
     while (plan?.[0]?.tick === sim.tick) { const m = plan.shift(); send(m.col != null ? cols[m.col][0] : waiting[m.wait]); }
     for (const e of simStep(sim)) {
       const a = act(e.d);
-      if (e.shot) { a.ammo = e.d.ammo; shots.shoot(a, e.at, e.side); }
-      else if (e.back) leaveBelt(a);
+      if (e.shot) { a.ammo = e.d.ammo; shots.shoot(a, e.at, e.side, e); }
+      else if (e.back) leaveBelt(a, e.gone);
+      else { if (e.hammer) takeOut(a); voxelIndex.hz.event(e, a); }
     }
-    if (!won && stuck(sim)) { lose(); return; }
+    if (!won && stuck(sim)) { lose('board.stuck'); return; }
     if (over && !won) return;
   }
   for (const a of belt) {
@@ -228,9 +226,9 @@ function stepBelt(dt, time) {
     if (Math.random() < dt * 8) { a.tip.getWorldPosition(tipWorld); particles.spark(tipWorld, new THREE.Vector3((Math.random() - 0.5) * 1.5, 1.5, (Math.random() - 0.5) * 1.5), 0.35, 0.8); }
   }
 }
-async function leaveBelt(a) {
+async function leaveBelt(a, gone) {
   belt.splice(belt.indexOf(a), 1);
-  if (won) { a.state = 'gone'; level.remove(a.g); return; } // victory: the rest of the walkers just leave
+  if (won || gone) { a.state = 'gone'; level.remove(a.g); return; } // victory, or nothing left of its colour: the walkers just leave
   if (waiting.length >= L.wait) { a.state = 'wait'; lose(); return; }
   a.state = 'toWait'; waiting.push(a); updateHud();
   if (waiting.length === L.wait - 1) haptic('miss'); // one slot left
@@ -238,7 +236,8 @@ async function leaveBelt(a) {
   a.g.rotation.y = 0; if (a.state === 'toWait') a.state = 'wait';
   if (!seenWait && li === 0) { seenWait = true; hintEl.textContent = t('board.waitHint'); }
 }
-function updateHud() { beltCount.draw(`${L.belt - belt.length}/${L.belt}`); }
+// the rules' belt: spent diables still flying off are drawn but no longer count
+function updateHud() { counter.draw(L.belt - sim.belt.length, L.belt); }
 // Victory: the rest of the motion speeds up while the diables still walk, then a castell de focs, then the modal.
 async function win() {
   over = won = true;
@@ -252,7 +251,7 @@ async function win() {
   await tween(0.5, () => {});
   if (mine === level) { pfReached(li + 1, list.length); showOver(true); }
 }
-function lose() {
+function lose(why = 'board.lost') {
   over = true;
   const mine = level, a = all.find((b) => b.state === 'wait' && !waiting.includes(b)); // the one that found no free slot
   if (a) { a.slump = true; tween(0.45, (k) => { a.body.scale.set(1 + 0.3 * k, 1 - 0.4 * k, 1); a.body.position.y = -0.1 * k; }, ease.out); }
@@ -264,11 +263,11 @@ function lose() {
       if (raw < 1) { p.x += Math.sin(raw * 50 + c * 1.7 + r) * amp; p.y += Math.abs(Math.sin(raw * 41 + r * 2.3 + c)) * amp * 0.6; }
     });
   }, ease.lin);
-  setTimeout(() => showOver(false), 700);
+  setTimeout(() => showOver(false, why), 700);
 }
-function showOver(won) {
+function showOver(won, why) {
   const last = li === list.length - 1, btn = document.getElementById('overBtn');
-  document.getElementById('overTitle').textContent = won ? t('board.won', { name: L.name }) : t('board.lost');
+  document.getElementById('overTitle').textContent = won ? t('board.won', { name: L.name }) : t(why);
   btn.textContent = won ? (last ? t('board.restart') : t('board.next')) : t('board.retry');
   btn.onclick = () => start(won ? (last ? 0 : li + 1) : li);
   const over_ = document.getElementById('over');
@@ -285,9 +284,7 @@ function frame(now) {
   timeScale += ((won && belt.some((a) => a.state === 'belt') ? 2.5 : 1) - timeScale) * 0.1;
   time += dt; stepTweens(dt); if (!over || won) stepBelt(dt, time); particles.step(dt);
   actors.pose(all, cols, time, dt);
-  // One free waiting slot left: the free slots glow like embers, as the reference reddens its slots' edges.
-  const danger = waiting && slots.length && waiting.length >= L.wait - 1 && !over;
-  slots.forEach((m, k) => m.color.set('#0b0a0f').lerp(EMBER, danger && k >= waiting.length ? 0.35 + 0.25 * Math.sin(time * 6) : 0));
+  if (waiting) glowWaitSlots(slots, waiting.length, waiting.length >= L.wait - 1 && !over, time); // one free slot left
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }

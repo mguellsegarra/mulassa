@@ -7,7 +7,7 @@ const HOOD = '#3b2a4d'; // a hooded diable's colour and count stay hidden until 
 // shortcut: it joins the first two members only; a link of three or more needs a bar per neighbouring pair.
 const linkGeo = new THREE.BoxGeometry(1, 1, 1), linkMat = new THREE.MeshStandardMaterial({ color: '#c9c3b8', roughness: 0.5 });
 
-export function createActors({ paving, particles, tween, ease, labels, camera, groundCol, getState }) {
+export function createActors({ paving, particles, tween, ease, labels, camera, getState }) {
   const tmpV = new THREE.Vector3(), tmpC = new THREE.Color();
   let links = [];
   // Squash (+) or stretch (-) that rings out and settles; pose() reads a.sq
@@ -40,7 +40,7 @@ export function createActors({ paving, particles, tween, ease, labels, camera, g
     const paint = (hex, text) => {
       a.sp.setTint(hex); if (text) a.label.draw(a.hooded ? '?' : a.ammo, j > 0);
     };
-    const hex = a.hooded ? HOOD : j ? '#' + tmpC.set(pal[a.color]).lerp(groundCol, 0.5).getHexString() : pal[a.color];
+    const hex = a.hooded ? HOOD : pal[a.color]; // behind the head only the count fades
     paint(reveal ? HOOD : hex, !reveal); if (reveal) a.label.draw('?'); a.g.rotation.y = 0;
     if (instant) { a.g.position.copy(to); return; }
     // the queue closes up from the head back, each diable a beat after the one in front, with a little hop and landing squash
@@ -96,6 +96,8 @@ export function createActors({ paving, particles, tween, ease, labels, camera, g
       }
       a.sp.follow(a.g, a.body, -a.arm.rotation.x, a.state === 'jump' ? 'jump' : ['belt', 'burning'].includes(a.state) ? 'belt' : a.state === 'toWait' ? 'walk' : 'stand', dt, camera, 0.2);
       a.sp.umbrella(['belt', 'burning'].includes(a.state));
+      // a hammer is only its tool, and in its queue a locked diable only its padlock (hazards.js); one sent before the key lands shows itself
+      if (a.tool || (a.shut && (a.shut.sprite.visible = a.state === 'col'))) a.sp.root.visible = a.label.sprite.visible = false;
       a.sp.root.updateMatrixWorld(true);
       a.g.updateMatrixWorld(true);
       const side = a.sp.tip.position.x > 0 ? -1 : 1;

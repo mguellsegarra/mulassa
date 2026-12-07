@@ -45,6 +45,16 @@ canvas#home-bg { z-index: 1; }
 #over.on h2, #over.on .btn { opacity: 1; transform: none; }
 #over.on .btn { transition-delay: .35s; }
 @media (prefers-reduced-motion: reduce) { #over h2, #over .btn { opacity: 1; transform: none; transition: none; } }
+/* The new-mechanic card: the end modal's sheet; its parts come in one after the other and the button a second after the card */
+#intro .sheet { display: grid; gap: 16px; padding: 24px 16px; text-align: center; }
+#intro h2, #intro p { margin: 0; }
+#intro p { text-wrap: balance; }
+#introArt { display: flex; justify-content: center; }
+#introArt svg { display: block; width: auto; height: min(24dvh, 130px); }
+#intro .sheet > * { opacity: 0; transform: translateY(14px) scale(.92); transition: opacity .3s ease-out, transform .4s cubic-bezier(.2, 1.4, .4, 1); }
+#intro.on .sheet > :not(.btn), #intro.go .btn { opacity: 1; transform: none; }
+#intro:not(.go) .btn { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { #intro .sheet > * { opacity: 1; transform: none; transition: none; } }
 :root.fons #hud, :root.fons #menu, :root.fons #home-bg { display: none; }
 
 /* The level selector: a numbered tile per level; the furthest one reached in gold, the ones past it locked */
@@ -88,8 +98,8 @@ canvas#home-bg { z-index: 1; }
 .sp-home .pf-title { width: min(100%, 52dvh); margin: auto 0; }
 .sp-home .home-cover .sheet-actions { display: flex; justify-content: center; margin: 0; }
 .sp-home #tap-start { width: min(100%, 380px); }
-.sp-home #play, .sp-home #back, .sp-home .home-cover .corner-r { display: none; }
-.sp-in #play, .sp-in #back, .sp-in .home-cover .corner-r { animation: sp-fade .3s ease-out .05s both; }
+.sp-home #play, .sp-home #levels, .sp-home #back, .sp-home .home-cover .corner-r { display: none; }
+.sp-in #play, .sp-in #levels, .sp-in #back, .sp-in .home-cover .corner-r { animation: sp-fade .3s ease-out .05s both; }
 @media (prefers-reduced-motion: reduce) { .sp-in .home-cover * { animation: none !important; } }
 
 /* A lost level: the board behind the modal dims and greys out */
