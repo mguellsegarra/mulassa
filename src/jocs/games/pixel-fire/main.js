@@ -1,6 +1,6 @@
-// Mulassa Pixel Fire — Plassa composition root (G1 Forja de Magma home + lazy-mounted Three.js board).
+// Mulassa Pixel Fire — Plassa composition root (home and level path over the night square + lazy-mounted Three.js board).
 import { t, applyWords } from './i18n.js';
-import { createInfernalBg } from './bg.js';
+import { createFireFloor } from './fireFloor.js';
 import { setupOrientation } from '#plassa/orientation.js';
 import { onPageLeave } from '#plassa/page-leave.js';
 import { onEveryGesture } from '#plassa/gesture.js';
@@ -30,8 +30,7 @@ const directBoard = params.has('fons') || params.has('visor');
 
 const lines = bootLines($('boot-line'));
 const homeCanvas = $('home-bg');
-const ctx = homeCanvas.getContext('2d');
-const drawBg = createInfernalBg();
+const fireFloor = createFireFloor(homeCanvas); // behind the home and the level path; the board draws its own
 
 // Audio context for UI blips (music track comes later)
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -45,23 +44,14 @@ if (actx) {
   soundOnPress();
 }
 
-let w = 0, h = 0, dpr = 1;
-function fit() {
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
-  w = window.innerWidth;
-  h = window.innerHeight;
-  homeCanvas.width = Math.max(1, Math.round(w * dpr));
-  homeCanvas.height = Math.max(1, Math.round(h * dpr));
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-fit();
-addEventListener('resize', fit);
+fireFloor.fit();
+addEventListener('resize', fireFloor.fit);
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let mode = 'menu';
 function frame(now) {
   if (mode === 'menu' && !homeCanvas.hidden) {
-    drawBg(ctx, reducedMotion.matches ? 0 : now * 0.001, w, h);
+    fireFloor.draw(reducedMotion.matches ? 0 : now * 0.001);
   }
   audioPage?.watch?.(now);
   requestAnimationFrame(frame);
@@ -83,12 +73,10 @@ const path = createLevelPath({ levels, unlocks, reached, onPlay: start });
 
 function openPath() {
   show('menu', false);
-  homeCanvas.hidden = true;
   path.open();
 }
 function closePath() {
   path.close();
-  homeCanvas.hidden = false;
   show('menu', true);
   focusIn($('menu'), 'play');
 }

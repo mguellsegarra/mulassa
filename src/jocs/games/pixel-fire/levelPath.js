@@ -6,7 +6,7 @@ import { MECHANIC_ART } from './mechanicArt.js';
 
 // shortcut: made with a local Qwen-Image model whose licence is research-only; regenerate them before Pixel Fire ships.
 const ART = '/jocs/pixel-fire/path/';
-const FILES = ['bg-placa', 'diable-mascot', 'medallion-frame', 'node-current', 'node-done', 'node-hard', 'node-stone'];
+const FILES = ['diable-mascot', 'medallion-frame', 'node-current', 'node-done', 'node-hard', 'node-stone'];
 const art = (name) => `${ART}${name}.webp`;
 const DIFF = { Hard: ['is-hard', 'level.hard'], 'Very Hard': ['is-very-hard', 'level.veryHard'] };
 const LOCK = '<span class="pf-lock-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"'
@@ -103,7 +103,6 @@ export function createLevelPath({ levels, unlocks, reached, onPlay }) {
     sheet,
     closeSheet,
     open() {
-      $('pathBg').src ||= art('bg-placa');
       render();
       screen.hidden = false;
       focusIn(screen, 'pathPlay');
