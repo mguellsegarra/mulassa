@@ -123,7 +123,7 @@ function start(i) {
   stationS = stationTable(world, sim.lap);
   tickRate = (world.speed * sim.lap.length) / world.per; // a lap takes as long as the drawn belt at world.speed
   if (onlyRing) { voxels.visible = voxelEdge.visible = voxelShadow.visible = false; for (const a of all) a.g.visible = false; }
-  fitCamera(world); updateHud();
+  fitCamera(world); updateHud(); builtW = innerWidth;
   enter();
 }
 
@@ -158,7 +158,8 @@ const placeInColumn = (a, c, j, instant) => {
   actors.placeInColumn(a, hidden ? HIDDEN : i, slotAt(c, i), instant);
   mouths.sync(cols[c], c);
 };
-addEventListener('resize', () => world && start(li));
+let builtW = 0; // a new width rebuilds the level; a new height alone (Safari's bars) refits it and play goes on (owner, 7 Dec 2026)
+addEventListener('resize', () => world && (innerWidth !== builtW ? start(li) : (fitCamera(world), night.level(level, world, beltRect()))));
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 renderer.domElement.addEventListener('pointerdown', (e) => {
