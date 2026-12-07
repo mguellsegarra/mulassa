@@ -8,6 +8,8 @@ Research, in Catalan, copied from `mulassa-minijocs/notes/` on 2026-11-01 (that 
 - `research/jocs-fisics.md`: physical games about the Seguici and similar festes.
 - `research/actius-reutilitzables.md`: assets the game can lend.
 
+Pixel Fire (branch `wip/pixel-fire`, dev only): state and how to resume in `pixel-fire.md`; what Pixel Flow does and how it maps onto ours in `pixel-fire-referencia.md`.
+
 ## Decisions from the owner
 
 - 1.3.0 is the release that brings the mini-games into mulassa.cat.

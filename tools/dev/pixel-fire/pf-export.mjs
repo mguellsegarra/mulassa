@@ -1,5 +1,6 @@
 // Dev only: turns the reference puzzle's decoded level files into Pixel Fire levels, to check our engine against
-// the reference. The output (pf-levels/) is gitignored and never shipped: those drawings and queues are not ours.
+// the reference. The output (pf-levels/) is committed on the owner's call but never shipped (vite.config.js): those
+// drawings and queues are not ours, so our own levels replace them before any release.
 // node tools/dev/pixel-fire/pf-export.mjs <raw level dir> <materials.json>
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 
