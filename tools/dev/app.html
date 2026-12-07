@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Opens a page of this dev server in the Mulassa Games app: /tools/dev/app.html?/jocs/pixel-fire/?l=0 → mulassa://joc?url=…
+<!-- Opens a page of this dev server in the Mulassa Games app: /tools/dev/app.html#pixel-fire&l=0 (or ?/any/path) → mulassa://joc?url=…
      An http link is clickable anywhere (chats, T3); the app's own scheme often is not. -->
 <html lang="ca">
 <head>
@@ -14,7 +14,9 @@
 <body>
   <a id="go">Obre a l'app</a>
   <script>
-    const target = location.origin + (location.search.slice(1) || '/');
+    // #pixel-fire&l=4 → /jocs/pixel-fire/?l=4: a link with no «?», which T3 cuts off on the phone
+    const [game, ...query] = location.hash.slice(1).split('&');
+    const target = location.origin + (location.search.slice(1) || (game ? `/jocs/${game}/${query.length ? '?' + query.join('&') : ''}` : '/'));
     const app = 'mulassa://joc?url=' + encodeURIComponent(target);
     document.getElementById('go').href = app; // if the browser blocks the automatic jump, a tap opens it
     location.href = app;
