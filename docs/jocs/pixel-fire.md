@@ -78,7 +78,7 @@ URL parameters (dev):
 Links for the owner to try (owner's rule, 7 Dec 2026): always `?l=<n>` on the level that shows the change, never with
 `?solve`, and next to it the link that opens it in the Mulassa Games app, an http page so it is clickable in T3 and
 Safari (`tools/dev/app.html` jumps to `mulassa://joc?url=…`):
-`http://<lan-ip>:5233/jocs/pixel-fire/?l=4` and `http://<lan-ip>:5233/tools/dev/app.html?/jocs/pixel-fire/?l=4`.
+`http://<lan-ip>:5233/jocs/pixel-fire/?l=4` and `http://<lan-ip>:5233/tools/dev/app.html#pixel-fire&l=4` (no «?»: T3 cuts there).
 
 Example for a capture: `http://<lan-ip>:5233/jocs/pixel-fire/?mute&l=230&solve`. Serve with `npx vite --host 0.0.0.0 --port 5233 --strictPort`
 from the worktree.

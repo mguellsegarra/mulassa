@@ -129,8 +129,9 @@ Read-only issue inspection (organization `ondori`, project `mulassa-tap-tap-danc
   the level or screen that shows the change, with no tap screen or menu in between (Pixel Fire: `?l=<n>`, 0-based), and
   never carries `?solve` or another parameter that plays or hides things for the owner (those are for your own
   captures). Next to each phone link, give the same page in the Mulassa Games app as an http link, which T3 and Safari can
-  open: `http://<lan-ip>:<port>/tools/dev/app.html?<path and query>` (e.g. `…/tools/dev/app.html?/jocs/pixel-fire/?l=4`),
-  which jumps to `mulassa://joc?url=…`. A bare `mulassa://` link is not clickable in T3.
+  open: `http://<lan-ip>:<port>/tools/dev/app.html#<game-id>&<query>` (e.g. `…/tools/dev/app.html#pixel-fire&l=4`),
+  which jumps to `mulassa://joc?url=…`. No «?» in it: T3 on the phone cuts a link there, and `app.html?/jocs/…` then
+  opens the root (Tap Tap Dance). A bare `mulassa://` link is not clickable in T3.
 - **First paints and layer changes cost on a phone** (100-400 ms frames on the S10 with no long JavaScript): anything in
   HTML and CSS that first shows after the page cover, or that gains or loses a layer, follows the rules in
   `docs/agents/graphics.md` ("DOM blocking costs").

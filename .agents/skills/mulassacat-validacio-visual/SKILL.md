@@ -64,6 +64,8 @@ A change at one moment of a song goes with a URL that starts there: `?figura=<ke
 
 Before giving a URL, check that the server is running from the intended worktree and serves the change (a distinctive value in the loaded page, not only HTTP 200). Give only the LAN address (`http://<lan-ip>:<port>/?mute…`, IP from `ipconfig getifaddr en0`), never `localhost`, as a clickable link with the state parameters that reach the change, and leave that server running. If the change is in another worktree or port, say which.
 
+Next to the phone link, give the app link: `http://<lan-ip>:<port>/tools/dev/app.html#<game-id>&<query>` (e.g. `#pixel-fire&l=4`), which jumps to `mulassa://joc?url=…`. Never put a «?» in it (`app.html?/jocs/…`): T3 on the phone cuts a link at its first «?», and the app then opens the root, Tap Tap Dance. The phone link loses its query the same way when opened from T3, so say which level it falls back to.
+
 ## UI states and transitions
 
 Start with the changed user flow and the existing component/style owners. Extend existing
