@@ -3,34 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Diable peces</title>
-<style>
-  :root { --bg: #f5f0eb; --ink: #2a1f1a; --muted: #7a6a60; --accent: #c8231d; color-scheme: light }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1b1614; --ink: #f1e8e1; --muted: #a8988d; color-scheme: dark } }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, sans-serif }
-  main { padding: 16px }
-  header { display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap }
-  h1 { font-size: 20px; margin: 0 } a { color: var(--accent) }
-  h2 { font-size: 16px; margin: 20px 0 8px }
-  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end }
-  figure { margin: 0; text-align: center; font-size: 12px; color: var(--muted) }
-  figure img { display: block; height: auto; border-radius: 6px;
-    background: repeating-conic-gradient(#e7ddd4 0 25%, #f6f1ec 0 50%) 0 0 / 16px 16px }
-</style>
-<main>
-  <header><h1>Peces</h1><a href="./">Visor</a><a href="contact.html">Tots els fotogrames</a></header>
-  <p style="color:var(--muted);margin:4px 0 0">Les capes retallades del full, a la meitat de la seva mida real. La roba amagada (sota el tors, sota el braç) i les vores retallades són dibuixades</p>
-  <div id="out"></div>
-</main>
-<script type="module">
-const NAMES = { front: 'Frontal', q34: 'Tres quarts', side: 'Perfil', back: 'Esquena' };
-const PIECE = { head: 'cap', head_blink: 'cap, ulls tancats', torso: 'tors', arm_free: 'braç lliure', sleeve_hold: 'màniga que aguanta', fist: 'puny', leg_a: 'cama', leg_b: 'altra cama' };
-const cuts = await (await fetch('pieces/cuts.json')).json();
-const out = document.getElementById('out');
-const fig = (src, label, w) => `<figure><img src="${src}" width="${w}" alt="${label}"><figcaption>${label}</figcaption></figure>`;
-out.innerHTML += `<h2>Maça</h2><div class="row">${fig('pieces/maca.png', 'maça amb la carretilla', 84)}</div>`;
-for (const [v, c] of Object.entries(cuts)) {
-  const names = Object.keys(PIECE).filter(n => n in c.pieces || (n === 'head_blink' && v !== 'back'));
-  out.innerHTML += `<h2>${NAMES[v]}</h2><div class="row">${names.map(n => fig(`pieces/${v}/${n}.png`, PIECE[n], ((c.pieces[n] ?? c.pieces.head).w / 2) | 0)).join('')}</div>`;
-}
-</script>
+<meta http-equiv="refresh" content="0; url=peces.html">
+<style>body { margin: 0; padding: 16px; background: #f5f0eb; font: 15px/1.45 system-ui, sans-serif } a { color: #c8231d }</style>
+<p>Les peces són a <a href="peces.html">peces.html</a></p>
 </html>

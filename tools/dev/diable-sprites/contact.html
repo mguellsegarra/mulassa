@@ -17,28 +17,31 @@
   figure { margin: 0; text-align: center; font-size: 11px; color: var(--muted) }
 </style>
 <main>
-  <header><h1>Tots els fotogrames</h1><a href="./">Visor</a><a href="layers.html">Peces</a></header>
+  <header><h1>Tots els fotogrames</h1><a href="./">Visor</a><a href="peces.html">Peces</a></header>
   <p style="color:var(--muted);margin:0">Cada fotograma de l'atles, tal com el faria servir un joc. La línia marca el terra</p>
   <div id="out"></div>
 </main>
 <script type="module">
+import { CHAR, keepPj } from './src/chars.js';
+keepPj();
 const NAMES = { front: 'Frontal', q34: 'Tres quarts', side: 'Perfil', back: 'Esquena' };
-const CLIPS = { idle: 'Repòs', blink: 'Parpelleig', walk: 'Camina', lift: 'Alça la maça', shoot: 'Dispara' };
-const J = await (await fetch('sprites/diable.json')).json();
+const CLIPS = { idle: 'Repòs', blink: 'Parpelleig', walk: 'Camina', lift: 'Alça la maça', shoot: 'Dispara', jump: 'Salta' };
+const J = await (await fetch(CHAR.sprites + 'diable.json')).json();
 const only = new URLSearchParams(location.search).get('view');
-const H = 150, k = H / J.cell[1], out = document.getElementById('out');
+const H = 150, out = document.getElementById('out');
 for (const [v, file] of Object.entries(J.views)) {
   if (only && only !== v) continue;
-  const img = new Image(); img.src = 'sprites/' + file; await img.decode();
+  const { cell, feet, cols } = J.atlas[v], k = H / cell[1];
+  const img = new Image(); img.src = CHAR.sprites + file; await img.decode();
   const sec = document.createElement('section'); sec.innerHTML = `<h2>${NAMES[v]}</h2>`; out.append(sec);
   for (const [a, A] of Object.entries(J.anims)) {
     const row = document.createElement('div'); row.className = 'row'; row.innerHTML = `<b>${CLIPS[a]}</b>`;
     for (let i = 0; i < A.n; i++) {
       const idx = A.start + i, c = document.createElement('canvas'), d = devicePixelRatio || 1;
-      c.width = Math.round(J.cell[0] * k * d); c.height = Math.round(H * d); c.style.width = J.cell[0] * k + 'px'; c.style.height = H + 'px';
+      c.width = Math.round(cell[0] * k * d); c.height = Math.round(H * d); c.style.width = cell[0] * k + 'px'; c.style.height = H + 'px';
       const g = c.getContext('2d'); g.scale(d, d); g.imageSmoothingQuality = 'high';
-      g.drawImage(img, (idx % J.cols) * J.cell[0], Math.floor(idx / J.cols) * J.cell[1], J.cell[0], J.cell[1], 0, 0, J.cell[0] * k, H);
-      g.strokeStyle = '#b9a899'; g.beginPath(); g.moveTo(0, J.feet[1] * k + .5); g.lineTo(J.cell[0] * k, J.feet[1] * k + .5); g.stroke();
+      g.drawImage(img, (idx % cols) * cell[0], Math.floor(idx / cols) * cell[1], cell[0], cell[1], 0, 0, cell[0] * k, H);
+      g.strokeStyle = '#b9a899'; g.beginPath(); g.moveTo(0, feet[1] * k + .5); g.lineTo(cell[0] * k, feet[1] * k + .5); g.stroke();
       const f = document.createElement('figure'); f.append(c, Object.assign(document.createElement('figcaption'), { textContent: i + 1 })); row.append(f);
     }
     sec.append(row);

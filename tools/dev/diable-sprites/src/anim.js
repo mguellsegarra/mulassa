@@ -3,15 +3,10 @@
 // (the head, the free hand and the maça arrive late: overlapping action). Lengths in sheet px (the body is ~455 px tall),
 // angles in rad. Views share the timing; per view only the amounts change (the side walks across the floor, the front and
 // back waddle over the planted foot).
+import { at } from '../../../../src/jocs/games/pixel-fire/diableAnim.js';
 const TAU = Math.PI * 2;
 
-// a table sampled at fractional frame t (Catmull-Rom; a loop wraps, a one-shot holds its ends)
-function at(tab, t, loop) {
-  const n = tab.length, i = Math.floor(t), f = t - i;
-  const g = (k) => loop ? tab[((k % n) + n) % n] : tab[Math.max(0, Math.min(n - 1, k))];
-  const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2);
-  return p1 + .5 * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3 - p0)));
-}
+export { at };
 const half = (h) => [...h, ...h];                         // a skip on one foot, then the same on the other
 const shift = (tab, k) => tab.map((_, i) => tab[(i + k) % tab.length]);
 const V = (view, o) => o[view] ?? o.front;                 // a per-view amount (back falls back to front)
@@ -19,8 +14,8 @@ const V = (view, o) => o[view] ?? o.front;                 // a per-view amount 
 // ---- walk: skip-hop, 16 frames at 14 fps. Per half: 0 step onto the foot, 1 down (squash), 2 push, 3-5 the hop in the
 // air (rise, hang, fall), 6 land on the same foot (squash), 7 pass onto the other foot. Body heights follow a ballistic arc.
 const WALK = {
-  hipY: half([-12, -18, 0, 26, 42, 31, -8, 0]),
-  sy:   half([.94, .9, 1.06, 1.05, 1, 1.04, .92, 1.01]),
+  hipY: half([-6, -10, -3, 14, 25, 19, 2, -8]),           // the head moves at most ~27 px a frame (no drop-and-pop)
+  sy:   half([.97, .95, 1, 1.03, 1, 1.02, 1, .96]),
   lean: half([-.07, -.11, -.12, -.08, -.05, -.04, -.09, -.07]),   // side: always tipped forward, deepest on the push
   air:  half([0, 0, 0, 1, 1, 1, 0, 0]),
   // foot A: x from the rest ankle (forward is -x on the side views), rel = how far it is lifted above riding with the hop,
@@ -43,15 +38,15 @@ const walkPose = (view, t) => {
   const hipY = g(WALK.hipY) * V(view, { side: 1, q34: .95, front: .85 });
   const sy = 1 + (g(WALK.sy) - 1) * V(view, { side: 1, q34: .9, front: .85 });
   const lean = side ? g(WALK.lean) * (s34 ? .6 : 1) - (s34 ? .05 * waddle : 0) : -.06 * waddle;
-  const swing = -Math.cos(ph(t - 1.2));                    // the free arm: back while her near foot steps forward
+  const swing = Math.cos(ph(t - 1.2));                     // the free arm (her right): back while her right foot steps forward
   const leanLag = side ? g(WALK.lean, 2) * (s34 ? .6 : 1) : -.06 * Math.sin(TAU * (t - 1.5) / 16);
   return {
     hipX: side ? (s34 ? -5 * waddle : 0) : -9 * waddle, hipY, sy, sx: 1 + (1 - sy) * .7, lean,
     hy: .26 * (g(WALK.hipY) - g(WALK.hipY, 1.5)), hr: -.6 * (lean - leanLag) + (side ? 0 : .05 * Math.sin(TAU * (t - 2) / 16)),
     legA: foot(0), legB: foot(8),
-    arm: { swing: swing * V(view, { side: .5, q34: .32, front: .1, back: -.1 }), reach: .93 - .06 * Math.max(0, swing) - .04 * at(WALK.air, t - 1, true),
-      wrist: .45 * (Math.cos(ph(t - 2.7)) - Math.cos(ph(t - 1.2))) * V(view, { side: 1, q34: .7, front: .3, back: -.3 }) },
-    grip: { follow: 1, lift: 16, rot: .025 * Math.sin(ph(2 * (t - 2))) }, shY: 0,
+    arm: { swing: swing * V(view, { side: .5, q34: .32, front: -.1, back: .1 }), reach: .93 - .06 * Math.max(0, swing) - .04 * at(WALK.air, t - 1, true),
+      wrist: .45 * (Math.cos(ph(t - 1.2)) - Math.cos(ph(t - 2.7))) * V(view, { side: 1, q34: .7, front: -.3, back: .3 }) },
+    grip: { follow: 1, lift: 26, rot: .025 * Math.sin(ph(2 * (t - 2))) }, shY: 0,
     maca: .045 * Math.sin(ph(2 * (t - 2.2))) * V(view, { side: 1, q34: .8, front: .5 }),   // the pole rocks with each hop, two frames late
   };
 };
@@ -70,12 +65,12 @@ const idlePose = (view, t) => {
 // ---- one-shot clips as key tables (front amounts; per-view tables override)
 const LIFT = {   // 13 frames at 12 fps: 1-2 anticipation (hips first), 3-4 up (body, then fist), 5 overshoot, 6-9 hold, 10-12 down
   n: 13, fps: 12, hold: [6, 9],
-  hipY: [0, -8, -18, 4, 10, 7, 4, 5.5, 4, 2.5, -6, -10, 0],
-  sy:   [1, .95, .9, 1.07, 1.09, 1.05, 1.03, 1.04, 1.03, 1.02, .97, .95, 1],
+  hipY: [0, -5, -10, -4, 6, 9, 5, 6.5, 5, 3.5, -4, -6, 0],
+  sy:   [1, .97, .94, .98, 1.04, 1.06, 1.03, 1.04, 1.03, 1.02, .98, .97, 1],
   lean: { front: [0, -.03, -.06, .03, .07, .09, .075, .085, .075, .065, 0, -.03, 0], side: [0, -.05, -.1, .02, .07, .1, .085, .095, .085, .075, -.02, -.05, 0] },
   shY:  [0, 3, 5, -6, -11, -13, -11, -12, -11, -10, -2, 2, 0],
-  lift: [0, -4, -8, 62, 106, 122, 116, 119, 116, 113, 40, -6, 0],
-  gdx:  { front: [0, 0, 0, -6, -10, -11, -10, -10, -10, -10, -4, 0, 0], side: [0, 3, 5, -10, -17, -19, -18, -18, -18, -18, -8, 2, 0] },
+  lift: [0, -4, -8, 40, 90, 120, 116, 119, 116, 113, 60, 10, 0],
+  gdx:  { front: [0, 0, 0, -6, -10, -11, -10, -10, -10, -10, -4, 0, 0], side: [0, 3, 5, -16, -27, -31, -29, -30, -29, -29, -13, 2, 0] },   // side: the fist well in front of the face
   grot: [0, .02, .04, -.06, -.1, -.08, -.08, -.085, -.08, -.075, -.03, .02, 0],
   maca: [0, .015, .03, .02, -.02, -.045, -.02, .01, .02, .01, -.03, .03, 0],
   hy:   [0, 3, 7, 3, -3, -6, -5, -5.5, -5, -4.5, 2, 4, 0],
@@ -85,59 +80,64 @@ const LIFT = {   // 13 frames at 12 fps: 1-2 anticipation (hips first), 3-4 up (
   wrist:[0, .05, .1, -.05, -.15, -.25, -.2, -.22, -.2, -.18, -.05, .05, 0],
   roll: [0, 0, 0, .15, .3, .25, .2, .22, .2, .18, 0, 0, 0],
 };
-const SHOOT = {   // 12 frames at 12 fps: 1-2 crouch, 3-4 spring up, 5 fire at the top (recoil), 6 fall, 7 land, 8-11 settle
-  n: 12, fps: 12, fire: 5,
-  hipY: [0, -14, -26, 14, 34, 40, 22, -20, -6, 2, -1, 0],
-  sy:   [1, .92, .86, 1.12, 1.08, 1.04, 1.03, .88, 1.03, 1.01, 1, 1],
-  lean: { front: [0, -.03, -.05, .02, .05, .07, .05, -.03, .01, 0, 0, 0], side: [0, -.06, -.12, -.04, .04, .1, .07, -.06, .01, .01, 0, 0] },
-  shY:  [0, 4, 7, -8, -12, -10, -6, 4, 1, 0, 0, 0],
-  lift: [0, -6, -12, 70, 112, 124, 100, 36, 12, 4, 0, 0],
-  gdx:  { front: [0, 0, 0, -4, -8, -6, -4, 0, 0, 0, 0, 0], side: [0, 4, 8, -14, -22, -16, -10, -4, 0, 0, 0, 0] },
-  grot: [0, .03, .06, -.05, -.1, -.06, -.03, .02, 0, 0, 0, 0],
-  maca: { front: [0, .02, .04, -.02, -.05, .04, .03, .02, -.01, .005, 0, 0], side: [0, .03, .06, -.04, -.08, .05, .03, .03, -.015, .005, 0, 0] },
-  hy:   [0, 4, 10, 4, -4, -8, -5, 6, 9, 2, 0, 0],
-  hr:   [0, .03, .06, 0, -.06, -.1, -.06, .05, .06, 0, 0, 0],
-  swing:{ front: [0, .05, .1, -.1, -.25, -.3, -.22, -.02, .05, .01, 0, 0], side: [0, -.2, -.4, .2, .5, .55, .35, -.1, -.15, -.03, 0, 0] },
-  reach:[1, .95, .9, .92, .88, .86, .9, .95, .98, 1, 1, 1],
-  wrist:[0, .1, .18, -.05, -.2, -.3, -.2, .05, .1, .02, 0, 0],
+const SHOOT = {   // 14 frames at 14 fps: 1-2 crouch, 3-4 unfold and spring, 5 top, 6 fire (recoil), 7-8 fall, 9 land, 10-13 settle
+  n: 14, fps: 14, fire: 6,
+  hipY: [0, -7, -14, -4, 8, 24, 32, 24, 6, -8, -2, 2, 0, 0],
+  sy:   [1, .96, .93, .975, 1.025, 1.05, 1.04, 1.02, 1, .95, .99, 1.01, 1, 1],
+  lean: { front: [0, -.03, -.05, -.02, .02, .05, .07, .05, .02, -.03, .01, 0, 0, 0], side: [0, -.06, -.12, -.08, 0, .06, .1, .07, .03, -.06, .01, .01, 0, 0] },
+  shY:  [0, 3, 6, 0, -8, -12, -10, -6, -2, 3, 1, 0, 0, 0],
+  lift: [0, -6, -12, 30, 80, 115, 124, 100, 60, 30, 10, 4, 0, 0],
+  gdx:  { front: [0, 0, 0, -2, -6, -8, -6, -4, -2, 0, 0, 0, 0, 0], side: [0, 4, 8, -8, -24, -32, -26, -16, -8, -2, 0, 0, 0, 0] },
+  grot: [0, .03, .06, 0, -.07, -.1, -.06, -.03, 0, .02, 0, 0, 0, 0],
+  maca: { front: [0, .02, .04, .01, -.03, -.05, .04, .03, .01, .02, -.01, .005, 0, 0], side: [0, .03, .06, .01, -.05, -.08, .05, .04, .02, .03, -.015, .005, 0, 0] },
+  hy:   [0, 4, 8, 6, 0, -5, -8, -5, 0, 6, 8, 2, 0, 0],
+  hr:   [0, .03, .06, .03, -.03, -.06, -.1, -.06, 0, .05, .06, 0, 0, 0],
+  swing:{ front: [0, .05, .1, 0, -.15, -.25, -.3, -.22, -.1, -.02, .05, .01, 0, 0], side: [0, -.2, -.4, -.1, .3, .5, .55, .35, .1, -.1, -.15, -.03, 0, 0] },
+  reach:[1, .95, .9, .91, .9, .88, .86, .9, .93, .95, .98, 1, 1, 1],
+  wrist:[0, .1, .18, .05, -.1, -.2, -.3, -.2, -.05, .05, .1, .02, 0, 0],
   // feet: on the toes as she springs, tucked up in the air, flat again on landing
-  fy:   [0, 0, 0, 0, 36, 50, 26, 0, 0, 0, 0, 0],
-  roll: [0, 0, 0, .5, .4, .3, .2, 0, 0, 0, 0, 0],
-  fxA:  [0, 0, 0, -2, -6, -8, -5, 0, 0, 0, 0, 0], fxB: [0, 0, 0, 4, 8, 10, 6, 0, 0, 0, 0, 0],
+  fy:   [0, 0, 0, 0, 10, 30, 40, 28, 8, 0, 0, 0, 0, 0],
+  roll: [0, 0, 0, .4, .5, .35, .25, .2, .1, 0, 0, 0, 0, 0],
+  fxA:  [0, 0, 0, 0, -3, -6, -8, -5, -2, 0, 0, 0, 0, 0], fxB: [0, 0, 0, 0, 4, 8, 10, 6, 2, 0, 0, 0, 0, 0],
 };
-const JUMP = {   // 10 frames at 12 fps: a happy hop with the maça up a little and the free arm thrown up
-  n: 10, fps: 12,
-  hipY: [0, -16, 10, 36, 46, 30, -16, 4, -2, 0],
-  sy:   [1, .9, 1.1, 1.06, 1, 1.04, .9, 1.03, .99, 1],
-  lean: { front: [0, -.02, .02, .04, .05, .03, -.02, .01, 0, 0], side: [0, -.08, -.02, .03, .05, .02, -.06, -.01, 0, 0] },
-  shY:  [0, 3, -5, -9, -10, -7, 2, 0, 0, 0],
-  lift: [0, -6, 40, 70, 78, 60, 10, 4, 0, 0],
-  gdx:  { front: [0, 0, -3, -5, -5, -4, 0, 0, 0, 0], side: [0, 3, -6, -10, -10, -8, 0, 0, 0, 0] },
-  grot: [0, .02, -.03, -.05, -.05, -.04, .02, 0, 0, 0],
-  maca: [0, .02, -.02, -.04, -.02, .02, .04, -.015, .005, 0],
-  hy:   [0, 4, 3, -4, -6, -3, 7, 3, 0, 0],
-  hr:   [0, .03, 0, -.04, -.06, -.03, .05, .01, 0, 0],
-  swing:{ front: [0, .08, -.22, -.45, -.52, -.38, -.06, .04, 0, 0], side: [0, -.25, .6, 1.2, 1.35, .95, .1, -.05, 0, 0] },   // front: out and up a little (a wide swing flattens the sleeve)
-  reach:[1, .95, .9, .85, .82, .88, .96, 1, 1, 1],
-  wrist:[0, .1, -.2, -.35, -.3, -.1, .15, .05, 0, 0],
-  fy:   [0, 0, 0, 36, 52, 30, 0, 0, 0, 0],
-  roll: [0, 0, .5, .3, .2, .15, 0, 0, 0, 0],
-  fxA:  [0, 0, 0, -4, -6, -4, 0, 0, 0, 0], fxB: [0, 0, 0, 5, 8, 5, 0, 0, 0, 0],
+const JUMP = {   // 12 frames at 14 fps: a happy hop, the maça up a little and the free arm thrown up; 1-2 dip, 3-4 spring,
+  n: 12, fps: 14,  // 5-6 the top, 7-8 fall, 9 land, 10-11 settle
+  hipY: [0, -7, -14, -2, 12, 28, 36, 26, 6, -8, -2, 0],
+  sy:   [1, .96, .92, .98, 1.03, 1.04, 1.01, 1.02, 1, .95, .99, 1],
+  lean: { front: [0, -.02, -.03, .01, .03, .04, .05, .03, .01, -.02, .01, 0], side: [0, -.05, -.09, -.03, .02, .04, .05, .02, -.02, -.06, -.01, 0] },
+  shY:  [0, 3, 5, -2, -7, -9, -10, -7, -2, 2, 0, 0],
+  lift: [0, -6, -10, 30, 62, 74, 78, 60, 24, 8, 2, 0],
+  gdx:  { front: [0, 0, 0, -2, -4, -5, -5, -4, -1, 0, 0, 0], side: [0, 3, 5, -8, -16, -20, -20, -15, -4, 0, 0, 0] },
+  grot: [0, .02, .03, -.02, -.04, -.05, -.05, -.04, .01, .02, 0, 0],
+  maca: [0, .02, .03, -.01, -.03, -.04, -.02, .02, .04, .02, -.01, 0],
+  hy:   [0, 3, 5, 3, -2, -5, -6, -3, 2, 7, 2, 0],
+  hr:   [0, .02, .04, .01, -.03, -.05, -.06, -.03, .02, .05, .01, 0],
+  // front: out and up a little (a wide swing flattens the sleeve)
+  swing:{ front: [0, .05, .1, -.1, -.3, -.45, -.52, -.38, -.15, -.02, .04, 0], side: [0, -.15, -.3, .3, .8, 1.2, 1.35, .95, .4, .05, -.05, 0] },
+  reach:[1, .96, .93, .9, .86, .83, .82, .87, .93, .97, 1, 1],
+  wrist:[0, .08, .12, -.05, -.25, -.35, -.3, -.1, .1, .15, .05, 0],
+  fy:   [0, 0, 0, 0, 14, 40, 52, 36, 6, 0, 0, 0],
+  roll: [0, 0, .2, .5, .4, .3, .2, .15, 0, 0, 0, 0],
+  fxA:  [0, 0, 0, 0, -2, -4, -6, -4, -1, 0, 0, 0], fxB: [0, 0, 0, 0, 3, 5, 8, 5, 1, 0, 0, 0],
 };
-// a one-shot table clip as a pose: per-view tables where given (q34 mixes front and side), lags for head, hand and maça
+// a one-shot table clip as a pose: per-view tables where given (q34 mixes front and side), lags for head, hand and maça.
+// The tables were keyed with the maça in her right hand (screen-left on the front); it is in her left now, so the
+// sideways channels (lean, head roll, fist, maça, free arm) run mirrored on the front and in the front's share of the
+// three-quarter mix. The back, mirror image of the front, now runs them as keyed.
+const LATERAL = new Set(['lean', 'hr', 'gdx', 'grot', 'maca', 'swing', 'wrist']);
 function keyed(C, view, t) {
-  const pick = (k) => { const o = C[k]; if (!o || Array.isArray(o)) return (t) => at(o ?? [0], t, false);
-    if (view === 'q34') return (t) => .5 * at(o.front, t, false) + .5 * at(o.side, t, false);
-    return (t) => at(V(view, o), t, false); };
+  const pick = (k) => { const o = C[k], m = LATERAL.has(k) ? -1 : 1; if (!o || Array.isArray(o)) return (t) => at(o ?? [0], t, false) * (view === 'front' ? m : 1);
+    if (view === 'q34') return (t) => .5 * m * at(o.front, t, false) + .5 * at(o.side, t, false);
+    return (t) => at(V(view, o), t, false) * (view === 'front' ? m : 1); };
   const g = (k, lag = 0) => pick(k)(t - lag);
-  const sy = g('sy'), side = view === 'side' || view === 'q34', mirror = view === 'back' ? -1 : 1;
+  const sy = g('sy'), side = view === 'side' || view === 'q34';
   const fy = C.fy ? g('fy') : 0, roll = g('roll') * (side ? 1 : .2);
   const kx = view === 'side' ? 1 : view === 'q34' ? .6 : 0;
   return {
-    hipY: g('hipY'), sy, sx: 1 + (1 - sy) * .72, lean: g('lean') * mirror, shY: g('shY'),
-    hy: g('hy', 1), hr: g('hr', 1) * mirror,
-    grip: { follow: 1, lift: g('lift'), dx: g('gdx') * mirror, rot: g('grot') * mirror }, maca: g('maca', 1) * mirror,
-    arm: { swing: g('swing', 1) * mirror, reach: g('reach', 1), wrist: g('wrist', 2) * mirror },
+    hipY: g('hipY'), sy, sx: 1 + (1 - sy) * .72, lean: g('lean'), shY: g('shY'),
+    hy: g('hy', 1), hr: g('hr', 1),
+    grip: { follow: 1, lift: g('lift'), dx: g('gdx'), rot: g('grot') }, maca: g('maca', 1),
+    arm: { swing: g('swing', 1), reach: g('reach', 1), wrist: g('wrist', 2) },
     legA: { x: (C.fxA ? g('fxA') * kx : 0) - (side ? 0 : fy * .06), y: fy, roll },
     legB: { x: (C.fxB ? g('fxB') * kx : 0) + (side ? 0 : fy * .06), y: fy * (side ? .85 : 1), roll },
   };

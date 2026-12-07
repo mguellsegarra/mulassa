@@ -10,16 +10,18 @@ import { loadDiableSprite } from './sprite.js';
 import { createNight } from './night.js';
 import { createParticles } from './particles.js';
 import { createBlocks } from './blocks.js';
-import { beltAt as beltAtOn, stationTable } from './track.js';
+import { beltAt, stationTable, placeWalkers } from './track.js';
 import { createPaving } from './paving.js';
 import { createShots } from './shots.js';
 import { ease, createTweens } from './tweens.js';
 import { t } from './i18n.js';
 import { showIntro } from './intro.js';
 import { createBeltCounter } from './counter.js';
+import { braserBelly } from './braser.js';
 import { showLevelTitle } from './levelTitle.js';
 import { buildWaitSlots, glowWaitSlots } from './waitSlots.js';
 import { pfStartIndex, pfReached } from './progress.js';
+import { createPerf } from './perf.js';
 import { haptic } from '#plassa/haptics.js';
 
 const { renderer, scene, camera, fitCamera } = createStage();
@@ -46,7 +48,9 @@ document.fonts?.load("800 62px 'Baloo 2'").then(() => labels.forEach((l) => l.re
 const tmpV = new THREE.Vector3();
 const beltRect = () => ({ cx: (world.xL + world.xR) / 2, cz: ((world.zT + world.zB) / 2) * SIN_E, hx: (world.xR - world.xL) / 2, hz: ((world.zB - world.zT) / 2) * SIN_E, R: world.corner });
 const colX = (c) => (c - (cols.length - 1) / 2) * world.pitch;
-const slotX = (k) => (k - (L.wait - 1) / 2) * world.pitch;
+const slotX = (k) => (k - (L.wait - 1) / 2) * world.slotPitch;
+// where waiting slot k's diable stands: low in its box, a hair left of the middle as the maça sticks out to the right
+const waitAt = (k) => new THREE.Vector3(slotX(k) - 0.07 * world.ds, 0, world.waitZ);
 
 let sim, plan, stationS, tickAcc = 0, tickRate = 1, L, PAL, slots = [], li, board, world, voxels, voxelEdge, voxelShadow, voxelIndex, cols, belt, waiting, all, level, over;
 let paused = false, seenWait = false, won = false, entering = false, timeScale = 1;
@@ -54,7 +58,7 @@ export function setPaused(v) { paused = !!v; }
 export const boardCanvas = renderer.domElement;
 export function play(i) { if (i !== li || over) start(Math.min(i, list.length - 1)); }
 const shots = createShots({
-  blocks, particles, cosE: COS_E, tween, ease, updateHud, onWin: win,
+  scene, camera, blocks, particles, cosE: COS_E, tween, ease, updateHud, onWin: win,
   getState: () => ({ board, world, voxelIndex, voxelEdge, belt, level, over, pal: PAL }),
 });
 const counter = createBeltCounter({ paving, labels, tween, ease });
@@ -64,11 +68,13 @@ const actors = createActors({ paving, particles, tween, ease, labels, camera, ge
 
 function clearLevel() {
   slots = [];
+  all?.forEach((a) => a.sp.dispose()); // each has its own mesh
   if (level) scene.remove(level);
   level = new THREE.Group();
   scene.add(level);
   clearTweens();
   particles.clear();
+  shots.clear();
   labels.clear();
 }
 
@@ -87,10 +93,12 @@ function start(i) {
   const u = Math.max(W, H) / (REF.board * w);
   const dz = (fy) => ((fy - REF.beltMidY) * h * u) / SIN_E;
   const hx = REF.beltHalfW * w * u, hz = (REF.beltHalfH * h * u) / SIN_E, pitch = REF.pitch * w * u;
-  const ds = REF.diable * w * u, sc = ds / 1.3;
+  const ds = REF.diable * w * u, sc = (REF.unit * w * u) / 1.3;
   world = {
-    W, H, sc, ds, u, pitch, aimZ: dz(0.5), slot: REF.slot * w * u, bw: 0.95 * sc, corner: REF.corner * w * u,
-    track: REF.track * w * u, xL: -hx, xR: hx, zT: -hz, zB: hz, waitZ: dz(REF.slotY),
+    W, H, sc, ds, u, pitch, aimZ: dz(0.5), bw: 0.95 * sc, corner: REF.corner * w * u,
+    slot: REF.slot * w * u, slotH: REF.slotH * w * u, slotPitch: REF.slotPitch * w * u, slotZ: dz(REF.slotY),
+    track: REF.track * w * u, xL: -hx, xR: hx, zT: -hz, zB: hz,
+    waitZ: dz(REF.slotY) + ((REF.slotH / 2 - 0.0163) * w * u) / SIN_E, // her feet: the same margin under them as over the horns
     colZ: dz(REF.queueY + 0.05), colStep: (REF.queueStep * h * u) / SIN_E,
   };
   world.rr = paving.roundRect(beltRect());
@@ -100,15 +108,11 @@ function start(i) {
 
   ({ voxels, edge: voxelEdge, index: voxelIndex } = blocks.buildVoxels(board, world, PAL));
   voxelShadow = blocks.buildBlockShadow(board, world);
-  level.add(voxels, voxelEdge, voxelShadow, paving.rotllanaMesh(world, world.track, beltRect(), paving.trackTex()));
-  { const b = beltRect(); night.level(level, { x: b.cx, z: b.cz * ROW, size: 16 * b.hx, slab: 1.35 * sc, y: -0.125 }); }
-  const len = 0.09 * w * u, end = world.rr.at(world.per);
-  const ramp = new THREE.Mesh(new THREE.PlaneGeometry(world.track * 0.7, len * ROW).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: paving.rampTex(), transparent: true }));
-  ramp.position.set(end[0], -0.12 + 0.03 * sc + 0.01, end[1] - (len * ROW) / 2);
-  level.add(ramp);
+  level.add(voxels, voxelEdge, voxelShadow, paving.beltMesh(world));
+  night.level(level, world, beltRect());
 
-  counter.mount(level, { x: (REF.countX - 0.5) * w * u, z: dz(REF.countY), w: 0.15 * w * u, h: 0.075 * w * u }, !onlyRing);
-  if (!onlyRing) slots = buildWaitSlots({ level, world, paving, n: L.wait, x: slotX, z: world.waitZ * SIN_E, row: ROW });
+  counter.mount(level, braserBelly(world), !onlyRing);
+  if (!onlyRing) slots = buildWaitSlots({ level, world, paving, n: L.wait, x: slotX, row: ROW });
   all = [];
   // The actors draw the simulator's diables (`d`), which hold the rules' state: ammo, place in the queues, the belt.
   cols = queues.map((col, c) => col.map((d) => { const a = Object.assign(actors.make(d, c), { d }); all.push(a); return a; }));
@@ -149,7 +153,6 @@ async function enter() {
   if (mine === level && await showIntro(L)) entering = false; // a mechanic's first card comes before the first tap
 }
 
-const beltAt = (s) => beltAtOn(world, s);
 const placeInColumn = (a, c, j, instant) => {
   const { i, hidden } = slotOf(cols[c], j); // a pipe's diables share one slot, and only the front one shows (mouths.js)
   actors.placeInColumn(a, hidden ? HIDDEN : i, slotAt(c, i), instant);
@@ -185,13 +188,13 @@ function send(a) {
   for (const b of group) {
     if (b.state === 'col') cols[b.col].splice(cols[b.col].indexOf(b), 1);
     else waiting.splice(waiting.indexOf(b), 1);
-    b.state = 'jump'; belt.push(b);
+    b.state = 'jump'; b.off = b.at = 0; belt.push(b); // off: how far from its station it is drawn (track.js's spread)
   }
   new Set(group.map((b) => b.col)).forEach((c) => { cols[c].forEach((b, j) => b.state === 'col' && placeInColumn(b, c, j)); mouths.sync(cols[c], c); });
-  waiting.forEach((b, k) => actors.moveTo(b, new THREE.Vector3(slotX(k), 0, world.waitZ), 0.25));
+  waiting.forEach((b, k) => actors.moveTo(b, waitAt(k), 0.25));
   updateHud(); counter.bump(sim.belt.length === L.belt);
   // A linked group gets on one after another, a diable's length apart, as the reference's train.
-  const p0 = beltAt(0), to = new THREE.Vector3(p0.x, 0, p0.z);
+  const p0 = beltAt(world, 0), to = new THREE.Vector3(p0.x, 0, p0.z);
   group.forEach((b, i) => actors.hop(b, (i * sim.spacing) / tickRate, to, sim.spacing / tickRate));
 }
 
@@ -202,7 +205,6 @@ function takeOut(a) {
   cols[c].forEach((b, j) => b.state === 'col' && placeInColumn(b, c, j)); mouths.sync(cols[c], c);
 }
 
-const tipWorld = new THREE.Vector3();
 // The simulator runs the rules in steps; between steps the walkers glide from one station to the next.
 function stepBelt(dt, time) {
   const act = (d) => all.find((b) => b.d === d);
@@ -218,13 +220,7 @@ function stepBelt(dt, time) {
     if (!won && stuck(sim)) { lose('board.stuck'); return; }
     if (over && !won) return;
   }
-  for (const a of belt) {
-    if (a.state !== 'belt' && a.state !== 'burning') continue;
-    const k = Math.max(0, a.d.pos ?? 0), s = Math.min(world.per - 0.001, stationS[k] + (stationS[k + 1] - stationS[k]) * (a.state === 'belt' ? tickAcc : 0));
-    const p = beltAt(s);
-    a.g.position.set(p.x, 0, p.z); a.g.rotation.y = p.rot;
-    if (Math.random() < dt * 8) { a.tip.getWorldPosition(tipWorld); particles.spark(tipWorld, new THREE.Vector3((Math.random() - 0.5) * 1.5, 1.5, (Math.random() - 0.5) * 1.5), 0.35, 0.8); }
-  }
+  placeWalkers(world, belt, stationS, tickAcc, dt, (a) => particles.umbrella(a.tip.getWorldPosition(a.tipAt ??= new THREE.Vector3()), world.ds, dt));
 }
 async function leaveBelt(a, gone) {
   belt.splice(belt.indexOf(a), 1);
@@ -232,7 +228,7 @@ async function leaveBelt(a, gone) {
   if (waiting.length >= L.wait) { a.state = 'wait'; lose(); return; }
   a.state = 'toWait'; waiting.push(a); updateHud();
   if (waiting.length === L.wait - 1) haptic('miss'); // one slot left
-  await actors.moveTo(a, new THREE.Vector3(slotX(waiting.indexOf(a)), 0, world.waitZ), 0.2);
+  await actors.moveTo(a, waitAt(waiting.indexOf(a)), 0.2);
   a.g.rotation.y = 0; if (a.state === 'toWait') a.state = 'wait';
   if (!seenWait && li === 0) { seenWait = true; hintEl.textContent = t('board.waitHint'); }
 }
@@ -278,18 +274,23 @@ function showOver(won, why) {
 document.getElementById('restart').onclick = () => start(li);
 
 let last = performance.now(), time = 0;
+const perf = createPerf(renderer);
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000) * timeScale; last = now;
   if (paused) { requestAnimationFrame(frame); return; }
   timeScale += ((won && belt.some((a) => a.state === 'belt') ? 2.5 : 1) - timeScale) * 0.1;
   time += dt; stepTweens(dt); if (!over || won) stepBelt(dt, time); particles.step(dt);
-  actors.pose(all, cols, time, dt);
+  const t0 = perf && performance.now();
+  actors.pose(all, dt);
+  shots.step(dt); // after the pose: the sparks start at this frame's maça tips
   if (waiting) glowWaitSlots(slots, waiting.length, waiting.length >= L.wait - 1 && !over, time); // one free slot left
+  const t1 = perf && performance.now();
   renderer.render(scene, camera);
+  perf?.frame(now, t1 - t0, performance.now() - t1, all);
   requestAnimationFrame(frame);
 }
 
-const list = await loadLevels(+(new URLSearchParams(location.search).get('pf') ?? 1));
+const list = await loadLevels();
 if (new URLSearchParams(location.search).has('visor')) blocks.runBlockViewer({ camera, renderer, particles });
 else { start(pfStartIndex(list)); requestAnimationFrame(frame); }
 window.__flow = { get board() { return board; }, get level() { return level; }, get cols() { return cols; },

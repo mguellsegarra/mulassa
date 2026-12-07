@@ -37,7 +37,7 @@ const AudioCtx = window.AudioContext || window.webkitAudioContext;
 const actx = AudioCtx ? new AudioCtx() : null;
 const bus = actx ? actx.createGain() : null;
 if (bus) bus.connect(actx.destination);
-const audioPage = actx ? createPageAudio(actx, bus, { hearing: () => false }) : null;
+const audioPage = actx ? createPageAudio(actx, bus, { hearing: () => false, desktop: false }) : null;
 if (actx) {
   const blip = blipOn(actx, bus);
   setUiSound(blip);
@@ -161,7 +161,7 @@ setupSheetKeys({ top: topCover });
 closeOnBackdrop(back);
 addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
 onEveryGesture(() => audioPage?.wake?.());
-onPageLeave(() => pause());
+onPageLeave(() => pause(), { desktop: false }); // a computer pauses only by the button or Escape
 setupOrientation(() => pause());
 stopDoubleTapZoom();
 errors.context({ game: 'pixel-fire' });

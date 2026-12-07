@@ -1,8 +1,8 @@
-# Pixel Fire: what Pixel Flow does and how it maps onto ours
+# Pixel Fire: what the reference puzzle does and how it maps onto ours
 
 A digest of the material studied on 6-7 Dec 2026:
-- the «Conveyor Puzzle» game design document and implementation handoff (from a reverse engineering of Pixel Flow 0.39.2's APK);
-- the level inventory and mechanics research from the «Pixel Flow Pixel-Level Accuracy» thread;
+- the «Conveyor Puzzle» game design document and implementation handoff (from a reverse engineering of the reference puzzle's APK, version 0.39.2);
+- the level inventory and mechanics research from the inventory thread (`f9017ed2-74e5-4c58-a2e8-2f129d230fbb`);
 - reference videos.
 
 The full texts are outside the repo; `docs/jocs/pixel-fire.md` lists where. The current state of our game is on that page too.
@@ -52,7 +52,7 @@ What is worth having from that architecture is already in `sim.js`: a pure simul
 
 The names are working names; player copy is Codex's. «Rule in our engine» is what `sim.js` does. **(i)** marks an inference the data does not state; **(v)** marks a rule confirmed in a reference video.
 
-| Pixel Flow (first level) | Pixel Fire | Rule in our engine | Built |
+| Reference puzzle (first level) | Pixel Fire | Rule in our engine | Built |
 | --- | --- | --- | --- |
 | Pig shooter with ammo | Diable with carretilles | Shoots the first block of its colour in each lane | yes |
 | Belt round the drawing | The square's rotllana | One lap, at most 5 diables at once | yes |

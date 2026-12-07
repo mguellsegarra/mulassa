@@ -10,7 +10,7 @@ mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch({ headless: true, chromiumSandbox: true });
 const p = await b.newPage();
 p.on('pageerror', e => console.log('pageerror', e.message));
-await p.goto(server + '/tools/dev/diable-sprites/layers.html');
+await p.goto(server + '/tools/dev/diable-sprites/peces.html');
 const res = await p.evaluate(async ([views, anims]) => {
   const base = new URL('/tools/dev/diable-sprites/', location.href);
   const { loadRig, drawDiable, VIEWS, GROUND } = await import(base + 'src/rig.js');

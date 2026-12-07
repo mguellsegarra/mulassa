@@ -1,6 +1,9 @@
 // Mulassa Pixel Fire — the diables' bodies: building them, the queue's hops, landings, the jump onto the belt, the linked
 // pairs' rope and the pose each frame. game.js decides where they go (from the simulator); this moves and draws them.
 import * as THREE from 'three';
+import { REF } from './stage.js';
+import { createBraser } from './braser.js';
+import { createProps } from './props.js';
 
 const HOOD = '#3b2a4d'; // a hooded diable's colour and count stay hidden until it reaches the head of its queue
 // A linked pair's rope: a bar from one to the other while both stand in the queues or the waiting slots.
@@ -8,23 +11,28 @@ const HOOD = '#3b2a4d'; // a hooded diable's colour and count stay hidden until 
 const linkGeo = new THREE.BoxGeometry(1, 1, 1), linkMat = new THREE.MeshStandardMaterial({ color: '#c9c3b8', roughness: 0.5 });
 
 export function createActors({ paving, particles, tween, ease, labels, camera, getState }) {
-  const tmpV = new THREE.Vector3(), tmpC = new THREE.Color();
+  const tmpV = new THREE.Vector3(), tmpN = new THREE.Vector3(), tmpC = new THREE.Color();
   let links = [];
+  const braser = createBraser(), props = createProps();
   // Squash (+) or stretch (-) that rings out and settles; pose() reads a.sq
   const squash = (a, q) => tween(0.35, (k, raw) => (a.sq = q * (1 - raw) * Math.cos(raw * 8)), ease.lin);
 
   function make(d, c) {
     const { world, level, pal } = getState();
     // sq: a decaying squash (+) or stretch (-) the pose adds to the body
-    const a = { ...d, ...paving.makeDiable(pal[d.color]), col: c, state: 'col', s: 0, lane: '', pending: 0, phase: Math.random() * 6, sq: 0 };
+    const a = { ...d, ...paving.makeDiable(pal[d.color]), col: c, state: 'col', s: 0, lane: '', pending: 0, sq: 0 };
     a.g.scale.set(world.ds, world.ds * 0.6, world.ds);
     const label = paving.makeLabel(); labels.add(label); a.label = label; label.draw(a.ammo);
-    label.sprite.scale.y /= 0.6; a.g.add(label.sprite); a.hit.userData.actor = a; level.add(a.g);
+    // the count shrinks less than the diable, to stay readable
+    const k = 0.85 * REF.count * Math.sqrt(REF.unit / REF.diable);
+    label.sprite.scale.x *= k; label.sprite.scale.y *= k / 0.6;
+    a.g.add(label.sprite); a.hit.userData.actor = a; level.add(a.g);
     return a;
   }
 
-  // the rope bars between the members of each linked group
+  // a level's queues are made: the scenery around them, and the rope bars between the members of each linked group
   function link(all, level) {
+    props.mount(level, getState().world, 1 + Math.max(...all.map((a) => a.col)));
     links = [...new Set(all.map((a) => a.link).filter((k) => k != null))].map((k) => {
       const bar = new THREE.Mesh(linkGeo, linkMat);
       level.add(bar);
@@ -53,7 +61,7 @@ export function createActors({ paving, particles, tween, ease, labels, camera, g
       a.g.position.y = 0; squash(a, 0.7);
       if (!reveal) return;
       // hood pop: a puff of sparks and a stretch, the suit's colour and the count fading in
-      particles.burstSparks(tmpV.set(to.x, 0.9 * world.ds, to.z), 18, 5); squash(a, -1.2); a.label.draw(a.ammo);
+      particles.burstSparks(tmpV.set(to.x, 0.9 * world.ds, to.z), 18, 5); squash(a, -1.2); a.label.draw(a.ammo); a.sp.lift();
       const goal = new THREE.Color(pal[a.color]), from = new THREE.Color(HOOD);
       tween(0.3, (k) => paint('#' + tmpC.copy(from).lerp(goal, Math.round(k * 4) / 4).getHexString()), ease.lin);
     });
@@ -80,35 +88,50 @@ export function createActors({ paving, particles, tween, ease, labels, camera, g
       a.g.rotation.y = r0 + (Math.PI - r0) * k; a.body.scale.set(1 - 0.15 * Math.sin(Math.PI * raw), 1 + 0.2 * Math.sin(Math.PI * raw), 1);
     });
     a.state = 'belt';
+    braser.light(a);
     if (rope) particles.burstSparks(tmpV.set(to.x, 0.3 * world.ds, to.z), 6, 3);
   }
 
-  function pose(all, cols, time, dt) {
+  // moves a world point sideways (along the camera's right) until a label of half-width hw round it fits the screen
+  const cr = new THREE.Vector3(), ft = new THREE.Vector3();
+  function keepOnScreen(p, hw) {
+    const half = (camera.right - camera.left) / camera.zoom / 2, x = tmpN.copy(p).project(camera).x, m = 0.02 + hw / half;
+    const nx = Math.min(1 - m, Math.max(-1 + m, x));
+    if (nx !== x) p.addScaledVector(cr.set(1, 0, 0).applyQuaternion(camera.quaternion), (nx - x) * half);
+  }
+
+  function pose(all, dt) {
     const { world } = getState();
     for (const a of all) {
       if (a.state === 'col' || a.state === 'wait') {
-        const front = a.state === 'wait' || cols[a.col][0] === a;
-        a.body.position.y = front ? Math.abs(Math.sin(time * 4 + a.phase)) * 0.06 : 0;
-        if (!a.slump) a.body.scale.set(1 + 0.25 * a.sq, 1 - 0.25 * a.sq + Math.sin(time * 2 + a.phase) * 0.02, 1);
-        // the head of a queue glances about, out of phase
-        if (front && a.state === 'col' && !a.sq) a.g.rotation.y = Math.sin(time * 1.4 + a.phase) * 0.3;
+        // standing still is the rig's own slow breathing (diableAnim.js): here only the landing's squash
+        if (!a.slump) { a.body.position.y = 0; a.body.scale.set(1 + 0.25 * a.sq, 1 - 0.25 * a.sq, 1); }
         a.label.sprite.visible = true;
       }
-      a.sp.follow(a.g, a.body, -a.arm.rotation.x, a.state === 'jump' ? 'jump' : ['belt', 'burning'].includes(a.state) ? 'belt' : a.state === 'toWait' ? 'walk' : 'stand', dt, camera, 0.2);
+      a.sp.follow(a.g, a.body, a.state === 'jump' ? 'jump' : ['belt', 'burning'].includes(a.state) ? 'belt' : a.state === 'toWait' ? 'walk' : 'stand', dt, camera, 0.2);
       a.sp.umbrella(['belt', 'burning'].includes(a.state));
       // a hammer is only its tool, and in its queue a locked diable only its padlock (hazards.js); one sent before the key lands shows itself
       if (a.tool || (a.shut && (a.shut.sprite.visible = a.state === 'col'))) a.sp.root.visible = a.label.sprite.visible = false;
       a.sp.root.updateMatrixWorld(true);
       a.g.updateMatrixWorld(true);
-      const side = a.sp.tip.position.x > 0 ? -1 : 1;
-      a.g.worldToLocal(a.sp.root.localToWorld(a.label.sprite.position.set(side * 0.6, 0.8, 0)));
+      // the ammo count: under her feet (owner's pick, 7 Dec 2026), so it never covers her; above the head it would sit on
+      // the one in front in the queues. Nudged back inside the screen
+      a.sp.chest(tmpV);
+      const foot = a.sp.root.localToWorld(ft.set(0, 0, 0));
+      tmpV.lerpVectors(foot, tmpV, -0.6).sub(foot); // as far below the feet as 0.6 of the feet-to-chest height
+      // eased, so it rides along with her but not every step of the trot
+      if (!a.lblOff) a.lblOff = tmpV.clone(); else a.lblOff.lerp(tmpV, 1 - Math.exp(-dt * 4));
+      tmpV.copy(foot).add(a.lblOff);
+      keepOnScreen(tmpV, a.label.sprite.scale.x * a.g.scale.x / 2);
+      a.g.worldToLocal(a.label.sprite.position.copy(tmpV));
     }
+    braser.step(dt, getState(), camera); // after the diables: its tongue and flash reach this frame's tip
     for (const { bar, members } of links) {
       const [a, b] = members.filter((m) => ['col', 'wait'].includes(m.state) && m.g.visible);
       bar.visible = !!b;
       if (!b) continue;
       const d = tmpV.subVectors(b.g.position, a.g.position);
-      bar.position.copy(a.g.position).addScaledVector(d, 0.5).setY(0.45 * world.ds);
+      bar.position.copy(a.g.position).addScaledVector(d, 0.5).setY(0.2 * world.ds); // under the count on her chest
       bar.scale.set(0.12 * world.ds, 0.12 * world.ds, d.length());
       bar.lookAt(b.g.position.x, bar.position.y, b.g.position.z);
     }

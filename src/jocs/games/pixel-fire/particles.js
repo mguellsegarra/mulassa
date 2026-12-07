@@ -28,11 +28,36 @@ export function createParticles(scene) {
   sparks.frustumCulled = false;
   scene.add(sparks);
   const sParts = [];
+  // the carretilla's umbrella as she trots round: sparks thrown up and out of the maça's tip that arc down. A pool of
+  // fixed slots (nothing allocated per spark), in screen pixels (the camera is orthographic: `sparks`' 0.38 is under one)
+  const MAXE = 384, emberGeo = new THREE.BufferGeometry();
+  const emberPos = new Float32Array(MAXE * 3), emberCol = new Float32Array(MAXE * 3);
+  emberGeo.setAttribute('position', new THREE.BufferAttribute(emberPos, 3).setUsage(THREE.DynamicDrawUsage));
+  emberGeo.setAttribute('color', new THREE.BufferAttribute(emberCol, 3).setUsage(THREE.DynamicDrawUsage));
+  const embers = new THREE.Points(emberGeo, new THREE.PointsMaterial({
+    size: 4, sizeAttenuation: false, map: sparkTex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+  }));
+  embers.frustumCulled = false;
+  scene.add(embers);
+  const eSlots = Array.from({ length: MAXE }, () => ({ at: null, p: new THREE.Vector3(), v: new THREE.Vector3(), g: 0, life: 0, max: 1 }));
+  let eNext = 0;
   const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), tmpC = new THREE.Color();
 
   function spark(p, v, life = 0.6, hot = 1, smoke = false) {
     if (sParts.length >= MAXS) sParts.shift();
     sParts.push({ p: p.clone(), v, life, max: life, hot, smoke });
+  }
+  // the umbrella's sparks for dt seconds at the tip `at` of a diable of size ds: about 40 a second, thrown up and out on
+  // every side and falling past the tip's height as they cool, the ribs of an umbrella. They ride the tip (at is read each frame, so it
+  // must stay the same vector), an umbrella she carries, not a trail; the oldest slot is reused
+  function umbrella(at, ds, dt) {
+    for (let n = Math.floor(dt * 40 + Math.random()); n > 0; n--) {
+      const e = eSlots[eNext], a = Math.random() * Math.PI * 2, r = ds * (0.9 + 0.5 * Math.random());
+      eNext = (eNext + 1) % MAXE;
+      // sideways mostly across the screen: depth reads as up and down on this 45° camera
+      e.at = at; e.p.set(0, 0, 0); e.v.set(Math.cos(a) * r, ds * (2.9 + 0.8 * Math.random()), Math.sin(a) * r * 0.35);
+      e.g = 8 * ds; e.life = e.max = 0.85 + 0.3 * Math.random();
+    }
   }
   // A flat ring of dust (a landing) and a grey puff that drifts up (a spent diable leaving); both ride the spark pool
   function ring(p, n = 10, speed = 3) {
@@ -98,8 +123,19 @@ export function createParticles(scene) {
     sparkGeo.setDrawRange(0, sParts.length);
     sparkGeo.attributes.position.needsUpdate = true;
     sparkGeo.attributes.color.needsUpdate = true;
+    let n = 0;
+    for (const e of eSlots) {
+      if (e.life <= 0) continue;
+      e.life -= dt; e.v.y -= e.g * dt; e.p.addScaledVector(e.v, dt);
+      const k = Math.max(0, e.life / e.max), j = 3 * n++;
+      emberPos[j] = e.at.x + e.p.x; emberPos[j + 1] = e.at.y + e.p.y; emberPos[j + 2] = e.at.z + e.p.z;
+      emberCol[j] = k; emberCol[j + 1] = (0.45 + 0.55 * k) * k; emberCol[j + 2] = 0.15 * k * k; // white-gold, cooling to ember red
+    }
+    emberGeo.setDrawRange(0, n);
+    emberGeo.attributes.position.needsUpdate = true;
+    emberGeo.attributes.color.needsUpdate = true;
   }
-  function clear() { dParts.length = sParts.length = 0; }
+  function clear() { dParts.length = sParts.length = 0; for (const e of eSlots) e.life = 0; }
 
-  return { debris, sparks, spark, ring, smoke, burstSparks, burstDebris, step, clear };
+  return { debris, sparks, embers, spark, umbrella, ring, smoke, burstSparks, burstDebris, step, clear };
 }

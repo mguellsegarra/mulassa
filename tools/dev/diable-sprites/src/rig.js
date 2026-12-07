@@ -10,19 +10,22 @@ export const VIEWS = ['front', 'q34', 'side', 'back'];
 export const GROUND = 508;
 const HIP_Y = 396;
 
-// Per view: z order (first = furthest), the cell's centre column, the maça's rest tilt (the sheet's slant), and how each
-// limb bends: bow (1 = in the picture plane; less = towards the camera, so it foreshortens), knee/elbow side (+1 = to the
-// left of hip->ankle), how far it may stretch. fistLeads: the fist holds the pole and the sleeve reaches for it; on the
-// back the sleeve leads and the glove (seen from behind) follows the forearm.
+// Per view: z order (first = furthest), the cell's centre column, the maça's rest tilt (the sheet's slant, mirrored for her
+// left hand), and how each limb bends: bow (1 = in the picture plane; less = towards the camera, so it foreshortens),
+// knee/elbow side (+1 = to the left of hip->ankle), how far it may stretch. fistLeads: the fist holds the pole and the
+// sleeve reaches for it; on the back the sleeve leads and the glove (seen from behind) follows the forearm.
+// The maça is in her left hand (cut.py): screen-right on the front, the near hand on three-quarter and side (the free
+// arm hangs behind the body there), screen-left on the back.
 const CFG = {
-  front: { ax: 384, tilt: -.0645, order: ['foot_b', 'leg_b', 'foot_a', 'leg_a', 'sleeve_hold', 'torso', 'hand', 'arm_free', 'head', 'maca', 'fist'],
-    leg: { bow: .3, a: 1, b: -1 }, hold: { bow: .35, side: -1, max: 1.12, fistLeads: true }, free: { bow: .35, side: -1 } },
-  q34: { ax: 646, tilt: -.07, order: ['foot_b', 'leg_b', 'foot_a', 'leg_a', 'sleeve_hold', 'torso', 'hand', 'arm_free', 'head', 'maca', 'fist'],
-    leg: { bow: .75, a: 1, b: 1 }, hold: { bow: .5, side: -1, max: 1.12, fistLeads: true }, free: { bow: .7, side: -1 } },
-  side: { ax: 918, tilt: -.072, order: ['maca', 'sleeve_hold', 'foot_b', 'leg_b', 'foot_a', 'leg_a', 'torso', 'hand', 'arm_free', 'head', 'fist'],
-    leg: { bow: 1, a: 1, b: 1 }, hold: { bow: .8, side: -1, max: 1.5, fistLeads: true }, free: { bow: 1, side: -1 } },
-  back: { ax: 1182, tilt: .0645, order: ['maca', 'foot_a', 'leg_a', 'foot_b', 'leg_b', 'torso', 'hand', 'arm_free', 'fist', 'sleeve_hold', 'head'],
-    leg: { bow: .3, a: 1, b: -1 }, hold: { bow: .5, side: 1, max: 1.12, fistLeads: false }, free: { bow: .35, side: 1 } },
+  front: { ax: 384, tilt: .0645, order: ['foot_b', 'leg_b', 'foot_a', 'leg_a', 'sleeve_hold', 'torso', 'hand', 'arm_free', 'head', 'maca', 'fist'],
+    leg: { bow: .3, a: 1, b: -1 }, hold: { bow: .35, side: 1, max: 1.12, fistLeads: true }, free: { bow: .35, side: 1 } },
+  q34: { ax: 646, tilt: .05, order: ['hand', 'arm_free', 'foot_b', 'leg_b', 'foot_a', 'leg_a', 'torso', 'sleeve_hold', 'head', 'maca', 'fist'],
+    leg: { bow: .75, a: 1, b: 1 }, hold: { bow: .6, side: 1, max: 1.12, fistLeads: true }, free: { bow: .5, side: 1 } },
+  side: { ax: 918, tilt: -.072, order: ['hand', 'arm_free', 'foot_b', 'leg_b', 'foot_a', 'leg_a', 'torso', 'sleeve_hold', 'head', 'maca', 'fist'],
+    leg: { bow: 1, a: 1, b: 1 }, hold: { bow: .8, side: -1, max: 1.15, fistLeads: true }, free: { bow: 1, side: -1 } },
+  // back: the maça and her left arm are on the far side of the body, so the raised arm goes behind the jacket and the hood
+  back: { ax: 1182, tilt: -.0645, order: ['maca', 'foot_a', 'leg_a', 'foot_b', 'leg_b', 'fist', 'sleeve_hold', 'torso', 'hand', 'arm_free', 'head'],
+    leg: { bow: .3, a: 1, b: -1 }, hold: { bow: .5, side: -1, max: 1.12, fistLeads: false }, free: { bow: .35, side: -1 } },
 };
 
 const img = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
@@ -51,10 +54,11 @@ const perp = (a) => [-a[1], a[0]];
 
 // A limb from R to A: two equal bones, the joint pushed to `side` by `bow` of what rigid bones would need; the corner
 // rounded. Returns the reached end, the joint, and the path sampled by arc length (for the mesh).
-export function limb(R, A, L, { bow = 1, side = 1, max = 1.06 } = {}) {
+export function limb(R, A, L, { bow = 1, side = 1, max = 1.06, fold = 1 } = {}) {
   let d = sub(A, R), dl = len(d) || 1e-6;
   if (dl > L * max) { A = add(R, mul(d, L * max / dl)); d = sub(A, R); dl = L * max; }
-  const u = mul(d, 1 / dl), h = dl < L ? Math.sqrt((L / 2) ** 2 - (dl / 2) ** 2) * bow : 0;
+  // fold caps the knee's bend (sin of the thigh's angle off the chord); past it the limb squashes instead (chunky trousers fold badly)
+  const u = mul(d, 1 / dl), h = dl < L ? Math.min(Math.sqrt((L / 2) ** 2 - (dl / 2) ** 2), L / 2 * fold) * bow : 0;
   const K = add(lerp(R, A, .5), mul(perp(u), h * side));
   const c = .42, M1 = lerp(R, K, 1 - c), M2 = lerp(K, A, c);   // straight thigh, rounded knee, straight shin
   const pts = [];
@@ -74,16 +78,13 @@ function along(P, s) {
   return [add(pts[i - 1], mul(seg, f)), mul(seg, 1 / sl)];
 }
 
-// one quad of a texture mapped onto a quad of the canvas (affine from three corners and the far edge's middle), clipped to
-// the target grown by e so neighbouring quads overlap and no seam shows
-function quad(ctx, im, s, d, e) {
-  const cx = (d[0][0] + d[1][0] + d[2][0] + d[3][0]) / 4, cy = (d[0][1] + d[1][1] + d[2][1] + d[3][1]) / 4;
+// one triangle of a texture: src corners s -> canvas corners d (exact affine, so neighbours meet with no step), clip grown by e
+function tri(ctx, im, s, d, e) {
+  const cx = (d[0][0] + d[1][0] + d[2][0]) / 3, cy = (d[0][1] + d[1][1] + d[2][1]) / 3;
   ctx.save(); ctx.beginPath();
   d.forEach((p, i) => { const dx = p[0] - cx, dy = p[1] - cy, l = Math.hypot(dx, dy) || 1; ctx[i ? 'lineTo' : 'moveTo'](p[0] + dx / l * e, p[1] + dy / l * e); });
   ctx.closePath(); ctx.clip();
-  const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-  const [x0, y0] = s[0], [x1, y1] = s[1], [x2, y2] = m(s[2], s[3]);
-  const [u0, v0] = d[0], [u1, v1] = d[1], [u2, v2] = m(d[2], d[3]);
+  const [[x0, y0], [x1, y1], [x2, y2]] = s, [[u0, v0], [u1, v1], [u2, v2]] = d;
   const det = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
   const a = ((u1 - u0) * (y2 - y0) - (u2 - u0) * (y1 - y0)) / det, c = ((u2 - u0) * (x1 - x0) - (u1 - u0) * (x2 - x0)) / det;
   const b = ((v1 - v0) * (y2 - y0) - (v2 - v0) * (y1 - y0)) / det, dd = ((v2 - v0) * (x1 - x0) - (v1 - v0) * (x2 - x0)) / det;
@@ -92,7 +93,7 @@ function quad(ctx, im, s, d, e) {
 }
 // a piece bent along a limb path: its rest axis root->end laid on the path, rows every few sheet px
 function bent(ctx, p, P, e) {
-  const u0 = sub(p.end, p.root), L = len(u0), u = mul(u0, 1 / L), n = perp(u), k = p.w / (p.w / 2) / 1;   // texture px per sheet px
+  const u0 = sub(p.end, p.root), L = len(u0), u = mul(u0, 1 / L), n = perp(u), k = 2;   // texture px per sheet px
   const corners = [[p.x, p.y], [p.x + p.w / 2, p.y], [p.x, p.y + p.h / 2], [p.x + p.w / 2, p.y + p.h / 2]].map(q => sub(q, p.root));
   const ss = corners.map(q => (q[0] * u[0] + q[1] * u[1]) / L), ws = corners.map(q => q[0] * n[0] + q[1] * n[1]);
   const s0 = Math.min(...ss), s1 = Math.max(...ss), w0 = Math.min(...ws), w1 = Math.max(...ws);
@@ -102,7 +103,10 @@ function bent(ctx, p, P, e) {
   let prev = null;
   for (let i = 0; i <= rows; i++) {
     const s = s0 + (s1 - s0) * i / rows, row = { s: [src(s, w0), src(s, w1)], d: [dst(s, w0), dst(s, w1)] };
-    if (prev) quad(ctx, p.img, [prev.s[0], prev.s[1], row.s[0], row.s[1]], [prev.d[0], prev.d[1], row.d[1], row.d[0]].map((q, j, a) => j < 2 ? q : a[j]), e);
+    if (prev) {
+      tri(ctx, p.img, [prev.s[0], prev.s[1], row.s[1]], [prev.d[0], prev.d[1], row.d[1]], e);
+      tri(ctx, p.img, [prev.s[0], row.s[1], row.s[0]], [prev.d[0], row.d[1], row.d[0]], e);
+    }
     prev = row;
   }
 }
@@ -132,7 +136,7 @@ export function drawDiable(ctx, rig, view, P, scale, ox, oy) {
     const low = Math.max(place([f.toe, GROUND])[1], place([f.heel, GROUND])[1]);
     if (low > GROUND) mv[1] -= low - GROUND;
     const leg = pc['leg_' + s], root = B(leg.root);
-    const path = limb(root, place(f.pivot), len(sub(leg.end, leg.root)), { bow: V.leg.bow, side: V.leg[s], max: 1.06 });
+    const path = limb(root, place(f.pivot), len(sub(leg.end, leg.root)), { bow: V.leg.bow, side: V.leg[s], max: 1.06, fold: .45 });
     const off = sub(path.A, place(f.pivot));   // a leg at full stretch drags the foot along
     feet[s] = { f, a, piv, mv: add(mv, off), sole: add(place([(f.toe + f.heel) / 2, GROUND]), off) };
     legs[s] = path;

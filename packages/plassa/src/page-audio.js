@@ -9,12 +9,12 @@
 //   it), 'ambient' when silent, 'auto' hidden; a running context even as 'ambient' pauses the other app, so a silent page stays stopped.
 import { errors, errorName } from './errors.js';
 import { resumeAudioContext, wakeAudioContext, createAudioRecovery } from './audio-wake.js';
-import { pageActive } from './page-leave.js';
+import { pageActive, touchPage } from './page-leave.js';
 
 const STALL_MS = 1000;
 const coarse = matchMedia('(pointer: coarse)');
 
-export function createPageAudio(ctx, out, { hearing, stall = () => false }) {
+export function createPageAudio(ctx, out, { hearing, stall = () => false, desktop = true }) {
   let hushT = 0, woke = false, epoch = 0, lastCt = NaN, stallT = null;
   const running = () => ctx.state === 'running';
   const silent = () => !!navigator.audioSession && !hearing();
@@ -69,10 +69,13 @@ export function createPageAudio(ctx, out, { hearing, stall = () => false }) {
       if (woke) { resume(); checkBack(); } // back from another app there is no gesture: it may resume, else the next tap wakes it
     } else hush(); // a hidden page may never have run hush()'s timer
   }
-  document.addEventListener('visibilitychange', activity);
+  // { desktop: false }: on a computer another tab or window keeps the sound (page-leave.js); closing or freezing still stops it
+  if (desktop || touchPage()) {
+    document.addEventListener('visibilitychange', activity);
+    addEventListener('blur', activity);
+    addEventListener('focus', activity);
+  }
   document.addEventListener('freeze', () => { epoch++; hush(); });
-  addEventListener('blur', activity);
-  addEventListener('focus', activity);
   addEventListener('pageshow', activity);
   addEventListener('pagehide', () => { epoch++; hush(); });
   // iOS audio session interruption (Control Centre, call, Siri, lock): pause a run immediately instead of waiting STALL_MS.

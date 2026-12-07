@@ -4,14 +4,15 @@ import * as THREE from 'three';
 
 const SLOT_DARK = '#0b0a0f', SLOT_EMBER = new THREE.Color('#a3200c');
 
-export function buildWaitSlots({ level, world, paving, n, x, z, row }) {
+export function buildWaitSlots({ level, world, paving, n, x, row }) {
   const mats = [];
   for (let k = 0; k < n; k++) {
-    const b = 0.2 * world.sc, hs = world.slot / 2 - b / 2, at = { cx: x(k), cz: z, hx: hs, hz: hs, R: 0.3 * world.sc };
-    const insetGeo = new THREE.PlaneGeometry(2 * hs - 0.06 * world.sc, (2 * hs - 0.06 * world.sc) * row).rotateX(-Math.PI / 2);
+    const b = 0.12 * world.sc, hx = world.slot / 2 - b / 2, hz = world.slotH / 2 - b / 2;
+    const at = { cx: x(k), cz: world.slotZ / row, hx, hz, R: 0.3 * world.sc };
+    const insetGeo = new THREE.PlaneGeometry(2 * hx - 0.06 * world.sc, (2 * hz - 0.06 * world.sc) * row).rotateX(-Math.PI / 2);
     const insetMat = new THREE.MeshBasicMaterial({ color: SLOT_DARK, toneMapped: false });
     mats.push(insetMat);
-    level.add(new THREE.Mesh(insetGeo, insetMat).translateX(at.cx).translateY(-0.118).translateZ(world.waitZ), paving.rotllanaMesh(world, b, at));
+    level.add(new THREE.Mesh(insetGeo, insetMat).translateX(at.cx).translateY(-0.118).translateZ(world.slotZ), paving.rotllanaMesh(world, b, at));
   }
   return mats;
 }

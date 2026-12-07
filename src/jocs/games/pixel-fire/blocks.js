@@ -8,7 +8,8 @@ import { stockOf } from './pipes.js';
 
 export const BLOCK = { top: 0.72, front: 0.9, radius: 0.17, outline: 0.045, pillow: 0.6, dash: 0.5 };
 export const PITCH = 0.943;
-export const BOARD_DZ = BLOCK.front - (BLOCK.top + BLOCK.front - 1) / 2;
+// + 1.5 rows: seen at 45° the blocks' height lifts the drawing, so it sits that much lower to look centred in the belt
+export const BOARD_DZ = BLOCK.front - (BLOCK.top + BLOCK.front - 1) / 2 + 1.5;
 const SHADOW = { px: 48, pad: 2, dx: -0.55, dz: -0.45, alpha: 0.2 };
 
 export function createBlocks({ scene, camElev }) {
@@ -84,7 +85,7 @@ export function createBlocks({ scene, camElev }) {
   async function runBlockViewer({ camera, renderer, particles }) {
     const { OrbitControls } = await import('three/examples/jsm/controls/OrbitControls.js');
     document.documentElement.classList.add('fons');
-    particles.debris.visible = particles.sparks.visible = false;
+    particles.debris.visible = particles.sparks.visible = particles.embers.visible = false;
     const k = Math.SQRT1_2, model = new THREE.Group();
     model.scale.set(1, cosE / k, sinE / k);
     const hullMat = new THREE.MeshBasicMaterial({ color: '#120608', side: THREE.BackSide }), items = [], eye = new THREE.Vector3(), at = new THREE.Vector3();

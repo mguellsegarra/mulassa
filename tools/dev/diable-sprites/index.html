@@ -32,6 +32,7 @@
   #frame { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; margin-left: auto }
   @media (min-width: 720px) { .controls { position: sticky; top: 0; z-index: 2 } }
   @media (max-width: 480px) { .seg button { padding: 6px 7px; font-size: 13px } .seg { gap: 2px } }
+  @media (max-width: 480px) { #anim { display: grid; flex: 1; grid-template-columns: repeat(3, 1fr) } }
   @media (max-width: 350px) { .seg button { padding: 6px 5px; font-size: 12px } }
   #cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px }
   #cards.big { grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)) }
@@ -49,13 +50,13 @@
 <main>
   <header>
     <h1>Diable</h1>
-    <nav><a href="layers.html">Peces</a><a href="contact.html">Tots els fotogrames</a></nav>
+    <nav><a href="peces.html">Peces</a><a href="contact.html">Tots els fotogrames</a></nav>
   </header>
   <figure class="sheet"><button id="sheet" aria-label="Amplia el full original"><img src="original.png" alt="Full original del diable" width="1600" height="800"></button></figure>
   <section class="controls" aria-label="Controls">
     <div class="row">
       <div class="seg" id="anim">
-        <button data-v="idle" aria-pressed="true">Repòs</button><button data-v="walk">Camina</button><button data-v="lift">Alça la maça</button><button data-v="shoot">Dispara</button>
+        <button data-v="idle" aria-pressed="true">Repòs</button><button data-v="walk">Camina</button><button data-v="trot">Trota</button><button data-v="trotShoot">Trota i dispara</button><button data-v="lift">Alça la maça</button><button data-v="shoot">Dispara</button><button data-v="jump">Salta</button>
       </div>
     </div>
     <div class="row">
@@ -75,25 +76,37 @@
 <dialog id="zoom"><div class="scroll"><img src="original.png" alt="Full original del diable" width="1600" height="800"></div><form method="dialog"><button>Tanca</button></form></dialog>
 <script type="module">
 import { createFx, FIRE_DIR } from './src/fx.js';
+import { CHAR, PJ, keepPj } from './src/chars.js';
 
 const NAMES = { front: 'Frontal', q34: 'Tres quarts', side: 'Perfil', back: 'Esquena' };
-const BODY = 455, TOP_STAGE = -330, GROUND = 508, BOTTOM = 530;   // sheet px: the body's height, the stage's top, floor, bottom
-const CROP = { front: [262, 515], q34: [522, 790], side: [780, 1035], back: [1040, 1316] };   // each view on the sheet, without its labels
-const HIDE = { front: [503, 0, 12, 62], q34: [778, 0, 12, 62] };   // the next view's maça head, painted out (x, y, w, h)
-const J = await (await fetch('sprites/diable.json')).json();
+const { body: BODY, top: TOP_STAGE, bottom: BOTTOM, crop: CROP, hide: HIDE } = CHAR, GROUND = CHAR.rig.GROUND;   // sheet px
+const FX = BODY / 455;   // the effects are sized for the first diable's sheet px: the same size on screen for both
+keepPj();
+if (PJ) document.documentElement.style.setProperty('--stage', '#fff');   // the new sheet's paper is white
+if (PJ) for (const img of document.querySelectorAll('#sheet img, #zoom img')) { img.src = CHAR.sheet; img.width = 2680; img.height = 792; }
+const J = await (await fetch(CHAR.sprites + 'diable.json')).json();
 const load = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
-const sheet = await load('original.png');
-const atlas = Object.fromEntries(await Promise.all(Object.entries(J.views).map(async ([v, f]) => [v, await load('sprites/' + f)])));
+const sheet = await load(CHAR.sheet);
+const atlas = Object.fromEntries(await Promise.all(Object.entries(J.views).map(async ([v, f]) => [v, await load(CHAR.sprites + f)])));
 
 // what plays: a list of { k, dur } per animation; lift holds the maça up while the carretilla sprays, then lowers it
 const A = J.anims, frame = (a, k, dur) => ({ a, k, dur: dur ?? 1 / A[a].fps });
 const range = (a, from, to) => Array.from({ length: to - from + 1 }, (_, i) => frame(a, from + i));
+// atlas frames per keyed frame (1 for a clip baked as keyed)
+const per = (a) => A[a].fps / (A[a].keyFps ?? A[a].fps);
 const PLAY = {
-  idle: [...range('idle', 0, 7), ...range('idle', 0, 7), frame('idle', 0), frame('idle', 1), frame('blink', 0, .13), ...range('idle', 3, 7)],
-  walk: range('walk', 0, 11),
-  lift: [...range('lift', 0, 3), ...Array(3).fill(0).flatMap(() => range('lift', A.lift.hold[0], A.lift.hold[1])), ...range('lift', 8, 10), frame('lift', 10, .7)],
-  shoot: [...range('shoot', 0, 9), frame('shoot', 9, .8)],
+  // the blink frame is idle frame 0 with the eyes shut: it stands in for idle's first two keyed frames
+  idle: [...range('idle', 0, A.idle.n - 1), ...range('idle', 0, A.idle.n - 1), frame('blink', 0, 2 / (A.idle.keyFps ?? A.idle.fps)), ...range('idle', 2 * per('idle'), A.idle.n - 1)],
+  walk: range('walk', 0, A.walk.n - 1),
+  ...(A.trot && { trot: range('trot', 0, A.trot.n - 1) }),
+  // as the game plays it: a stride of trot, then the four starts back to back, each picking the stride up where it was
+  ...(A.trotShoot && { trotShoot: [...range('trot', 0, A.trot.n - 1), ...[0, 3, 2, 1].flatMap((i) => range('trotShoot', i * A.trotShoot.len, (i + 1) * A.trotShoot.len - 1))] }),
+  lift: [...range('lift', 0, A.lift.hold[0] - 1), ...Array(3).fill(0).flatMap(() => range('lift', A.lift.hold[0], A.lift.hold[1])), ...range('lift', A.lift.hold[1] + 1, A.lift.n - 1), frame('lift', A.lift.n - 1, .7)],
+  shoot: [...range('shoot', 0, A.shoot.n - 1), frame('shoot', A.shoot.n - 1, .8)],
+  jump: [...range('jump', 0, A.jump.n - 1), frame('jump', A.jump.n - 1, .6)],
 };
+for (const a of ['trot', 'trotShoot']) if (!A[a]) document.querySelector(`#anim [data-v="${a}"]`).remove();   // only «A Cap gros» trots
+const gait = (anim) => (anim === 'walk' ? J.walkSpeed : A[anim]?.walkSpeed);   // the clip's ground speed per view, if it has one
 const state = { anim: 'idle', view: 'all', body: 80, speed: 1, playing: true, pos: 0, acc: 0 };
 const dpr = () => Math.min(3, window.devicePixelRatio || 1);
 const cardsEl = document.getElementById('cards');
@@ -112,7 +125,7 @@ function layout() {
     const w = c.cv.clientWidth || 300, h = Math.round((BOTTOM - TOP_STAGE) * f);
     c.cv.style.height = h + 'px'; c.cv.width = Math.round(w * dpr()); c.cv.height = Math.round(h * dpr());
     // the original's crop and the sprite's cell side by side, both at f css px per sheet px, on one floor
-    const [x0, x1] = CROP[c.v], wo = (x1 - x0) * f, ws = J.cell[0] / J.scale * f, gap = Math.min(16, w * .04);
+    const [x0, x1] = CROP[c.v], wo = (x1 - x0) * f, ws = J.atlas[c.v].cell[0] / J.scale * f, gap = Math.min(16, w * .04);
     const left = Math.max(0, (w - wo - gap - ws) / 2);
     c.box = { f, w, h, ox: left, sx: left + wo + gap, x0, x1 };
   }
@@ -121,26 +134,26 @@ const cur = () => PLAY[state.anim][state.pos % PLAY[state.anim].length];
 
 function draw() {
   const e = cur(), idx = A[e.a].start + e.k;
-  document.getElementById('frame').textContent = `${e.a === 'blink' ? 'parpelleig' : `fotograma ${e.k + 1}/${A[e.a].n}`}`;
+  document.getElementById('frame').textContent = `${e.a === 'blink' ? 'parpelleig' : `${e.a === 'trotShoot' ? 'tret · ' : ''}fotograma ${e.k % (A[e.a].len ?? Infinity) + 1}/${A[e.a].len ?? A[e.a].n}`}`;
   for (const c of cards) {
     if (c.el.hidden) continue;
     const g = c.cv.getContext('2d'), { f, w, h, ox, sx, x0, x1 } = c.box, Y = (y) => (y - TOP_STAGE) * f;
     g.setTransform(dpr(), 0, 0, dpr(), 0, 0); g.clearRect(0, 0, w, h);
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    // floor; on the side and three-quarter walks it runs under her at her walking speed, so a planted foot stays put
+    // floor; on the side and three-quarter walks and trots it runs under her at their speed, so a planted foot stays put
     const gy = Y(GROUND) + .5, ink = getComputedStyle(document.body).getPropertyValue('--ground');
     g.strokeStyle = ink; g.lineWidth = 1; g.beginPath(); g.moveTo(8, gy); g.lineTo(w - 8, gy); g.stroke();
-    if (state.anim === 'walk' && J.walkSpeed[c.v] > 0) {
+    if (gait(state.anim)?.[c.v] > 0) {
       const step = 40 * f, off = (c.ground * f) % step;
-      g.beginPath(); for (let x = sx + off - step; x < sx + J.cell[0] / J.scale * f; x += step) if (x > sx) { g.moveTo(x, gy); g.lineTo(x - 5 * f, gy + 7 * f); } g.stroke();
+      g.beginPath(); for (let x = sx + off - step; x < sx + J.atlas[c.v].cell[0] / J.scale * f; x += step) if (x > sx) { g.moveTo(x, gy); g.lineTo(x - 5 * f, gy + 7 * f); } g.stroke();
     }
-    g.drawImage(sheet, x0, 0, x1 - x0, 525, ox, Y(0), (x1 - x0) * f, 525 * f);
+    g.drawImage(sheet, x0, 0, x1 - x0, CHAR.sheetH, ox, Y(0), (x1 - x0) * f, CHAR.sheetH * f);
     if (HIDE[c.v]) { const [hx, hy, hw, hh] = HIDE[c.v]; g.fillStyle = '#f0dfd7'; g.fillRect(ox + (hx - x0) * f, Y(hy), hw * f + 1, hh * f); }
-    const cw = J.cell[0], ch = J.cell[1], col = idx % J.cols, row = Math.floor(idx / J.cols), k = f / J.scale;
-    const top = Y(GROUND) - J.feet[1] * k;
+    const { cell: [cw, ch], cols, feet } = J.atlas[c.v], col = idx % cols, row = Math.floor(idx / cols), k = f / J.scale;
+    const top = Y(GROUND) - feet[1] * k;
     g.drawImage(atlas[c.v], col * cw, row * ch, cw, ch, sx, top, cw * k, ch * k);
     const t = J.tip[c.v][idx]; c.tip = [sx + t[0] * k, top + t[1] * k];
-    c.fx.draw(g, f);
+    c.fx.draw(g, f * FX);
   }
 }
 
@@ -148,17 +161,17 @@ function draw() {
 function enter() {
   const e = cur();
   for (const c of cards) {
-    if (e.a === 'shoot' && e.k === A.shoot.fire && c.tip) { const [d, grow] = FIRE_DIR[c.v]; c.fx.fire(c.tip[0], c.tip[1], d, c.box.f, grow); }
+    if ((e.a === 'shoot' || e.a === 'trotShoot') && e.k % (A[e.a].len ?? Infinity) === A[e.a].fire && c.tip) { const [d, grow] = FIRE_DIR[c.v]; c.fx.fire(c.tip[0], c.tip[1], d, c.box.f * FX, grow); }
   }
 }
 function advance(dt) {
   const e = cur();
   for (const c of cards) {
     if (!c.tip) continue;
-    if (e.a === 'lift' && e.k >= 3 && e.k <= 8) c.fx.spray(c.tip[0], c.tip[1], dt, c.box.f);
-    c.fx.step(dt, c.box.f);
+    if (e.a === 'lift' && e.k >= A.lift.hold[0] - 2 * per('lift') && e.k <= A.lift.hold[1] + per('lift')) c.fx.spray(c.tip[0], c.tip[1], dt, c.box.f * FX);
+    c.fx.step(dt, c.box.f * FX);
   }
-  if (state.anim === 'walk') for (const c of cards) c.ground += dt * J.walkSpeed[c.v] / J.scale;
+  if (gait(state.anim)) for (const c of cards) c.ground += dt * gait(state.anim)[c.v] / J.scale;
 }
 let last = performance.now();
 function tick(now) {

@@ -99,7 +99,7 @@ export function convert(n, d) {
   const inQueues = new Set(d.QueueGroup.shooterQueues.flatMap((q) => q.shooters.flatMap((s) => (mouthOf.has(s.id) ? mouthOf.get(s.id).shooters : [s]).map((m) => m.id))));
   if ([...locked].some((id) => !inQueues.has(id))) missing.push('LocksOutsideQueues');
   if (Object.keys(link).some((id) => !inQueues.has(+id))) missing.push('ConnectedOutsideQueues');
-  return { id: `pf${n}`, name: `Pixel Flow ${n}`, difficulty: d.Difficulty, belt: d.ConveyorLimit, wait: d.SlotCount, palette: firePalette(palette), queues, art: rows.map((r) => r.join('')), ...(big.length && { big }), ...(keys.length && { keys }), ...(bodies.length && { bodies }), ...(pipes.length && { pipes }), ...(surprise.length && { surprise }), ...(eggBoxes.length && { eggBoxes }), ...(slabs.length && { slabs }), missing };
+  return { id: `pf${n}`, name: `Nivell ${n}`, difficulty: d.Difficulty, belt: d.ConveyorLimit, wait: d.SlotCount, palette: firePalette(palette), queues, art: rows.map((r) => r.join('')), ...(big.length && { big }), ...(keys.length && { keys }), ...(bodies.length && { bodies }), ...(pipes.length && { pipes }), ...(surprise.length && { surprise }), ...(eggBoxes.length && { eggBoxes }), ...(slabs.length && { slabs }), missing };
 }
 
 const index = [];

@@ -1,11 +1,11 @@
 # Pixel Fire: state and how to resume
 
-Pixel Fire is our diables version of the conveyor puzzle Pixel Flow (Loom Games). The goal is to be as faithful to the
+Pixel Fire is our diables version of a conveyor puzzle, the reference puzzle. The goal is to be as faithful to the
 original's rules and look as possible, with our own theme: diables with carretilles instead of pigs, the night square
-instead of their stage. It plays Pixel Flow's own levels for now, so we can check that our engine matches theirs; our own
+instead of their stage. It plays the reference puzzle's own levels for now, so we can check that our engine matches theirs; our own
 levels come at the end. State as of 7 Dec 2026, branch `wip/pixel-fire` (last commit `83fe6837`).
 
-What Pixel Flow does and how each piece maps onto ours: `docs/jocs/pixel-fire-referencia.md`.
+What the reference puzzle does and how each piece maps onto ours: `docs/jocs/pixel-fire-referencia.md`.
 
 ## Where things are
 
@@ -14,10 +14,10 @@ What Pixel Flow does and how each piece maps onto ours: `docs/jocs/pixel-fire-re
 | Branch and worktree | `wip/pixel-fire`, worktree `/Volumes/development/worktrees/mulassa-tap-tap-dance/wip-fire-devils-742321ef5ffa162b` (the folder still has the old name) |
 | Page | `jocs/pixel-fire/index.html`; dev only (`DEV_ONLY_GAMES` in `vite.config.js`), so it never reaches a build |
 | Code | `src/jocs/games/pixel-fire/` |
-| Levels | `tools/dev/pixel-fire/pf-levels/<n>.json` + `index.json` (2,900 Pixel Flow levels converted), made by `tools/dev/pixel-fire/pf-export.mjs`; committed at the owner's request (2248fc3c). Their colours are our correfoc palette, not Pixel Flow's: `fire-palette.mjs` (owner's call, 7 Dec 2026) |
+| Levels | `tools/dev/pixel-fire/pf-levels/<n>.json` + `index.json` (2,900 reference levels converted), made by `tools/dev/pixel-fire/pf-export.mjs`; committed at the owner's request (2248fc3c). Their colours are our correfoc palette, not the reference's: `fire-palette.mjs` (owner's call, 7 Dec 2026) |
 | Tests | `tests/jocs/pixel-fire-{sim,rules,levels,progress}.mjs` |
-| Diable sprites | `tools/dev/diable-sprites/` (viewer, rig, bake) and `public/jocs/pixel-fire/sprites/`; another thread owns them |
-| Pixel Flow research (outside the repo) | `~/Desktop/Pixel Flow - Inventari i recerca/` (below) |
+| Diable art | `tools/dev/diable-sprites/` (viewer, pieces, bake) and `public/jocs/pixel-fire/sprites/` (`parts.webp`, `parts_m.webp`, `parts.json`) |
+| Reference research (outside the repo) | `~/Desktop/*Inventari i recerca/` (below) |
 
 ## The code, by responsibility
 
@@ -30,17 +30,34 @@ What Pixel Flow does and how each piece maps onto ours: `docs/jocs/pixel-fire-re
 - **Drawing:**
   - `game.js` (≤300 lines): composition and the frame loop.
   - `actors.js`: diables in queues, on the belt and waiting.
-  - `shots.js`: the shots.
+  - `braser.js`: the braser at the belt's entrance, whose flame lights each maça as it gets on (owner's pick, 7 Dec 2026, replacing the encenedor). It is a horned iron cauldron with a four-frame flame («B-nb2 Calder de banyes»), baked by `tools/dev/pixel-fire-entrada/braser.py` from `tools/dev/pixel-fire-props/nb/nb-braser-2-*.png`. The owner placed it and the belt counter, which sits on its belly, with a drag tool on real captures (7 Dec 2026); diables draw in front of it.
+  - `props.js`: a crowd barrier in Valls's colours on each side under the waiting slots (owner's pick, 7 Dec 2026; a cart, extinguisher and timbals were tried and dropped), placed outside the outermost queue and shrunk or hidden where there is no room; art: `tools/dev/pixel-fire-props/build.py`.
+  - `shots.js`: the shots; `spark.js`: each one drawn as a thrown carretilla (owner's pick of 12 proposals, 7 Dec 2026), from the maça's tip to the block; on the block only a few embers, so the block's own pop stays in view (owner, 7 Dec 2026).
   - `blocks.js`: the board's blocks.
   - `hazards.js` + `hazardArt.js`: big pixels, keys and padlocks, gates, snakes, pipes, hammers and frozen diables.
   - `eggs.js`: egg cracks.
   - `slabsView.js`: ice and wood.
   - `mouths.js`: the pig pipe, our «boca de l'infern».
-  - `counter.js`: the belt counter.
+  - `counter.js`: the belt counter, on the braser's belly.
+  - The drawing sits 1.5 rows lower than the belt's middle (`BOARD_DZ` in `blocks.js`): seen at 45° the blocks' height lifts it, and the owner wanted it centred.
+    (owner, 7 Dec 2026); movement only, on their own tempo (`DRUM_BPM`); art: `tools/dev/pixel-fire-baix/build.py`.
   - `waitSlots.js`: the waiting slots and the danger glow.
   - `levelTitle.js`: level title and the hard tag.
   - `intro.js`: the new-mechanic card.
-  - `night.js`, `paving.js`, `stage.js`, `track.js`, `sprite.js`, `particles.js`: the night look and the rest of the scene.
+  - `night.js`, `paving.js`, `stage.js`, `track.js`, `particles.js`: the night look and the rest of the scene.
+    The ground on every screen (owner's pick, 7 Dec 2026): small dark setts close to the belt cobbles' size. The board
+    adds a dark gutter and a kerb line on each side of the thin belt: `fireFloorGlsl.js`'s `BELT` define, set only by
+    `night.js`.
+  - The diable, a 2D cut-out rig bent live every frame (no flipbook): `diableRig.js` (the maths, shared with the viewer),
+    `diableAnim.js` (the clips, pre-sampled at 120 Hz), `sprite.js` (one mesh and one draw call each). `stage.js`'s
+    `DIABLE` is its size. The live drawing's parts are `tools/dev/diable-sprites/pieces-a2/`: a copy of
+    `redisseny/cos-opus/pieces/` (the jacket with a flame hem, owner's pick, 7 Dec 2026, over the «A Cap gros» parts of
+    `redisseny/panxa-banyes-final/build.py`, which refuses to overwrite pieces-a2 without `--force`). Its `pieces.json`
+    gives the horns' roots. The ammo count sits under the feet (`actors.js`, owner's pick, 7 Dec 2026), 1.5× its first
+    size (`stage.js`'s `count`). After a change to the pieces, repack them and the viewer's atlas with
+    `node tools/dev/diable-sprites/tools/bake.mjs <dev server url> <playwright module> a`.
+    Nothing per point may allocate: points go through `pt` (a `Float64Array`), not arguments or `Math.hypot`.
+  - `perf.js`: `?perf`.
 - **Shell:**
   - `main.js`: Plassa home.
   - `progress.js`: saved level.
@@ -48,29 +65,31 @@ What Pixel Flow does and how each piece maps onto ours: `docs/jocs/pixel-fire-re
   - `locales/ca.json`: the copy, written by Codex.
 
 URL parameters (dev):
-- `?pf=<n>`: start the list at Pixel Flow level n.
-- `?l=<n>`: straight into level n (0-based index in the playable list), with no «Toca per jugar» and no level path; progress is not saved.
+- `?l=<n>`: straight into level n (0-based index in the playable list), with no «Toca per jugar» and no level path; progress is not saved. Without it, the game opens on the furthest level reached on this device.
 - `?solve`: the solver plays the level, for your own captures only.
 - `?mute`: no sound.
 - `?skipTap`: skips «Toca per jugar».
 - `?fons`: only the background.
 - `?visor`: block viewer.
+- `?perf`: fps, worst frame, rig and render ms, diables and draw calls (`?perf=sync` also waits for the GPU).
+- `?mida=<n>`: the diable's size (`0.08` by default).
+- `?xifra=<n>`: the ammo count's size on a diable (`1.5` by default).
 
 Links for the owner to try (owner's rule, 7 Dec 2026): always `?l=<n>` on the level that shows the change, never with
 `?solve`, and next to it the Mulassa Games app link with that URL percent-encoded:
 `http://<lan-ip>:5233/jocs/pixel-fire/?l=4` and `mulassa://joc?url=http%3A%2F%2F<lan-ip>%3A5233%2Fjocs%2Fpixel-fire%2F%3Fl%3D4`.
 
-Example for a capture: `http://<lan-ip>:5233/jocs/pixel-fire/?mute&pf=230&solve`. Serve with `npx vite --host 0.0.0.0 --port 5233 --strictPort`
+Example for a capture: `http://<lan-ip>:5233/jocs/pixel-fire/?mute&l=230&solve`. Serve with `npx vite --host 0.0.0.0 --port 5233 --strictPort`
 from the worktree.
 
 ## Done
 
-- **Engine like Pixel Flow:**
+- **Engine like the reference:**
   - belt of 5, 5 waiting slots;
   - each shot goes to the first block of its colour in the lane;
   - you lose when a diable comes back and the waiting slots are full, and also, early, when nothing can fire any more («No et queden jugades»);
   - a move log, `replay`, and a level path with saved progress.
-- **Mechanics** (first Pixel Flow level in brackets):
+- **Mechanics** (first reference level in brackets):
   - hooded diable (8);
   - linked diables (14);
   - big and hard pixels (30);
@@ -129,7 +148,7 @@ from the worktree.
    - cascade entry;
    - counter punch;
    - burst on a colour's last block.
-4. **Our own levels**, the last step: original drawings (Valls, the festa), queues by hand, ammo in packs of 10. The solver says whether a level poses a real decision. The Pixel Flow levels must be replaced before any public release.
+4. **Our own levels**, the last step: original drawings (Valls, the festa), queues by hand, ammo in packs of 10. The solver says whether a level poses a real decision. The reference levels must be replaced before any public release.
 5. **Loose ends:**
    - `hazards.js` calls `a.sp.lift?.()` until the sprite thread commits its `sprite.js`; then it becomes a plain call.
    - The console warns `shots ≠ blocks per colour pf40 {0: -100}`. It is known and has not been looked at.
@@ -138,7 +157,7 @@ from the worktree.
 
 ## Resources outside the repo
 
-- **`~/Desktop/Pixel Flow - Inventari i recerca/`:**
+- **`~/Desktop/*Inventari i recerca/`:**
   - `HANDOFF.md`, `LLEGEIX-ME.md`;
   - `web/`: the inventory page with all 2,900 levels, served with `python3 -m http.server 5293 --bind 0.0.0.0 --directory web`;
   - `dades-origen/`: decoded JSON and the APK's level files;
@@ -151,12 +170,12 @@ from the worktree.
 - To rebuild the levels: unzip `dades-origen/nivells-principals-json.zip`, then `node tools/dev/pixel-fire/pf-export.mjs <raw dir> "<…>/recerca/materials.json"`.
 - Then `node tools/dev/pixel-fire/pf-unlocks.mjs` rewrites `pf-levels/unlocks.json` (the level that first brings each mechanic), which the level path (`levelPath.js`, between the home and a level) shows as medallions.
 - **Owner's pages on claude.ai:**
-  - Theme translation and plan, «Pixel Fire vs Pixel Flow: què aprofitem»: https://claude.ai/artifact/PYYx954adpPMVuVhfNUrMW
+  - Theme translation and plan: https://claude.ai/artifact/PYYx954adpPMVuVhfNUrMW
   - Mechanic-by-mechanic look comparison, original vs ours (M1-M13): https://claude.ai/artifact/TRQFVDUQwLUgyzrCH9yvav
-  - Pixel Flow level inventory: https://claude.ai/artifact/EXkvRu161AqvXLQuwX6T8E. It does not have the exact drawings; the local `web/` does.
+  - Reference level inventory: https://claude.ai/artifact/EXkvRu161AqvXLQuwX6T8E. It does not have the exact drawings; the local `web/` does.
 - **T3 threads:**
   - «Conveyor Puzzle to Diable Gameplay» (this work);
-  - «Pixel Flow Pixel-Level Accuracy» (`f9017ed2-74e5-4c58-a2e8-2f129d230fbb`, the inventory);
+  - the inventory thread (`f9017ed2-74e5-4c58-a2e8-2f129d230fbb`);
   - the diable sprite thread.
 
 ## Resuming

@@ -37,6 +37,27 @@ def save(rgba, x0, y0, name, view, meta, info, flip=False, dx=0., dy=0., sx=1.):
     crop = rgba[by0:by1, bx0:bx1]
     if flip: crop = crop[:, ::-1]
     crop = cv2.resize(crop, (round(crop.shape[1] * OUT * sx / K), crop.shape[0] * OUT // K), interpolation=cv2.INTER_AREA)
+    # loose specks (the pole's antialiased edge, paper left by the matte) go: the piece's own blobs and their rim stay
+    n_, lab, st, _ = cv2.connectedComponentsWithStats((crop[..., 3] > 24).astype(np.uint8), connectivity=8)
+    if n_ > 1:
+        keep = np.isin(lab, 1 + np.flatnonzero(st[1:, cv2.CC_STAT_AREA] >= .02 * st[1:, cv2.CC_STAT_AREA].max()))
+        crop[~cv2.dilate(keep.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool), 3] = 0
+    # faint dust away from the piece's body (a halo of dots on a dark ground) goes too
+    body = cv2.dilate((crop[..., 3] > 127).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
+    crop[~body & (crop[..., 3] < 60), 3] = 0
+    # see-through holes inside the piece (the eyes' catchlights, slits in the jute: keyed out with the paper) are filled
+    clear = (crop[..., 3] < 60).astype(np.uint8); ff = np.pad(clear, 1, constant_values=1)
+    cv2.floodFill(ff, None, (0, 0), 2); holes = ff[1:-1, 1:-1] == 1
+    if holes.any():   # painted from what surrounds them (their own colour is the keyed-out paper)
+        crop[..., :3] = cv2.inpaint(np.clip(crop[..., :3], 0, 255).astype(np.uint8), holes.astype(np.uint8), 3, cv2.INPAINT_TELEA).astype(np.float32)
+        crop[holes, 3] = 255
+    # the rim: the sheet's figure ends in its dark outline, so an edge pixel that is see-through or pale grey (paper mixed
+    # in by the matte) takes the ink's colour, and no light halo shows on a dark ground. The jute's beige is kept.
+    a_ = crop[..., 3]; outside = cv2.dilate((a_ < 30).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
+    c_ = crop[..., :3]; mx, mn = c_.max(2), c_.min(2)
+    pale = (mx - mn < 70) & (c_.mean(2) > 95)
+    rim = outside & (a_ >= 1) & ((a_ < 200) | pale)
+    crop[rim, :3] = INK
     os.makedirs(f'{out}/{view}', exist_ok=True)
     cv2.imwrite(f'{out}/{view}/{name}.png', np.clip(crop, 0, 255).astype(np.uint8))
     if meta is not None:
@@ -57,12 +78,15 @@ for v, d in VIEWS.items():
         cv2.line(c, (int(X(ax)), int(Y(ay))), (int(X(bx)), int(Y(by))), 255, int(hw * 2 * K))
         corridor = c > 0
     RED = np.median(sub[fig & is_red(sub)][:, :3], axis=0)
-    taken = corridor.copy(); masks = {}
+    # inside the pole's band only the pole goes: the cloth beside it stays, and its cut edge gets the outline (as air)
+    cloth = (sub[..., 2] > 110) & (sub[..., 2] - sub[..., 1] > 50)
+    pole = corridor & ~cloth
+    taken = pole.copy(); masks = {}
     if overlay: o = sub[..., :3].copy()
     for i, (name, pts) in enumerate(d['claims']):
         m = P(pts) & fig & ~taken
         if name == 'fist' and d['pole']:   # the fist keeps the pole pixels it covers (none: the fingers are in front)
-            m = P(pts) & fig & ~(taken & ~corridor)
+            m = P(pts) & fig & ~(taken & ~pole)
             glove = dil(m & is_red(sub), LINE + 4)
             m &= ~corridor | glove   # the pole above and below the fist goes; the fist's own outline stays
         n, lab, st, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8), connectivity=8)
@@ -89,7 +113,7 @@ for v, d in VIEWS.items():
         masks['leg_a'] &= cols_ < X(d['near'][1])
 
     meta[v] = {'box': d['box'], 'grip': d['grip'], 'wrist': d['wrist'], 'shoulder': d['shoulder'], 'pieces': {}}
-    others_all = fig & ~corridor
+    others_all = fig & ~pole
     rgbas = {}
     for name, m in masks.items():
         rgba = np.zeros((H, W, 4), np.float32); rgba[..., :3] = sub[..., :3]; rgba[..., 3] = sub[..., 3] * m
@@ -100,8 +124,11 @@ for v, d in VIEWS.items():
         own = m & is_red(sub)
         synth = np.zeros((H, W), bool)
         for pts in d['extra'].get(name, []): synth |= P(pts)
+        neck = np.zeros((H, W), bool)
         if name == 'torso' and 'head' in masks:   # cloth under the hood too, so a nodding head never shows a gap
-            synth |= masks['head'] & dil(m, 40)
+            neck = masks['head'] & dil(m, 30 * K) & ~m
+            for pts in d.get('no_neck', []): neck &= ~P(pts)   # none behind the bandana's tails (air there)
+            synth |= neck
         if name == 'torso':   # and under the free arm where it lies over the jacket, so a swinging arm uncovers jacket, not a seam
             hull = np.zeros((H, W), np.uint8); cv2.fillPoly(hull, [cv2.convexHull(np.argwhere(m)[:, ::-1].astype(np.int32))], 255)
             for a_ in ('arm_free', 'hand'):
@@ -115,6 +142,9 @@ for v, d in VIEWS.items():
             fill = spread(sub[..., :3], own, 14 * K) if own.any() else np.broadcast_to(RED, (H, W, 3))
             fill = np.where(np.isfinite(fill), fill, RED) * (1. if name == 'torso' else .88)   # hidden cloth is in the shade of what covered it (the jacket under an arm shows when it swings)
             rgba[synth, :3] = fill[synth]; rgba[synth, 3] = 255
+            if neck.any():   # the neck in the hood's shadow, darker towards the hood (seen when the head rises)
+                sh_ = cv2.GaussianBlur(neck.astype(np.float32), (0, 0), 3 * K)
+                rgba[neck, :3] *= (1 - .38 * np.clip(sh_[neck] * 1.6, 0, 1))[:, None]
         if name.startswith('foot'):   # the espardenya's black upper goes on up under the hem, so a rolling foot shows no gap
             ys, xs = np.where(m & (rows < hem + 6 * K))
             if len(xs):
@@ -137,7 +167,7 @@ for v, d in VIEWS.items():
         # (a seam inside the figure gets a fold-weight line; where cloth meets the air, the full outline)
         U = rgba[..., 3] > 127
         seam = dil(others_all & ~U, LINE + 3)
-        air = dil(~fig, 5) & synth   # invented cloth meets air
+        air = dil(~fig, 5) & synth | dil(pole, LINE + 3)   # invented cloth meets air; so does a cut along the pole
         if name == 'leg_a' and v == 'side': air |= dil(others_all & (np.arange(W)[None, :] >= X(d['near'][1])), LINE + 3)
         if name.startswith('leg') or name.startswith('foot'): air |= dil(others_all & ~U, LINE + 3) & ~dil(masks['torso'], 6 * K)   # legs and feet part from each other
         if name in d.get('full', ()): air |= seam
@@ -186,13 +216,16 @@ for v, d in VIEWS.items():
                 cv2.ellipse(b, (c[0], c[1] - int(r * .12)), (int(r * .55), int(r * .3)), 0, 15, 165, (22., 18., 17., 255.), int(r * .2), cv2.LINE_AA)
             save(b, x0, y0, 'head_blink', v, None, None)
 
+    FAR = .6   # the side's far leg and foot, in her own shadow
     shade = lambda r, k: np.concatenate([r[..., :3] * np.array([k, k, k * 1.06], np.float32), r[..., 3:]], 2)
     if v == 'side':
         f = rgbas['leg_a'].copy(); inner = cv2.erode((f[..., 3] > 200).astype(np.uint8), np.ones((int(LINE * 1.6),) * 2, np.uint8)) > 0
         for yy in range(hem - 2 * K):
             xs = np.flatnonzero(inner[yy])
             if len(xs) > 1: a, b2 = xs[0], xs[-1] + 1; f[yy, a:b2, :3] = f[yy, a:b2, :3][::-1]
-        save(shade(f, .74), x0, y0, 'leg_b', v, pcs, {'pivot': legs['b']['root'], 'root': legs['b']['root'], 'end': legs['b']['end']}, dx=d['far'])
+        # the far leg: deeper in shadow and a little narrower than the near one, round its own centre line
+        save(shade(f, FAR), x0, y0, 'leg_b', v, pcs, {'pivot': legs['b']['root'], 'root': legs['b']['root'], 'end': legs['b']['end']}, dx=d['far'], sx=.88)
+        q_ = pcs['leg_b']; q_['x'] = round(q_['x'] + q_['w'] / OUT * (1 / .88 - 1) / 2, 2)
 
     # feet: pivot at the ankle; toe and heel are the sole's ends. A shoe crossed by the pole is the other shoe, copied
     for s in legs:
@@ -218,20 +251,50 @@ for v, d in VIEWS.items():
             pcs[name].update(pivot=L['end'], toe=round(th[0] + L['end'][0] - Ls['end'][0], 1), heel=round(th[1] + L['end'][0] - Ls['end'][0], 1))
         else:   # the far foot, in shadow
             a = pcs['foot_a']; dxf = L['end'][0] - Ls['end'][0]
-            save(shade(rgba, .74), x0, y0, name, v, pcs, {}, dx=dxf, sx=.88)
+            save(shade(rgba, FAR), x0, y0, name, v, pcs, {}, dx=dxf, sx=.88)
             pcs[name].update(x=round(a['x'] + dxf, 2), pivot=L['end'], toe=round(a['toe'] + dxf, 1), heel=round(a['heel'] + dxf, 1))
 
-    # the holding arm's sleeve: the free sleeve of the same view (mirrored on front and three-quarter; in shadow on the side,
-    # where it is the far arm); the back view cut its own. Root at the shoulder, end at the wrist that meets the fist.
+    # The maça goes in her LEFT hand (the owner's call); the sheet holds it in the right. Her left arm is the sheet's free
+    # arm (screen-right on front and three-quarter, the near arm on the side), so it becomes the holding arm where it is,
+    # and the free arm is that same sleeve and glove at the other shoulder: flipped on front and three-quarter, in shadow
+    # behind the body on the side. The fist is the sheet's, flipped to the left hand (front, three-quarter) or moved to
+    # where the near hand reaches the pole (side). The back is symmetric: the whole view is mirrored below.
     if v != 'back':
-        a = pcs['arm_free']; R, E, S = a['root'], a['end'], d['shoulder']
+        a, h, f = dict(pcs['arm_free']), dict(pcs['hand']), dict(pcs['fist'])
+        R, E, S, G, Wr = a['root'], a['end'], d['shoulder'], d['grip'], d['wrist']
+        save(rgbas['arm_free'], x0, y0, 'sleeve_hold', v, pcs, {'pivot': R, 'root': R, 'end': E})
         if v == 'side':
-            dxs, dys = S[0] - R[0], S[1] - R[1]
-            save(shade(rgbas['arm_free'], .78), x0, y0, 'sleeve_hold', v, pcs, {}, dx=dxs, dy=dys)
-            pcs['sleeve_hold'].update(pivot=list(S), root=list(S), end=[E[0] + dxs, E[1] + dys])
+            sh = d['far_shoulder']; o = [sh[0] - R[0], sh[1] - R[1]]; mv = lambda q: [round(q[0] + o[0], 1), round(q[1] + o[1], 1)]
+            save(shade(rgbas['arm_free'], .66), x0, y0, 'arm_free', v, pcs, {'pivot': sh, 'root': sh, 'end': mv(E)}, dx=o[0], dy=o[1])
+            save(shade(rgbas['hand'], .66), x0, y0, 'hand', v, pcs, {'pivot': mv(h['pivot'])}, dx=o[0], dy=o[1])
+            g2 = d['near_grip']; o = [g2[0] - G[0], g2[1] - G[1]]
+            save(rgbas['fist'], x0, y0, 'fist', v, pcs, {'pivot': g2, 'wrist': [Wr[0] + o[0], Wr[1] + o[1]]}, dx=o[0], dy=o[1])
+            meta[v].update(grip=list(g2), wrist=pcs['fist']['wrist'], shoulder=R)
         else:
-            mid = (R[0] + S[0]) / 2; dys = S[1] - R[1]
-            save(rgbas['arm_free'], x0, y0, 'sleeve_hold', v, pcs, {}, flip=True, dy=dys)
-            p = pcs['sleeve_hold']; p['x'] = round(2 * mid - (p['x'] + p['w'] / OUT), 2)
-            p.update(pivot=list(S), root=list(S), end=[round(2 * mid - E[0], 1), E[1] + dys])
+            mid, dys = (R[0] + S[0]) / 2, S[1] - R[1]; fx_ = lambda x: round(2 * mid - x, 1)
+            def flipped(rgba, name, info, dy):
+                save(rgba, x0, y0, name, v, pcs, info, flip=True, dy=dy); q = pcs[name]; q['x'] = round(2 * mid - (q['x'] + q['w'] / OUT), 2)
+            flipped(rgbas['arm_free'], 'arm_free', {'pivot': list(S), 'root': list(S), 'end': [fx_(E[0]), E[1] + dys]}, dys)
+            flipped(rgbas['hand'], 'hand', {'pivot': [fx_(h['pivot'][0]), h['pivot'][1] + dys]}, dys)
+            g2, w2 = [fx_(G[0]), G[1] - dys], [fx_(Wr[0]), Wr[1] - dys]
+            o = [a_ - b_ for a_, b_ in zip(d.get('near_grip', g2), g2)]   # three-quarter: the fist lower, so the sleeve hangs nearly straight
+            g2, w2 = [g2[0] + o[0], g2[1] + o[1]], [w2[0] + o[0], w2[1] + o[1]]
+            flipped(rgbas['fist'], 'fist', {'pivot': g2, 'wrist': w2}, -dys + o[1]); pcs['fist']['x'] = round(pcs['fist']['x'] + o[0], 2)
+            meta[v].update(grip=g2, wrist=w2, shoulder=R)
+    else:   # mirrored round the hip's centre line; leg and foot a stay the screen-left ones
+        A = d['pivots']['torso'][0]; fx_ = lambda x: round(2 * A - x, 2)
+        P_ = lambda q: [fx_(q[0]), q[1]]
+        new = {}
+        for name, q in pcs.items():
+            q = dict(q); q['x'] = round(2 * A - (q['x'] + q['w'] / OUT), 2)
+            for k_ in ('pivot', 'root', 'end', 'wrist'):
+                if k_ in q: q[k_] = P_(q[k_])
+            if 'toe' in q: q['toe'], q['heel'] = fx_(q['heel']), fx_(q['toe'])
+            to = {'leg_a': 'leg_b', 'leg_b': 'leg_a', 'foot_a': 'foot_b', 'foot_b': 'foot_a'}.get(name, name)
+            new[to] = q
+            im_ = cv2.imread(f'{out}/{v}/{name}.png', cv2.IMREAD_UNCHANGED)[:, ::-1]
+            cv2.imwrite(f'{out}/{v}/{to}.png.tmp.png', im_)
+        for to in new: os.replace(f'{out}/{v}/{to}.png.tmp.png', f'{out}/{v}/{to}.png')
+        meta[v]['pieces'] = new
+        meta[v].update(grip=P_(d['grip']), wrist=P_(d['wrist']), shoulder=P_(d['shoulder']))
 if not overlay: json.dump(meta, open(f'{out}/cuts.json', 'w'), indent=1)

@@ -26,7 +26,8 @@ canvas#home-bg { z-index: 1; }
 /* HUD during play: pause left, restart right */
 #hud { position: fixed; z-index: 2; top: calc(var(--sat) + 16px); left: 16px; right: 16px; display: grid; grid-template-columns: var(--round-size, 44px) 1fr var(--round-size, 44px); align-items: start; pointer-events: none; }
 #hud[hidden] { display: none; }
-#hud button { pointer-events: auto; }
+/* solid, with a halo: the diables trot under them along the top of the rotllana */
+#hud button { pointer-events: auto; background: #220907; box-shadow: 0 0 0 4px #0c0f22b3, 0 3px 10px #0009; }
 #restart { grid-column: 3; }
 .stat { display: none; }
 /* A hard level says so as it starts, then the tag goes; a very hard one in full ember */

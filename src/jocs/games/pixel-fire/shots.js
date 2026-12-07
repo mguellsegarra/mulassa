@@ -1,16 +1,6 @@
-// Projectile shots, voxel pop animation and burnout exit for Mulassa Pixel Fire.
+// Shots (each drawn as a spark, spark.js), voxel pop animation and burnout exit for Mulassa Pixel Fire.
 import * as THREE from 'three';
-
-const bulletGeo = new THREE.SphereGeometry(0.48, 16, 10);
-const bulletTailGeo = new THREE.CylinderGeometry(0.46, 0.48, 3, 14, 1, true).rotateX(-Math.PI / 2).translate(0, 0, -1.5);
-{
-  const z = bulletTailGeo.attributes.position;
-  const rgba = new Float32Array(z.count * 4).fill(1);
-  for (let i = 0; i < z.count; i++) rgba[i * 4 + 3] = 1 + z.getZ(i) / 3;
-  bulletTailGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
-}
-const fireBallMat = new THREE.MeshStandardMaterial({ color: '#ffb02e', emissive: '#ff5a00', emissiveIntensity: 0.7, roughness: 0.45, toneMapped: false });
-const fireTailMat = new THREE.MeshBasicMaterial({ visible: false });
+import { createSparks } from './spark.js';
 
 const POP = {
   dur: 12 / 60,
@@ -20,9 +10,10 @@ const POP = {
 };
 const popAt = (v, f) => v[Math.floor(f)] + (v[Math.min(12, Math.floor(f) + 1)] - v[Math.floor(f)]) * (f % 1);
 
-export function createShots({ blocks, particles, cosE, tween, ease, getState, updateHud, onWin }) {
+export function createShots({ scene, camera, blocks, particles, cosE, tween, ease, getState, updateHud, onWin }) {
   const tipWorld = new THREE.Vector3();
   const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), tmpV = new THREE.Vector3();
+  const sparks = createSparks({ scene, camera });
   let popSeq = 0;
 
   function explodeVoxel(c, r, hex, lastOfColour) {
@@ -72,6 +63,7 @@ export function createShots({ blocks, particles, cosE, tween, ease, getState, up
     const { belt, world, level } = getState();
     belt.splice(belt.indexOf(a), 1);
     updateHud();
+    a.label.sprite.visible = false; // she flies off the screen; a count nudged back on it would stay alone
     const p = a.g.position.clone();
     const out = new THREE.Vector3(-Math.sin(a.g.rotation.y), 0, -Math.cos(a.g.rotation.y)).multiplyScalar(4 * world.ds);
     const r0 = a.g.rotation.y, ds = world.ds;
@@ -91,43 +83,28 @@ export function createShots({ blocks, particles, cosE, tween, ease, getState, up
 
   // `e`: the simulator's shot event, for a mechanic's own look (hazards.js draws a big pixel's hit)
   async function shoot(a, [c, r], side, e = {}) {
-    const { board, world, level, pal, voxelIndex } = getState();
+    const { board, world, pal, voxelIndex } = getState();
     // sim.js has already taken the block off the board and the shot off the diable's count; this only draws it
     const lastOfColour = !board.cells.some((row) => row.includes(a.color));
     a.pending++;
     a.label.draw(a.ammo);
     const last = a.ammo === 0;
     if (last) a.state = 'burning';
-    tween(0.16, (k, raw) => (a.arm.rotation.x = -Math.sin(Math.PI * raw) * 1.1), ease.lin);
-    // recoil: a stretch-squash that settles (the belt walker keeps its own scale, so this rides the body)
-    tween(0.16, (k) => a.body.scale.set(1 + 0.22 * (1 - k), 1 - 0.18 * (1 - k), 1), ease.out);
+    // the throw clip only dresses the shot: the spark leaves at once, as the belt's rate needs (waiting for its fire frame bunched the hits)
+    // no squash on the whole body: the recoil is in the clip, and scaling her would slide her feet on the belt
+    a.sp.shoot();
     a.tip.getWorldPosition(tipWorld);
-    const from = tipWorld.clone();
-    particles.burstSparks(tipWorld, 7, 3.5); // muzzle flash
     const to = blocks.blockPos(world, c, r);
-    const ball = new THREE.Group();
-    if (/left|right/.test(side)) from.z = (from.z + to.z) / 2; else from.x = (from.x + to.x) / 2;
-    ball.add(
-      new THREE.Mesh(bulletGeo, fireBallMat),
-      new THREE.Mesh(bulletTailGeo, fireTailMat),
-    );
-    ball.position.copy(from);
-    ball.lookAt(to);
-    ball.scale.setScalar(0.29 * world.ds);
-    level.add(ball);
-    const dist = from.distanceTo(to);
-    const tail = ball.children[1];
-    const full = (world.shot * 4) / 60 / (3 * ball.scale.x);
-    await tween(Math.max(2 / 60, dist / world.shot), (k) => {
-      ball.position.lerpVectors(from, to, k);
-      tail.scale.z = Math.max(0.05, Math.min(full, (k * dist) / (3 * ball.scale.x)));
-    }, ease.lin);
-    level.remove(ball);
+    // the flight lasts as along its lane: half way sideways from the maça to the block
+    if (/left|right/.test(side)) tipWorld.z = (tipWorld.z + to.z) / 2; else tipWorld.x = (tipWorld.x + to.x) / 2;
+    const dur = Math.max(2 / 60, tipWorld.distanceTo(to) / world.shot);
+    sparks.fire(a, to, dur);
+    await tween(dur, () => {});
     if (!voxelIndex.hz.impact(e, { tween, ease, particles })) { explodeVoxel(c, r, pal[a.color], lastOfColour); jiggle(c, r); }
     a.pending--;
     if (last && a.pending === 0) burnOut(a);
     if (board.left === 0 && !getState().over) onWin();
   }
 
-  return { shoot };
+  return { shoot, step: sparks.step, clear: sparks.clear };
 }

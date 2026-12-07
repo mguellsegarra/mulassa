@@ -1,4 +1,4 @@
-// The furthest level reached in the default list, kept on this device. `?pf=` (another list) and `?l=` (a given level) override it.
+// The furthest level reached, kept on this device. `?l=` (a given level) overrides it.
 import { store } from '#plassa/storage.js';
 
 const KEY = 'jocs.pixelFire.level';
@@ -11,8 +11,8 @@ let pick = null;
 export const pfPick = (i) => { pick = i; };
 
 export function pfStartIndex(list) {
-  const at = q.has('l') ? +q.get('l') : q.has('pf') ? 0 : pick ?? pfReachedIndex();
+  const at = q.has('l') ? +q.get('l') : pick ?? pfReachedIndex();
   return Math.max(0, Math.min(at, list.length - 1));
 }
-// A win advances it; only in the default list, and never backwards.
-export const pfReached = (next, count) => { if (!q.has('pf') && !q.has('l') && next > (+store.get(KEY) || 0)) store.set(KEY, Math.min(next, count - 1)); };
+// A win advances it, never backwards, and not when `?l=` picked the level.
+export const pfReached = (next, count) => { if (!q.has('l') && next > (+store.get(KEY) || 0)) store.set(KEY, Math.min(next, count - 1)); };
