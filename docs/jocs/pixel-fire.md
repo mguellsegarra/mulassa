@@ -14,7 +14,7 @@ What Pixel Flow does and how each piece maps onto ours: `docs/jocs/pixel-fire-re
 | Branch and worktree | `wip/pixel-fire`, worktree `/Volumes/development/worktrees/mulassa-tap-tap-dance/wip-fire-devils-742321ef5ffa162b` (the folder still has the old name) |
 | Page | `jocs/pixel-fire/index.html`; dev only (`DEV_ONLY_GAMES` in `vite.config.js`), so it never reaches a build |
 | Code | `src/jocs/games/pixel-fire/` |
-| Levels | `tools/dev/pixel-fire/pf-levels/<n>.json` + `index.json` (2,900 Pixel Flow levels converted), made by `tools/dev/pixel-fire/pf-export.mjs`; committed at the owner's request (2248fc3c) |
+| Levels | `tools/dev/pixel-fire/pf-levels/<n>.json` + `index.json` (2,900 Pixel Flow levels converted), made by `tools/dev/pixel-fire/pf-export.mjs`; committed at the owner's request (2248fc3c). Their colours are our correfoc palette, not Pixel Flow's: `fire-palette.mjs` (owner's call, 7 Dec 2026) |
 | Tests | `tests/jocs/pixel-fire-{sim,rules,levels,progress}.mjs` |
 | Diable sprites | `tools/dev/diable-sprites/` (viewer, rig, bake) and `public/jocs/pixel-fire/sprites/`; another thread owns them |
 | Pixel Flow research (outside the repo) | `~/Desktop/Pixel Flow - Inventari i recerca/` (below) |
