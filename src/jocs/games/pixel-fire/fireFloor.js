@@ -35,7 +35,7 @@ export function createFireFloor(canvas) {
   canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
   canvas.addEventListener('webglcontextrestored', build);
   function fit() {
-    // 1.5 at most: the slabs are soft and the shader runs on every pixel
+    // 1.5 at most: the shader runs on every pixel
     const dpr = Math.min(devicePixelRatio || 1, 1.5);
     canvas.width = Math.max(1, Math.round(innerWidth * dpr)); canvas.height = Math.max(1, Math.round(innerHeight * dpr));
     gl.viewport(0, 0, canvas.width, canvas.height);

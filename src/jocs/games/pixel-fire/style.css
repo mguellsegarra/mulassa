@@ -80,11 +80,7 @@ canvas#home-bg { z-index: 1; }
   .home-cover .sheet-actions { width: min(var(--col), 100%); }
 }
 
-/* First screen waiting for tap (tap-start.js): logo big in the middle, tap button at the bottom */
-.sp-home .home-cover { justify-content: center; padding-bottom: calc(var(--sab) + clamp(32px, 8dvh, 72px)); }
-.sp-home .home-cover .sheet { width: min(560px, 100%); gap: 0; }
-.sp-home .logo-band { display: contents; }
-.sp-home .pf-title { width: min(100%, 52dvh); margin: auto 0; }
+/* First screen waiting for tap (tap-start.js): the home's own layout, the tap button where Juga goes, so the title never moves */
 .sp-home .home-cover .sheet-actions { display: flex; justify-content: center; margin: 0; }
 .sp-home #tap-start { width: min(100%, 380px); }
 .sp-home #play, .sp-home #back, .sp-home .home-cover .corner-r { display: none; }

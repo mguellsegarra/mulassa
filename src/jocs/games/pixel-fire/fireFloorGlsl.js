@@ -1,8 +1,10 @@
-// The night square every screen of Pixel Fire stands on: dark slabs seen from above, a fire in each bottom corner, embers
+// The night square every screen of Pixel Fire stands on: small dark setts seen from above, a fire in each bottom corner, embers
 // and their light. Only the shaders live here, so the home draws them with bare WebGL (fireFloor.js, no three.js before
 // the board loads) and the board inside its own scene (night.js). Laid out in a 768×1344 reference, scaled by the
-// screen's height: a wide screen shows more floor, never bigger slabs; the fires stay at the screen's edges.
+// screen's height: a wide screen shows more floor, never bigger setts; the fires stay at the screen's edges.
 // uRes: the drawing buffer's size in pixels; uT: seconds.
+// The setts are the rotllana's own size on every screen (the owner's pick for the board, then for the home and the path,
+// 7 Dec 2026). The board alone defines BELT: a dark gutter and a kerb line on each side of the belt.
 const FLOOR_COMMON = /* glsl */`
 precision highp float;
 uniform vec2 uRes; uniform float uT;
@@ -23,6 +25,9 @@ float flick(float seed) { return 1. + .045 * sin(uT * 2.1 + seed) + .03 * sin(uT
 `;
 export const FLOOR_VERT = 'attribute vec3 position; void main() { gl_Position = vec4(position.xy, 0., 1.); }';
 export const FLOOR_FRAG = FLOOR_COMMON + /* glsl */`
+#ifdef BELT
+uniform vec4 uBelt; uniform vec2 uBeltR; // the belt's centre and half size, its corner radius and half width: screen heights
+#endif
 // one fire rooted at the bottom edge: x0 its centre, w its half width, h its height (reference pixels)
 float flame(vec2 p, float x0, float w, float h, float seed) {
   vec2 s = vec2((p.x - x0) / w, (REF.y - p.y) / h);
@@ -44,14 +49,22 @@ void main() {
   vec2 p = vec2((gl_FragCoord.x - uRes.x * .5) / sc + REF.x * .5, REF.y - gl_FragCoord.y / sc);
   vec2 pl = p + vec2(sh, 0.), pr = p - vec2(sh, 0.);            // the same point as each corner fire sees it
 
-  // the floor, seen from above: slabs twice as long as deep, each row shifted half a slab
-  const float SLAB = 144.;                                         // a slab's length in reference pixels
-  const float DEEP = .37;                                          // the game's camera tilt squashes a 2:1 slab
+  // the floor, seen from above: setts twice as long as deep, each row shifted half a sett
+  const float SLAB = 34.;                                          // a sett's length in reference pixels
+  const float DEEP = .62;
+  const float JOINT = .025;
+  const float ROUND = .12;                                         // corner radius; the next one varies it stone by stone
+  const float ROUND_VAR = .08;
+  const float BEVEL = .6;
+  const vec2 EDGE = vec2(-.14, -.03);                              // where the worn edge starts and ends
+  const float GRAIN = .8;                                          // a finer grain would be smaller than a pixel here
+  const float FINE = 5.;
+  const float TONE = .9;                                           // the darkest stone's tone; the lightest is 2 - TONE
   float rowf = (REF.y - p.y) / (SLAB * DEEP) + .35, row = floor(rowf), fy = fract(rowf);
   float x = (p.x - 384.) / SLAB + .5 * mod(row, 2.) + .25, i = floor(x);
   float id = hash2(vec2(i * 3.7, row * 1.9));
   vec2 l = vec2(x - i - .5, (fy - .5) * DEEP);             // stone-local, y up the screen
-  vec2 half_ = vec2(.5 - .006, DEEP * .5 - .006), r = vec2(.048 + .048 * id);
+  vec2 half_ = vec2(.5 - JOINT, DEEP * .5 - JOINT), r = vec2(ROUND + ROUND_VAR * id);
   vec2 qd = abs(l) - half_ + r;
   float wob = (fbm(vec2(x * 4.5, rowf * 4.5) + id * 9.) - .5) * .06 + (fbm(vec2(x * 15., rowf * 15.)) - .5) * .02;          // hand-cut edges
   float sd = length(max(qd, 0.)) + min(max(qd.x, qd.y), 0.) - r.x + wob; // <0 inside the stone
@@ -59,7 +72,7 @@ void main() {
   n2 *= sign(l);
   float aa = 1.2 / (SLAB * sc);                                       // one screen pixel in stone units
   float inside = 1. - smoothstep(-aa, aa, sd);
-  float bevel = smoothstep(-.075, -.015, sd) * inside;               // the thin worn edge
+  float bevel = BEVEL * smoothstep(EDGE.x, EDGE.y, sd) * inside;     // the thin worn edge
   float dome = smoothstep(0., -.16, sd);                            // 0 at the edge, 1 on the flat top
 
   // light (fitted to the reference): the floor's foot glows, each corner fire adds its own pool
@@ -69,9 +82,8 @@ void main() {
   float foot = .5 * (fl + fr) * .15 * exp((p.y - 1240.) / 205.) * (1. + .6 * min(1., sh / 500.)); // a wide floor keeps its middle lit
   float A = foot + iL + iR;
 
-  float grain = fbm(vec2(x * 3.1, rowf * 3.1) + id * 40.), fine = fbm(vec2(x * 23., rowf * 23.) + 5.);
-  float pit = smoothstep(.56, .7, fbm(vec2(x * 9., rowf * 9.) + 31.));                       // shallow worn hollows
-  float tex = (.78 + .44 * grain) * (.86 + .28 * fine) * (.82 + .36 * id) * (1. - .16 * pit);
+  float grain = fbm(vec2(x * GRAIN, rowf * GRAIN) + id * 40.), fine = fbm(vec2(x * FINE, rowf * FINE) + 5.);
+  float tex = (.78 + .44 * grain) * (.86 + .28 * fine) * (TONE + 2. * (1. - TONE) * id);
   vec3 tint = vec3(1., .41, .03);
   vec3 stone = vec3(.078, .084, .10) * tex * (.75 + .25 * dome) + tint * A * tex * (.6 + .3 * dome);
   // rims: the worn edges that face down the screen or towards a fire catch the light; the far edge sits in shadow
@@ -82,9 +94,18 @@ void main() {
   vec3 joint = vec3(.03, .028, .034) + tint * A * .22;
   vec3 col = mix(joint, stone, inside);
 
-  // away from the fires the slabs stay there, as dark as the night square's floor always was
+  // away from the fires the setts stay there, as dark as the night square's floor always was
   vec3 far = mix(vec3(.043, .043, .063), vec3(.066, .063, .086) * tex, inside);
   col = mix(far, col, smoothstep(470., 940., p.y));
+#ifdef BELT
+  // the gutter, up to 2.4 half belt widths either side of the belt's line, and the two kerb lines at its edges
+  vec2 bq = abs((gl_FragCoord.xy - uRes * .5) / uRes.y - uBelt.xy) - uBelt.zw + uBeltR.x;
+  float d = abs((length(max(bq, 0.)) + min(max(bq.x, bq.y), 0.) - uBeltR.x) / uBeltR.y), px = 1. / (uRes.y * uBeltR.y);
+  vec3 bed = vec3(.036, .03, .037) + tint * A * .12;
+  col = mix(bed, col, smoothstep(2.4 - px, 2.4 + px, d));
+  float kerb = 1. - smoothstep(.2 - px, .2 + px, abs(d - 2.4));
+  col = mix(col, vec3(.2, .13, .09) + tint * A * .4, kerb);
+#endif
   // smoke-lit haze over each fire
   col += vec3(.5, .2, .04) * (fl * .75 * exp(-length((pl - vec2(0., 1250.)) * vec2(1.6, .55)) / 190.) + fr * .4 * exp(-length((pr - vec2(768., 1300.)) * vec2(1.6, .6)) / 150.));
 
