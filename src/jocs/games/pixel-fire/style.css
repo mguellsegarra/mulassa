@@ -12,9 +12,9 @@
   --sheet-radius: 24px;
   --page-edge: #140404;
   --page-bg: radial-gradient(ellipse at 50% 100%, #63160a 0%, #140404 72%) #140404;
-  --boot-bg: radial-gradient(ellipse 110% 44% at 50% 42%, #e04414, #7a1006) #7a1006;
-  --boot-tile: #1a040328;
-  --boot-card: #1a040380;
+  --boot-bg: #000;
+  --boot-tile: #8e1626; /* garnet silhouettes over black */
+  --boot-card: #000000b3;
   --game: #ff6a1a;
   --score: #ffad42;
 }
