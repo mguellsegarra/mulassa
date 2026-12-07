@@ -61,6 +61,9 @@ final class LinkedPageController: UIViewController, WKScriptMessageHandler {
     private let light = UIImpactFeedbackGenerator(style: .light)
     private let medium = UIImpactFeedbackGenerator(style: .medium)
     private let heavy = UIImpactFeedbackGenerator(style: .heavy)
+    private let rigid = UIImpactFeedbackGenerator(style: .rigid)
+    private let soft = UIImpactFeedbackGenerator(style: .soft)
+    private let notice = UINotificationFeedbackGenerator()
 
     init() {
         super.init(nibName: nil, bundle: nil)
@@ -91,11 +94,21 @@ final class LinkedPageController: UIViewController, WKScriptMessageHandler {
             close.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 8),
             close.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 4),
         ])
-        [light, medium, heavy].forEach { $0.prepare() }
+        [light, medium, heavy, rigid, soft].forEach { $0.prepare() }; notice.prepare()
     }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let body = message.body as? [String: Any], let at = body["at"] as? Double, let ms = body["ms"] as? Double else { return }
+        // Plassa's haptics.js names Pixel Flow's presets (Nice Vibrations' iOS ones) for the games that copy them
+        switch body["preset"] as? String {
+        case "light": light.impactOccurred(); return
+        case "medium": medium.impactOccurred(); return
+        case "heavy": heavy.impactOccurred(); return
+        case "rigid": rigid.impactOccurred(); return
+        case "soft": soft.impactOccurred(); return
+        case "success": notice.notificationOccurred(.success); return
+        default: break
+        }
         // Plassa's lengths: a tap 8 ms, a hit 15, a miss or a blast 45-160
         let generator = ms <= 10 ? light : ms <= 25 ? medium : heavy
         DispatchQueue.main.asyncAfter(deadline: .now() + min(at, 5000) / 1000) { generator.impactOccurred() }
