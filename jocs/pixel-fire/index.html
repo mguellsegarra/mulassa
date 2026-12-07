@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="/packages/plassa/src/game.css">
   <link rel="stylesheet" href="/packages/plassa/src/sheets.css">
   <link rel="stylesheet" href="/src/jocs/games/pixel-fire/style.css">
+  <link rel="stylesheet" href="/src/jocs/games/pixel-fire/path.css">
 </head>
 <body>
   <canvas id="home-bg" data-t-aria="canvas" aria-label="Mulassa Pixel Fire"></canvas>
@@ -42,17 +43,35 @@
         </h1>
       </div>
       <div class="sheet-actions">
-        <button id="play" class="btn btn-primary btn-big btn-invite" data-keys-first><span id="playLabel" data-t="play">Juga</span></button>
-        <button id="levels" class="btn btn-secondary" data-t="levels">Nivells</button>
+        <button id="play" class="btn btn-primary btn-big btn-invite" data-keys-first><span data-t="play">Juga</span></button>
       </div>
     </div>
   </div>
 
-  <div id="levels-menu" class="cover" hidden>
-    <div class="sheet levels-sheet">
-      <h2 data-t="levels">Nivells</h2>
-      <div id="levelGrid" class="level-grid"></div>
-      <div class="sheet-actions"><button id="levelsClose" class="btn" data-t="close">Tanca</button></div>
+  <!-- the level path (levelPath.js); its pictures load after the boot -->
+  <section id="path" class="pf-path" tabindex="-1" data-t-aria="path.label" aria-label="Camí de nivells" hidden>
+    <div class="pf-bg" aria-hidden="true"><img id="pathBg" class="pf-bg-img" alt=""><div class="pf-bg-vignette"></div></div>
+    <header class="pf-chrome">
+      <button id="pathBack" type="button" class="round-btn corner-l" data-t-aria="path.home" aria-label="Torna a l'inici"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div class="corner-r corner-row"><button id="path-music" type="button" class="round-btn music-btn" data-t-aria="music" aria-label="Música" aria-pressed="true"><!-- music-icon --></button></div>
+    </header>
+    <main class="pf-stage">
+      <aside id="pathLeft" class="pf-side" data-t-aria="path.news" aria-label="Novetats properes"></aside>
+      <div class="pf-lane">
+        <div class="pf-track" aria-hidden="true"><div class="pf-track-dim"></div><div id="pathLit" class="pf-track-lit"></div></div>
+        <ol id="pathNodes" class="pf-nodes" data-t-aria="path.nodes" aria-label="Nivells"></ol>
+      </div>
+      <aside id="pathRight" class="pf-side" data-t-aria="path.news" aria-label="Novetats properes"></aside>
+    </main>
+    <footer class="pf-footer"><button id="pathPlay" type="button" class="btn btn-primary btn-big btn-invite" data-keys-first></button></footer>
+  </section>
+  <div id="mech-menu" class="cover" hidden>
+    <div class="sheet pf-modal" tabindex="-1">
+      <div id="mechArt" class="pf-modal-art"></div>
+      <h2 id="mechTitle"></h2>
+      <p id="mechText" class="pf-modal-text"></p>
+      <p id="mechLevel" class="pf-modal-lvl"></p>
+      <div class="sheet-actions"><button id="mechClose" type="button" class="btn btn-primary" data-t="close" data-keys-first>Tanca</button></div>
     </div>
   </div>
 

@@ -4,9 +4,9 @@ import { store } from '#plassa/storage.js';
 const KEY = 'jocs.pixelFire.level';
 const q = new URLSearchParams(location.search);
 
-// The furthest level unlocked, for the level selector and the home's play button.
+// The furthest level unlocked, for the level path.
 export const pfReachedIndex = () => +store.get(KEY) || 0;
-// The level picked in the selector before the board loads; the board starts there instead of the furthest one.
+// The level picked on the path before the board loads; the board starts there instead of the furthest one.
 let pick = null;
 export const pfPick = (i) => { pick = i; };
 

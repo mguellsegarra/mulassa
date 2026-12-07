@@ -14,10 +14,11 @@ import { setupSheetKeys } from '#plassa/sheet-keys.js';
 import { closeOnBackdrop } from '#plassa/backdrop.js';
 import { waitForTap } from '#plassa/tap-start.js';
 import { musicPref } from '#plassa/music-pref.js';
-import { scrollHints } from '#plassa/scroll-hint.js';
-import { levelIndex } from './levels.js';
+import { levelIndex, mechanicUnlocks } from './levels.js';
+import { createLevelPath } from './levelPath.js';
 import { pfReachedIndex, pfPick } from './progress.js';
 import '#plassa/focus.js';
+import { focusIn } from '#plassa/focus.js';
 
 const $ = id => document.getElementById(id);
 window.__gameBootWords = { title: t('fail.title'), text: t('fail.text'), retry: t('fail.retry') };
@@ -75,32 +76,26 @@ function ensureBoard() {
   return boardPromise;
 }
 
-// The home's button plays the furthest level reached («Nivell N»); the selector plays any level up to it.
-const levels = await levelIndex();
+// The home's button opens the level path, which plays the furthest level reached or a past one.
+const [levels, unlocks] = await Promise.all([levelIndex(), mechanicUnlocks()]);
 const reached = () => Math.min(pfReachedIndex(), levels.length - 1);
-const syncPlay = () => { $('playLabel').textContent = t('level.n', { n: reached() + 1 }); };
-syncPlay();
-const grid = $('levelGrid');
-grid.append(...levels.map(({ difficulty }, i) => {
-  const b = document.createElement('button');
-  b.type = 'button'; b.textContent = i + 1;
-  b.className = { Hard: 'hard', 'Very Hard': 'veryHard' }[difficulty] ?? '';
-  b.addEventListener('click', () => start(i));
-  return b;
-}));
-scrollHints([grid]);
-function openLevels() {
-  const at = reached();
-  [...grid.children].forEach((b, i) => { b.disabled = i > at; b.classList.toggle('done', i < at); b.classList.toggle('now', i === at); });
-  show('levels-menu', true);
-  grid.children[at].scrollIntoView({ block: 'center' });
-  grid.children[at].focus({ preventScroll: true });
-}
-const closeLevels = () => show('levels-menu', false);
+const path = createLevelPath({ levels, unlocks, reached, onPlay: start });
 
-async function start(i = reached()) {
+function openPath() {
+  show('menu', false);
+  homeCanvas.hidden = true;
+  path.open();
+}
+function closePath() {
+  path.close();
+  homeCanvas.hidden = false;
+  show('menu', true);
+  focusIn($('menu'), 'play');
+}
+
+async function start(i) {
   mode = 'run';
-  closeLevels();
+  path.close();
   show('menu', false);
   show('pause-menu', false);
   show('over', false);
@@ -135,26 +130,26 @@ function toMenu() {
   show('over', false);
   show('hud', false);
   homeCanvas.hidden = false;
-  syncPlay();
   show('menu', true);
 }
 
-$('play').addEventListener('click', () => start());
-$('levels').addEventListener('click', openLevels);
-$('levelsClose').addEventListener('click', closeLevels);
+$('play').addEventListener('click', openPath);
+$('pathBack').addEventListener('click', closePath);
 $('pause').addEventListener('click', pause);
 $('resume').addEventListener('click', resume);
 $('quit').addEventListener('click', toMenu);
 
-// Music toggle (Plassa's shared preference)
-const musicBtn = $('menu-music');
-const syncMusicBtn = () => {
+// Music toggle (Plassa's shared preference), on the home and on the path
+const musicBtns = [$('menu-music'), $('path-music')];
+const syncMusicBtns = () => {
   const on = musicPref.get();
-  musicBtn.setAttribute('aria-pressed', String(on));
-  musicBtn.classList.toggle('off', !on);
+  for (const btn of musicBtns) {
+    btn.setAttribute('aria-pressed', String(on));
+    btn.querySelector('.music-off').toggleAttribute('hidden', on);
+  }
 };
-syncMusicBtn();
-musicBtn.addEventListener('click', () => { musicPref.set(!musicPref.get()); syncMusicBtn(); });
+syncMusicBtns();
+for (const btn of musicBtns) btn.addEventListener('click', () => { musicPref.set(!musicPref.get()); syncMusicBtns(); });
 
 // Back to /jocs/ with location.replace (docs/jocs/README.md)
 $('back').addEventListener('click', e => {
@@ -166,9 +161,16 @@ $('back').addEventListener('click', e => {
 $('settings').hidden = true;
 
 // Plassa shared contracts
-const topCover = () => (!$('levels-menu').hidden ? $('levels-menu') : !$('pause-menu').hidden ? $('pause-menu') : !$('over').hidden ? $('over') : $('menu'));
+const topCover = () => [path.sheet, path.screen, $('pause-menu'), $('over')].find(el => !el.hidden) ?? $('menu');
+// Escape and a backdrop tap: the mechanic sheet, then the path back to the home, then out of the pause
+const back = () => {
+  if (!path.sheet.hidden) path.closeSheet();
+  else if (!path.screen.hidden) closePath();
+  else if (mode === 'paused') resume();
+};
 setupSheetKeys({ top: topCover });
-closeOnBackdrop(() => { if (!$('levels-menu').hidden) closeLevels(); else if (mode === 'paused') resume(); });
+closeOnBackdrop(back);
+addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
 onEveryGesture(() => audioPage?.wake?.());
 onPageLeave(() => pause());
 setupOrientation(() => pause());
@@ -194,4 +196,5 @@ if (directBoard) {
     });
   }
   document.documentElement.classList.add('ready');
+  path.preload();
 }

@@ -65,7 +65,7 @@ from the worktree.
   - belt of 5, 5 waiting slots;
   - each shot goes to the first block of its colour in the lane;
   - you lose when a diable comes back and the waiting slots are full, and also, early, when nothing can fire any more («No et queden jugades»);
-  - a move log, `replay`, and a level selector with saved progress.
+  - a move log, `replay`, and a level path with saved progress.
 - **Mechanics** (first Pixel Flow level in brackets):
   - hooded diable (8);
   - linked diables (14);
@@ -145,6 +145,7 @@ from the worktree.
     - captures.
   - `conveyor-puzzle-gdd-i-handoff.md`: the Conveyor Puzzle GDD and implementation handoff the owner pasted, verbatim. It is kept out of this public repo because it is a reverse engineering of the commercial game.
 - To rebuild the levels: unzip `dades-origen/nivells-principals-json.zip`, then `node tools/dev/pixel-fire/pf-export.mjs <raw dir> "<…>/recerca/materials.json"`.
+- Then `node tools/dev/pixel-fire/pf-unlocks.mjs` rewrites `pf-levels/unlocks.json` (the level that first brings each mechanic), which the level path (`levelPath.js`, between the home and a level) shows as medallions.
 - **Owner's pages on claude.ai:**
   - Theme translation and plan, «Pixel Fire vs Pixel Flow: què aprofitem»: https://claude.ai/artifact/PYYx954adpPMVuVhfNUrMW
   - Mechanic-by-mechanic look comparison, original vs ours (M1-M13): https://claude.ai/artifact/TRQFVDUQwLUgyzrCH9yvav
