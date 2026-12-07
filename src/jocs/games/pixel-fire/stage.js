@@ -10,6 +10,8 @@ const DIABLE = (import.meta.env?.DEV && +new URLSearchParams(location.search).ge
 // the ammo count's size on a diable, a factor of its first one (1.5×, owner's pick 7 Dec 2026); ?xifra=2 (dev) compares sizes
 const COUNT = (import.meta.env?.DEV && +new URLSearchParams(location.search).get('xifra')) || 1.5;
 // the reference's layout, as fractions of its 1440×3040 screen. unit: the square's own scale (its stones, slabs and balls)
+const HUD_GAP = 16; // px between the HUD's buttons and the rotllana
+
 export const REF = {
   aspect: 1440 / 3040, beltHalfW: 0.431, beltHalfH: 0.2354, beltMidY: 0.3496, corner: 0.08, track: 0.102,
   // queueStep: 0.079 in the reference; more room between rows (owner, 7 Dec 2026)
@@ -37,12 +39,20 @@ export function createStage() {
   scene.add(sun);
 
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 3000);
-  function fitCamera(world) {
+  // beltHalf: the rotllana's half width, for its top edge. A tall phone's notch pushes the HUD down onto the rotllana: the
+  // whole board zooms out until that edge clears the buttons by HUD_GAP (owner, 7 Dec 2026); the buttons keep their size.
+  function fitCamera(world, beltHalf) {
     const w = innerWidth, h = innerHeight;
     renderer.setSize(w, h, false);
     camera.top = (h / 2) * world.u; camera.bottom = -camera.top; camera.right = (w / 2) * world.u; camera.left = -camera.right;
+    const hud = getComputedStyle(document.getElementById('hud')), btn = getComputedStyle(document.getElementById('pause'));
+    const clear = parseFloat(hud.top) + parseFloat(btn.height) + HUD_GAP;
+    const edge = h / 2 + ((world.zT - world.aimZ) * SIN_E - beltHalf) / world.u; // the rotllana's top at zoom 1
+    camera.zoom = world.zoom = Math.min(1, (h - clear) / (h - edge));
     camera.updateProjectionMatrix();
-    const aim = new THREE.Vector3(0, 0, world.aimZ);
+    // zoomed out about the screen's bottom edge: the queues keep their place and the rotllana comes down from the HUD
+    world.viewZ = world.aimZ + (h / 2) * world.u * ROW * (1 - 1 / camera.zoom);
+    const aim = new THREE.Vector3(0, 0, world.viewZ);
     camera.position.copy(aim).addScaledVector(new THREE.Vector3(0, SIN_E, COS_E), 400);
     camera.lookAt(aim); camera.updateMatrixWorld();
   }

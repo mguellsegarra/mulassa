@@ -29,8 +29,8 @@ export function createNight() {
   return {
     // a new level: the group to add the floor to, and where its belt falls on screen, for the gutter along it
     level(group, world, rect) {
-      const k = world.u * innerHeight; // world units per screen height
-      uniforms.uBelt.value.set(rect.cx / k, -(rect.cz + FEET * world.track - world.aimZ / ROW) / k, rect.hx / k, rect.hz / k);
+      const k = (world.u * innerHeight) / world.zoom; // world units per screen height
+      uniforms.uBelt.value.set(rect.cx / k, -(rect.cz + FEET * world.track - world.viewZ / ROW) / k, rect.hx / k, rect.hz / k);
       uniforms.uBeltR.value.set(rect.R / k, (STONE_W * world.track) / 2 / k);
       group.add(floor, embers);
     },

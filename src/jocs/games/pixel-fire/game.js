@@ -11,7 +11,7 @@ import { createNight } from './night.js';
 import { createParticles } from './particles.js';
 import { createBlocks } from './blocks.js';
 import { beltAt, stationTable, placeWalkers } from './track.js';
-import { createPaving } from './paving.js';
+import { createPaving, STONE_W } from './paving.js';
 import { createShots } from './shots.js';
 import { ease, createTweens } from './tweens.js';
 import { t } from './i18n.js';
@@ -109,7 +109,6 @@ function start(i) {
   ({ voxels, edge: voxelEdge, index: voxelIndex } = blocks.buildVoxels(board, world, PAL));
   voxelShadow = blocks.buildBlockShadow(board, world);
   level.add(voxels, voxelEdge, voxelShadow, paving.beltMesh(world));
-  night.level(level, world, beltRect());
 
   counter.mount(level, braserBelly(world), !onlyRing);
   if (!onlyRing) slots = buildWaitSlots({ level, world, paving, n: L.wait, x: slotX, row: ROW });
@@ -123,7 +122,7 @@ function start(i) {
   stationS = stationTable(world, sim.lap);
   tickRate = (world.speed * sim.lap.length) / world.per; // a lap takes as long as the drawn belt at world.speed
   if (onlyRing) { voxels.visible = voxelEdge.visible = voxelShadow.visible = false; for (const a of all) a.g.visible = false; }
-  fitCamera(world); updateHud(); builtW = innerWidth;
+  fit(); updateHud(); builtW = innerWidth;
   enter();
 }
 
@@ -158,8 +157,9 @@ const placeInColumn = (a, c, j, instant) => {
   actors.placeInColumn(a, hidden ? HIDDEN : i, slotAt(c, i), instant);
   mouths.sync(cols[c], c);
 };
+const fit = () => { fitCamera(world, (STONE_W * world.track) / 2); night.level(level, world, beltRect()); };
 let builtW = 0; // a new width rebuilds the level; a new height alone (Safari's bars) refits it and play goes on (owner, 7 Dec 2026)
-addEventListener('resize', () => world && (innerWidth !== builtW ? start(li) : (fitCamera(world), night.level(level, world, beltRect()))));
+addEventListener('resize', () => world && (innerWidth !== builtW ? start(li) : fit()));
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 renderer.domElement.addEventListener('pointerdown', (e) => {

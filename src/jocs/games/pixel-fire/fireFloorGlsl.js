@@ -47,7 +47,7 @@ vec3 fireRamp(float f) {
 void main() {
   float sc = scaleOf(), sh = edgeShift();
   vec2 p = vec2((gl_FragCoord.x - uRes.x * .5) / sc + REF.x * .5, REF.y - gl_FragCoord.y / sc);
-  vec2 pl = p + vec2(sh, 0.), pr = p - vec2(sh, 0.);            // the same point as each corner fire sees it
+  vec2 pl = p + vec2(sh, 0.), pr = vec2(REF.x + sh - p.x, p.y); // the same point as each corner fire sees it, the right one mirrored
 
   // the floor, seen from above: setts twice as long as deep, each row shifted half a sett
   const float SLAB = 34.;                                          // a sett's length in reference pixels
@@ -75,10 +75,11 @@ void main() {
   float bevel = BEVEL * smoothstep(EDGE.x, EDGE.y, sd) * inside;     // the thin worn edge
   float dome = smoothstep(0., -.16, sd);                            // 0 at the edge, 1 on the flat top
 
-  // light (fitted to the reference): the floor's foot glows, each corner fire adds its own pool
+  // light: the floor's foot glows, each corner fire adds its own pool. The reference's right fire was a third of the left
+  // one; the owner wants both alike (7 Dec 2026), so the right is the left's mirror with its own flicker
   float fl = flick(1.), fr = flick(4.);
-  vec2 LL = vec2(30., 1330.), LR = vec2(760., 1340.);
-  float iL = fl * 1.16 * exp(-length((pl - LL) * vec2(1., .8)) / 140.), iR = fr * .3 * exp(-length((pr - LR) * vec2(1., .9)) / 200.);
+  vec2 LL = vec2(30., 1330.);
+  float iL = fl * 1.16 * exp(-length((pl - LL) * vec2(1., .8)) / 140.), iR = fr * 1.16 * exp(-length((pr - LL) * vec2(1., .8)) / 140.);
   float foot = .5 * (fl + fr) * .15 * exp((p.y - 1240.) / 205.) * (1. + .6 * min(1., sh / 500.)); // a wide floor keeps its middle lit
   float A = foot + iL + iR;
 
@@ -87,8 +88,8 @@ void main() {
   vec3 tint = vec3(1., .41, .03);
   vec3 stone = vec3(.078, .084, .10) * tex * (.75 + .25 * dome) + tint * A * tex * (.6 + .3 * dome);
   // rims: the worn edges that face down the screen or towards a fire catch the light; the far edge sits in shadow
-  vec2 toL = normalize((LL - pl) * vec2(1., -1.)), toR = normalize((LR - pr) * vec2(1., -1.));
-  float rim = max(0., dot(n2, vec2(0., -1.))) * foot * 1.5 + max(0., dot(n2, toL)) * iL * 2.2 + max(0., dot(n2, toR)) * iR * 2.4;
+  vec2 toL = normalize((LL - pl) * vec2(1., -1.)), toR = normalize((LL - pr) * vec2(-1., -1.)); // toR back in screen x
+  float rim = max(0., dot(n2, vec2(0., -1.))) * foot * 1.5 + (max(0., dot(n2, toL)) * iL + max(0., dot(n2, toR)) * iR) * 2.2;
   stone += vec3(1., .5, .1) * rim * bevel * (.7 + .6 * fine);
   stone *= 1. - .22 * bevel * max(0., dot(n2, vec2(0., 1.)));
   vec3 joint = vec3(.03, .028, .034) + tint * A * .22;
@@ -107,10 +108,11 @@ void main() {
   col = mix(col, vec3(.2, .13, .09) + tint * A * .4, kerb);
 #endif
   // smoke-lit haze over each fire
-  col += vec3(.5, .2, .04) * (fl * .75 * exp(-length((pl - vec2(0., 1250.)) * vec2(1.6, .55)) / 190.) + fr * .4 * exp(-length((pr - vec2(768., 1300.)) * vec2(1.6, .6)) / 150.));
+  vec2 HAZE = vec2(0., 1250.);
+  col += vec3(.5, .2, .04) * .75 * (fl * exp(-length((pl - HAZE) * vec2(1.6, .55)) / 190.) + fr * exp(-length((pr - HAZE) * vec2(1.6, .55)) / 190.));
 
-  float f = max(max(flame(pl, 5., 120., 440., 1.), flame(pl, 85., 85., 290., 2.7)), max(.7 * flame(pl, 190., 120., 85., 5.1), flame(pr, 778., 88., 290., 8.3)));
-  f = max(f, .7 * flame(pr, 700., 70., 75., 11.));
+  float f = max(max(flame(pl, 5., 120., 440., 1.), flame(pl, 85., 85., 290., 2.7)), .7 * flame(pl, 190., 120., 85., 5.1));
+  f = max(f, max(max(flame(pr, 5., 120., 440., 8.3), flame(pr, 85., 85., 290., 11.)), .7 * flame(pr, 190., 120., 85., 13.9)));
   col = mix(col, fireRamp(f), smoothstep(.0, .8, f) * .9) + fireRamp(f) * f * .18;
 
   // darker towards the top and the foot, where the screens put their buttons
@@ -126,7 +128,7 @@ export const EMBER_VERT = FLOOR_COMMON + /* glsl */`
 attribute vec4 aSeed; varying float vA;
 void main() {
   float sc = scaleOf();
-  float side = aSeed.x < .68 ? -1. : 1.;                       // more of them over the bigger fire
+  float side = fract(aSeed.y * 97.) < .5 ? -1. : 1.;           // half over each fire; not from aSeed.x, which sets the size
   float life = fract(aSeed.y + uT * (.03 + .05 * aSeed.z));   // 0 at the fire, 1 gone
   float edge = pow(aSeed.w, 2.5) * (aSeed.z > .95 ? 260. : 105.);                      // crowded against the screen's edge
   float px = 384. + side * (384. + edgeShift() - edge) + sin(uT * (.6 + aSeed.z) + aSeed.w * 40.) * 14. + life * 30. * (aSeed.x - .5);
