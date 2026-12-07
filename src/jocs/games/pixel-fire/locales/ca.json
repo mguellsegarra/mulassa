@@ -17,6 +17,7 @@
   "rotate.tablet": "Gira la tauleta",
   "rotate.phoneSub": "En vertical per jugar",
   "rotate.tabletSub": "En horitzontal per jugar",
+  "board.loading": "Carregant…",
   "board.belt": "Cinta {n}/{max}",
   "board.beltFull": "La cinta és plena: com a molt {max} diables alhora",
   "board.waitHint": "Li queda foc: espera a baix. Toca’l per tornar-lo a enviar",

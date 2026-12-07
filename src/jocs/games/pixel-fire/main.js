@@ -19,6 +19,7 @@ import { createLevelPath } from './levelPath.js';
 import { pfReachedIndex, pfPick } from './progress.js';
 import '#plassa/focus.js';
 import { focusIn } from '#plassa/focus.js';
+import { createLoadingCover } from '#plassa/loading-cover.js';
 
 const $ = id => document.getElementById(id);
 window.__gameBootWords = { title: t('fail.title'), text: t('fail.text'), retry: t('fail.retry') };
@@ -69,6 +70,7 @@ function ensureBoard() {
 // The home's button opens the level path, which plays the furthest level reached or a past one.
 const [levels, unlocks] = await Promise.all([levelIndex(), mechanicUnlocks()]);
 const reached = () => Math.min(pfReachedIndex(), levels.length - 1);
+const loading = createLoadingCover(t('board.loading')); // the first board's download, until it has painted
 const path = createLevelPath({ levels, unlocks, reached, onPlay: start });
 
 function openPath() {
@@ -90,12 +92,13 @@ async function start(i) {
   show('hud', true);
   audioPage?.wake?.();
   const fresh = !boardPromise;
+  if (fresh) loading.show();
   pfPick(i); // a board loading now starts on this level
   const mod = await ensureBoard();
   if (!fresh) mod.play(i);
   mod.setPaused(false);
   // the home's floor stays on top until the board has painted its own under it, so the square never blinks
-  requestAnimationFrame(() => requestAnimationFrame(() => { if (mode !== 'menu') homeCanvas.hidden = true; }));
+  requestAnimationFrame(() => requestAnimationFrame(() => { loading.hide(); if (mode !== 'menu') homeCanvas.hidden = true; }));
 }
 
 function pause() {

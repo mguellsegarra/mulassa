@@ -10,7 +10,9 @@ const CELL = { x: -24, y: -292, w: 976, h: 1248 }, FRAMES = 4, FOOT = 927, TOP =
 const FPS = 9, TALL = 2.33;         // from FOOT to TOP, of a diable's width (world.ds)
 const SCREEN_X = 0.082; // its middle, of the layout's width from its left edge (owner's placement, 7 Dec 2026)
 const BY = 0.32;         // feet raised above the slots, of a diable's width
-const BELLY = { y: 585, h: 348 }; // the plate for the belt counter (braser.py's PLATE): its middle, and the label's height
+// the belt counter on the plate (braser.py's PLATE, middle 585): the label's middle and height. 10 below the plate's middle
+// because Baloo's digits sit high in their 'middle' baseline; that height leaves the same margin all round the ink
+const BELLY = { y: 595, h: 296 };
 const REACH = 0.14, LAG = 0.06, END = 0.48; // s: the tongue's head reaches her tip; its tail comes that much later; the flash ends
 const ARC = 1.3;                           // how high the leap goes over the straight line, of world.ds
 
