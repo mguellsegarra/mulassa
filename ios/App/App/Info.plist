@@ -74,12 +74,21 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
-#ifdef MULASSA_LAN_HTTP
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>cat.mulassa.games.joc</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>mulassa</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
-#endif
 </dict>
 </plist>

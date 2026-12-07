@@ -30,6 +30,7 @@
 		A1C0DE020300000000000002 /* Logo.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE020300000000000001 /* Logo.swift */; };
 		A1C0DE020400000000000002 /* Iris.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE020400000000000001 /* Iris.swift */; };
 		A1C0DE020500000000000002 /* GameHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE020500000000000001 /* GameHost.swift */; };
+		A1C0DE0B0100000000000002 /* LinkedPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE0B0100000000000001 /* LinkedPage.swift */; };
 		A1C0DE02D100000000000002 /* GameSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE02D100000000000001 /* GameSession.swift */; };
 		A1C0DE02D200000000000002 /* SessionDocuments.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE02D200000000000001 /* SessionDocuments.swift */; };
 		A1C0DE04F400000000000002 /* Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE04F400000000000001 /* Account.swift */; };
@@ -67,6 +68,7 @@
 		A1C0DE020300000000000001 /* Logo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logo.swift; sourceTree = "<group>"; };
 		A1C0DE020400000000000001 /* Iris.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Iris.swift; sourceTree = "<group>"; };
 		A1C0DE020500000000000001 /* GameHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameHost.swift; sourceTree = "<group>"; };
+		A1C0DE0B0100000000000001 /* LinkedPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkedPage.swift; sourceTree = "<group>"; };
 		A1C0DE02D100000000000001 /* GameSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSession.swift; sourceTree = "<group>"; };
 		A1C0DE02D200000000000001 /* SessionDocuments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionDocuments.swift; sourceTree = "<group>"; };
 		A1C0DE04F400000000000001 /* Account.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account.swift; sourceTree = "<group>"; };
@@ -143,6 +145,7 @@
 				A1C0DE020300000000000001 /* Logo.swift */,
 				A1C0DE020400000000000001 /* Iris.swift */,
 				A1C0DE020500000000000001 /* GameHost.swift */,
+				A1C0DE0B0100000000000001 /* LinkedPage.swift */,
 				A1C0DE02D100000000000001 /* GameSession.swift */,
 				A1C0DE02D200000000000001 /* SessionDocuments.swift */,
 				A1C0DE04F400000000000001 /* Account.swift */,
@@ -270,6 +273,7 @@
 				A1C0DE020300000000000002 /* Logo.swift in Sources */,
 				A1C0DE020400000000000002 /* Iris.swift in Sources */,
 				A1C0DE020500000000000002 /* GameHost.swift in Sources */,
+				A1C0DE0B0100000000000002 /* LinkedPage.swift in Sources */,
 				A1C0DE02D100000000000002 /* GameSession.swift in Sources */,
 				A1C0DE02D200000000000002 /* SessionDocuments.swift in Sources */,
 				A1C0DE04F400000000000002 /* Account.swift in Sources */,
@@ -421,7 +425,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;
-				INFOPLIST_PREPROCESS = YES; /* App/Info.plist's #ifdef MULASSA_LAN_HTTP (debug.xcconfig) */
+				INFOPLIST_PREPROCESS = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -444,7 +448,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;
-				INFOPLIST_PREPROCESS = YES; /* App/Info.plist's #ifdef MULASSA_LAN_HTTP (debug.xcconfig) */
+				INFOPLIST_PREPROCESS = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

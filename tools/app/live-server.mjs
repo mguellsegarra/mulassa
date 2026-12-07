@@ -1,6 +1,6 @@
 // A live-update site for the app's test builds (docs/app/native-shell.md, contract 5): builds this checkout into .live/ as a
 // build newer than the app's own copy of the same commit (BUILD_TAG), lists it in app-bundle.json and serves it
-// on the LAN over http, which only debug builds accept (Android's debug manifest, iOS debug.xcconfig), or behind an https proxy.
+// on the LAN over http, which Android debug builds and every iOS build accept (App/Info.plist NSAllowsLocalNetworking), or behind an https proxy.
 // The app's own copy must follow the same site: `VITE_LIVE_UPDATE_URL=<url> npm run build && npx cap sync`.
 // node tools/app/live-server.mjs http://<lan-ip>:3791 3791
 import { execFileSync } from 'node:child_process';

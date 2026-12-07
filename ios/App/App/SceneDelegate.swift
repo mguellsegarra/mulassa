@@ -15,6 +15,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
+        if let page = connectionOptions.urlContexts.lazy.compactMap({ LinkedPage.page(in: $0.url) }).first {
+            DispatchQueue.main.async { LinkedPage.open(page, from: self.window?.rootViewController) } // once the launcher is on screen
+        }
     }
 
     func sceneDidBecomeActive(_ scene: UIScene) {
@@ -22,6 +25,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        if let page = URLContexts.lazy.compactMap({ LinkedPage.page(in: $0.url) }).first {
+            LinkedPage.open(page, from: window?.rootViewController)
+            return
+        }
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
     }
 
