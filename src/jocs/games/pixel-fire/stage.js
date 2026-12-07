@@ -12,7 +12,8 @@ const COUNT = (import.meta.env?.DEV && +new URLSearchParams(location.search).get
 // the reference's layout, as fractions of its 1440×3040 screen. unit: the square's own scale (its stones, slabs and balls)
 export const REF = {
   aspect: 1440 / 3040, beltHalfW: 0.431, beltHalfH: 0.2354, beltMidY: 0.3496, corner: 0.08, track: 0.102,
-  board: 0.658, pitch: 0.171, queueY: 0.79, queueStep: 0.079, diable: DIABLE, count: COUNT, unit: 0.11,
+  // queueStep: 0.079 in the reference; more room between rows (owner, 7 Dec 2026)
+  board: 0.658, pitch: 0.171, queueY: 0.79, queueStep: 0.112, diable: DIABLE, count: COUNT, unit: 0.11,
   speed: 0.667, shot: 2.9,
   // the waiting slots are ours: boxes the standing diable (about 1.2 × 1.5 of DIABLE) fits in, with the same margin all
   // round, between the counter and the queues' heads (widths and heights of the screen's width, slotY of its height)
