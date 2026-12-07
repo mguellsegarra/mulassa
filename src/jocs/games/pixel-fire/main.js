@@ -50,7 +50,7 @@ addEventListener('resize', fireFloor.fit);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let mode = 'menu';
 function frame(now) {
-  if (mode === 'menu' && !homeCanvas.hidden) {
+  if (!homeCanvas.hidden) {
     fireFloor.draw(reducedMotion.matches ? 0 : now * 0.001);
   }
   audioPage?.watch?.(now);
@@ -87,7 +87,6 @@ async function start(i) {
   show('menu', false);
   show('pause-menu', false);
   show('over', false);
-  homeCanvas.hidden = true;
   show('hud', true);
   audioPage?.wake?.();
   const fresh = !boardPromise;
@@ -95,6 +94,8 @@ async function start(i) {
   const mod = await ensureBoard();
   if (!fresh) mod.play(i);
   mod.setPaused(false);
+  // the home's floor stays on top until the board has painted its own under it, so the square never blinks
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (mode !== 'menu') homeCanvas.hidden = true; }));
 }
 
 function pause() {
@@ -167,7 +168,12 @@ errors.context({ game: 'pixel-fire' });
 errors.start();
 watchUpdates({ quiet: () => mode === 'menu' });
 
-if (directBoard) {
+if (params.has('l') && !directBoard) {
+  // ?l=N: straight into level N (0-based, progress.js), no tap and no path
+  show('menu', false);
+  document.documentElement.classList.add('ready');
+  start(+params.get('l') || 0);
+} else if (directBoard) {
   mode = 'run';
   show('menu', false);
   homeCanvas.hidden = true;

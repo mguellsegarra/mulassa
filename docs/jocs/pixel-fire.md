@@ -49,14 +49,18 @@ What Pixel Flow does and how each piece maps onto ours: `docs/jocs/pixel-fire-re
 
 URL parameters (dev):
 - `?pf=<n>`: start the list at Pixel Flow level n.
-- `?l=<n>`: a given level.
-- `?solve`: the solver plays the level, which is good for captures.
+- `?l=<n>`: straight into level n (0-based index in the playable list), with no «Toca per jugar» and no level path; progress is not saved.
+- `?solve`: the solver plays the level, for your own captures only.
 - `?mute`: no sound.
 - `?skipTap`: skips «Toca per jugar».
 - `?fons`: only the background.
 - `?visor`: block viewer.
 
-Example: `http://<lan-ip>:5233/jocs/pixel-fire/?mute&pf=230&solve`. Serve with `npx vite --host 0.0.0.0 --port 5233 --strictPort`
+Links for the owner to try (owner's rule, 7 Dec 2026): always `?l=<n>` on the level that shows the change, never with
+`?solve`, and next to it the Mulassa Games app link with that URL percent-encoded:
+`http://<lan-ip>:5233/jocs/pixel-fire/?l=4` and `mulassa://joc?url=http%3A%2F%2F<lan-ip>%3A5233%2Fjocs%2Fpixel-fire%2F%3Fl%3D4`.
+
+Example for a capture: `http://<lan-ip>:5233/jocs/pixel-fire/?mute&pf=230&solve`. Serve with `npx vite --host 0.0.0.0 --port 5233 --strictPort`
 from the worktree.
 
 ## Done
