@@ -76,8 +76,9 @@ URL parameters (dev):
 - `?xifra=<n>`: the ammo count's size on a diable (`1.5` by default).
 
 Links for the owner to try (owner's rule, 7 Dec 2026): always `?l=<n>` on the level that shows the change, never with
-`?solve`, and next to it the Mulassa Games app link with that URL percent-encoded:
-`http://<lan-ip>:5233/jocs/pixel-fire/?l=4` and `mulassa://joc?url=http%3A%2F%2F<lan-ip>%3A5233%2Fjocs%2Fpixel-fire%2F%3Fl%3D4`.
+`?solve`, and next to it the link that opens it in the Mulassa Games app, an http page so it is clickable in T3 and
+Safari (`tools/dev/app.html` jumps to `mulassa://joc?url=…`):
+`http://<lan-ip>:5233/jocs/pixel-fire/?l=4` and `http://<lan-ip>:5233/tools/dev/app.html?/jocs/pixel-fire/?l=4`.
 
 Example for a capture: `http://<lan-ip>:5233/jocs/pixel-fire/?mute&l=230&solve`. Serve with `npx vite --host 0.0.0.0 --port 5233 --strictPort`
 from the worktree.
