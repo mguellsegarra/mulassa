@@ -11,7 +11,8 @@ import { setupPodium } from './select-podium.js';
 import { ownerKey } from '../services/leaderboard-identity.js';
 import { entityHtml } from './figure-entities.js';
 import { setupPendingPanel } from './pending-panel.js';
-import { stripScroll } from './strip-scroll.js';
+import { stripScroll, wheelRow } from './strip-scroll.js';
+import { analytics } from '../services/analytics.js';
 import { setupFlip } from './select-flip.js';
 import { pixelSvg, pillHtml, stripHtml, peekGap, paintCardHearts } from './select-strip.js';
 import { escutFallback } from './escuts.js';
@@ -116,6 +117,7 @@ export function setupSelect({ doc = document, win = globalThis, store, keyboard 
   function nextStep() {
     if (!shown || !playable(figure) || busy()) return;
     sfx('menu'); setStep('level');
+    analytics.pick('figure', figure.id, 'chosen'); analytics.pick('difficulty', level, 'viewed');
     if (keyboard()) levels.children[level].focus({ preventScroll: true });
   }
   // the last answer per figure and owner (memory only): shown again while the board is asked, so a figure change moves and
@@ -166,6 +168,7 @@ export function setupSelect({ doc = document, win = globalThis, store, keyboard 
     level = l; levels.toggleAttribute('data-quiet', by === 'open'); // only a tap shakes (level-seg.css)
     for (const b of levels.children) b.setAttribute('aria-pressed', String(Number(b.dataset.level) === l));
     levelStats(); // step 2's row (level-stats.js)
+    if (step === 'level') analytics.pick('difficulty', l, 'viewed');
   }
   function mark(id, behavior = smooth()) { // the pill that reads as active: the selected figure's town
     const pill = press(id);
@@ -192,7 +195,7 @@ export function setupSelect({ doc = document, win = globalThis, store, keyboard 
   const figureOf = card => card.dataset.id === INVITE.id ? INVITE : FIGURES.find(f => f.id === card.dataset.id);
   const play = () => {
     if (!shown || step !== 'level' || !playable(figure) || busy()) return;
-    rememberLevel(store, figure.id, level); sfx('menu'); onPlay(level, figure);
+    rememberLevel(store, figure.id, level); sfx('menu'); analytics.pick('difficulty', level, 'chosen'); onPlay(level, figure);
   };
   function pick(card, how) {
     if (!card) return;
@@ -204,6 +207,7 @@ export function setupSelect({ doc = document, win = globalThis, store, keyboard 
       mark(figure.town, how === 'arrow' ? 'instant' : smooth());
       if (playable(figure)) { lastPlayable = figure; api.onSelect(figure); } // pending figures never replace the song/model state
       measure(); levelStats(); layout.settle();
+      if (!figure.invite) analytics.pick('figure', figure.id, 'viewed');
     }
     if (how === 'enter') nextStep();
   }
@@ -223,14 +227,6 @@ export function setupSelect({ doc = document, win = globalThis, store, keyboard 
   $('select-rank-tile').addEventListener('click', () => { if (!busy()) onBoard(figure); });
   $('select-prev').addEventListener('click', () => moveStrip(-1));
   $('select-forward').addEventListener('click', () => moveStrip(1));
-  function wheelRow(row, by) { // a vertical mouse wheel browses a horizontal row
-    row.addEventListener('wheel', e => {
-      if (e.ctrlKey || row.scrollWidth <= row.clientWidth) return;
-      e.preventDefault();
-      const delta = Math.abs(e.deltaX) >= Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      by(delta * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? row.clientWidth : 1));
-    }, { passive: false });
-  }
   wheelRow(strip, scrollBy);
   wheelRow(towns, distance => townScrolling.to(townScrolling.target + distance)); // to() clamps to the row
   let touchTap = false;
@@ -280,6 +276,8 @@ export function setupSelect({ doc = document, win = globalThis, store, keyboard 
     centre(strip, cards[i], 'auto');
     if (pill) centre(towns, pill, 'auto');
     if (rehearsal) return;
+    analytics.visit(); // a new look at the selector: each option counts as viewed once more
+    if (!figure.invite) analytics.pick('figure', figure.id, 'viewed');
     if (playable(figure)) api.onSelect(figure);
     if (keyboard()) cards[i].focus({ preventScroll: true }); else doc.activeElement?.blur?.();
   }

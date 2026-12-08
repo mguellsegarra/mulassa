@@ -2,6 +2,7 @@
 // device's best and the board's answer (ranking-ui.js). flow.js says when.
 import { stopMusic, SFX } from './audio.js';
 import { haptic } from '#plassa/haptics.js';
+import { analytics } from '#plassa/analytics.js';
 import { RANKING } from './ranking-ui.js';
 import { best, raiseBest } from './best.js';
 
@@ -26,6 +27,8 @@ export function createResults({ board, hero, t, rankingUI }) {
   function show(run, { practice }) {
     const { game } = run, was = best(), record = game.points > was;
     if (record && !practice) raiseBest(game.points);
+    // a practice run never called runStart, so this says nothing for it
+    analytics.runEnd({ result: culprit, score: game.points, ms: run.time * 1000, p: { record, taps: run.log.length / 2 } });
     $('end-title').textContent = t(`end.title.${culprit}`); // a record says so below, in the best's line
     $('end-menu').hidden = false; // before the hero moves into it: its box is read there (hero.js measure)
     hero.show(culprit === 'time' ? 'mula' : culprit, $('end-art')); // time's up: the Mulassa, who outlasted it

@@ -11,6 +11,7 @@ import { level } from './level.js';
 import { RANKING } from './ranking-ui.js';
 import { createCountdown } from '#plassa/countdown.js';
 import { store } from '#plassa/storage.js';
+import { analytics } from '#plassa/analytics.js';
 import { SONGS, SONG_IDS } from './songs.js';
 
 const COLORS = { hit: ['#c0283c', '#d9a521', '#fff3d6', '#1f5c33'], goodie: ['#f5c518', '#fff3d6', '#ffe066'], gold: ['#f5c518', '#ffe066', '#fff3d6', '#ffb321'] };
@@ -102,6 +103,7 @@ export function createFlow({ board, hero, hud, results, rankingUI, t, booted }) 
     clearTimeout(endTimer);
     song = nextSong();
     run = createRun({ ...layout(), seed: crypto.getRandomValues(new Uint32Array(1))[0], level: level(), on, form: SONGS[song].form });
+    analytics.runStart(BOT || BELL ? null : { game: 'pop', level: String(run.level), p: { song } });
     clock = 0;
     begun = false;
     carrAt = 3;
@@ -121,6 +123,7 @@ export function createFlow({ board, hero, hud, results, rankingUI, t, booted }) 
 
   function showMenu() {
     clearTimeout(endTimer);
+    if (run) analytics.runEnd({ result: 'quit', score: run.game.points, ms: run.time * 1000 }); // nothing after an end sheet
     stopMusic();
     burnt = []; labels = [];
     game = newGame({ ...layout(), on });

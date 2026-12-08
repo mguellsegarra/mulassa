@@ -26,6 +26,7 @@ import { softwareGl } from '../scene/stage.js';
 import { makeDanceChart } from '../game/chart.js';
 import { song, FINALE_T } from '../game/figure-song.js';
 import { setupShare } from './share-ui.js';
+import { reportAccount } from '../services/account-report.js';
 import { setupProfile } from './profile-ui.js';
 import { setupBadges } from './badge-picker.js';
 import { setupBadgeNews } from './badge-news.js';
@@ -178,6 +179,7 @@ if (FINAL?.review != null) import('../dev/account-review.js').then(m => m.startR
 const profile = setupProfile({ focusIn, captcha: board.captcha, store: kv, aliasKey: ALIAS_KEY, deviceNote: board.deviceNote, acceptStats,
   offerLink: (back, title) => needConfirmed.offer(back, title), ...(mockBoard && { service: mockService }) });
 sheets.profile = profile;
+reportAccount(mockBoard ? mockService : leaderboard, kv);
 sheets.badges = setupBadges({ focusIn, service, store: kv, onSaved: id => { profile.badgeSaved(id); sheets.select?.reread(); forgetSeasons(service); refreshIdentity(service, kv, { fresh: true }).then(() => share.refreshName()); } });
 const account = setupAccount({ focusIn, profile, badges: sheets.badges, service, store: kv, stats: statsSync, onSync: back => { syncBack = back; sync.show(); }, onHall: (f, back) => seasons.open(f, back) });
 sheets.account = account;

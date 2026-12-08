@@ -1,7 +1,8 @@
 // The one-time language suggestion, on whichever page a visitor lands first (the launcher, Tap, a game): the pure rule, its words,
 // the switch and the card. From mulassa.cat's src/ui/lang-rules.js and lang-ui.js, which now take them from here. Seen anywhere =
 // never again (same origin, one key). It never switches by itself.
-import { LANGS, DEFAULT_LANG, SAVED_LANG_KEY, langPath, pathLang, resolveTag } from './locale.js';
+import { LANGS, DEFAULT_LANG, SAVED_LANG_KEY, lang, langPath, pathLang, resolveTag } from './locale.js';
+import { analytics } from './analytics.js';
 import { store as shared } from './storage.js';
 
 export const SUGGESTED_KEY = 'ui-language-suggested';
@@ -52,6 +53,7 @@ export const askedLang = ({ search, pathname }) => new URLSearchParams(search).g
 // Accepting: save it and reload at the language's address, with no extra history entry (the catalogue is fixed per page).
 function switchLang(code) {
   shared.set(SAVED_LANG_KEY, code);
+  analytics.track('lang_change', { p: { from: lang(), to: code } }, true); // urgent: the page reloads
   const editions = !globalThis.Capacitor?.isNativePlatform?.();
   history.replaceState(history.state, '', reloadUrl(location.href, code, { persisted: shared.get(SAVED_LANG_KEY) === code, editions }));
   location.reload();
@@ -72,13 +74,18 @@ export function showLangSuggest({ here = () => true, onYes = switchLang, store =
   const code = suggestion({ languages, saved: store.get(SAVED_LANG_KEY), url: askedLang(address), seen: store.get(SUGGESTED_KEY), released });
   if (!code || !here()) return;
   store.set(SUGGESTED_KEY, '1'); // seen, answered or not
+  analytics.track('lang_suggest', { result: 'shown', p: { to: code } });
   const el = (tag, props) => Object.assign(doc.createElement(tag), props);
   const words = SUGGEST[code], tip = el('div', { id: 'lang-tip', lang: code });
   tip.setAttribute('role', 'status');
   const done = () => { cancelAnimationFrame(watch); tip.remove(); };
   const yes = el('button', { type: 'button', className: 'btn btn-primary', textContent: words.yes });
   const no = el('button', { type: 'button', className: 'btn btn-secondary', textContent: words.no });
-  yes.addEventListener('click', () => { done(); onYes(code); });
+  yes.addEventListener('click', () => {
+    done();
+    analytics.track('lang_suggest', { result: 'accepted', p: { to: code } }, true);
+    onYes(code);
+  });
   no.addEventListener('click', done);
   const row = el('div', { className: 'row' });
   row.append(yes, no);

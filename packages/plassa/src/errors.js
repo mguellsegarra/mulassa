@@ -18,13 +18,18 @@ const KNOWN_ERROR_NAMES = new Set(['Error', 'TypeError', 'RangeError', 'Referenc
   'NetworkError', 'EncodingError', 'OperationError', 'UnknownError', 'NotAllowedError', 'DataCloneError']);
 export const errorName = e => (KNOWN_ERROR_NAMES.has(e?.name) ? e.name : 'Other');
 
+// A real player's visit: 'production' | 'beta' | 'preview', or null (tests, headless, debug runs, dev hosts). analytics.js too.
+export function visitChannel({ hostname = '', search = '', webdriver = false }) {
+  const q = new URLSearchParams(search);
+  if (webdriver || DEBUG_PARAMS.some(k => q.has(k)) || strippedRun(q) || DEV_HOST.test(hostname)) return null;
+  return hostname === PROD_HOST ? 'production' : hostname === BETA_HOST ? 'beta' : hostname.endsWith('.pages.dev') ? 'preview' : 'production';
+}
+
 // 'production' | 'beta' | 'preview' | 'development', or null when nothing may be sent.
 export function errorsMode({ dsn, hostname = '', search = '', webdriver = false }) {
   if (!dsn) return null;
-  const q = new URLSearchParams(search);
-  if (q.has('sentry-test') && LOOPBACK.test(hostname)) return 'development';
-  if (webdriver || DEBUG_PARAMS.some(k => q.has(k)) || strippedRun(q) || DEV_HOST.test(hostname)) return null;
-  return hostname === PROD_HOST ? 'production' : hostname === BETA_HOST ? 'beta' : hostname.endsWith('.pages.dev') ? 'preview' : 'production';
+  if (new URLSearchParams(search).has('sentry-test') && LOOPBACK.test(hostname)) return 'development';
+  return visitChannel({ hostname, search, webdriver });
 }
 
 // Query strings and fragments go (tokens a provider might put there); the path stays.
@@ -105,7 +110,8 @@ export function createErrors({ mode, win, load, idle }) {
     tags() {
       let t = {};
       try { t = getTags() || {}; } catch { /* keep the report */ }
-      return { ...t, pointer: pointer || 'none' };
+      const sid = win.__mulassaSid; // analytics.js's session: the one id a report carries (docs/ops/analytics.md)
+      return { ...t, pointer: pointer || 'none', ...(sid && { sid }) };
     },
     context(fn) { getTags = fn; },
     dead: () => dead,

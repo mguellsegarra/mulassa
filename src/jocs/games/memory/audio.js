@@ -50,6 +50,18 @@ export function prepareAudio() {
 }
 export const musicOn = () => on;
 // active play keeps the context awake for card SFX even when music is off; leaving to menus with music off hushes it
+// the pages' ♪ switches, all showing the same state
+export function bindMusicButtons(buttons) {
+  const sync = () => {
+    for (const b of buttons) {
+      b.setAttribute('aria-pressed', String(musicOn()));
+      b.querySelector('.music-off').toggleAttribute('hidden', musicOn());
+    }
+  };
+  for (const b of buttons) b.addEventListener('click', () => { setMusicOn(!musicOn()); sync(); });
+  sync();
+}
+
 export function setPlayingAudio(active) {
   playing = active;
   if (active && audio()) life.wake();

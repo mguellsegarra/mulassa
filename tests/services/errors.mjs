@@ -98,7 +98,9 @@ function fakeWindow() {
   assert.equal(sent[2][2].level, 'warning');
   assert.deepEqual(sent[2][2].fingerprint, ['mulassa', 'webgl-context-lost'], 'a manual report groups by its kind');
   assert.equal(sent[0][2].fingerprint, undefined, 'exceptions keep the SDK grouping');
-  assert.deepEqual(api.tags(), { state: 'select', pointer: 'touch' });
+  assert.deepEqual(api.tags(), { state: 'select', pointer: 'touch' }, 'no analytics session: no id');
+  win.__mulassaSid = 'session-1';
+  assert.deepEqual(api.tags(), { state: 'select', pointer: 'touch', sid: 'session-1' }, 'the analytics session is the one id a report carries');
   win.fire('error', { error: new Error('late') });
   assert.equal(sent.length, 5, 'forwarded once: the SDK handles later errors itself');
   api.capture(new Error('now'));

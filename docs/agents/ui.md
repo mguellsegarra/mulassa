@@ -69,6 +69,9 @@
   failures shown in the UI, never aliases or free text) + lazy `src/services/sentry-load.js`. Needs `VITE_SENTRY_DSN`; off in tests,
   webdriver, `?autoplay`/`?from`/`?view` and on dev hosts. `?sentry-test` (localhost only) turns it on as 'development'
   and adds `window.__sentryTest()`. No replay/tracing/sessions; privacy text in `data-privacy="errors"`.
+  Where gaming analytics is on, a report carries one id, the tag `sid` (the analytics session); still no user or IP.
+- Gaming analytics (`packages/plassa/src/analytics.js`, runbook `docs/ops/analytics.md`): `analytics.start` once per page next
+  to `errors.start`, `runStart`/`runEnd` per run; never per frame, never free text or an alias.
 
 - Fullscreen: page fullscreen only in free play, on Android touch devices and on desktop, inside a real tap or key (`photoOrient`, `src/ui/fullscreen.js`): in on entering it (on Android the next tap goes back in if the player leaves it; on desktop an Escape leaves it windowed, since a click orbits), out on leaving it; on desktop only, free play's way in and out runs under a short dark curtain (`src/ui/curtain.js`; touch devices switch at once) that lifts once frames run smooth, as the switch and the fullscreen change stall a few frames; the menus and the game never ask; never on iPhone/iPad (iPad Safari element fullscreen swallowed touches) — an upright iPhone asks to turn before entering free play (`#free-hint-menu`, `free-gate.js`), and in Safari (not the home-screen app) that sheet adds the «Juga a pantalla completa» tip.
 - **Every new one-time sheet (news, notice, welcome, anything shown once) is marked seen per profile on the server**, not

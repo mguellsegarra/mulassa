@@ -2,6 +2,7 @@
 // the tremble of the harder ones), the last one picked already chosen and still (no shake until a tap), and «Juga».
 import { level, setLevel } from './level.js';
 import { MULT } from './rules.js';
+import { analytics } from '#plassa/analytics.js';
 
 export function setupLevelStep({ t, onPlay }) {
   const $ = id => document.getElementById(id), menu = $('level-menu'), seg = $('level-seg'), num = new Intl.NumberFormat(document.documentElement.lang); // its points' multiplier, in the page's language (1,3 / 1.3)
@@ -10,12 +11,15 @@ export function setupLevelStep({ t, onPlay }) {
     seg.toggleAttribute('data-quiet', quiet); // only a tap shakes (level-seg.css)
     for (const b of seg.children) b.setAttribute('aria-pressed', String(+b.dataset.level === level()));
   };
-  seg.addEventListener('click', e => { const b = e.target.closest('[data-level]'); if (b) { setLevel(+b.dataset.level); show(false); } });
+  seg.addEventListener('click', e => { const b = e.target.closest('[data-level]'); if (b) { setLevel(+b.dataset.level); show(false); analytics.pick('pop_level', level(), 'viewed'); } });
   const close = () => { menu.hidden = true; };
-  $('level-go').addEventListener('click', () => { close(); onPlay(); });
+  $('level-go').addEventListener('click', () => { close(); analytics.pick('pop_level', level(), 'chosen'); onPlay(); });
   $('level-back').addEventListener('click', () => { close(); $('play').focus({ focusVisible: false }); });
   return {
-    open() { show(true); menu.hidden = false; $('level-go').focus({ focusVisible: false }); },
+    open() {
+      show(true); menu.hidden = false; $('level-go').focus({ focusVisible: false });
+      analytics.visit(); analytics.pick('pop_level', level(), 'viewed');
+    },
     isOpen: () => !menu.hidden,
     close,
   };

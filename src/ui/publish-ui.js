@@ -12,6 +12,7 @@ import { mulaSpinner } from './loader.js';
 import { turnstileMessage } from '../services/captcha.js';
 import { appendName } from './profile-notes.js';
 import { setupLanding } from './publish-land.js';
+import { signupStep } from '../services/account-report.js';
 
 export const OPTOUT_KEY = 'publish-optout'; // «No m’ho tornis a recordar»: the prompt never opens by itself again (⚙ Configuració turns it back on)
 const NAMES = Array.from({ length: 8 }, (_, i) => tr(`ui.board.alias.${i + 1}`));
@@ -137,6 +138,7 @@ export function setupPublish({ doc, $, service, store, focusIn, now, runs, canWr
     // published here before: one tap, as that alias (prepare() swaps to the field if the profile turns out to be gone)
     const oneTap = Boolean(saved) && checkAlias(saved).ok;
     showField(!oneTap);
+    if (!saved) signupStep('opened', 'publish');
     setSend(tr('ui.board.publish'), true);
     neverBtn.hidden = !auto; // only on the prompt that opened by itself; the slot is fixed for that opening
     $('publish-board').hidden = true;
@@ -229,6 +231,7 @@ export function setupPublish({ doc, $, service, store, focusIn, now, runs, canWr
       focusIn(publishMenu, 'publish-send');
     } catch (err) {
       boardIssue('leaderboard-publish-failed', err);
+      if (!store.get(ALIAS_KEY)) signupStep('failed', 'publish', err); // a newcomer's sign-up, not just a run
       if (req !== publishReq) return;
       swap(null, tr('ui.board.publishTitle')); // back to the form, with what went wrong
       // the sign-in may have worked and the result not: then the retry needs no new Turnstile token

@@ -26,6 +26,7 @@ const shareLogic = await import('../../src/services/share.js');
 const { setupShare } = await import('../../src/ui/share-ui.js');
 const { setupLoader } = await import('../../src/ui/loader.js');
 const { errors, errorName } = await import('../../src/services/errors.js'); // the real one: off here (no window, no DSN)
+const { analytics } = await import('../../src/services/analytics.js'); // off here too
 const loaderTimers = []; // #loader's delays, run by hand: flushLoader()
 const flushLoader = () => { while (loaderTimers.length) loaderTimers.shift()(); };
 const nodes = new Map();
@@ -87,7 +88,7 @@ const context = vm.createContext({
   dracTime: (await import('../../src/figures/drac/drac-time.js')).dracTime, ...await import('../../src/figures/drac/drac-layout.js'), ...await import('../../src/figures/drac/drac-rig.js'), ...await import('../../src/figures/drac/drac-groove.js'), ...await import('../../src/figures/drac/drac-colla.js'), ...await import('../../src/figures/common/colla.js'), ...await import('../../src/figures/mulassa/mula-colla.js'), ...await import('../../src/figures/bou/bou-colla.js'),
   buildBou: (await import('../../src/figures/bou/bou.js')).buildBou, createBouMotion: (await import('../../src/figures/bou/bou-motion.js')).createBouMotion, ...await import('../../src/figures/bou/bou-dance.js'), liveBouFeet: (await import('../../src/figures/bou/bou-feet.js')).liveBouFeet, // the Bou (provided)
   ...await import('../../src/dev/final-test.js'), MOCK_BOARD: false, ALIAS_KEY: 'leaderboard-alias', // ?final: off here (no hostname)
-  errors, errorName, audioFailureTags: (await import('../../src/platform/audio-load.js')).audioFailureTags,
+  analytics, errors, errorName, audioFailureTags: (await import('../../src/platform/audio-load.js')).audioFailureTags,
   THREE: { ...THREE, WebGLRenderer: Renderer }, ...await import('../../src/scene/crowd-fx.js'), ...models, seeded: (await import('../../src/scene/models/colla.js')).seeded, ...chart, ...progress, ...stars,
   PROFILES, sessionProfile, initialQuality, renderDpr, frameMonitor, hudScale, framePacer, smoothClock, profileAt, hudBudget, isSoftwareRenderer, probeRenderer, gpuLossLevel, rememberGpuLoss, Chip: class { constructor(song, opts) { context.chipOpts = opts; } menu() {} setMenuMusic(on) { (context.menuMusicCalls ||= []).push(on); } }, ...practice, ...energy, ...bubblesLogic, ...framing, ...dance, ...logoMotionLogic, ...orbitLogic, setupSync: hooks => { context.syncHooks = hooks; return context.syncSheet = { open: false, show() { this.open = true; } }; },
   pixelSvg: () => '<svg></svg>', // src/ui/select-ui.js (provided)

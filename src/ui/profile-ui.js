@@ -20,15 +20,9 @@ import { checkAlias } from '../services/alias-rules.js';
 import { turnstileMessage } from '../services/captcha.js';
 import { errors } from '../services/errors.js';
 import { byId, statusLine, setButton, trMarked } from './sheet-kit.js';
-import { GUEST, GUEST_TEXT, appendName, profileBadgeEntry, labelProfileBtn } from './profile-notes.js';
+import { GUEST, GUEST_TEXT, appendName, profileBadgeEntry, labelProfileBtn, PROFILE_CONFIRM as CONFIRM } from './profile-notes.js';
+import { signupStep } from '../services/account-report.js';
 import { tr } from '../i18n/messages.js';
-
-const CONFIRM = {
-  delete: { title: tr('ui.profile.delete.title'), yes: tr('ui.profile.delete.yes'), done: tr('ui.profile.delete.done'),
-    lead: () => tr('ui.profile.delete.lead') },
-  signout: { title: tr('ui.profile.signout.title'), yes: tr('ui.profile.signout.yes'), done: tr('ui.profile.signout.done'),
-    lead: mail => tr('ui.profile.signout.lead', { mail }) },
-};
 
 // acceptStats(): creating a profile here showed the statistics notice (src/services/stats-sync.js may send them now)
 export function setupProfile({ focusIn, captcha, store, aliasKey, deviceNote = () => '', service = defaultService, doc = document, report = errors.report,
@@ -160,6 +154,7 @@ export function setupProfile({ focusIn, captcha, store, aliasKey, deviceNote = (
       show('confirm');
     }
     menu.showModal();
+    if (step !== 'confirm') signupStep('opened', what);
     focusIn(menu, step === 'alias' ? 'profile-alias' : step === 'mail' ? 'profile-email' : 'profile-keep'); // a confirmation starts on the safe button
     return true;
   }
@@ -186,6 +181,7 @@ export function setupProfile({ focusIn, captcha, store, aliasKey, deviceNote = (
       const askToken = async () => { // null: Turnstile failed or the sheet went away (already said)
         try { const t = await captcha.token(); return r === req ? t : null; } catch (e) {
           if (r === req) { setStatus(e?.code === 'cancel' ? '' : turnstileMessage(e?.code)); idle(); }
+          if (e?.code !== 'cancel') signupStep('failed', kind, e);
           return null;
         }
       };
@@ -238,6 +234,7 @@ export function setupProfile({ focusIn, captcha, store, aliasKey, deviceNote = (
           idle(); show('switch'); focusIn(menu, 'profile-keep');
           return;
         }
+        signupStep('code_sent', kind);
         lead.textContent = tr('ui.profile.lead.codeSent', { mail });
         // still typing (the keyboard's «send»): the code field takes the focus before the address hides, so iOS keeps its keyboard up
         const typing = doc.activeElement === mailIn;
@@ -247,6 +244,7 @@ export function setupProfile({ focusIn, captcha, store, aliasKey, deviceNote = (
         if (!typing) focusIn(menu, 'profile-code');
       } else if (step === 'code') {
         await service.verifyCode(mail, codeIn.value, type, { leave });
+        signupStep('code_verified', kind);
         if (r !== req) return;
         // the server decides who this browser is now and whether it is confirmed (a code for a pending change alone proves nothing)
         let prof = null;
@@ -270,6 +268,7 @@ export function setupProfile({ focusIn, captcha, store, aliasKey, deviceNote = (
         finish(CONFIRM[kind].done);
       }
     } catch (e) {
+      if (step !== 'confirm') signupStep('failed', kind, e);
       if (r !== req) return;
       setStatus(e?.message || tr('ui.profile.failed'));
       if (e?.code === 'noprofile') show('mail');

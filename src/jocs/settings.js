@@ -6,6 +6,7 @@ import boardCss from '../styles/board.css?inline';
 import profileCss from '../styles/profile.css?inline';
 import feedbackCss from '../styles/feedback.css?inline';
 import { leaderboard, turnstileSiteKey } from '../services/leaderboard.js';
+import { reportAccount } from '../services/account-report.js';
 import { ALIAS_KEY, ownerKey, savedName, refreshIdentity } from '../services/leaderboard-identity.js';
 import { setupVerify, loadTurnstile } from '../services/captcha.js';
 import { setupProfile } from '../ui/profile-ui.js';
@@ -45,6 +46,7 @@ export async function setupSettings({ game, t }) {
     }
     notifyAccount(e);
   });
+  reportAccount(service, kv);
   const mockNamed = async () => { if (!mock) return null; await mockRead; return mockAlias; };
 
   // mulassa.cat's sheets, with its CSS for them kept inside them: it also names #music, #settings and #board-menu, which here are the game's
