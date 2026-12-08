@@ -5,7 +5,7 @@ import { clientIp } from '../_shared/client-ip.js';
 // Gaming analytics' way in (docs/ops/analytics.md): a sendBeacon from a page, so no key and no headers; a page with a session
 // puts its access token in the body. It checks the origin, caps the body, verifies the token with Auth and hands the rest to
 // analytics_ingest (validation and rate limits live there). It answers 204 whatever happened:
-// the page can act on none of it. TRACK_ENABLED=false stops it without a deploy.
+// the page can act on none of it. Off unless the secret TRACK_ENABLED=true: the endpoint is public, the client's switch does not close it.
 const MAX_BYTES = 32 * 1024;
 const APP_ORIGINS = ['https://app.mulassa.cat', 'capacitor://app.mulassa.cat']; // the app's web views (Android, iOS)
 
@@ -18,7 +18,7 @@ Deno.serve(async (req: Request) => {
   const known = !!origin && allowed.includes(origin);
   if (known) { headers['Access-Control-Allow-Origin'] = origin; headers['Access-Control-Allow-Credentials'] = 'true'; } // a beacon sends credentials
   const done = () => new Response(null, { status: 204, headers });
-  if (Deno.env.get('TRACK_ENABLED') === 'false' || !known || req.method !== 'POST') return done();
+  if (Deno.env.get('TRACK_ENABLED') !== 'true' || !known || req.method !== 'POST') return done();
   const url = Deno.env.get('SUPABASE_URL');
   const secret = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!url || !secret) return done();

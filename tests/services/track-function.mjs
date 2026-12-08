@@ -18,7 +18,7 @@ assert.equal(ip({ 'x-forwarded-for': '2001:db8::1' }), '2001:db8:0:0::/64');
 
 const source = readFileSync(new URL('../../supabase/functions/track/index.ts', import.meta.url), 'utf8').replace(/^import .*;\n/gm, '');
 let handler, calls = [], asked = [], logged = [];
-const env = { ALLOWED_ORIGINS: 'https://mulassa.cat', SUPABASE_URL: 'https://test.invalid', SUPABASE_SERVICE_ROLE_KEY: 'test-only' };
+const env = { TRACK_ENABLED: 'true', ALLOWED_ORIGINS: 'https://mulassa.cat', SUPABASE_URL: 'https://test.invalid', SUPABASE_SERVICE_ROLE_KEY: 'test-only' };
 vm.runInNewContext(stripTypeScriptTypes(source), {
   Request, Response, Headers, TextEncoder, crypto, clientIp, readCapped: req => req.text(),
   console: { error: (...a) => logged.push(a) },
@@ -41,4 +41,8 @@ assert.equal((await post({ v: 1, p_uid: 'account-1', pid: 'x' })).p_uid, null);
 assert.deepEqual(asked, ['good.jwt', 'forged.jwt'], 'Auth is asked only when there is a token');
 const spoofed = await post({ v: 1 }, { 'x-forwarded-for': '6.6.6.6, 203.0.113.7', 'cf-connecting-ip': '7.7.7.7' });
 assert.equal(spoofed.p_ip_hash, good.p_ip_hash, 'forged headers open no new bucket');
+const before = calls.length;
+delete env.TRACK_ENABLED;
+await post({ v: 1 });
+assert.equal(calls.length, before, 'no TRACK_ENABLED=true: the public endpoint writes nothing');
 console.log('track: verified identity, token not passed on, platform address ok');

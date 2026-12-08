@@ -44,6 +44,10 @@ create table if not exists analytics.active_days (
   runs integer not null default 0, play_ms bigint not null default 0, active_ms bigint not null default 0,
   primary key (install_id, day, page)
 );
+-- analytics_forget nulls a deleted profile's rows by public id
+create index if not exists installs_public on analytics.installs (public_id) where public_id is not null;
+create index if not exists sessions_public on analytics.sessions (public_id) where public_id is not null;
+create index if not exists active_days_public on analytics.active_days (public_id) where public_id is not null;
 -- the pages ingest accepts: a new game is a row here, not a new ingest
 create table if not exists analytics.games (id text primary key check (length(id) <= 12));
 insert into analytics.games (id) values ('jocs'), ('tap'), ('pop'), ('lane'), ('memory'), ('crush'), ('drop'), ('run'),

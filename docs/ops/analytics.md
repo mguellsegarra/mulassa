@@ -211,8 +211,10 @@ Per channel, beta first. The privacy notice must say what is collected before pr
 
 1. Merge: migrations and the `track` function deploy with the chain (`docs/ops/deploys.md`).
 2. Check the function's `ALLOWED_ORIGINS` secret in that project holds the site's origin.
-3. Set the GitHub environment variable `VITE_ANALYTICS_ENABLED=true` and redeploy.
-4. Off again: the function secret `TRACK_ENABLED=false` (at once), or the build variable (next deploy).
+3. Set the function secret `TRACK_ENABLED=true` in that project: without it the function drops every batch (the endpoint is
+   public, so the client's switch alone does not keep writes out).
+4. Set the GitHub environment variable `VITE_ANALYTICS_ENABLED=true` and redeploy.
+5. Off again: remove the function secret `TRACK_ENABLED` (at once), or the build variable (next deploy).
 
 ## The reader's login
 

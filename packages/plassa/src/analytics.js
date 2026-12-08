@@ -217,7 +217,7 @@ export function createAnalytics({ on, win, url, build, kv, platform = 'web', lan
 const env = import.meta.env ?? {};
 const w = typeof window === 'undefined' ? null : window;
 const channel = w && visitChannel({ hostname: w.location?.hostname, search: w.location?.search, webdriver: w.navigator?.webdriver });
-const standalone = () => w.navigator.standalone === true || !!w.matchMedia?.('(display-mode: standalone)').matches;
+const standalone = () => w.navigator.standalone === true || !!w.matchMedia?.('(display-mode: standalone), (display-mode: fullscreen)').matches;
 
 export const analytics = createAnalytics({
   on: env.VITE_ANALYTICS_ENABLED === 'true' && !!env.VITE_SUPABASE_URL && (channel === 'production' || channel === 'beta'),
