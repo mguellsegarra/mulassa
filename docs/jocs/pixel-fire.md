@@ -31,7 +31,6 @@ What the reference puzzle does and how each piece maps onto ours: `docs/jocs/pix
   - `game.js` (≤300 lines): composition and the frame loop.
   - `actors.js`: diables in queues, on the belt and waiting.
   - `braser.js`: the braser at the belt's entrance, whose flame lights each maça as it gets on (owner's pick, 7 Dec 2026, replacing the encenedor). It is a horned iron cauldron with a four-frame flame («B-nb2 Calder de banyes»), baked by `tools/dev/pixel-fire-entrada/braser.py` from `tools/dev/pixel-fire-props/nb/nb-braser-2-*.png`. The owner placed it and the belt counter, which sits on its belly, with a drag tool on real captures (7 Dec 2026); diables draw in front of it.
-  - `props.js`: a crowd barrier in Valls's colours on each side under the waiting slots (owner's pick, 7 Dec 2026; a cart, extinguisher and timbals were tried and dropped), placed outside the outermost queue and shrunk or hidden where there is no room; art: `tools/dev/pixel-fire-props/build.py`.
   - `shots.js`: the shots; `spark.js`: each one drawn as a thrown carretilla (owner's pick of 12 proposals, 7 Dec 2026), from the maça's tip to the block; on the block only a few embers, so the block's own pop stays in view (owner, 7 Dec 2026).
   - `blocks.js`: the board's blocks.
   - `hazards.js` + `hazardArt.js`: big pixels, keys and padlocks, gates, snakes, pipes, hammers and frozen diables.

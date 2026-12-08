@@ -3,7 +3,6 @@
 import * as THREE from 'three';
 import { REF } from './stage.js';
 import { createBraser } from './braser.js';
-import { createProps } from './props.js';
 
 const HOOD = '#3b2a4d'; // a hooded diable's colour and count stay hidden until it reaches the head of its queue
 // A linked pair's rope: a bar from one to the other while both stand in the queues or the waiting slots.
@@ -13,7 +12,7 @@ const linkGeo = new THREE.BoxGeometry(1, 1, 1), linkMat = new THREE.MeshStandard
 export function createActors({ paving, particles, tween, ease, labels, camera, getState }) {
   const tmpV = new THREE.Vector3(), tmpN = new THREE.Vector3(), tmpC = new THREE.Color();
   let links = [];
-  const braser = createBraser(), props = createProps();
+  const braser = createBraser();
   // Squash (+) or stretch (-) that rings out and settles; pose() reads a.sq
   const squash = (a, q) => tween(0.35, (k, raw) => (a.sq = q * (1 - raw) * Math.cos(raw * 8)), ease.lin);
 
@@ -30,9 +29,8 @@ export function createActors({ paving, particles, tween, ease, labels, camera, g
     return a;
   }
 
-  // a level's queues are made: the scenery around them, and the rope bars between the members of each linked group
+  // a level's queues are made: the rope bars between the members of each linked group
   function link(all, level) {
-    props.mount(level, getState().world, 1 + Math.max(...all.map((a) => a.col)));
     links = [...new Set(all.map((a) => a.link).filter((k) => k != null))].map((k) => {
       const bar = new THREE.Mesh(linkGeo, linkMat);
       level.add(bar);
