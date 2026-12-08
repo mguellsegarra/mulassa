@@ -21,6 +21,7 @@ const carousel = setupGamesCarousel();
 
 function open(card) {
   if (!card || 'soon' in card.dataset) return; // a surprise card holds the place of next week's game: nothing to open yet
+  try { sessionStorage.setItem('jocs-last', card.dataset.game); } catch { /* back on the first card */ } // carousel.js comes back to it
   // the page fades at once: on a phone the next one can take seconds to show, and the old one stood still meanwhile (owner, 11 Nov 2026)
   document.documentElement.classList.add('leaving');
   // the rhythm game is the site's home; Pop is the one game with its own short address
@@ -45,8 +46,8 @@ soundOnPress();
 stopDoubleTapZoom();
 setupOrientation(() => {});
 watchUpdates(() => true); // nothing here to interrupt
-focusIn($('games-menu'), 'games-hero-play');
 document.documentElement.classList.add('ready');
+focusIn($('games-menu'), 'games-hero-play'); // after .ready: a hidden page cannot take the focus, and the arrows were dead at load
 // «Instal·la l'app» (install.js): mulassa.cat's words and steps sheet in a chunk of their own, after the page shows
 import('./install.js').catch(e => errors.capture(e, { where: 'install' }));
 setTimeout(hideBoot, 400);

@@ -6,9 +6,9 @@ export function setupGamesCarousel(doc = document) {
   const by = id => doc.getElementById(id), row = by('games-grid'), hero = by('games-hero');
   const cards = [...row.querySelectorAll('[data-game]')];
   const heroName = by('games-hero-name'), heroDesc = by('games-hero-desc');
-  let on = -1, wheelAt = 0, drag = null, dragged = false, stillTurn = 0, syncQueued = 0;
+  let on = -1, aim = -1, wheelAt = 0, drag = null, dragged = false, stillTurn = 0, syncQueued = 0;
 
-  const wide = matchMedia('(min-width: 701px)'), art = by('games-hero-art');
+  const wide = matchMedia('(min-width: 848px)'), art = by('games-hero-art');
   const clip = setupHeroVideo({ video: by('games-hero-video'), wide });
   // Decode the new poster before blending it over the previous game. On a phone only the upright poster is needed.
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,6 +30,9 @@ export function setupGamesCarousel(doc = document) {
       if (!decoded || !still.src || reduced()) { put(); return; }
       // Fade the decoded poster over the current visual. Both share one mask, even while they overlap.
       probe.className = 'incoming';
+      // a game with no clip: the still under it drifts (style.css), so the poster drifts in step with it, from where the still is
+      // (from the start when a clip stopped it): drawn flat, the picture jumped 12-30% in scale as the fade ended
+      if (!clip.poster(card)) { probe.classList.add('drift'); const t = still.getAnimations?.()[0]?.currentTime; if (t) probe.style.animationDelay = `-${t}ms`; }
       by('games-hero-media').append(probe);
       const fade = probe.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
       const end = finishFade = done => {
@@ -45,12 +48,12 @@ export function setupGamesCarousel(doc = document) {
     };
     (probe.decode?.() ?? Promise.resolve()).then(() => reveal(true), () => reveal(false));
   };
-  wide.addEventListener?.('change', showStill);
+  wide.addEventListener?.('change', () => { showStill(); if (on >= 0) goTo(on, false); }); // the row keeps the chosen card across the breakpoint
   for (const card of cards) { const poster = clip.poster(card); if (poster) new Image().src = poster; } // ready before a change of game
   const choose = i => {
     if (i === on) return;
     on = i;
-    cards.forEach((card, k) => card.classList.toggle('on', k === on));
+    cards.forEach((card, k) => { card.classList.toggle('on', k === on); card.tabIndex = k === on ? 0 : -1; }); // Tab enters the row on the chosen card, not the first
     const card = cards[on];
     hero.dataset.game = card.dataset.game; // its colour (style.css)
     hero.classList.toggle('soon', 'soon' in card.dataset); // nothing to play yet: no «Juga»
@@ -58,24 +61,30 @@ export function setupGamesCarousel(doc = document) {
     heroName.textContent = card.querySelector('.sel-card-name').textContent;
     heroDesc.textContent = card.querySelector('.game-desc').textContent;
   };
+  // the card whose snap position is nearest: the first card rests short of the others (it cannot go --peek in), so comparing
+  // edges flipped the hero to the second game halfway before the snap went back to the first
   const sync = () => {
-    const cs = getComputedStyle(row), rest = row.getBoundingClientRect().left + (parseFloat(cs.scrollPaddingLeft) || parseFloat(cs.paddingLeft)); // where the chosen card's left edge rests (the first one, short of it)
+    if (fits()) return; // nothing scrolls: a clamp on resize must not choose
+    const pad = parseFloat(getComputedStyle(row).scrollPaddingLeft) || 0, max = row.scrollWidth - row.clientWidth;
     let best = 0, least = Infinity;
     cards.forEach((card, i) => {
-      const r = card.getBoundingClientRect(), gap = Math.abs(r.left - rest);
+      const gap = Math.abs(Math.max(0, Math.min(max, card.offsetLeft - pad)) - row.scrollLeft);
       if (gap < least) { least = gap; best = i; }
     });
+    if (aim >= 0) { if (best === aim) aim = -1; return; } // a move under way already chose its card
     choose(best);
   };
   const fits = () => row.scrollWidth <= row.clientWidth + 1; // a big screen shows every card: nothing scrolls, a click chooses
   const goTo = (i, smooth = !reduced()) => {
     i = Math.max(0, Math.min(cards.length - 1, i));
-    if (fits()) { choose(i); return; }
+    choose(i); // at once: «Juga», Enter and the next arrow act on this card, not on the one the slide is leaving
+    if (fits()) return;
+    aim = i;
     cards[i].scrollIntoView({ inline: 'start', block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
   };
 
   row.addEventListener('scroll', () => { syncQueued ||= requestAnimationFrame(() => { syncQueued = 0; sync(); }); }, { passive: true }); // one per frame, not one per scroll event
-  row.addEventListener('focusin', e => { const i = cards.indexOf(e.target.closest?.('[data-game]')); if (i >= 0 && i !== on) goTo(i); });
+  row.addEventListener('focusin', e => { if (drag) return; const i = cards.indexOf(e.target.closest?.('[data-game]')); if (i >= 0 && i !== on) goTo(i); });
   by('games-menu').addEventListener('keydown', e => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (!step) return;
@@ -83,19 +92,25 @@ export function setupGamesCarousel(doc = document) {
     const next = cards[Math.max(0, Math.min(cards.length - 1, on + step))];
     next.focus({ preventScroll: true }); goTo(cards.indexOf(next));
   });
-  // a mouse wheel moves one card, so a big screen needs no scrollbar
+  // a mouse wheel moves one card, so a big screen needs no scrollbar; one step per stream of events (a trackpad's swipe and its inertia went through every game)
   row.addEventListener('wheel', e => {
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const across = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+    if (across && !fits()) return; // a trackpad's sideways swipe scrolls the row itself
     e.preventDefault();
-    if (performance.now() - wheelAt < 220) return;
-    wheelAt = performance.now(); goTo(on + Math.sign(e.deltaY));
+    const fresh = performance.now() - wheelAt > 150, d = across ? e.deltaX : e.deltaY;
+    wheelAt = performance.now();
+    if (fresh && d) goTo(on + Math.sign(d));
   }, { passive: false });
   // mouse drag; touch already scrolls natively
-  row.addEventListener('pointerdown', e => { dragged = false; if (e.pointerType === 'mouse' && e.button === 0) drag = { x: e.clientX, from: row.scrollLeft, moved: false }; });
+  row.addEventListener('pointerdown', e => { dragged = false; aim = -1; if (e.pointerType === 'mouse' && e.button === 0 && !fits()) drag = { x: e.clientX, from: row.scrollLeft, moved: false }; });
   const endDrag = () => {
     if (!drag) return;
     dragged = drag.moved; drag = null;
-    if (dragged) { row.style.scrollSnapType = ''; goTo(on); }
+    if (!dragged) return;
+    aim = -1; sync(); // released before the next frame: the card under the drag, not the one it started on
+    const snap = () => { row.style.scrollSnapType = ''; };
+    goTo(on); // slide first, snap back on once it has stopped: turned on first, the row jumped to the snap in one frame
+    if ('onscrollend' in row && !reduced()) row.addEventListener('scrollend', snap, { once: true }); else snap();
   };
   addEventListener('pointermove', e => {
     if (!drag) return;
@@ -106,7 +121,9 @@ export function setupGamesCarousel(doc = document) {
   });
   addEventListener('pointerup', endDrag);
   addEventListener('pointercancel', endDrag); // a touch pan or a system gesture took the pointer
-  goTo(0, false); if (!fits()) sync(); // the first game, chosen from the start
+  // the game just played (main.js open), or the first; this tab only, so the newest game still greets a new visit
+  const back = cards.findIndex(c => c.dataset.game === (() => { try { return sessionStorage.getItem('jocs-last'); } catch { return null; } })());
+  goTo(Math.max(0, back), false); aim = -1;
 
   return {
     chosen: () => cards[on],
