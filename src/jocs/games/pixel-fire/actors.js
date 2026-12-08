@@ -3,14 +3,16 @@
 import * as THREE from 'three';
 import { REF } from './stage.js';
 import { createBraser } from './braser.js';
+import { smokeBall } from './hazardArt.js';
+import { mechTex } from './hazardImg.js';
 
-const HOOD = '#3b2a4d'; // a hooded diable's colour and count stay hidden until it reaches the head of its queue
-// A linked pair's rope: a bar from one to the other while both stand in the queues or the waiting slots.
-// shortcut: it joins the first two members only; a link of three or more needs a bar per neighbouring pair.
-const linkGeo = new THREE.BoxGeometry(1, 1, 1), linkMat = new THREE.MeshStandardMaterial({ color: '#c9c3b8', roughness: 0.5 });
+// A linked pair's rope hangs from one to the other while both stand in the queues or the waiting slots; its knots sit
+// ROPE.knot in from each end and ROPE.top down the drawing, its ends ROPE.hand above their feet (on screen, in diables' units).
+// shortcut: it joins the first two members only; a link of three or more needs a rope per neighbouring pair.
+const ROPE = { knot: 0.06, top: 0.2, hand: 0.5, aspect: 156 / 512 };
 
 export function createActors({ paving, particles, tween, ease, labels, camera, getState }) {
-  const tmpV = new THREE.Vector3(), tmpN = new THREE.Vector3(), tmpC = new THREE.Color();
+  const tmpV = new THREE.Vector3(), tmpN = new THREE.Vector3();
   let links = [];
   const braser = createBraser();
   // Squash (+) or stretch (-) that rings out and settles; pose() reads a.sq
@@ -26,28 +28,27 @@ export function createActors({ paving, particles, tween, ease, labels, camera, g
     const k = 0.85 * REF.count * Math.sqrt(REF.unit / REF.diable);
     label.sprite.scale.x *= k; label.sprite.scale.y *= k / 0.6;
     a.g.add(label.sprite); a.hit.userData.actor = a; level.add(a.g);
+    // a hidden diable stands inside a smoke ball, colour and count unseen, until she reaches the head of her queue
+    if (a.hooded) { a.fog = smokeBall(); a.g.add(a.fog); }
     return a;
   }
 
   // a level's queues are made: the rope bars between the members of each linked group
   function link(all, level) {
     links = [...new Set(all.map((a) => a.link).filter((k) => k != null))].map((k) => {
-      const bar = new THREE.Mesh(linkGeo, linkMat);
-      level.add(bar);
-      return { bar, members: all.filter((a) => a.link === k) };
+      const rope = new THREE.Sprite(new THREE.SpriteMaterial({ map: mechTex('rope'), depthTest: false, toneMapped: false }));
+      rope.renderOrder = 6;
+      level.add(rope);
+      return { rope, members: all.filter((a) => a.link === k) };
     });
   }
 
   function placeInColumn(a, j, to, instant) {
     const { world, pal } = getState();
     a.g.visible = j < 5;
-    const reveal = !instant && !j && a.hooded; // the hood comes off at the head of its queue, once it has got there
-    if (!j && a.hooded) a.hooded = false;
-    const paint = (hex, text) => {
-      a.sp.setTint(hex); if (text) a.label.draw(a.hooded ? '?' : a.ammo, j > 0);
-    };
-    const hex = a.hooded ? HOOD : pal[a.color]; // behind the head only the count fades
-    paint(reveal ? HOOD : hex, !reveal); if (reveal) a.label.draw('?'); a.sp.fade(j > 0); a.g.rotation.y = 0;
+    const reveal = !instant && !j && a.hooded; // the smoke clears at the head of its queue, once she has got there
+    if (!j && a.hooded) { a.hooded = false; if (!reveal) clearFog(a); }
+    a.sp.setTint(pal[a.color]); a.label.draw(a.ammo, j > 0); a.sp.fade(j > 0); a.g.rotation.y = 0; // behind the head she fades with her count
     if (instant) { a.g.position.copy(to); return; }
     // the queue closes up from the head back, each diable a beat after the one in front, with a little hop and landing squash
     (j ? tween(0.05 * j, () => {}) : Promise.resolve()).then(() => {
@@ -58,12 +59,15 @@ export function createActors({ paving, particles, tween, ease, labels, camera, g
       if (a.state !== 'col') return;
       a.g.position.y = 0; squash(a, 0.7);
       if (!reveal) return;
-      // hood pop: a puff of sparks and a stretch, the suit's colour and the count fading in
-      particles.burstSparks(tmpV.set(to.x, 0.9 * world.ds, to.z), 18, 5); squash(a, -1.2); a.label.draw(a.ammo); a.sp.lift();
-      const goal = new THREE.Color(pal[a.color]), from = new THREE.Color(HOOD);
-      tween(0.3, (k) => paint('#' + tmpC.copy(from).lerp(goal, Math.round(k * 4) / 4).getHexString()), ease.lin);
+      // the smoke blows away: the ball swells and fades as a grey puff drifts up, and she stretches out of it
+      particles.smoke(tmpV.set(to.x, 0.9 * world.ds, to.z), 14); squash(a, -1.2); a.sp.lift();
+      const fog = a.fog, s0 = fog.scale.clone();
+      fog.material.transparent = true;
+      a.fog = null; // pose() shows her from now on, under the fading ball
+      tween(0.35, (k) => { fog.scale.copy(s0).multiplyScalar(1 + 0.6 * k); fog.material.opacity = 1 - k; }, ease.lin).then(() => clearFog({ fog }));
     });
   }
+  const clearFog = (a) => { if (!a.fog) return; a.fog.removeFromParent(); a.fog.material.dispose(); a.fog = null; }; // the cloud's texture is shared
 
   function moveTo(a, to, dur) {
     const { world } = getState(), from = a.g.position.clone(), landing = a.state === 'toWait'; // a diable coming off the belt, not one shuffling along
@@ -76,6 +80,7 @@ export function createActors({ paving, particles, tween, ease, labels, camera, g
   // the jump from the queue onto the belt's first station `to`, landing after `dur` as the simulator puts it there
   async function hop(a, delay, to, dur) {
     const { world } = getState();
+    clearFog(a); // sent before she had landed at the head: the smoke does not ride along
     if (delay) await tween(delay, () => {});
     const rope = a.link != null && links.find((l) => l.members.includes(a));
     // the rope snaps as the pair is sent: sparks at its middle
@@ -109,7 +114,7 @@ export function createActors({ paving, particles, tween, ease, labels, camera, g
       a.sp.follow(a.g, a.body, a.state === 'jump' ? 'jump' : ['belt', 'burning'].includes(a.state) ? 'belt' : a.state === 'toWait' ? 'walk' : 'stand', dt, camera, 0.2);
       a.sp.umbrella(['belt', 'burning'].includes(a.state));
       // a hammer is only its tool, and in its queue a locked diable only its padlock (hazards.js); one sent before the key lands shows itself
-      if (a.tool || (a.shut && (a.shut.sprite.visible = a.state === 'col'))) a.sp.root.visible = a.label.sprite.visible = false;
+      if (a.tool || a.fog || (a.shut && (a.shut.sprite.visible = a.state === 'col'))) a.sp.root.visible = a.label.sprite.visible = false;
       a.sp.root.updateMatrixWorld(true);
       a.g.updateMatrixWorld(true);
       // the ammo count: under her feet (owner's pick, 7 Dec 2026), so it never covers her; above the head it would sit on
@@ -120,18 +125,22 @@ export function createActors({ paving, particles, tween, ease, labels, camera, g
       // eased, so it rides along with her but not every step of the trot
       if (!a.lblOff) a.lblOff = tmpV.clone(); else a.lblOff.lerp(tmpV, 1 - Math.exp(-dt * 4));
       tmpV.copy(foot).add(a.lblOff);
+      if (a.pipe != null && a.state === 'col') tmpV.y -= 0.14 * world.pitch * Math.SQRT2; // under her maw's count (mouths.js)
       keepOnScreen(tmpV, a.label.sprite.scale.x * a.g.scale.x / 2);
       a.g.worldToLocal(a.label.sprite.position.copy(tmpV));
     }
     braser.step(dt, getState(), camera); // after the diables: its tongue and flash reach this frame's tip
-    for (const { bar, members } of links) {
-      const [a, b] = members.filter((m) => ['col', 'wait'].includes(m.state) && m.g.visible);
-      bar.visible = !!b;
+    for (const { rope, members } of links) {
+      const [a, b] = members.filter((m) => ['col', 'wait'].includes(m.state) && m.g.visible).sort((m, n) => m.g.position.x - n.g.position.x);
+      rope.visible = !!b;
       if (!b) continue;
-      const d = tmpV.subVectors(b.g.position, a.g.position);
-      bar.position.copy(a.g.position).addScaledVector(d, 0.5).setY(0.2 * world.ds); // under the count on her chest
-      bar.scale.set(0.12 * world.ds, 0.12 * world.ds, d.length());
-      bar.lookAt(b.g.position.x, bar.position.y, b.g.position.z);
+      // as the screen sees them: depth shows 1/√2 as tall
+      const dx = b.g.position.x - a.g.position.x, dy = (a.g.position.z - b.g.position.z) * Math.SQRT1_2;
+      const w = Math.hypot(dx, dy) / (1 - 2 * ROPE.knot), h = ROPE.aspect * 1.16 * world.pitch;
+      rope.material.rotation = Math.atan2(dy, dx);
+      rope.scale.set(w, h, 1);
+      rope.position.addVectors(a.g.position, b.g.position).multiplyScalar(0.5);
+      rope.position.y += (ROPE.hand * world.ds - (0.5 - ROPE.top) * h) * Math.SQRT2;
     }
   }
 

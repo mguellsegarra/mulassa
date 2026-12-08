@@ -125,9 +125,10 @@
   pointer-events: none;
 }
 
-.pf-med-icon svg {
+.pf-med-icon img {
   width: 100%;
   height: 100%;
+  object-fit: contain;
   display: block;
 }
 
@@ -510,9 +511,10 @@
   justify-content: center;
 }
 
-.pf-modal-art svg {
+.pf-modal-art img {
   width: 88px;
   height: 88px;
+  object-fit: contain;
   display: block;
 }
 

@@ -1,7 +1,8 @@
 // Shooter pipes (a boca de l'infern; the rules are sim.js's: the pipe's diables stand in the queue one behind the other, each
-// marked `pipe`): they share one slot, only the front one shows, and a maw drawn on the ground under it counts what is left inside.
+// marked `pipe`): they share one slot, only the front one shows, and a ring of fire round her feet counts what is left inside.
 import * as THREE from 'three';
 import { countSprite } from './hazardArt.js';
+import { mechTex } from './hazardImg.js';
 
 export const HIDDEN = 99; // placeInColumn's slot for a diable still inside its pipe: out of sight
 
@@ -13,25 +14,26 @@ export function slotOf(col, j) {
   return { i, hidden: same(j) };
 }
 
-const rimMat = new THREE.MeshBasicMaterial({ color: '#ff6a1a', toneMapped: false }), pitMat = new THREE.MeshBasicMaterial({ color: '#0a0204', toneMapped: false });
-const toothMat = new THREE.MeshBasicMaterial({ color: '#ffe9b8', toneMapped: false });
+// The drawn ring: its four flames side by side, shared by every maw and stepped as it is drawn; `lip` is the front rim,
+// over the diable standing in it, the whole ring behind her.
+function ringMesh(name, order, w) {
+  const map = mechTex(name);
+  map.repeat.set(0.25, 1);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, depthWrite: false, toneMapped: false }));
+  sprite.onBeforeRender = () => { map.offset.x = (Math.floor(performance.now() / 130) % 4) / 4; };
+  sprite.renderOrder = order; sprite.scale.set(w, 0.75 * w, 1);
+  return sprite;
+}
 
 // `at(c, i)` is where slot i of column c is on the ground; `getState()` gives { world, level }.
 export function createMouths({ getState, at }) {
   const byLevel = new WeakMap();
 
-  function make(r) {
-    const g = new THREE.Group(), label = countSprite();
-    const pit = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.05, 32), pitMat);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.12, 8, 32).rotateX(Math.PI / 2), rimMat);
-    g.add(pit, rim);
-    for (let k = 0; k < 10; k++) { // teeth round the rim, pointing in and up
-      const a = (k / 10) * Math.PI * 2, tooth = new THREE.Mesh(new THREE.ConeGeometry(r * 0.1, r * 0.34, 6), toothMat);
-      tooth.position.set(Math.cos(a) * r * 0.92, r * 0.12, Math.sin(a) * r * 0.92); tooth.rotation.set(Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5);
-      g.add(tooth);
-    }
-    label.fit(2 * r, 1.4 * r, 1, 0.5); label.sprite.position.set(0, r * 0.4, r * 0.95); // the maw shows about 2r × 1.4r on screen
-    g.add(label.sprite);
+  function make(w) {
+    const g = new THREE.Group(), label = countSprite(), back = ringMesh('ring', -0.5, w), lip = ringMesh('ring-lip', 5, w);
+    back.position.y = lip.position.y = 0.09 * w * Math.SQRT2; // its middle a little above her feet on the 45° screen
+    label.fit(w, w, 1, 0.3); label.sprite.position.y = -0.13 * w * Math.SQRT2; // on the front rim
+    g.add(back, lip, label.sprite);
     return { g, label };
   }
 
@@ -45,7 +47,7 @@ export function createMouths({ getState, at }) {
       seen.add(a.pipe);
       const key = `${c}:${a.pipe}`;
       let m = all.get(key);
-      if (!m) { m = make(0.62 * world.ds); all.set(key, m); level.add(m.g); }
+      if (!m) { m = make(0.84 * world.pitch); all.set(key, m); level.add(m.g); }
       m.g.visible = true; m.g.position.copy(at(c, slotOf(col, j).i)).setY(0.02);
       const n = col.filter((b) => b.pipe === a.pipe).length;
       if (m.n !== n) { m.n = n; m.label.draw(n); }

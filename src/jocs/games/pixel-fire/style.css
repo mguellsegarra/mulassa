@@ -94,7 +94,7 @@ canvas#home-bg { z-index: 1; }
 #intro h2, #intro p { margin: 0; }
 #intro p { text-wrap: balance; }
 #introArt { display: flex; justify-content: center; }
-#introArt svg { display: block; width: auto; height: min(24dvh, 130px); }
+#introArt img { display: block; width: min(24dvh, 150px); height: min(24dvh, 130px); object-fit: contain; }
 #intro .sheet > * { opacity: 0; transform: translateY(14px) scale(.92); transition: opacity .3s ease-out, transform .4s cubic-bezier(.2, 1.4, .4, 1); }
 #intro.on .sheet > :not(.btn), #intro.go .btn { opacity: 1; transform: none; }
 #intro:not(.go) .btn { pointer-events: none; }

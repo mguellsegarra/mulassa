@@ -34,7 +34,8 @@ What the reference puzzle does and how each piece maps onto ours: `docs/jocs/pix
   - `shots.js`: the shots; `spark.js`: each one drawn as a thrown carretilla (owner's pick of 12 proposals, 7 Dec 2026), from the maça's tip to the block; on the block only a few embers, so the block's own pop stays in view (owner, 7 Dec 2026).
   - `blocks.js`: the board's blocks.
   - `hazards.js` + `hazardArt.js`: big pixels, keys and padlocks, gates, snakes, pipes, hammers and frozen diables.
-  - `eggs.js`: egg cracks.
+  - `eggs.js`: the egg boxes drawn as firecracker boxes.
+  - `hazardImg.js` (the mechanics' art, from `tools/dev/pixel-fire-props/mecaniques/to-webp.py`), `snakeView.js` (the dragon's tail), `pipesView.js` (powder stores).
   - `slabsView.js`: ice and wood.
   - `mouths.js`: the pig pipe, our «boca de l'infern».
   - `counter.js`: the belt counter, on the braser's belly.

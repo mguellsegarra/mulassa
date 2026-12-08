@@ -56,6 +56,19 @@ export function createBlocks({ scene, camElev }) {
     (rowAt(world, r) - (world.H - 1) / 2 + BOARD_DZ - 0.5 + BLOCK.top / 2) * row,
   ).add(blockLift);
 
+  // The flat drawings lying on the blocks (hazards.js): at(c, r, lift) is the point `lift` above the blocks' tops that shows
+  // centred on cell (c, r), fractions too; geo(w, h) is a flat quad that shows exactly w × h cells there.
+  const deck = {
+    at(c, r, lift, out = new THREE.Vector3()) {
+      blockPos(world0, c, r, out);
+      out.y += lift; out.z += ((PITCH - BLOCK.top) / 2 + lift * cosE) / sinE;
+      return out;
+    },
+    geo: (w, h) => new THREE.PlaneGeometry(w, h * PITCH * row).rotateX(-Math.PI / 2),
+    pitch: PITCH,
+  };
+  let world0 = null; // the board deck.at reads, set by buildVoxels
+
   let shadowCanvas, shadowTex;
   function drawBlockShadow(board, world) {
     const x = shadowCanvas.getContext('2d'), { px, pad, dx, dz } = SHADOW, rho = 0.2, len = Math.hypot(dx, dz), nx = -dz / len, nz = dx / len;
@@ -84,7 +97,7 @@ export function createBlocks({ scene, camElev }) {
       new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: SHADOW.alpha, depthWrite: false }),
     );
     plane.position.set(0, y, BOARD_DZ * row - ((0.14 - y) * cosE) / sinE);
-    plane.renderOrder = 1;
+    plane.renderOrder = -0.8; // before the flat drawings over the board, which write no depth
     return plane;
   }
 
@@ -126,6 +139,7 @@ export function createBlocks({ scene, camElev }) {
 
   // The board's blocks: one instanced mesh per colour and their dark hulls; index[r * W + c] = [mesh, instance, hull].
   function buildVoxels(board, world, pal) {
+    world0 = world;
     const solo = (c, r) => bigAt(board, c, r) < 0; // a big pixel's cells are one mesh of its own (hazards.js)
     const voxels = new THREE.Group(), index = [];
     const byColor = {}, tint = new THREE.Color(), m4 = new THREE.Matrix4(), p = new THREE.Vector3();
@@ -148,7 +162,7 @@ export function createBlocks({ scene, camElev }) {
       edge.setColorAt(n, tint);
       n++;
     }));
-    index.hz = buildHazards({ board, world, pal, blockPos, drawShadow: drawBlockShadow, blockShape, blockMat, hullBack, sight, outline: BLOCK.outline, index, edge });
+    index.hz = buildHazards({ board, world, pal, blockPos, drawShadow: drawBlockShadow, blockShape, blockMat, hullBack, sight, outline: BLOCK.outline, index, edge, deck });
     voxels.add(index.hz.group);
     return { voxels, edge, index };
   }

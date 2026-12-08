@@ -2,7 +2,7 @@
 import { store } from '#plassa/storage.js';
 import { t } from './i18n.js';
 import { levelMechanics } from './mechanics.js';
-import { INTRO_ART } from './mechanicArt.js';
+import { MECHANIC_ART } from './mechanicArt.js';
 
 const KEY = 'jocs.pixelFire.seen';
 const seen = () => (store.get(KEY) ?? '').split(',');
@@ -13,7 +13,7 @@ export async function showIntro(level) {
   closeOpen?.(false);
   const el = document.getElementById('intro'), btn = document.getElementById('introBtn');
   for (const id of levelMechanics(level).filter((m) => !seen().includes(m))) {
-    document.getElementById('introArt').innerHTML = INTRO_ART[id] ?? '';
+    document.getElementById('introArt').innerHTML = MECHANIC_ART[id] ?? '';
     document.getElementById('introTitle').textContent = t(`intro.${id}.title`);
     document.getElementById('introLine').textContent = t(`intro.${id}.text`);
     btn.textContent = t('intro.go');
