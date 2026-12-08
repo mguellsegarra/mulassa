@@ -22,6 +22,23 @@ export const REF = {
   slotY: 0.699, slot: 1.6 * DIABLE, slotH: 1.5 * DIABLE + 0.035, slotPitch: 1.6 * DIABLE + 0.012,
 };
 
+// The square's sizes for a W×H board on this screen, from the reference's layout: the world the game draws in.
+export function layoutWorld(W, H) {
+  const h = innerHeight, w = Math.min(innerWidth, h * REF.aspect);
+  const u = Math.max(W, H) / (REF.board * w);
+  const dz = (fy) => ((fy - REF.beltMidY) * h * u) / SIN_E;
+  const hx = REF.beltHalfW * w * u, hz = (REF.beltHalfH * h * u) / SIN_E, pitch = REF.pitch * w * u;
+  const ds = REF.diable * w * u, sc = (REF.unit * w * u) / 1.3;
+  return {
+    W, H, sc, ds, u, pitch, aimZ: dz(0.5), bw: 0.95 * sc, corner: REF.corner * w * u,
+    slot: REF.slot * w * u, slotH: REF.slotH * w * u, slotPitch: REF.slotPitch * w * u, slotZ: dz(REF.slotY),
+    track: REF.track * w * u, xL: -hx, xR: hx, zT: -hz, zB: hz,
+    waitZ: dz(REF.slotY) + ((REF.slotH / 2 - 0.0163) * w * u) / SIN_E, // her feet: the same margin under them as over the horns
+    colZ: dz(REF.queueY + 0.05), colStep: (REF.queueStep * h * u) / SIN_E,
+    speed: REF.speed * w * u, shot: REF.shot * w * u,
+  };
+}
+
 export function createStage() {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));

@@ -8,6 +8,12 @@ import { stockOf } from './pipes.js';
 
 export const BLOCK = { top: 0.72, front: 0.9, radius: 0.17, outline: 0.045, pillow: 0.6, dash: 0.5 };
 export const PITCH = 0.943;
+// A lost level's shake for placeVoxels, fading over raw 0→1 and exactly back in place at 1.
+export const shudder = (raw) => (c, r, p) => {
+  if (raw >= 1) return;
+  const amp = (1 - raw) * 0.09;
+  p.x += Math.sin(raw * 50 + c * 1.7 + r) * amp; p.y += Math.abs(Math.sin(raw * 41 + r * 2.3 + c)) * amp * 0.6;
+};
 // + 1.5 rows: seen at 45° the blocks' height lifts the drawing, so it sits that much lower to look centred in the belt
 export const BOARD_DZ = BLOCK.front - (BLOCK.top + BLOCK.front - 1) / 2 + 1.5;
 const SHADOW = { px: 48, pad: 2, dx: -0.55, dz: -0.45, alpha: 0.2 };

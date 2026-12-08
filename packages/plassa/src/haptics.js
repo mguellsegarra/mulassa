@@ -15,7 +15,11 @@ const hapticSwitch = (() => {
   l.appendChild(i); document.body.appendChild(l);
   return l;
 })();
+let hushed = false;
+// a game fast-forwarding a saved play (Pixel Fire's runSave.js) buzzes nothing on the way
+export const hushHaptics = (on) => { hushed = !!on; };
 export function haptic(kind) {
+  if (hushed) return;
   // the app's linked page (LinkedPage.swift) takes the preset; a build without presets still reads at/ms
   const app = PRESETS[kind] && window.webkit?.messageHandlers?.vibrate;
   if (app) { app.postMessage({ at: 0, ms: HAPTICS[kind], preset: PRESETS[kind] }); return; }

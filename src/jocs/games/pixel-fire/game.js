@@ -1,6 +1,6 @@
 // Mulassa Pixel Fire — 3D board, belt simulation, input and level lifecycle.
 import * as THREE from 'three';
-import { createStage, CAM_ELEV, SIN_E, COS_E, ROW, REF } from './stage.js';
+import { createStage, layoutWorld, CAM_ELEV, SIN_E, COS_E, ROW } from './stage.js';
 import { createActors } from './actors.js';
 import { createMouths, slotOf, HIDDEN } from './mouths.js';
 import { PALETTE, loadLevels } from './levels.js';
@@ -9,7 +9,7 @@ import { createSim, groupFor, send as simSend, step as simStep, stuck, solve } f
 import { loadDiableSprite } from './sprite.js';
 import { createNight } from './night.js';
 import { createParticles } from './particles.js';
-import { createBlocks } from './blocks.js';
+import { createBlocks, shudder } from './blocks.js';
 import { beltAt, stationTable, placeWalkers } from './track.js';
 import { createPaving, STONE_W } from './paving.js';
 import { createShots } from './shots.js';
@@ -20,9 +20,9 @@ import { createBeltCounter } from './counter.js';
 import { braserBelly } from './braser.js';
 import { showLevelTitle } from './levelTitle.js';
 import { buildWaitSlots, glowWaitSlots } from './waitSlots.js';
-import { pfStartIndex, pfReached } from './progress.js';
+import { pfStartIndex, pfReached, beginRun, noteMove, noteTick, endRun } from './progress.js';
 import { createPerf } from './perf.js';
-import { haptic } from '#plassa/haptics.js';
+import { haptic, hushHaptics } from '#plassa/haptics.js';
 
 const { renderer, scene, camera, fitCamera } = createStage();
 
@@ -54,7 +54,7 @@ const waitAt = (k) => new THREE.Vector3(slotX(k) - 0.07 * world.ds, 0, world.wai
 
 let sim, plan, stationS, tickAcc = 0, tickRate = 1, L, PAL, slots = [], li, board, world, voxels, voxelEdge, voxelShadow, voxelIndex, cols, belt, waiting, all, level, over;
 let paused = false, seenWait = false, won = false, entering = false, timeScale = 1;
-export function setPaused(v) { paused = !!v; }
+export function setPaused(v) { paused = !!v; if (paused && sim) noteTick(sim.tick); }
 export const boardCanvas = renderer.domElement;
 export function play(i) { if (i !== li || over) start(Math.min(i, list.length - 1)); }
 const shots = createShots({
@@ -89,22 +89,9 @@ function start(i) {
   plan = import.meta.env.DEV && new URLSearchParams(location.search).has('solve') ? solve(L).moves?.filter((m) => !m.pass) ?? [] : null;
   const queues = sim.cols, wrong = ammoMismatch(board, queues);
   if (Object.keys(wrong).length) console.warn('pixel-fire: shots ≠ blocks per colour', L.id, wrong); // i18n-ok: dev console warning
-  const { W, H } = board, h = innerHeight, w = Math.min(innerWidth, h * REF.aspect);
-  const u = Math.max(W, H) / (REF.board * w);
-  const dz = (fy) => ((fy - REF.beltMidY) * h * u) / SIN_E;
-  const hx = REF.beltHalfW * w * u, hz = (REF.beltHalfH * h * u) / SIN_E, pitch = REF.pitch * w * u;
-  const ds = REF.diable * w * u, sc = (REF.unit * w * u) / 1.3;
-  world = {
-    W, H, sc, ds, u, pitch, aimZ: dz(0.5), bw: 0.95 * sc, corner: REF.corner * w * u,
-    slot: REF.slot * w * u, slotH: REF.slotH * w * u, slotPitch: REF.slotPitch * w * u, slotZ: dz(REF.slotY),
-    track: REF.track * w * u, xL: -hx, xR: hx, zT: -hz, zB: hz,
-    waitZ: dz(REF.slotY) + ((REF.slotH / 2 - 0.0163) * w * u) / SIN_E, // her feet: the same margin under them as over the horns
-    colZ: dz(REF.queueY + 0.05), colStep: (REF.queueStep * h * u) / SIN_E,
-  };
+  world = layoutWorld(board.W, board.H);
   world.rr = paving.roundRect(beltRect());
   world.per = world.rr.per - (Math.PI / 2) * world.corner;
-  world.speed = REF.speed * w * u;
-  world.shot = REF.shot * w * u;
 
   ({ voxels, edge: voxelEdge, index: voxelIndex } = blocks.buildVoxels(board, world, PAL));
   voxelShadow = blocks.buildBlockShadow(board, world);
@@ -123,7 +110,15 @@ function start(i) {
   tickRate = (world.speed * sim.lap.length) / world.per; // a lap takes as long as the drawn belt at world.speed
   if (onlyRing) { voxels.visible = voxelEdge.visible = voxelShadow.visible = false; for (const a of all) a.g.visible = false; }
   fit(); updateHud(); builtW = innerWidth;
-  enter();
+  const back = beginRun(L.id, i);
+  if (back) replay(back); else enter();
+}
+// A reloaded page plays the saved taps again at their ticks, unseen and silent, up to the tick it was left on (progress.js).
+async function replay(back) {
+  plan = back.moves.slice(); hushHaptics(true);
+  // each await lets the shots that landed in that step finish (shots.js awaits its tweens), as between two frames
+  for (let n = 0; n < 1e5 && sim.tick < back.tick && !over; n++) { advance(0.05); await null; }
+  hushHaptics(false); plan = null; noteTick(sim.tick);
 }
 
 // Level entry: blocks drop in row by row (bottom row first), then the queues hop into place; input waits for it.
@@ -186,6 +181,7 @@ function send(a) {
   const group = groupFor(sim, from)?.map((d) => all.find((b) => b.d === d));
   if (!group) { nudge(a); return; }
   haptic('press');
+  noteMove(sim.tick, from);
   simSend(sim, from);
   for (const b of group) {
     if (b.state === 'col') cols[b.col].splice(cols[b.col].indexOf(b), 1);
@@ -237,7 +233,7 @@ async function leaveBelt(a, gone) {
 function updateHud() { counter.draw(L.belt - sim.belt.length, L.belt); }
 // Victory: the rest of the motion speeds up while the diables still walk, then a castell de focs, then the modal.
 async function win() {
-  over = won = true;
+  over = won = true; endRun();
   const mine = level;
   for (let t0 = 0; belt.some((a) => a.state === 'belt') && t0 < 1.5; t0 += 0.1) await tween(0.1, () => {});
   for (let k = 0; k < 7; k++) {
@@ -249,17 +245,11 @@ async function win() {
   if (mine === level) { haptic('win'); pfReached(li + 1, list.length); showOver(true); }
 }
 function lose(why = 'board.lost') {
-  over = true;
+  over = true; endRun();
   const mine = level, a = all.find((b) => b.state === 'wait' && !waiting.includes(b)); // the one that found no free slot
   if (a) { a.slump = true; tween(0.45, (k) => { a.body.scale.set(1 + 0.3 * k, 1 - 0.4 * k, 1); a.body.position.y = -0.1 * k; }, ease.out); }
   // the blocks shudder, fading out, then settle back exactly
-  tween(0.7, (k, raw) => {
-    if (mine !== level) return;
-    const amp = (1 - raw) * 0.09;
-    blocks.placeVoxels({ voxels, edge: voxelEdge, index: voxelIndex }, board, world, (c, r, p) => {
-      if (raw < 1) { p.x += Math.sin(raw * 50 + c * 1.7 + r) * amp; p.y += Math.abs(Math.sin(raw * 41 + r * 2.3 + c)) * amp * 0.6; }
-    });
-  }, ease.lin);
+  tween(0.7, (k, raw) => mine === level && blocks.placeVoxels({ voxels, edge: voxelEdge, index: voxelIndex }, board, world, shudder(raw)), ease.lin);
   setTimeout(() => showOver(false, why), 700);
 }
 function showOver(won, why) {
@@ -275,15 +265,18 @@ function showOver(won, why) {
 document.getElementById('restart').onclick = () => start(li);
 
 let last = performance.now(), time = 0;
+function advance(dt) {
+  time += dt; stepTweens(dt); if (!over || won) stepBelt(dt, time); particles.step(dt);
+  actors.pose(all, dt);
+  shots.step(dt); // after the pose: the sparks start at this frame's maça tips
+}
 const perf = createPerf(renderer);
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000) * timeScale; last = now;
   if (paused) { requestAnimationFrame(frame); return; }
   timeScale += ((won && belt.some((a) => a.state === 'belt') ? 2.5 : 1) - timeScale) * 0.1;
-  time += dt; stepTweens(dt); if (!over || won) stepBelt(dt, time); particles.step(dt);
   const t0 = perf && performance.now();
-  actors.pose(all, dt);
-  shots.step(dt); // after the pose: the sparks start at this frame's maça tips
+  advance(dt);
   if (waiting) glowWaitSlots(slots, waiting.length, waiting.length >= L.wait - 1 && !over, time); // one free slot left
   const t1 = perf && performance.now();
   renderer.render(scene, camera);

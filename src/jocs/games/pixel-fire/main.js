@@ -16,7 +16,7 @@ import { waitForTap } from '#plassa/tap-start.js';
 import { musicPref } from '#plassa/music-pref.js';
 import { levelIndex, mechanicUnlocks } from './levels.js';
 import { createLevelPath } from './levelPath.js';
-import { pfReachedIndex, pfPick } from './progress.js';
+import { pfReachedIndex, pfPick, savedRunLevel } from './progress.js';
 import '#plassa/focus.js';
 import { focusIn } from '#plassa/focus.js';
 import { createLoadingCover } from '#plassa/loading-cover.js';
@@ -174,11 +174,13 @@ errors.context({ game: 'pixel-fire' });
 errors.start();
 watchUpdates({ quiet: () => mode === 'menu' });
 
-if (params.has('l') && !directBoard) {
-  // ?l=N: straight into level N (0-based, progress.js), no tap and no path
+const resumeAt = savedRunLevel();
+if ((params.has('l') || resumeAt != null) && !directBoard) {
+  // ?l=N: straight into level N (0-based, progress.js), no tap and no path; a level left mid-play (iOS drops a locked
+  // phone's web view, or the app was closed) goes on from the same play
   show('menu', false);
   document.documentElement.classList.add('ready');
-  start(+params.get('l') || 0);
+  start(params.has('l') ? +params.get('l') || 0 : resumeAt);
 } else if (directBoard) {
   mode = 'run';
   show('menu', false);

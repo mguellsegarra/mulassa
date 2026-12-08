@@ -8,7 +8,7 @@ const el = () => ({ style: {}, setAttribute() {}, appendChild() {}, click: () =>
 globalThis.document = { createElement: el, body: { appendChild() {} } };
 const buzz = [];
 Object.defineProperty(globalThis, 'navigator', { value: { vibrate: p => buzz.push(p) }, configurable: true, writable: true });
-const { haptic } = await import('../../src/platform/haptics.js');
+const { haptic, hushHaptics } = await import('../../src/platform/haptics.js');
 
 test('Android: one call with the kind\'s pattern, the blast the longest', () => {
   for (const kind of ['tap', 'hit', 'miss', 'big', 'boom']) haptic(kind);
@@ -38,5 +38,16 @@ test("the app's linked page: Pixel Flow's kinds name their preset, with a length
   haptic('shoot'); haptic('win'); haptic('tap');
   assert.deepEqual(sent, [{ at: 0, ms: 5, preset: 'rigid' }, { at: 0, ms: 10, preset: 'success' }]);
   assert.deepEqual(buzz, [8], 'a kind without a preset keeps navigator.vibrate');
+  delete globalThis.window;
+});
+
+test('a hushed replay buzzes nothing, and haptics come back after it', () => {
+  globalThis.window = {}; // a browser, not the app
+  globalThis.navigator = { vibrate: p => buzz.push(p) };
+  buzz.length = 0;
+  hushHaptics(true); haptic('shoot'); haptic('press');
+  assert.deepEqual(buzz, []);
+  hushHaptics(false); haptic('shoot');
+  assert.deepEqual(buzz, [5]);
   delete globalThis.window;
 });
