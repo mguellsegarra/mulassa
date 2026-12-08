@@ -427,8 +427,10 @@
   "ui.games.tip": "Mais jogos!",
   "ui.news.text": "O primeiro minijogo: toca nas Mulassas vermelhas e desarma bombas!",
   "ui.news.twoGames": "Dois jogos novos!",
+  "ui.news.newGame": "Um jogo novo!",
   "ui.news.laneDesc": "Corre para Valls sem chocar",
   "ui.news.memoryDesc": "Forma pares com as figuras do cortejo",
+  "ui.news.alchemyDesc": "Combina elementos e cria novos",
   "ui.news.play": "Joga",
   "ui.news.playGame": "Joga a {name}"
 }

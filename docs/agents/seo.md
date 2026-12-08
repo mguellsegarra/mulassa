@@ -27,6 +27,7 @@
   above each composition and the gold mulassa.cat pill below it. The owner's J1 Fila layout for `public/og-jocs.jpg` (the launcher, `/`) puts the
   four text-free icons from `tools/social/og/jocs-icons/` in a row on a warm dark background. Its square twin uses a 2×2 grid.
   `public/og-pop.jpg` (/pop/) uses the Pop still from `public/jocs/menu/` full bleed, with POP under the logo.
+  `public/og-alchemy.jpg` (/alchemy/) is the menu's hero full bleed, lettering and pill on the bare wall to the left.
   Each page's og:title and og:description carry its copy. A new game's page: one more entry in the script's `PAGES`, its file in
   `prepare-pages.mjs`'s list, and the tags in its page's head, copied from `tap/index.html`'s block. Render with
   `python3 tools/social/og/build.py` (headless Chrome, `--html` for the HTML only, in `output/og/`) and look at the result before committing.

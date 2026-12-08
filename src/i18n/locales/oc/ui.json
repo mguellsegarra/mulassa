@@ -427,8 +427,10 @@
   "ui.games.tip": "Mai de jòcs!",
   "ui.news.text": "Eth prumèr minijòc: tòca es Mulasses ròies e desactiva es bombes!",
   "ui.news.twoGames": "Dus jòcs naui!",
+  "ui.news.newGame": "Un jòc nau!",
   "ui.news.laneDesc": "Cor entà Valls sense trucar",
   "ui.news.memoryDesc": "Tròba es parelhs deth seguici",
+  "ui.news.alchemyDesc": "Combina elements e crea-ne de naus",
   "ui.news.play": "Jòga",
   "ui.news.playGame": "Jòga a {name}"
 }

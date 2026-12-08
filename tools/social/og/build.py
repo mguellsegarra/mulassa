@@ -1,5 +1,6 @@
 # Link-preview images (og:image): the game's, public/og.jpg (the three figures, 16/11/2026), and the mini-games' pages'
-# public/og-jocs.jpg (/jocs/), public/og-pop.jpg (/pop/) public/og-lane.jpg (/lane/) and public/og-memory.jpg (/memory/).
+# public/og-jocs.jpg (/jocs/), public/og-pop.jpg (/pop/) public/og-lane.jpg (/lane/), public/og-memory.jpg (/memory/) and
+# public/og-alchemy.jpg (/alchemy/).
 # Shared MULASSA lettering and gold mulassa.cat pill over each page's art. The /jocs/ preview uses the approved J1 Fila
 # layout: four text-free game icons in a row on a warm dark background, or a 2×2 grid in the square version.
 # The other pages use full-bleed art. A new game's page = one more entry in PAGES.
@@ -25,7 +26,7 @@ body{{position:relative;font-family:'Baloo 2',system-ui,sans-serif}}
 .logo{{position:absolute;top:34px;left:0;right:0;display:flex;flex-direction:column;align-items:center}}
 .logo svg{{display:block;width:520px;height:auto;filter:drop-shadow(0 6px 14px #0008)}}
 .word{{margin-top:6px;font:800 76px/1 'Baloo 2';letter-spacing:.06em;-webkit-text-stroke:15px #2a1a10;paint-order:stroke fill;filter:drop-shadow(0 6px 14px #0008)}}
-.games,.tap{{color:#f5c518}}.pop{{color:#ff7ac6}}.lane{{color:#ff8a3d;-webkit-text-stroke-color:#000}}.memory{{color:#5ee0a8;-webkit-text-stroke-color:#000}}
+.games,.tap{{color:#f5c518}}.pop{{color:#ff7ac6}}.lane{{color:#ff8a3d;-webkit-text-stroke-color:#000}}.memory{{color:#5ee0a8;-webkit-text-stroke-color:#000}}.alchemy{{color:#e58bff;-webkit-text-stroke-color:#000}}
 .pill{{position:absolute;left:50%;bottom:46px;translate:-50% 0;padding:8px 44px 6px;border-radius:999px;
   background:linear-gradient(180deg,#ffe066 0%,#f5c518 55%,#dfad13 100%);color:#2a1a10;font:800 40px/1.2 'Baloo 2';
   border:3px solid #2a1a10;box-shadow:0 5px 0 #2a1a10,0 12px 28px #000a}}
@@ -67,6 +68,9 @@ PAGES = {  # name → (art, word)
     # Memory's: a board captured from the game, laid out under the logo (tools/social/og/memory-board*.jpg); no dark foot
     # on its flat board (the shade greyed the cards' names)
     'og-memory': (f"""<div class="bg" style="background-image:url(../../tools/social/og/memory-board.jpg)"></div><style>.shade{{background:linear-gradient(#000a,#0000 45%)}}</style>""", 'MEMORY'),
+    # Alchemy's: the menu's hero, full bleed; the cauldron and the Mulassa fill its height, so the lettering and pill take the
+    # bare wall on the left
+    'og-alchemy': (f"""<div class="bg" style="background-image:url({P}/jocs/menu/hero/alchemy.jpg);background-position:62% 50%"></div><style>.shade{{background:linear-gradient(90deg,#000a,#0000 45%)}}.logo{{right:auto;width:480px;top:150px}}.logo svg{{width:420px}}.pill{{left:240px}}</style>""", 'ALCHEMY'),
 }
 # Google's result thumbnail is square, cut from the middle of og:image: each page also names a 1200×1200 one in its JSON-LD
 # image
@@ -76,12 +80,15 @@ SQUARE = {
     'og-pop-1x1': (f"""<div class="bg" style="background-image:url({P}/jocs/menu/hero/pop.jpg);background-position:48% 50%"></div>""", 'POP'),
     'og-lane-1x1': (f"""<div class="bg" style="background-image:url(../../tools/social/og/lane-run-1x1.jpg)"></div>""", 'LANE'),
     'og-memory-1x1': (f"""<div class="bg" style="background-image:url(../../tools/social/og/memory-board-1x1.jpg)"></div><style>.shade{{background:linear-gradient(#000a,#0000 45%)}}</style>""", 'MEMORY'),
+    # the hero lower and smaller, the whole scene under the lettering on the bench's night colour
+    'og-alchemy-1x1': (f"""<div class="bg" style="background:#1b1420 url({P}/jocs/menu/hero/alchemy.jpg) no-repeat -840px 100%/auto 800px"></div><div class="bg" style="background:linear-gradient(#1b1420 400px,#1b142000 520px)"></div><style>.shade{{display:none}}.sq .pill{{bottom:28px}}</style>""", 'ALCHEMY'),
 }
 
 # Smaller copies of the square compositions for the in-game Novetats sheet.
 NEWS_POSTERS = {
     'news-lane': SQUARE['og-lane-1x1'],
     'news-memory': SQUARE['og-memory-1x1'],
+    'news-alchemy': SQUARE['og-alchemy-1x1'],
 }
 
 def page(art, word, h, show_pill):

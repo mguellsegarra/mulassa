@@ -427,8 +427,10 @@
   "ui.games.tip": "Joko gehiago!",
   "ui.news.text": "Lehen minijokoa: ukitu Mulassa gorriak eta desaktibatu bonbak!",
   "ui.news.twoGames": "Bi joko berri!",
+  "ui.news.newGame": "Joko berri bat!",
   "ui.news.laneDesc": "Korrika Vallsera talkarik gabe",
   "ui.news.memoryDesc": "Parekatu segizioko irudiak",
+  "ui.news.alchemyDesc": "Elkartu elementuak, sortu berriak",
   "ui.news.play": "Jolastu",
   "ui.news.playGame": "Jolastu {name}-n"
 }

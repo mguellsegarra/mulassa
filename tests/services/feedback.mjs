@@ -232,6 +232,9 @@ assert.equal(sent.length, 0, 'nothing mailed without one');
   assert.equal(decodeWord(pop.headers.get('subject')), '[BÚSTIA] Mulassa Pop · 28/9 12:00 · Molt bon joc!');
   assert(pop.text.startsWith('Joc: Mulassa Pop\r\n\r\nMolt bon joc!'), pop.text);
   sent.length = 0;
+  await post({ ...good, game: 'alchemy' });
+  assert(parse(sent.at(-1).raw).text.startsWith('Joc: Mulassa Alchemy\r\n'), 'Alchemy names itself');
+  sent.length = 0;
   await post({ ...good, game: 'constructor\r\nBcc: x@y.cat' });
   assert.equal(decodeWord(parse(sent[0].raw).headers.get('subject')), '[BÚSTIA] 28/9 12:00 · Molt bon joc!', 'an unknown game: no name');
 }

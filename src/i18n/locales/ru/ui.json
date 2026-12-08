@@ -449,8 +449,10 @@
   "ui.games.tip": "Ещё игры!",
   "ui.news.text": "Первая мини-игра: нажимай на красных Mulassa и обезвреживай бомбы!",
   "ui.news.twoGames": "Две новые игры!",
+  "ui.news.newGame": "Новая игра!",
   "ui.news.laneDesc": "Беги в Valls и не врезайся",
   "ui.news.memoryDesc": "Найди пары фигур из шествия",
+  "ui.news.alchemyDesc": "Соединяй элементы и создавай новые",
   "ui.news.play": "Играть",
   "ui.news.playGame": "Играть в {name}"
 }
