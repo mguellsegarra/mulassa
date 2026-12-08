@@ -109,6 +109,26 @@ console.log('page audio: the first tap counts on a context autoplay already let 
 }
 console.log('page audio: a refused resume reported only inside a tap ok');
 
+// autoplay(), no tap (a link straight into a level): the app's web view lets it run, Safari keeps it for the first tap
+{
+  navigator.userActivation.isActive = false;
+  let resumes = 0;
+  const muted = createPageAudio({ ...ctx, state: 'suspended', resume() { resumes++; return Promise.resolve(); } }, out, { hearing: () => false });
+  muted.autoplay(); await flush();
+  assert.equal(resumes, 0, 'music off: nothing starts, so the other app keeps its music');
+
+  const app = { ...ctx, state: 'suspended' }, appOut = { gain: { value: 0, cancelScheduledValues() {}, setTargetAtTime(v) { this.value = v; } } };
+  createPageAudio(app, appOut, { hearing: () => true }).autoplay(); await flush();
+  assert.equal(app.state, 'running', 'a web view that allows it: the music starts without a tap');
+  assert.equal(appOut.gain.value, 1, 'and is heard');
+
+  const safari = { ...ctx, state: 'suspended', resume: () => Promise.reject(new DOMException('no', 'NotAllowedError')) };
+  createPageAudio(safari, out, { hearing: () => true }).autoplay(); await flush();
+  assert.deepEqual([safari.state, reports], ['suspended', []], 'a browser that refuses: it waits for the tap, nothing reported');
+  navigator.userActivation.isActive = true;
+}
+console.log('page audio: autoplay without a tap where the web view allows it ok');
+
 // window blur with document.hasFocus() still true (iOS Safari Control Centre) hushes audio;
 // AudioContext 'interrupted' statechange pauses an active run immediately without waiting STALL_MS.
 {

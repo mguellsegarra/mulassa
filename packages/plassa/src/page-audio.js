@@ -51,6 +51,13 @@ export function createPageAudio(ctx, out, { hearing, stall = () => false, deskto
   const { checkBack, stalled } = recovery;
   function resume() { return resumeAudioContext(ctx, wakeHost); }
   function wake() { wakeAudioContext(ctx, wakeHost); }
+  // no tap yet (a link straight into a level): sounds where the web view allows it (the app's), else the next tap wakes it,
+  // as the main game's chip.autoplay()
+  function autoplay() {
+    if (!hearing()) return; // a running context pauses the other app's music
+    session();
+    Promise.resolve(ctx.resume?.()).then(() => { if (running()) { unhush(); woke = true; } }, () => {});
+  }
   function gesture() {
     // a hush (leaving, a stall) outlives a context iOS brought back running on its own after an interruption
     if (hearing() && running()) unhush();
@@ -92,5 +99,5 @@ export function createPageAudio(ctx, out, { hearing, stall = () => false, deskto
     stallT ??= now;
     if (now - stallT > STALL_MS) { stallT = null; if (!stall()) stalled(); }
   }
-  return { hush, resume, wake, gesture, watch };
+  return { hush, resume, wake, autoplay, gesture, watch };
 }

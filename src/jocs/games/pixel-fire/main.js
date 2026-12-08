@@ -210,6 +210,7 @@ if ((params.has('l') || resumeAt != null) && !directBoard) {
   show('menu', false);
   document.documentElement.classList.add('ready');
   start(resumeAt ?? (+params.get('l') || 0));
+  audioPage?.autoplay(); // no tap came in: the app's web view lets the level's music start now, Safari waits for the first tap
 } else if (directBoard) {
   mode = 'run';
   show('menu', false);
