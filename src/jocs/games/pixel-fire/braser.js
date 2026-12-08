@@ -5,12 +5,12 @@ import { ROW, REF } from './stage.js';
 import { beltAt } from './track.js';
 import { glowTex } from './sprite.js';
 
-// the atlas's cell in the art's units (tools/dev/pixel-fire-entrada/braser.py); FOOT: the legs' bottom, TOP: the flame's
+// the atlas's cell in the art's units (tools/dev/pixel-fire-entrada/braser.py); FOOT: the bowl's bottom, TOP: the flame's
 // tip, MOUTH: where the tongue leaves the flame
-const CELL = { x: -24, y: -292, w: 976, h: 1248 }, FRAMES = 4, FOOT = 927, TOP = -258, MOUTH = -120, CX = 464;
-const FPS = 9, TALL = 2.33;         // from FOOT to TOP, of a diable's width (world.ds)
-// the belt counter on the plate (braser.py's PLATE, middle 585): the label's middle and height. 10 below the plate's middle
-// because Baloo's digits sit high in their 'middle' baseline; that height leaves the same margin all round the ink
+const CELL = { x: -24, y: -292, w: 976, h: 1248 }, FRAMES = 4, FOOT = 802, TOP = -258, MOUTH = -120, CX = 464;
+const FPS = 9, TALL = 2.08;         // from FOOT to TOP, of a diable's width (world.ds): the old size with the legs cut
+// the belt counter straight on the belly's iron (no plate, owner 8 Dec 2026): the label's middle and height, the old plate's.
+// 10 below the belly's middle because Baloo's digits sit high in their 'middle' baseline
 const BELLY = { y: 595, h: 296 };
 const REACH = 0.14, LAG = 0.06, END = 0.48; // s: the tongue's head reaches her tip; its tail comes that much later; the flash ends
 const ARC = 1.3;                           // how high the leap goes over the straight line, of world.ds
