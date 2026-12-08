@@ -49,4 +49,4 @@ Els noms de les figures a les cartes (`figures.js`) i els de les entitats a l'in
 
 ## Fora dels locales
 
-- `jocs/memory/index.html`, `<meta name="description">`: «Gira les cartes i troba les parelles del Seguici de Valls. Juga els vuit nivells o tria una Sorpresa.» Només en català, com la resta de pàgines de joc.
+- `memory/index.html`, `<meta name="description">`: «Gira les cartes i troba les parelles del Seguici de Valls. Juga els vuit nivells o tria una Sorpresa.» Només en català, com la resta de pàgines de joc.

@@ -16,7 +16,7 @@ options = subset.Options(); options.flavor = 'woff2'; options.layout_features = 
 sub = subset.Subsetter(options); sub.populate(unicodes=UNICODES); sub.subset(font)
 out = io.BytesIO(); font.flavor = 'woff2'; font.save(out)
 data = base64.b64encode(out.getvalue()).decode()
-page = ROOT / 'index.html'; html = page.read_text()
+page = ROOT / 'tap' / 'index.html'; html = page.read_text()
 new, n = re.subn(r'(/\* boot-font \*/url\(data:font/woff2;base64,)[A-Za-z0-9+/=]*(\)/\* boot-font:end \*/)', lambda m: m.group(1) + data + m.group(2), html)
 assert n == 1, 'index.html: one boot-font @font-face expected'
 page.write_text(new)

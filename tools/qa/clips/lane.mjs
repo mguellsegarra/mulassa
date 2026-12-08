@@ -1,6 +1,6 @@
 // Mulassa Lane's clips for the games selector (tools/qa/record-clip.mjs): the dev bot running the road to Valls (?autoplay,
 // the dev server), nothing but the road. Run `npm run dev` first; PORT if it is not 5178.
-export const url = `http://localhost:${process.env.PORT ?? 5178}/jocs/lane/?autoplay&mute`;
+export const url = `http://localhost:${process.env.PORT ?? 5178}/lane/?autoplay&mute`;
 export const seconds = 10;
 // the run's own page: no distance, no crash flash, no 3, 2, 1
 export const css = '#hud, #count, #flash, #rotate { display: none !important; }';

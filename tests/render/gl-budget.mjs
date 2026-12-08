@@ -39,7 +39,7 @@ const open = async query => {
     }
   });
   page.errors = []; page.on('pageerror', e => page.errors.push(e.message));
-  await page.goto(`${base}?mute&perf${query}`);
+  await page.goto(`${base}tap/?mute&perf${query}`);
   await page.waitForFunction(() => document.getElementById('loader')?.hidden ?? true, null, { timeout: 120000 });
   await page.waitForFunction(() => window.__representation && window.__perfLive, null, { timeout: 60000 });
   return page;

@@ -1,6 +1,8 @@
 // Fetching a recording: its progress, and the failure's phase and status for crash reports (never a URL or a message).
 import { errorName } from '../services/errors.js';
 
+// Song data names its files from the site's root (music/…?v=, sfx/…), and the page may be at /tap/ or /es/tap/.
+export const atRoot = url => url.replace(/^(?=(?:music|sfx)\/)/, '/');
 const PHASES = ['fetch', 'http', 'read', 'decode'];
 export class AudioFailure extends Error {
   constructor(phase, e, status) {

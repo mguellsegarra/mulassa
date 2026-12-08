@@ -10,7 +10,7 @@ import { lock } from './capture-lib.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const viewport = [[320,568],[375,667],[393,852],[430,932],[1024,768],[1280,800],[1440,700],[1920,1080],[667,375]];
-const paths = { menu: '/jocs/', memory: '/jocs/memory/', lane: '/jocs/lane/', pop: '/pop/' };
+const paths = { menu: '/', memory: '/memory/', lane: '/lane/', pop: '/pop/' };
 const scenes = [];
 function scene(game, id, name, target, actions = [], options = {}) {
   scenes.push({ game, code: 'G' + game + '-S' + String(id).padStart(2,'0'), name, target, actions, ...options });

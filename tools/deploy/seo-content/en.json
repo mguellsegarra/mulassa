@@ -28,7 +28,7 @@
       [
         "Més informació",
         [
-          "[Sobre el projecte](https://mulassa.cat/projecte/): què és, d’on surt i qui l’ha fet.",
+          "[Sobre el projecte](https://mulassa.cat/about/): què és, d’on surt i qui l’ha fet.",
           "El [codi és obert a GitHub](https://github.com/mguellsegarra/mulassa-tap-tap-dance): la idea és que s’hi vagin afegint figures del bestiari festiu d’arreu dels Països Catalans.",
           "Per jugar, obre [mulassa.cat](https://mulassa.cat/)."
         ]
@@ -109,5 +109,42 @@
         ]
       ]
     ]
+  },
+  "pages": {
+    "tap": {
+      "title": "Mulassa Tap Tap Dance | The Mulassa, Drac and Bou de Valls",
+      "description": "Make the Mulassa, Drac and Bou de Valls dance to the music. A free rhythm game that brings traditional Catalan festival creatures to your browser.",
+      "ogTitle": "Mulassa Tap Tap Dance · Mulassa, Drac and Bou",
+      "ogDescription": "Make the Mulassa, Drac and Bou de Valls dance to the music. A free rhythm game that brings traditional Catalan festival creatures to your browser.",
+      "ogImageAlt": "The Mulassa, Drac and Bou de Valls with the Mulassa Tap Tap Dance logo."
+    },
+    "jocs": {
+      "title": "Mulassa Games | Fancy a quick game?",
+      "description": "Got a spare minute? So does the Mulassa. Open Mulassa Games, pick a game and dive right in. Made in Valls, ready to play wherever you are.",
+      "ogTitle": "Mulassa Games · Got a spare minute?",
+      "ogDescription": "Got a spare minute? So does the Mulassa. Open Mulassa Games, pick a game and dive right in. Made in Valls, ready to play wherever you are.",
+      "ogImageAlt": "Mulassa logo above the four game icons in a row: the Mulassa, the Mulassa with the Drac, two Bou cards, and the Mulassa in front of the Giants. Below, a gold mulassa.cat badge."
+    },
+    "pop": {
+      "title": "Mulassa Pop | Put your reflexes to the test",
+      "description": "Spot a red Mulassa? Tap it. A bomb? Defuse it. Put your reflexes to the test in Mulassa Pop.",
+      "ogTitle": "Mulassa Pop · Ready to tap?",
+      "ogDescription": "Spot a red Mulassa? Tap it. A bomb? Defuse it. Put your reflexes to the test in Mulassa Pop.",
+      "ogImageAlt": "Mulassa Pop logo over a board with Dracs, Mulassas on yellow tiles and a bomb; flying Mulassas on the left and a gold mulassa.cat badge."
+    },
+    "lane": {
+      "title": "Mulassa Lane | Run to Valls without crashing",
+      "description": "The Mulassa and the Bou Tradicional take turns racing towards Valls. Dodge the Bigheads, Giants and Little Giants along the way.",
+      "ogTitle": "Mulassa Lane · Run to Valls",
+      "ogDescription": "The Mulassa and the Bou Tradicional take turns racing towards Valls. Dodge the Bigheads, Giants and Little Giants along the way.",
+      "ogImageAlt": "Mulassa Lane logo over a night road, with the Mulassa on the left, the Giants in the middle framing the bell tower, lit streetlamps and the Bou on the right. Below, a gold mulassa.cat badge."
+    },
+    "memory": {
+      "title": "Mulassa Memory | Match the parade figures",
+      "description": "Flip the cards and match the pairs from Valls's festive procession. Play through all eight levels or pick a Surprise round.",
+      "ogTitle": "Mulassa Memory · Match the parade figures",
+      "ogDescription": "Flip the cards and match the pairs from Valls's festive procession. Play through all eight levels or pick a Surprise round.",
+      "ogImageAlt": "Mulassa Memory logo above eight face-up cards showing the Eagle, Bou, Lion, Basilisk, Bear, Drac, Hobby Horses and Giants. Below, a gold mulassa.cat badge."
+    }
   }
 }

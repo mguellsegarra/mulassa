@@ -2,7 +2,7 @@
   "id": "/jocs/lane/",
   "name": "Mulassa Lane",
   "short_name": "Mulassa Lane",
-  "start_url": "/jocs/lane/",
+  "start_url": "/lane/",
   "scope": "/",
   "display": "fullscreen",
   "orientation": "any",

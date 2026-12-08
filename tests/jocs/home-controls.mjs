@@ -17,7 +17,7 @@ async function checkLaneSheets(page, origin) {
     return route.fulfill({ contentType: 'text/javascript', body:
       `export * from ${JSON.stringify(url.href)}; export const board = async () => [];` });
   });
-  await page.goto(origin + '/jocs/lane/?mute&mock&lang=ca');
+  await page.goto(origin + '/lane/?mute&mock&lang=ca');
   await page.locator('#boot').waitFor({ state: 'hidden' });
   await page.locator('#tap-start').press('Enter');
   await page.locator('body:not(.sp-home):not(.sp-in)').waitFor();
@@ -71,7 +71,7 @@ if (!JOCS_URL || !PW_PROJECT || !CHROME_MIN) {
     try {
       await page.route('**/*', r => r.request().url().startsWith(JOCS_URL + '/') ? r.continue() : r.abort());
       await page.addInitScript(n => localStorage.setItem('memory-levels-done', n), LEVELS.length);
-      await page.goto(JOCS_URL + '/jocs/memory/?mute&mock&lang=ca');
+      await page.goto(JOCS_URL + '/memory/?mute&mock&lang=ca');
       await page.locator('#tap-start').press('Enter');
       assert.equal(await page.locator('#play-label').innerText(), 'Tria un nivell');
       assert.equal(await page.locator('#home-levels').isHidden(), true);

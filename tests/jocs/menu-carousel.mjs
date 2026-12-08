@@ -28,14 +28,14 @@ globalThis.Image = class {
 const stills = []; // the hero's own picture decoding its new src, settled by the test (HTMLImageElement.decode)
 const still = () => ({ decode: () => new Promise(go => stills.push(go)) });
 const classes = () => ({ toggle() {}, add() {}, remove() {}, contains: () => false });
-const card = (game, i) => ({ ...target(), offsetLeft: 24 + i * 200, scrollIntoView() { els['games-grid'].aimedAt = game; }, getBoundingClientRect: () => ({ left: i * 100 }), dataset: { game, hero: `/h/${game}.jpg` }, classList: classes(),
+const card = (game, i) => ({ ...target(), offsetLeft: 24 + i * 200, scrollIntoView() { els['games-grid'].aimedAt = game; }, getBoundingClientRect: () => ({ left: i * 100 }), dataset: { game, hero: `/h/${game}.jpg` }, classList: classes(), getAttribute: () => (game.startsWith('aviat') ? null : `/${game}/`),
   querySelector: sel => (sel === 'img' ? { getAttribute: () => `/c/${game}.jpg` } : { textContent: game }) });
 const cards = ['tap', 'pop', 'aviat-1', 'lane'].map(card);
 const els = {
   'games-grid': { ...target(), scrollWidth: 0, clientWidth: 0, style: {}, scrollLeft: 0, querySelectorAll: () => cards, getBoundingClientRect: () => ({ left: 0 }) },
   'games-hero-media': { append(image) { overlays.add(image); } },
   'games-hero': { dataset: {}, classList: classes() },
-  'games-hero-name': {}, 'games-hero-desc': {}, 'games-hero-art': still(), 'games-hero-back': still(), 'games-menu': target(),
+  'games-hero-play': { setAttribute(k, v) { this[k] = v; }, removeAttribute(k) { delete this[k]; } }, 'games-hero-name': {}, 'games-hero-desc': {}, 'games-hero-art': still(), 'games-hero-back': still(), 'games-menu': target(),
   'games-hero-video': { classList: { add() {}, remove() {}, contains: () => false }, parentElement: { classList: classes() }, pause() {}, getAttribute: () => null },
 };
 const { setupGamesCarousel } = await import('../../src/jocs/menu/carousel.js');
@@ -53,6 +53,7 @@ fire('keydown');
 assert.equal(carousel.take(cards[0], { detail: 0 }), true, 'Enter on the chosen card launches');
 assert.equal(carousel.take(cards[1], { detail: 0 }), false, 'Enter on another card chooses it');
 assert.equal(carousel.chosen(), cards[1]);
+assert.equal(els['games-hero-play'].href, '/pop/', '«Juga» links to the chosen game');
 
 await settle();
 assert.equal(els['games-hero-back'].src, '/c/tap.jpg', 'the previous game stays visible during the blend');

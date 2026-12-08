@@ -1,5 +1,4 @@
 // The game's shared state: G, the audio engine, the song clock, the held keys, the balloon window.
-import { parseChallenge, stripChallenge } from '../services/share.js';
 import { store } from '../platform/storage.js';
 import { Chip } from '../platform/audio.js';
 import { song, menuSong, selectedFigure, setFigureSong } from './figure-song.js';
@@ -19,7 +18,7 @@ export const setOffsetMs = v => (offsetMs = v);
 //     chart, balloons, next (the next unjudged note), diff, counts {perfect, good, miss}, errors, score, combo, maxCombo, streak
 //     (misses in a row), guapo (the ENCERTS %), energy (l'ànim), energyWarn, hold, activePhrase / phraseCounts, doublePoints,
 //     sec ('A' | 'B'), go (the first note's time), finale / eeeh / collapseT (the coda, its shout, the fall), previous / newRecord /
-//     recordKey / stars / reason / challenge / shareRun / resT (the result), practice, resuming, watch (the dance demo: the song
+//     recordKey / stars / reason / shareRun / resT (the result), practice, resuming, watch (the dance demo: the song
 //     plays itself, nothing is judged for the player, saved or shared)
 //   what the screens show (eased or stamped with `clock`, read by hud/* and the crowd; the rules never read them; the
 //     beat counters clapBeat, finBeat and lastBeat are game/tick.js's)
@@ -32,14 +31,6 @@ export const G = { activityEpoch: 0, chart: [], balloons: [], state: 'splash', f
 export function afterActive(delay, effect) {
   const epoch = G.activityEpoch;
   setTimeout(() => { if (epoch === G.activityEpoch && !G.paused && pageActive()) effect(); }, delay);
-}
-// A friend's challenge (?repte=94-2, or 94-2-drac: share.js): the selector opens on its figure with its level preselected
-// on «QUI BALLA?»; the address bar drops it (a reload doesn't bring it back). Only a %, a level and a figure: it never
-// changes what the leaderboard accepts.
-export const CHALLENGE = parseChallenge(globalThis.location?.search ?? ''); // a real feature: read on every host, not through the dev-only Q
-if (CHALLENGE) {
-  G.sel = CHALLENGE.diff;
-  try { history.replaceState(history.state, '', stripChallenge(location.href)); } catch { /* no history API */ }
 }
 export let chip = null;
 export const setChip = v => (chip = v);
@@ -95,7 +86,7 @@ export function setSelectedFigure(value) {
   if (!setFigureSong(value)) return false;
   engine?.setSong(song); // chip, when unlocked, already refers to this same engine
   G.figureId = selectedFigure.id; G.figureVersion = selectedFigure.version;
-  G.challenge = null; G.shareRun = null;
+  G.shareRun = null;
   clearLeaderboardResult();
   return true;
 }

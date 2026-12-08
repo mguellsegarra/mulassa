@@ -358,7 +358,7 @@ async function newCtx(browser, u, port, extra = {}) {
   if (g.ua === 'iphone') await ctx.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => false }));
   return ctx;
 }
-const entryScript = () => readFileSync(join(DIST, 'index.html'), 'utf8').match(/<script[^>]+type="module"[^>]+src="([^"]+)"/)?.[1];
+const entryScript = () => readFileSync(join(DIST, 'tap/index.html'), 'utf8').match(/<script[^>]+type="module"[^>]+src="([^"]+)"/)?.[1];
 // ?lang=pseudo on the built bundle: index.html's boot watchdog fires 'module-init' (entry `load` before main.js finished awaiting the locale)
 // and swaps the cover for the error card, so nothing could be captured. The harness ignores that one reason and reports it as a finding.
 const WATCHDOG_BYPASS = () => {
@@ -382,7 +382,7 @@ export async function bootPage(browser, u, port, h) {
   if (g.boot === 'blocked') { const e = entryScript(); await page.route(x => x.pathname === e, r => r.abort()); }
   if (g.boot === 'blockLocale') { const f = findLocaleChunk(lang); if (!f) throw new Error('no locale chunk'); await page.route(x => x.pathname.endsWith(`/${f}`), r => r.abort()); }
   const q = ['mute', g.query ?? g.scenes[0].query, g.noLang || lang === 'ca' ? '' : `lang=${lang}`].filter(Boolean).join('&');
-  await page.goto(`http://127.0.0.1:${port}/?${q}`, { waitUntil: 'commit', timeout: 120000 });
+  await page.goto(`http://127.0.0.1:${port}/tap/?${q}`, { waitUntil: 'commit', timeout: 120000 });
   if (g.boot === 'loader') { await page.waitForSelector('#loader', { timeout: 60000 }); await page.waitForTimeout(1100); return; }
   if (g.boot === 'blocked' || g.boot === 'blockLocale') return; // these capture while the cover is still up (the notice lasts 6 s from the splash state)
   await page.waitForFunction(() => { const l = document.getElementById('loader'); const gone = !l || l.hidden || getComputedStyle(l).display === 'none' || getComputedStyle(l).opacity === '0' || !l.checkVisibility?.();

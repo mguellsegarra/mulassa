@@ -1,6 +1,6 @@
 // The game's autoplay drives a full run through the current Lane scenery.
 const env = process.env;
-export const url = `http://localhost:${env.PORT ?? 5178}/jocs/lane/?autoplay&mute&m0=${env.LANE_M0 ?? 1000}`;
+export const url = `http://localhost:${env.PORT ?? 5178}/lane/?autoplay&mute&m0=${env.LANE_M0 ?? 1000}`;
 export const seconds = Number(env.LANE_SECONDS ?? 50);
 export const css = '#hud, #count, #flash, #rotate { display: none !important; }';
 export const crf = 16;

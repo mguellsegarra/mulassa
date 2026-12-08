@@ -28,7 +28,7 @@ assert.equal(finalMode({ hostname: 'localhost', search: '?mute' }), null, 'only 
 assert.equal(finalMode({ hostname: 'localhost', search: '?final&board=me' }).board, 'me');
 assert.equal(finalMode({ hostname: 'mulassa.cat', search: '?final&board=me' }), null);
 assert.deepEqual(finalMode({ hostname: 'localhost', search: '?final=62-2-clear&taken' }), { pct: 62, diff: 2, outcome: 'clear', taken: true });
-assert.deepEqual(finalMode({ hostname: 'localhost', search: '?final=30-1-collapse&repte=95-2' }), { pct: 30, diff: 1, outcome: 'collapse', taken: false });
+assert.deepEqual(finalMode({ hostname: 'localhost', search: '?final=30-1-collapse&mute' }), { pct: 30, diff: 1, outcome: 'collapse', taken: false });
 assert.deepEqual(finalMode({ hostname: 'localhost', search: '?final=x-9-nope' }), { pct: 95, diff: 0, outcome: 'record', taken: false });
 
 // every judgment of the chart, as the leaderboard counts them

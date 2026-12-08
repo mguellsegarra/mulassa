@@ -173,7 +173,7 @@ try {
     assert.equal(els['end-rank'].textContent, 'rank.noName');
     assert.equal(els['end-name'].hidden, false);
     assert.equal(els['end-name'].dataset.kind, 'create');
-    assert.equal(els['end-name'].href, '/#nom-lane');
+    assert.equal(els['end-name'].href, '/tap/#nom-lane');
     await wait(750);
     assert.equal(asked, 1, 'no profile row triggers the auto create-profile prompt');
 
@@ -186,7 +186,7 @@ try {
     await ui.publish({ v: 1, seed: 21, ticks: 240, moves: [], metres: 90 });
     assert.equal(els['end-name'].hidden, false);
     assert.equal(els['end-name'].dataset.kind, 'rename');
-    assert.equal(els['end-name'].href, '/#nom-lane-canvi');
+    assert.equal(els['end-name'].href, '/tap/#nom-lane-canvi');
     await wait(750);
     assert.equal(asked, 0, 'released profile shows rename button only, no auto prompt');
 

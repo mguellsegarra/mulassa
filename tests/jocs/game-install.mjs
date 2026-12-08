@@ -10,12 +10,15 @@ const read = p => readFileSync(join(root, p), 'utf8');
 const pngSize = p => { const b = readFileSync(join(root, 'public', p)); return `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`; };
 
 const apps = [
-  { page: 'jocs/memory/index.html', manifest: 'memory.webmanifest', start: '/jocs/memory/', button: 'menu-install' },
+  { page: 'memory/index.html', manifest: 'memory.webmanifest', start: '/memory/', button: 'menu-install' },
   { page: 'pop/index.html', manifest: 'pop.webmanifest', start: '/pop/', button: 'menu-install' },
-  { page: 'jocs/lane/index.html', manifest: 'lane.webmanifest', start: '/jocs/lane/', button: 'menu-install' },
-  { page: 'jocs/index.html', manifest: 'jocs.webmanifest', start: '/jocs/', button: 'games-install' },
+  { page: 'lane/index.html', manifest: 'lane.webmanifest', start: '/lane/', button: 'menu-install' },
+  { page: 'index.html', manifest: 'jocs.webmanifest', start: '/jocs/', button: 'games-install' },
 ];
-const ids = new Set([JSON.parse(read('public/manifest.webmanifest')).id ?? '/']);
+const main = JSON.parse(read('public/manifest.webmanifest'));
+// pinned to what browsers computed before it was written, so an installed icon stays the same app
+assert.deepEqual([main.id, main.scope, main.start_url], ['/', '/', '/tap/'], 'manifest.webmanifest: identity, scope and start');
+const ids = new Set([main.id]);
 for (const { page, manifest, start, button } of apps) {
   const html = read(page);
   const m = JSON.parse(read(`public/${manifest}`));

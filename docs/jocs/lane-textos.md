@@ -34,7 +34,7 @@ Els noms de les figures (Nans, Gegants, Gegantons) no es tradueixen: són els de
 | `rank.*`, `badge.*`, `settings`, `settings.promptOff` | (els de Pop) | El rànquing i ⚙, compartits amb Pop: el català és una còpia dels de Pop; `rank.open` és el botó «Rànquing» de l'inici | Com Pop |
 | `fail.*`, `lost.*`, `rotate.*` | (els de Pop) | Errors de càrrega, de 3D i el gira-el-mòbil | Com Pop |
 
-## La pàgina (`jocs/lane/index.html`, `public/llms.txt`)
+## La pàgina (`lane/index.html`, `public/llms.txt`)
 
 | On | Text actual | Context |
 | --- | --- | --- |

@@ -1,4 +1,5 @@
-// Owner of the effective language, chosen once at startup (load-locale.js ensureLocale): ?lang= over the saved choice over Catalan.
+// Owner of the effective language, chosen once at startup (load-locale.js ensureLocale): ?lang= over the path's prefix (/es/…) over
+// the saved choice over Catalan.
 // The browser's own languages never pick it. The saved key is written by ui/lang-ui.js only; this module just reads it.
 import i18nMeta from '../../../src/i18n/meta.json' with { type: 'json' };
 import { store } from './storage.js';
@@ -28,9 +29,28 @@ export function resolveTag(tag, allowed = LANGS) {
   return code && allowed.includes(code) ? code : null;
 }
 
-export function pickLang({ url, saved, allowed = LANGS, dev = false } = {}) {
+// The public pages also live under /<segment>/ (tools/deploy/page-variants.mjs builds them); Catalan lives at the root.
+// A language's URL segment is its code, lower case and short: only these differ. The inline boot scripts embed this table.
+export const URL_SEGMENTS = { 'zh-Hans': 'zh' };
+export const langSegment = code => URL_SEGMENTS[code] ?? code;
+export const segmentLang = segment => LANGS.find(code => code !== DEFAULT_LANG && langSegment(code) === segment) ?? null;
+export const PUBLIC_PATHS = ['/', '/tap/', '/jocs/', '/pop/', '/lane/', '/memory/'];
+export const pathLang = (pathname = '') => segmentLang(pathname.split('/')[1]);
+// The same public page in `code`, or null for a path with no editions (a dev page, the app's .html files).
+export function langPath(pathname, code) {
+  const prefix = pathLang(pathname), bare = prefix ? pathname.slice(langSegment(prefix).length + 1) : pathname;
+  return PUBLIC_PATHS.includes(bare) ? (code === DEFAULT_LANG ? bare : `/${langSegment(code)}${bare}`) : null;
+}
+
+// An in-site link keeps the address's language: from /es/…, '/tap/#x' is '/es/tap/#x'. Anything else is left as it is.
+export function localHref(href, from = globalThis.location?.pathname ?? '') {
+  const code = pathLang(from), [, path, rest] = /^([^?#]*)(.*)$/s.exec(href);
+  return code && (PUBLIC_PATHS.includes(path) || path === '/about/') ? `/${langSegment(code)}${path}${rest}` : href;
+}
+
+export function pickLang({ url, path, saved, allowed = LANGS, dev = false } = {}) {
   if (dev && typeof url === 'string' && url.trim().toLowerCase() === PSEUDO) return PSEUDO;
-  return resolveTag(url, allowed) ?? resolveTag(saved, allowed) ?? DEFAULT_LANG;
+  return resolveTag(url, allowed) ?? resolveTag(path, allowed) ?? resolveTag(saved, allowed) ?? DEFAULT_LANG;
 }
 
 let effectiveLang = DEFAULT_LANG;
@@ -39,9 +59,14 @@ export const setLang = code => { effectiveLang = code; };
 export const localeMeta = (code = lang()) => i18nMeta[code] ?? i18nMeta[DEFAULT_LANG]; // pseudo wears Catalan's rules
 
 // Reads the page's URL and the saved choice (never writes them) and fixes the effective language.
-export function initLang({ search = globalThis.location?.search ?? '', hostname = globalThis.location?.hostname ?? '', read = k => store.get(k) } = {}) {
+export function initLang({
+  search = globalThis.location?.search ?? '',
+  pathname = globalThis.location?.pathname ?? '',
+  hostname = globalThis.location?.hostname ?? '',
+  read = k => store.get(k),
+} = {}) {
   const url = new URLSearchParams(search).get('lang');
-  effectiveLang = pickLang({ url, saved: read(SAVED_LANG_KEY), dev: DEV_HOST.test(hostname) });
+  effectiveLang = pickLang({ url, path: pathLang(pathname), saved: read(SAVED_LANG_KEY), dev: DEV_HOST.test(hostname) });
   return effectiveLang;
 }
 
@@ -50,4 +75,5 @@ export function applyDocumentLang(doc = globalThis.document) {
   if (!doc?.documentElement) return;
   doc.documentElement.lang = htmlLang();
   doc.documentElement.dir = localeMeta().dir;
+  for (const a of doc.querySelectorAll?.('a[href^="/"]') ?? []) a.setAttribute('href', localHref(a.getAttribute('href'))); // the page's own links
 }

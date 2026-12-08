@@ -54,6 +54,12 @@ html.ready #games-menu { animation: games-in .6s ease-in-out both; }
    nobody knows there is a game that way (the first card cannot go that far: it stays on the margin) */
 #games-grid { --edge: max(24px, 6vw); --peek: 36px; position: absolute; inset: auto 0 var(--bottom) 0; height: var(--row); display: flex; align-items: center; gap: 20px; margin: 0; padding: 0 calc(100vw - var(--edge) - var(--peek) - var(--card-w)) 0 var(--edge); /* the last card rests --peek in, as the others: no dead pull past it */ scroll-padding-inline-start: calc(var(--edge) + var(--peek)); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain; /* a swipe that starts a little upright stays the row's: chained to the page, which never scrolls, it was lost */ scrollbar-width: none; }
 #games-grid::-webkit-scrollbar { display: none; }
+/* the cards and «Juga» are links that look and answer like the base's buttons; a long press offers a new tab */
+#games-grid .game-card { color: var(--button-text); font: 800 18px 'Baloo 2', system-ui, sans-serif; text-align: center; text-decoration: none; }
+#games-hero-play { box-sizing: border-box; text-decoration: none; }
+a:where(.game-card, .game-play) { -webkit-touch-callout: default; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) { a:where(.game-card, .game-play):hover { filter: brightness(1.15); } }
+a:where(.game-card, .game-play):active { transform: translateY(1px); }
 #games-grid .game-card { position: relative; flex: none; display: block; width: var(--card-w); height: calc(var(--row) - 36px); min-height: 0; padding: 0; overflow: hidden; border: 0; border-radius: 18px; scroll-snap-align: start; background: #24170e; box-shadow: 0 8px 18px #0008; transition: transform .15s; transform: scale(.94); transform-origin: left center; /* shrinks towards its left edge: the gap before it stays the same on every phone */ }
 #games-grid .game-card.on { transform: none; box-shadow: 0 0 0 3px #120b07, 0 0 0 6px var(--game); }
 #games-grid .game-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #fff3d624; pointer-events: none; }

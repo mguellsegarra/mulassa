@@ -9,8 +9,7 @@ const read = p => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const LAYERS = [[LOGO_COLOURS.dark, LOGO.dark], [LOGO_COLOURS.cream, LOGO.cream], [LOGO_COLOURS.red, LOGO.red]];
 const group = LAYERS.map(([fill, d]) => `<path fill="${fill}" d="${d}"/>`).join('');
 
-for (const [page, n, glints] of [['index.html', 2, 0], ['jocs/index.html', 1, 1], ['pop/index.html', 1, 1], ['jocs/lane/index.html', 1, 1], ['jocs/memory/index.html', 1, 1]]) {
-  if (page.startsWith('jocs/') && page !== 'jocs/index.html' && !existsSync(new URL(`../../${page}`, import.meta.url))) continue; // a game's page not in this checkout yet
+for (const [page, n, glints] of [['tap/index.html', 2, 0], ['index.html', 1, 1], ['pop/index.html', 1, 1], ['lane/index.html', 1, 1], ['memory/index.html', 1, 1]]) {
   const html = read(page);
   const logos = [...html.matchAll(/<g class="ml-logo">(.*?)<\/g>/gs)].map(m => m[1]);
   assert.equal(logos.length, n, `${page}: ${n} logo(s)`);

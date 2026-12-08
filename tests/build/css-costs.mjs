@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 const root = new URL('../../', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
 const sheets = readdirSync(new URL('src/styles/', root)).filter(f => f.endsWith('.css')).map(f => read(`src/styles/${f}`));
-const inline = read('index.html').match(/<style[^>]*>[^]*?<\/style>/g) ?? [];
+const inline = read('tap/index.html').match(/<style[^>]*>[^]*?<\/style>/g) ?? [];
 const css = [...sheets, ...inline].join('\n').replace(/\/\*[^]*?\*\//g, '');
 
 // Container queries only on single elements: one container per card or row (50-84 of them) made every sheet opening

@@ -58,7 +58,7 @@ export const VOICES = {
   // claps are silent and ask again: a failed download costs a sound, never the run.
   loadApplause() {
     if (this.applause || this.applauseLoad) return;
-    this.applauseLoad = fetch('sfx/applause.mp3').then(r => r.arrayBuffer()).then(a => this.ctx.decodeAudioData(a))
+    this.applauseLoad = fetch('/sfx/applause.mp3').then(r => r.arrayBuffer()).then(a => this.ctx.decodeAudioData(a))
       .then(b => { this.applause = b; }, () => {}).finally(() => { this.applauseLoad = null; });
   },
 

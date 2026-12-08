@@ -284,7 +284,7 @@ const service = (o = {}) => ({ configured: true, asked: [], async seasons(f) { t
   // the notice asks nobody to confirm an e-mail, a guest included: the offer lives on the publish sheet
   needed = true; mem.set('leaderboard-alias', 'Pep');
   assert.equal(acc.notice(backFn), true);
-  { const html = (await import('node:fs')).readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  { const html = (await import('node:fs')).readFileSync(new URL('../../tap/index.html', import.meta.url), 'utf8');
     assert(!/stats-notice-(confirm|guest)/.test(html) && /id="stats-notice-ok"[^>]*class="btn btn-primary"/.test(html), 'the notice: only «D’acord», no confirmation'); }
   f.$('stats-notice-hall').click(); assert(accepted === 2 && halls.at(-1)[0] === 'mulassa-valls' && halls.at(-1)[1] === backFn && !f.$('stats-notice-menu').open, 'the season button: seen, then the Saló de la fama, back to where the notice would go (never back over it)');
   { needed = true; const late = setupAccount({ focusIn() {}, profile: { refresh() {}, open() {}, forget() {}, isOpen: false }, service: svc, store, doc: f.doc, now: () => SEASON_NOTICE_UNTIL,

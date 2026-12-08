@@ -18,7 +18,7 @@ export const loadPhoto = figureId => (photos[figureId] ??= typeof Image === 'und
   const img = new Image();
   img.onload = () => resolve(img);
   img.onerror = () => { delete photos[figureId]; resolve(null); }; // the next card tries again
-  img.src = `share/${figureId}.jpg`;
+  img.src = `/share/${figureId}.jpg`;
 }));
 const CARD_FONT = fontStack("'Baloo 2', sans-serif");
 const PAPER = '#fff4df';

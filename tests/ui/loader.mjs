@@ -5,7 +5,7 @@ import { readPage } from './page.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MULASSA_SVG, MULASSA_MINI_SVG, mulaSpinner, setupLoader, LOADING_JOKES } from '../../src/ui/loader.js';
-import { renderBoot, INDEX } from '../../tools/deploy/gen-boot.mjs';
+import { renderBoot, INDEX, HOME } from '../../tools/deploy/gen-boot.mjs';
 
 const html = readPage();
 const body = html.slice(html.indexOf('<body'));
@@ -193,6 +193,7 @@ function dom() {
   const src = html.match(/<script id="loader-first-joke">([\s\S]*?)<\/script>/)[1];
   assert.deepEqual(JSON.parse(src.match(/L = \(B && B\.jokes\) \|\| \/\* i18n:boot:jokes \*\/(\[[\s\S]*?\])\/\* i18n:boot:end \*\/, k =/)[1]), LOADING_JOKES, 'index.html and loader.js share one list');
   assert.equal(renderBoot(readFileSync(INDEX, 'utf8')), readFileSync(INDEX, 'utf8'), 'index.html\u2019s boot strings are the catalogue\u2019s (node tools/deploy/gen-boot.mjs rewrites them)');
+  assert.equal(renderBoot(readFileSync(HOME, 'utf8')), readFileSync(HOME, 'utf8'), 'the launcher\u2019s language tables are locale.js\u2019s (node tools/deploy/gen-boot.mjs)');
   assert(LOADING_JOKES.length >= 3 && LOADING_JOKES.every(l => l.endsWith('…')), 'at least three complete loading lines');
   { // the line's font comes inside the page (tools/deploy/gen-boot-font.py): there with the first frame, nothing to wait for
     const face = html.match(/@font-face \{ font-family: 'Baloo 2 Boot'; font-weight: 800; src: \/\* boot-font \*\/url\(data:font\/woff2;base64,([A-Za-z0-9+/=]+)\)/);

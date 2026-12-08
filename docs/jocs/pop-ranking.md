@@ -65,7 +65,7 @@ submitted score proves nothing. The server must play the game again from what th
   another name for a released one: mulassa.cat's sheet through `settings.js`); the run waits in `pop-pending` and goes
   when that sheet closes.
 - A run is kept in `pop-pending` before it is published (`ranking.keep`, the best of the current `RUN_VERSION`) and forgotten only once the server has answered for that same run (same version and seed): a better run kept meanwhile, from another seed, stays. A refusal of the run itself (`version`, `mismatch`, `invalid`, `too_large`, `pop_seed_used`, `implausible`) is terminal: it is not kept and nothing is retried, since the same log can never pass. Offline or a transient error keeps it for the next visit (`sync()` on the home). If that chunk fails to load the button is still mulassa.cat's link (`/#nom-pop`, or
-  `/#nom-pop-canvi`, in `src/ui/sheets-setup.js`), which comes back to `/pop/`. Texts provisional until Codex writes them.
+  `/tap/#nom-pop-canvi`, in `src/ui/sheets-setup.js`), which comes back to `/pop/`. Texts provisional until Codex writes them.
 
 ## Residual risks (accepted)
 

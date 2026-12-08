@@ -6,7 +6,7 @@ import { byId } from './sheet-kit.js';
 import { tr } from '../i18n/messages.js';
 import { lang } from '../i18n/locale.js';
 import { DIFFS } from '../game/chart.js';
-import { shareText, challengeUrl, challengeResult, bragWorthy, shareMode, linkMode, shareLinks, isCancel } from '../services/share.js';
+import { SITE, shareText, bragWorthy, shareMode, linkMode, shareLinks, isCancel } from '../services/share.js';
 import { drawCard, cardAlt, toJpeg, loadCardFonts } from '../hud/share-card.js';
 import { ALIAS_KEY, savedName } from '../services/leaderboard-identity.js';
 import { errors } from '../services/errors.js';
@@ -23,7 +23,7 @@ export function setupShare({ focusIn, restore = () => {}, hero = () => null, sta
   const menu = $('share-menu'), row = $('results-actions'), btn = $('results-share'), tag = $('results-share-tag');
   const img = $('share-preview'), frame = $('share-frame'), status = $('share-status'), primary = $('share-image');
   const nick = $('share-nick'), nickRow = $('share-nick-row'), formats = { story: $('share-format-story'), feed: $('share-format-feed') };
-  let rank = null, run = null, challenge = null, format = ['square', 'feed'].includes(store.get(FORMAT_KEY)) ? 'feed' : 'story';
+  let rank = null, run = null, format = ['square', 'feed'].includes(store.get(FORMAT_KEY)) ? 'feed' : 'story';
   // file: the last card made; fresh: it matches what the sheet now shows (a redraw after the nickname / the format
   // makes it stale until the new one is ready); tapped: a tap on the primary waiting for that new card
   let file = null, fresh = false, tapped = false, previewUrl = '', photo = null, req = 0, shownKey = '';
@@ -33,7 +33,7 @@ export function setupShare({ focusIn, restore = () => {}, hero = () => null, sta
     const who = nameNow();
     const alias = who?.alias || null;
     return { figureId: run.figureId, score: run.score, diff: run.diff, rank, stars: run.stars, pct: run.pct, maxCombo: run.maxCombo, diffName: DIFFS[run.diff].name, reason: run.reason,
-      newRecord: run.newRecord, beaten: Boolean(challengeResult(challenge, run)?.beaten), alias, verified: Boolean(alias && who.verified) };
+      newRecord: run.newRecord, alias, verified: Boolean(alias && who.verified) };
   };
   const say = (text, ok = false) => { status.textContent = text; status.classList.toggle('ok', ok); };
   function setPrimary(mode, busy = !file) { // the label only: the icon (share / save) follows data-mode in CSS
@@ -108,9 +108,9 @@ export function setupShare({ focusIn, restore = () => {}, hero = () => null, sta
       rank = value; prepare();
     }, () => {});
     nickRow.hidden = !store.get(ALIAS_KEY); // the switch only exists for a nickname already chosen (Classificacions)
-    const cap = shareText(run, challenge), link = challengeUrl(run.pct, run.diff, undefined, run.figureId), links = shareLinks(cap, link);
+    const cap = shareText(run), links = shareLinks(cap, SITE);
     $('share-x').href = links.x; $('share-whatsapp').href = links.whatsapp;
-    more.dataset.mode = linkMode(nav, { text: cap, url: link });
+    more.dataset.mode = linkMode(nav, { text: cap, url: SITE });
     $('share-more-label').textContent = tr(more.dataset.mode === 'share' ? 'ui.share.more' : 'ui.share.copy');
     menu.showModal();
     focusIn(menu, 'share-image');
@@ -122,7 +122,7 @@ export function setupShare({ focusIn, restore = () => {}, hero = () => null, sta
   // synchronous from the tap to navigator.share(): no await before it. The phone's own sheet takes the image ALONE to
   // any app (Instagram, WhatsApp, X, Photos…): no title/text/url with it, since with them iOS drops «Desa la imatge» and
   // some targets take the link instead of the picture or mangle the caption. Where files can't be shared, it's saved.
-  // The text + challenge link go only through the quiet links under it (WhatsApp · X · Més…).
+  // The text + link go only through the quiet links under it (WhatsApp · X · Més…).
   // A tap while the card is being redrawn never sends the previous one (its nickname/format no longer match the
   // row above): it waits for the new card (tens of ms) and goes on with it, still within the tap's user activation.
   primary.addEventListener('click', () => { if (!file) return; if (fresh) use(); else tapped = true; });
@@ -138,11 +138,11 @@ export function setupShare({ focusIn, restore = () => {}, hero = () => null, sta
     doc.body.appendChild(a); a.click(); a.remove();
     say(tr('ui.share.saved'), true);
   }
-  // Més…: the caption + challenge link (no image) to the system sheet; without one («Copia»), the link to the clipboard,
+  // Més…: the caption + link (no image) to the system sheet; without one («Copia»), the link to the clipboard,
   // else a hidden field's copy (http, blocked permission), else the link shown in the status line to copy by hand
   const more = $('share-more');
   more.addEventListener('click', () => {
-    const text = shareText(run, challenge), link = challengeUrl(run.pct, run.diff, undefined, run.figureId);
+    const text = shareText(run), link = SITE;
     if (more.dataset.mode === 'share') {
       let p;
       try { p = nav.share({ text, url: link }); } catch (e) { p = Promise.reject(e); }
@@ -170,19 +170,19 @@ export function setupShare({ focusIn, restore = () => {}, hero = () => null, sta
     // the profile's name or check changed under an open sheet (the server answered after the publication): redraw the card
     refreshName() { if (menu.open && run && named && JSON.stringify(nameNow()) !== named) prepare(); },
     // every frame from updateControls(): only real changes touch the DOM. r: the run on the results screen (null: none)
-    results(show, r, ch) {
+    results(show, r) {
       const key = show && r ? `${r.figureId}|${r.score}|${r.maxCombo}|${r.diff}|${r.pct}|${r.reason}|${r.t}` : '';
       if (key === shownKey) return;
       if (!key && row.contains(doc.activeElement)) doc.activeElement.blur?.();
       if (key && key !== shownKey) { // a new results screen: its photo
         req++; opens++; rank = null;
         if (menu.open) menu.close();
-        run = r; challenge = ch; photo = null;
+        run = r; photo = null;
         if (previewUrl) url.revokeObjectURL(previewUrl); // another run: the shimmer again, never the last run's card
         file = null; fresh = false;
         previewUrl = ''; img.classList.remove('ready'); frame.classList.remove('has-img'); frame.style.backgroundImage = '';
         btn.hidden = r.reason === 'collapse'; // she fell apart: nothing to show off (the row keeps Torna-ho a provar)
-        tag.hidden = !bragWorthy(r, ch);
+        tag.hidden = !bragWorthy(r);
       }
       if (!key && menu.open) menu.close();
       shownKey = key;
