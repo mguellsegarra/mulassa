@@ -24,9 +24,9 @@ export function createShots({ scene, camera, blocks, particles, cosE, tween, eas
     const [m, i, e] = voxelIndex[r * world.W + c];
     const pos = blocks.blockPos(world, c, r);
     blocks.drawBlockShadow(board, world);
-    // Embers: the block's own colour as debris plus sparks; the colour's last block gets a bigger burst.
+    // Embers: sparks of the block's own colour plus fire sparks; the colour's last block gets a bigger burst.
     tmpV.copy(pos); tmpV.y += 0.5;
-    particles.burstDebris(tmpV, hex, lastOfColour ? 14 : 7);
+    particles.burstColour(tmpV, hex, lastOfColour ? 14 : 7);
     particles.burstSparks(tmpV, lastOfColour ? 45 : 8, lastOfColour ? 6 : 4);
     tween(POP.dur, (k) => {
       const f = k * 12;
@@ -90,8 +90,7 @@ export function createShots({ scene, camera, blocks, particles, cosE, tween, eas
     const lastOfColour = !board.cells.some((row) => row.includes(a.color));
     a.pending++;
     a.label.draw(a.ammo);
-    const last = a.ammo === 0;
-    if (last) a.state = 'burning';
+    if (a.ammo === 0) a.state = 'burning';
     // the throw clip only dresses the shot: the spark leaves at once, as the belt's rate needs (waiting for its fire frame bunched the hits)
     // no squash on the whole body: the recoil is in the clip, and scaling her would slide her feet on the belt
     a.sp.shoot();
@@ -106,7 +105,8 @@ export function createShots({ scene, camera, blocks, particles, cosE, tween, eas
     popSound();
     if (!voxelIndex.hz.impact(e, { tween, ease, particles })) { explodeVoxel(c, r, pal[a.color], lastOfColour); jiggle(c, r); }
     a.pending--;
-    if (last && a.pending === 0) burnOut(a);
+    // whichever spark lands last, not the last one thrown: a nearer block's flight is shorter, so the last throw can land first
+    if (a.ammo === 0 && a.pending === 0) burnOut(a);
     if (board.left === 0 && !getState().over) onWin();
   }
 
