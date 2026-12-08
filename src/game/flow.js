@@ -15,7 +15,8 @@ import { restTimeline } from './bubble-rules.js';
 import { stepAt, buildStep, stepBeats, stepDone, stepPassed, STEPS, practiceSeen } from './practice.js';
 import { pick } from '../scene/models.js';
 import { fabricateRun, FINAL } from '../dev/final-test.js';
-import { chip, audioEngine, G, clock, songTime, setChip, setBigPending, startMenuAudio, setWIN } from './state.js';
+import { chip, audioEngine, G, clock, songTime, setChip, setBigPending, startMenuAudio, setWIN, offsetMs } from './state.js';
+import { runDetail } from './run-detail.js';
 import { audioFailureTags } from '../platform/audio-load.js';
 import { closePauseMenu } from '../ui/pause.js';
 import { pageActive, playFrom, LEAD, CLICKS, AUTOPLAY, FROM, Q, STARS } from '../core/env.js';
@@ -50,7 +51,8 @@ function leaveRun(kind) { // every way a run ends calls this; stats.js counts th
 function reportRun(kind, run) { // analytics' run_end, the level as the stats' bucket key
   analytics.runEnd({ level: run.kind === 'practice' ? 'practice' : `${run.figureId}/${run.version}/${run.level}`,
     result: kind !== 'end' ? kind : run.quality >= 70 ? 'clear' : 'fail', score: run.score, ms: run.seconds * 1000,
-    p: { stars: run.stars, quality: Math.round(run.quality), max_combo: run.maxCombo, ...run.counts } });
+    p: { stars: run.stars, quality: Math.round(run.quality), max_combo: run.maxCombo, ...run.counts },
+    d: run.kind === 'practice' ? undefined : runDetail(G, offsetMs, (chip.clock?.latency() ?? 0) * 1000) });
 }
 export function toTitle() {
   leaveRun('quit');
@@ -132,7 +134,7 @@ function beginRun(diff, chart) { // shared by the song and the practice: a clean
   chip.sfx('start');
   setWIN(WINDOWS[diff]);
   G.paused = false; G.resuming = null;
-  G.chart = chart.map(n => ({ ...n, hit: null, count: 0 }));
+  G.chart = chart.map(n => ({ ...n, hit: null, count: 0, dt: NaN })); // dt: the press's signed error (judge.js)
   G.balloons = G.chart.filter(n => n.balloon);
   setRests(restTimeline(G.chart));
   G.go = G.chart[0]?.t ?? playFrom; // everyone waits for the first note
@@ -141,7 +143,7 @@ function beginRun(diff, chart) { // shared by the song and the practice: a clean
   setBigPending(null);
   G.hold = null;
   releaseAll();
-  Object.assign(G, { watch: false, praise: null, ring: null, finale: false, doublePoints: false, eeeh: false, state: 'play', next: 0, score: 0, combo: 0, maxCombo: 0, streak: 0, guapo: 0, shown: 0, phraseCounts: { perfect: 0, good: 0, miss: 0 }, activePhrase: null, judge: null, chantT: -99, collapseT: 0, sec: null, flash: -9, energy: 1, shownE: 1, energyWarn: [true, true], energyT: -9, energyWarnT: -9 });
+  Object.assign(G, { watch: false, praise: null, ring: null, finale: false, doublePoints: false, eeeh: false, gotDouble: false, energyMin: 1, state: 'play', next: 0, score: 0, combo: 0, maxCombo: 0, streak: 0, guapo: 0, shown: 0, phraseCounts: { perfect: 0, good: 0, miss: 0 }, activePhrase: null, judge: null, chantT: -99, collapseT: 0, sec: null, flash: -9, energy: 1, shownE: 1, energyWarn: [true, true], energyT: -9, energyWarnT: -9 });
   G.counts = { perfect: 0, good: 0, miss: 0 };
   G.errors = { early: 0, late: 0, move: 0, silent: 0, both: 0, hold: 0 };
   G.hold = null;
@@ -168,14 +170,14 @@ export function startPractice(then = null) { // then: the difficulty to start af
   beginRun(1, []); // NORMAL rules (GUAPA wants both buttons, holds) ...
   setWIN(WINDOWS[0]); // ... with FÀCIL's forgiving timing
   document.activeElement?.blur();
-  G.practice = { then, t0: clock, step: 0, tries: 0, clickK: 0, wait: null, doneT: null };
+  G.practice = { then, t0: clock, step: 0, tries: 0, fails: 0, clickK: 0, wait: null, doneT: null };
   chip.startClock(0.3, BEATS[0] - 0.3);
   practiceStep(4, BEATS[0] - 0.3); // four clicks to find the pulse
 }
 function practiceStep(k0, t) { // t: song time now; the step's first note starts beyond the lane's right edge and scrolls in whole, never pops in
   const P = G.practice, step = P && stepAt(P.step);
   if (!step) return P && practiceDone(P); // past the last step (skipped fast, bumped in debug): wrap up, never read past STEPS
-  const build = () => (G.chart = buildStep(step, BEATS, k0, P.step).map(n => ({ ...n, hit: null, count: 0 })));
+  const build = () => (G.chart = buildStep(step, BEATS, k0, P.step).map(n => ({ ...n, hit: null, count: 0, dt: NaN })));
   build(); // lane() sizes the scroll speed from the chart, so the lead-in is measured on the new one
   const { hx, s, speed } = lane(), lead = ((W - hx) / s + 20) / speed;
   while (BEATS[k0] < t + lead) k0++;
@@ -212,6 +214,7 @@ export function practiceTick(t) {
   }
   if (t < P.endT || G.hold || !stepDone(G.chart)) return;
   const ok = stepPassed(stepAt(P.step), G.chart);
+  if (!ok) P.fails++;
   if (ok || ++P.tries >= 3) { P.step++; P.tries = 0; } // three tries and we move on anyway: nobody gets stuck
   if (!stepAt(P.step)) return practiceDone(P);
   P.wait = clock + 1.2;
@@ -228,7 +231,7 @@ function practiceDone(P) { // past the last step, however it got there: A BALLAR
 export function endPractice() { // finished or skipped (SALTA): either way it won't come back by itself
   if (!G.practice) return; // already ended (SALTA and the timer in the same frame, a second tap)
   leaveRun('practice');
-  analytics.track('practice_done', { game: 'tap', result: G.practice.doneT == null ? 'skipped' : 'done' });
+  analytics.track('practice_done', { game: 'tap', result: G.practice.doneT == null ? 'skipped' : 'done', p: { step: G.practice.step, fails: G.practice.fails } });
   const then = G.practice.then;
   store.set(TUTORIAL, 'done');
   seenNotices.mark(statsSync.owner, TUTORIAL); // no profile yet: practiceSeen sends it once there is one

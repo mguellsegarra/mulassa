@@ -56,6 +56,8 @@ autoplay), which orchestrate `hud/`, `scene/` and `ui/`.
 - `records.js` (the device's record per level and version, the previous dance's read-only), `stats.js` (the device's
   statistics, per owner: counters per `figure/version/level` bucket, practice, days played; pure), `score-scale.js`
   (score versions and families: `mulassa-v3`, `drac-v1` and `bou-v1` raw, the older versions readable as history only).
+- `run-detail.js` (how a run went, for analytics: one walk of the judged chart once it is over; pure,
+  `docs/ops/analytics.md`).
 - Catalog thumbnails use native pixel cells and palettes in `figure-portraits.js` (the figures beyond the Camp de
   Tarragona in `figure-portraits-far.js`), rendered through the original `pixelSvg` component.
 - Photo mode: `photo-control.js` (its rig) and `photo-touch.js` (on a touch screen: a floating stick under the left
@@ -203,7 +205,7 @@ autoplay), which orchestrate `hud/`, `scene/` and `ui/`.
 - `feedback.js` — client of the `workers/feedback` Cloudflare Worker (`VITE_FEEDBACK_URL`). The Worker checks Turnstile
   and e-mails each message to the `FEEDBACK_TO` secret; nothing is stored. Never put a personal address in the repo.
 - `captcha.js` (Turnstile), `share.js`, `errors.js` + `sentry-load.js`, `analytics.js` (all Plassa re-exports;
-  `docs/ops/analytics.md`; each game's calls: `games/lane/report.js`, `games/memory/report.js`).
+  `docs/ops/analytics.md`; each game's calls: `games/pop/report.js`, `games/lane/report.js`, `games/memory/report.js`).
 - The home-screen app's update check: `update.js` + `update-rules.js`, over `update-watch.js` (on waking, compare
   `/version.json` with ours and reload on a newer build, only when the page says it is quiet; the mini-games use it too).
 

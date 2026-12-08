@@ -1,5 +1,6 @@
 import { t } from './i18n.js';
 import { blip } from './sound.js';
+import { report } from './report.js';
 import { rulesFor } from './rules.js';
 import { orbHtml as orb, ESCUT } from './icons.js';
 import { createAlchemyOverlays } from './overlays.js';
@@ -178,6 +179,7 @@ function play(root, leave) {
   function pick(id, el) {
     if (locked || !acceptsPick(lesson, id, picked.length, hints.pair)) return;
     if (picked.length === 2) clearMix();
+    report.begin(found.length); // again after the page was hidden
     const slot = slots[picked.length];
     fly(el?.querySelector('.orb'), slot.querySelector('.orb'));
     picked.push(id);
@@ -207,6 +209,7 @@ function play(root, leave) {
     const { result, isNew } = mix(found, picked[0], picked[1]);
     const c = center(pot);
     pot.classList.remove('boil');
+    report.mixed(result, isNew, found.length + isNew, rules.valls.includes(result));
     if (!result) {
       fails++;
       locked = false;
@@ -272,9 +275,10 @@ function play(root, leave) {
   };
 
   clearMix();
+  report.begin(found.length);
   const open = () => overlay.style.display !== 'none';
   return {
-    stop() { closeOverlay(); clearTimeout(timer); clearInterval(ticker); document.removeEventListener('visibilitychange', tick); fx.stop(); hand.stop(); },
+    stop() { report.end(); closeOverlay(); clearTimeout(timer); clearInterval(ticker); document.removeEventListener('visibilitychange', tick); fx.stop(); hand.stop(); },
     // an open card closes as its own way out does: the reset question back to the book, any other card «Continua»
     escape() { if (!open()) return false; (overlay.querySelector('[data-act="book"]') ?? overlay.querySelector('[data-act="go"]'))?.click(); return true; },
     top: () => (open() ? overlay : $('.alq')),

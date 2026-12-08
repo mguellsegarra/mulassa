@@ -135,7 +135,7 @@ function finish() {
   view.flush();
   music.stop(); // time's up; after a hit it has already broken off
   const m = run.metres, raised = best.raiseBest(m), hit = culprit && road.get(culprit);
-  laneEnded(culprit?.kind ?? 'time', run, mula.voice, raised);
+  laneEnded(culprit?.kind ?? 'time', run, mula.voice, raised, road, culprit);
   fillEndSheet({ hit, m, raised, best: best.best() });
   $('hud').hidden = true;
   rankingUI.endScreen();
@@ -165,7 +165,7 @@ function aimHome() {
   culprit = shot = null; fadeMula(1); camera.position.copy(CAM); camera.lookAt(0, 1.1, -10);
 }
 function toMenu() {
-  if (run) laneEnded('quit', run, mula.voice, false);
+  if (run) laneEnded('quit', run, mula.voice, false, road);
   mode = 'menu';
   entering = false;
   controls.clear();

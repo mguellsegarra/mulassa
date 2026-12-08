@@ -129,6 +129,29 @@ The how-to is `.agents/skills/mulassacat-minijoc/SKILL.md`; the wider account an
   they depend on main-game translation, sheet fade/backdrop and install UI modules. Moving those imports into Plassa
   would violate its dependency boundary; the settings/account migration must address them together.
 
+## Analytics
+
+What a game sends (`#plassa/analytics.js`; keys, limits and each game's own detail: `docs/ops/analytics.md`). Each
+game has a `report.js` with its calls and a pure detail builder, held to the limits by `tests/services/run-detail.mjs`.
+
+| Field | Rule |
+| --- | --- |
+| `runStart({ game, level, p })` | `level`: a stable id (`A-Za-z0-9:_/.-`), never a display name; `p`: the variant that takes turns |
+| `runEnd({ result, score, ms, p, d })` | once per run, on a quit too |
+| `result` | `clear`, `fail`, `quit`, `restart`, `time`, or the id of what ended the run |
+| `ms` | play time: pauses and hidden time out |
+| `p.record` | this run raised the device's best |
+
+In a new game's `d`, three keys mean the same everywhere: `prog` (how far the run got, in the game's own stage unit),
+`acts` (taps, moves, flips, drops) and `at` (where it ended, in the level's own position unit). The rest is the game's:
+one main histogram, what ended the run and its state then, help used by kind as an array. The tracker adds `try`,
+`first`, `first_ms`, `row` and `fails` by itself. The four games that came first keep their own names for these.
+Alchemy (`alquimia/report.js`) has no end: its run is a stretch on the board.
+
+Counters are plain integers or arrays made at the run's start, added to where the game already handles the tap, hit or
+spawn, never in a frame loop and never in a file the server replays; strings and histograms are built at run end. A new
+page also needs its row in `analytics.games`.
+
 ## Steps
 
 Done for 1.3.0: the infrastructure (`vite.config.js` inputs, the `tools/deploy/prepare-pages.mjs` allowlist, `no-cache` for the HTML in

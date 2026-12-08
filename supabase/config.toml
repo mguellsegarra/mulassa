@@ -13,5 +13,6 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.track]
-# No account: the page's sendBeacon cannot send a key. Origin, size and rate limits are the gate.
+# No account needed: the page's sendBeacon cannot send a key. Origin, size and rate limits are the gate; a token in the body
+# is checked with Auth.getUser in the handler.
 verify_jwt = false

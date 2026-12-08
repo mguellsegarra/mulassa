@@ -31,6 +31,7 @@ create table if not exists analytics.events (
   ts timestamptz not null, received_at timestamptz not null default now(),
   name text not null, page text not null,
   game text, level text, result text, score integer, duration_ms integer, props jsonb,
+  detail jsonb,   -- run_end only: how the run went (docs/ops/analytics.md, "Run detail")
   primary key (session_id, seq)
 );
 create index if not exists events_name_ts on analytics.events (name, ts);
@@ -43,7 +44,17 @@ create table if not exists analytics.active_days (
   runs integer not null default 0, play_ms bigint not null default 0, active_ms bigint not null default 0,
   primary key (install_id, day, page)
 );
--- rate limits; the row '*' counts the day's events for the global cap
+-- the pages ingest accepts: a new game is a row here, not a new ingest
+create table if not exists analytics.games (id text primary key check (length(id) <= 12));
+insert into analytics.games (id) values ('jocs'), ('tap'), ('pop'), ('lane'), ('memory'), ('crush'), ('drop'), ('run'),
+  ('alchemy'), ('city'), ('mulassoku'), ('tower'), ('pixel-fire') on conflict do nothing;
+-- kept forever: each day's histograms of how runs went (analytics_rollup); no player in it
+create table if not exists analytics.run_bins (
+  day date not null, game text not null, level text not null, metric text not null, bin text not null,
+  n bigint not null default 0, d bigint not null default 0,   -- numerator and denominator
+  primary key (day, game, level, metric, bin)
+);
+-- rate limits, keyed by an address hash, by an install id (its events) or '*' (the day's events, the global cap)
 create table if not exists analytics.ip_day (
   ip_hash text not null, day date not null,
   installs integer not null default 0, batches integer not null default 0, events integer not null default 0,
@@ -70,24 +81,39 @@ end $$;
 create or replace function analytics.label(v jsonb) returns text language sql immutable set search_path = '' as $$
   select case when jsonb_typeof(v) = 'string' and (v #>> '{}') ~ '^[A-Za-z0-9:_/.-]{1,60}$' then v #>> '{}' end
 $$;
--- at most 12 numbers, booleans or short strings, under 1 KB; anything else loses the props, not the event
+-- at most 16 numbers, booleans or short strings, under 1 KB; anything else loses the props, not the event
 create or replace function analytics.props(v jsonb) returns jsonb language plpgsql immutable set search_path = '' as $$
 begin
   if jsonb_typeof(v) is distinct from 'object' or octet_length(v::text) > 1024 then return null; end if;
-  if (select count(*) > 12 or bool_or(length(key) > 24 or jsonb_typeof(value) not in ('number', 'boolean', 'string')
+  if (select count(*) > 16 or bool_or(length(key) > 24 or jsonb_typeof(value) not in ('number', 'boolean', 'string')
       or length(value #>> '{}') > 64) from jsonb_each(v)) then return null; end if;
   return v;
 end $$;
 
+-- run_end's detail: at most 20 keys; a value is a number, a boolean, a string up to 64 chars or an array of up to 64
+-- numbers; under 2 KB as Postgres writes it. Anything else loses the detail, not the event.
+create or replace function analytics.detail(v jsonb) returns jsonb language plpgsql immutable set search_path = '' as $$
+begin
+  if jsonb_typeof(v) is distinct from 'object' or octet_length(v::text) > 2048 then return null; end if;
+  if (select count(*) > 20 or bool_or(length(key) > 24 or case jsonb_typeof(value)
+        when 'number' then false
+        when 'boolean' then false
+        when 'string' then length(value #>> '{}') > 64
+        when 'array' then jsonb_array_length(value) > 64 or jsonb_path_exists(value, 'strict $[*] ? (@.type() != "number")')
+        else true end)
+      from jsonb_each(v)) then return null; end if;
+  return v;
+end $$;
+
 -- One batch, one transaction. Answers ok | invalid | rate | full; it never raises on a bad value, so the counters stay.
-create or replace function analytics.ingest(p_batch jsonb, p_ip_hash text, p_country text) returns text
+-- p_uid: the account track verified with Auth, never anything the batch says.
+create or replace function analytics.ingest(p_batch jsonb, p_ip_hash text, p_country text, p_uid uuid default null) returns text
 language plpgsql security definer set search_path = '' as $$
 declare
   v_install uuid; v_session uuid; v_page text; v_platform text; v_build text; v_lang text; v_dev jsonb;
   v_pid uuid; v_nick text; v_status text; v_today date := (now() at time zone 'Europe/Madrid')::date;
   v_ip text := coalesce(nullif(left(p_ip_hash, 64), ''), 'none');
-  v_batches integer; v_installs integer; v_window integer; v_new integer; v_first timestamptz; v_last timestamptz;
-  c_pages constant text[] := array['jocs', 'tap', 'pop', 'lane', 'memory'];
+  v_batches integer; v_events integer; v_installs integer; v_window integer; v_new integer; v_first timestamptz; v_last timestamptz;
   c_names constant text[] := array['page_open', 'page_hide', 'game_pick', 'soon_tap', 'run_start', 'run_end', 'lang_change', 'lang_suggest',
     'account', 'signup_step', 'install_prompt', 'share', 'practice_done', 'watch', 'music_toggle', 'pick'];
 begin
@@ -97,18 +123,21 @@ begin
   v_install := analytics.uid(p_batch->'install');
   v_session := analytics.uid(p_batch->'session');
   v_page := analytics.txt(p_batch->'page', 12);
-  if v_install is null or v_session is null or v_page is null or v_page <> all(c_pages) then return 'invalid'; end if;
+  if v_install is null or v_session is null or not exists(select 1 from analytics.games g where g.id = v_page) then return 'invalid'; end if;
 
   if coalesce((select d.events from analytics.ip_day d where d.ip_hash = '*' and d.day = v_today), 0) >= 50000 then
     return 'full';
   end if;
   insert into analytics.ip_day as d (ip_hash, day, batches) values (v_ip, v_today, 1)
-    on conflict (ip_hash, day) do update set batches = d.batches + 1 returning batches into v_batches;
-  if v_batches > 6000 then return 'rate'; end if;
+    on conflict (ip_hash, day) do update set batches = d.batches + 1 returning batches, events into v_batches, v_events;
+  -- Events a day: 10000 an address (a venue wifi at the Fira holds hundreds) and 1000 an install, under the 50000. The upsert holds the
+  -- address's row, so its requests queue and these counts are current; one batch may overshoot.
+  if v_batches > 20000 or v_events >= 10000 or coalesce((select d.events from analytics.ip_day d
+      where d.ip_hash = v_install::text and d.day = v_today), 0) >= 1000 then return 'rate'; end if;
   if not exists(select 1 from analytics.installs i where i.install_id = v_install) then
     update analytics.ip_day d set installs = d.installs + 1 where d.ip_hash = v_ip and d.day = v_today
       returning d.installs into v_installs;
-    if v_installs > 60 then return 'rate'; end if;
+    if v_installs > 400 then return 'rate'; end if;
   end if;
 
   v_platform := analytics.txt(p_batch->'platform', 12);
@@ -117,14 +146,15 @@ begin
   v_lang := analytics.txt(p_batch->'lang', 12);
   v_dev := case when jsonb_typeof(p_batch->'dev') = 'object' then p_batch->'dev' else '{}'::jsonb end;
 
-  -- Identity: only a public id that names a profile is kept, with that profile's own name (never the client's text).
-  -- A batch without the key keeps the install's last one (launcher, Memory). The row lock makes a deletion wait.
-  if p_batch ? 'pid' then v_pid := analytics.uid(p_batch->'pid');
-  else select i.public_id into v_pid from analytics.installs i where i.install_id = v_install; end if;
+  -- Identity: the verified account's profile, with its own name. Without one the install keeps its last verified profile
+  -- (launcher, Memory, an expired token) unless the page says this browser has no session. The row lock makes a deletion wait.
+  if p_uid is null and p_batch->'signed_out' is distinct from 'true'::jsonb then
+    select i.public_id into v_pid from analytics.installs i where i.install_id = v_install;
+  end if;
   select p.public_id, p.alias, case when u.email_confirmed_at is not null then 'registered' else 'guest' end
     into v_pid, v_nick, v_status
     from leaderboard_private.profiles p join auth.users u on u.id = p.user_id
-    where p.public_id = v_pid for key share of p;
+    where p.user_id = p_uid or (p_uid is null and p.public_id = v_pid) for key share of p;
   v_status := coalesce(v_status, 'anonymous');
 
   insert into analytics.installs as i (install_id, first_build, last_build, first_page, platform, ua, device_model, os_version,
@@ -168,13 +198,13 @@ begin
 
   -- Only the rows actually inserted count towards the day: a retried batch adds nothing. Unknown names are dropped.
   with ins as (
-    insert into analytics.events (session_id, seq, ts, name, page, game, level, result, score, duration_ms, props)
+    insert into analytics.events (session_id, seq, ts, name, page, game, level, result, score, duration_ms, props, detail)
     select v_session, analytics.num(e->'seq', 0, 1000000)::integer,
       least(greatest(coalesce(to_timestamp(analytics.num(e->'t', 0, 4e12) / 1000), now()), now() - interval '7 days'), now()),
-      e->>'n', v_page, case when e->>'game' = any(c_pages) then e->>'game' end,
+      e->>'n', v_page, (select g.id from analytics.games g where g.id = e->>'game'),
       analytics.label(e->'level'), analytics.label(e->'result'),
       analytics.num(e->'score', 0, 2000000000)::integer, analytics.num(e->'ms', 0, 86400000)::integer,
-      analytics.props(e->'p')
+      analytics.props(e->'p'), case when e->>'n' = 'run_end' then analytics.detail(e->'d') end
     from jsonb_array_elements(p_batch->'events') e
     where jsonb_typeof(e) = 'object' and e->>'n' = any(c_names) and analytics.num(e->'seq', 0, 1000000) is not null
     on conflict (session_id, seq) do nothing
@@ -191,16 +221,17 @@ begin
       play_ms = a.play_ms + excluded.play_ms, active_ms = a.active_ms + excluded.active_ms
   )
   select count(*) into v_new from ins;
-  insert into analytics.ip_day as d (ip_hash, day, events) values ('*', v_today, v_new)
+  insert into analytics.ip_day as d (ip_hash, day, events)
+    values (v_ip, v_today, v_new), (v_install::text, v_today, v_new), ('*', v_today, v_new)
     on conflict (ip_hash, day) do update set events = d.events + excluded.events;
   return 'ok';
 end $$;
 
 -- PostgREST only exposes public: the function's way in.
-create or replace function public.analytics_ingest(p_batch jsonb, p_ip_hash text, p_country text default null) returns text
+create or replace function public.analytics_ingest(p_batch jsonb, p_ip_hash text, p_country text default null, p_uid uuid default null) returns text
 language plpgsql security definer set search_path = '' as $$
 begin
-  return analytics.ingest(p_batch, p_ip_hash, p_country);
+  return analytics.ingest(p_batch, p_ip_hash, p_country, p_uid);
 end $$;
 
 -- Raw events and their sessions are kept 30 days; installs and active_days stay.
@@ -232,7 +263,7 @@ create trigger analytics_forget after delete on leaderboard_private.profiles
 -- Views run as their owner (no security_invoker), so the reader sees only these columns of the other schemas.
 create or replace view analytics.v_runs as
   select e.ts, e.session_id, s.install_id, coalesce(s.public_id, s.install_id) as player, e.game, e.level, e.result,
-    e.score, e.duration_ms, e.props, s.status, s.platform, s.build, s.lang, i.device_model
+    e.score, e.duration_ms, e.props, s.status, s.platform, s.build, s.lang, i.device_model, e.detail
   from analytics.events e join analytics.sessions s using (session_id)
     join analytics.installs i on i.install_id = s.install_id
   where e.name = 'run_end' and not i.internal;
@@ -375,6 +406,7 @@ create or replace view analytics.v_players as
       round(sum(a.play_ms) / 3600000.0, 3) as play_hours, round(sum(a.active_ms) / 3600000.0, 3) as active_hours,
       sum(a.runs) filter (where a.page = 'tap') as tap_runs, sum(a.runs) filter (where a.page = 'pop') as pop_runs,
       sum(a.runs) filter (where a.page = 'lane') as lane_runs, sum(a.runs) filter (where a.page = 'memory') as memory_runs,
+      sum(a.runs) filter (where a.page = 'alchemy') as alchemy_runs,
       (array_agg(i.last_build order by a.day desc))[1] as last_build
     from analytics.active_days a join analytics.installs i using (install_id)
     where not i.internal group by 1, 2
@@ -382,12 +414,171 @@ create or replace view analytics.v_players as
   select k.player, p.alias as nick, u.email,
     case when p.user_id is null then 'anonymous' when u.email_confirmed_at is not null then 'registered' else 'guest' end as status,
     p.badge_id, k.first_day, k.last_day, k.devices, k.play_hours, k.active_hours, k.tap_runs, k.pop_runs, k.lane_runs,
-    k.memory_runs,
+    k.memory_runs, k.alchemy_runs,
     (select max(analytics.num(r.props->'n', 1, 1000)) from analytics.v_runs r
       where r.player = k.player and r.game = 'memory' and r.result = 'clear') as memory_level,
     k.last_build
   from k left join leaderboard_private.profiles p on p.public_id = k.public_id
     left join auth.users u on u.id = p.user_id;
+
+-- How runs go (docs/ops/analytics.md, "Run detail"). A client writes detail and props, so a view only reads them through
+-- these: a wrong type or an absurd number is left out, never an error that takes the view down.
+create or replace function analytics.counts(v jsonb) returns table(i integer, n numeric) language sql immutable set search_path = '' as $$
+  select a.ord::integer - 1, least(greatest((a.x #>> '{}')::numeric, 0), 1000000)
+  from jsonb_array_elements(case when jsonb_typeof(v) = 'array' then v else '[]'::jsonb end) with ordinality a(x, ord)
+  where jsonb_typeof(a.x) = 'number'
+$$;
+create or replace function analytics.pop_stage(p numeric) returns text language sql immutable set search_path = '' as $$
+  select case when p is null then 'unknown' when p < 10 then '0-9' when p < 25 then '10-24' when p < 50 then '25-49' when p < 100 then '50-99' else '100+' end
+$$;
+create or replace function analytics.metres_band(m numeric) returns text language sql immutable set search_path = '' as $$
+  select case when m is null then 'unknown' when m < 200 then '0-199' when m < 500 then '200-499' when m < 900 then '500-899' when m < 2000 then '900-1999' else '2000+' end
+$$;
+
+-- phrase: the 8-beat phrase (a longer song's bin: detail pb beats). A chart's version is part of level.
+create or replace view analytics.v_tap_phrases as
+  select r.level, j.i as phrase, count(*) as runs_reached, sum(j.n) as judged, sum(m.n) as missed,
+    round(sum(m.n) / nullif(sum(j.n), 0), 3) as miss_rate,
+    count(*) filter (where r.result = 'collapse' and analytics.num(r.detail->'at', 0, 63) = j.i) as collapsed_here,
+    count(*) filter (where r.result in ('quit', 'restart') and analytics.num(r.detail->'at', 0, 63) = j.i) as left_here
+  from analytics.v_runs r cross join lateral analytics.counts(r.detail->'pj') j
+    join lateral analytics.counts(r.detail->'pm') m on m.i = j.i
+  where r.game = 'tap' and r.level <> 'practice'
+  group by r.level, j.i;
+
+create or replace view analytics.v_tap_notes as
+  select r.level, (array['gua', 'pa', 'guapa', 'hold', 'balloon'])[t.i + 1] as kind, sum(t.n) as judged, sum(m.n) as missed,
+    round(sum(m.n) / nullif(sum(t.n), 0), 3) as miss_rate
+  from analytics.v_runs r cross join lateral analytics.counts(r.detail->'tn') t
+    join lateral analytics.counts(r.detail->'tm') m on m.i = t.i
+  where r.game = 'tap' and r.level <> 'practice' and t.i < 5
+  group by r.level, t.i;
+
+create or replace view analytics.v_pop_deaths as
+  select r.level, r.result as cause, analytics.pop_stage(analytics.num(r.detail->'prog', 0, 1e9)) as stage, count(*) as runs,
+    percentile_cont(0.5) within group (order by r.duration_ms) as median_ms,
+    percentile_cont(0.5) within group (order by r.score) as median_score,
+    round(avg(analytics.num(r.detail->'out', 0, 100)), 1) as mulassas_lit,
+    round(avg(coalesce(r.result = 'drac' and r.detail->>'prev' = 'mula' and analytics.num(r.detail->'age', 0, 1e9) < 400, false)::int), 3) as late_tap_share
+  from analytics.v_runs r
+  where r.game = 'pop' and r.result <> 'quit' and r.detail ? 'prog' group by 1, 2, 3;
+
+create or replace view analytics.v_lane_deaths as
+  select coalesce(r.detail->>'shown', r.result) as obstacle, analytics.metres_band(r.score) as metres_band,
+    analytics.num(r.detail->'lane', 0, 2)::int as obstacle_lane, analytics.num(r.detail->'me', 0, 2)::int as her_lane,
+    case when r.detail->'slide' = 'true'::jsonb then 'moved into it'
+      when analytics.num(r.detail->'since', 0, 1e9) < 600 then 'moved late' else 'did not move' end as story,
+    r.props->>'runner' as runner, count(*) as deaths,
+    percentile_cont(0.5) within group (order by r.score) as median_metres,
+    round(avg(analytics.num(r.detail->'spd', 0, 1000)), 1) as speed
+  from analytics.v_runs r
+  where r.game = 'lane' and r.result not in ('quit', 'time') and r.detail ? 'lane' group by 1, 2, 3, 4, 5, 6;
+
+-- 1.61 moves a pair: what a player who forgets nothing needs (docs/ops/analytics.md)
+create or replace view analytics.v_memory_levels as
+  select r.level, count(*) as runs, round(avg((r.result = 'clear')::int), 3) as clear_share,
+    percentile_cont(0.5) within group (order by r.score) filter (where r.result = 'clear') as median_moves,
+    round((percentile_cont(0.5) within group (order by r.score / nullif(analytics.num(r.props->'pairs', 1, 1000), 0))
+      filter (where r.result = 'clear') / 1.61)::numeric, 2) as moves_vs_perfect_memory,
+    percentile_cont(0.5) within group (order by r.duration_ms) filter (where r.result = 'clear') as median_ms,
+    percentile_cont(0.5) within group (order by r.duration_ms / nullif(r.score, 0)) as ms_per_move,
+    round(avg(analytics.num(r.detail->'found', 0, 1000) / nullif(analytics.num(r.props->'pairs', 1, 1000), 0))
+      filter (where r.result = 'quit'), 2) as quit_at_share,
+    round(avg(analytics.num(r.detail->'known', 0, 100000) / nullif(r.score - analytics.num(r.detail->'found', 0, 1000), 0)), 2) as avoidable_miss_share
+  from analytics.v_runs r where r.game = 'memory' group by r.level;
+
+-- Alchemy: a run is a stretch on the board; the elements found travel as comma lists in detail got, got2 ... got8
+create or replace function analytics.alchemy_got(v jsonb) returns table(element text) language sql immutable set search_path = '' as $$
+  select e.id from jsonb_each(case when jsonb_typeof(v) = 'object' then v else '{}'::jsonb end) k
+    cross join lateral string_to_table(case when jsonb_typeof(k.value) = 'string' then k.value #>> '{}' end, ',') e(id)
+  where k.key ~ '^got[2-8]?$' and e.id ~ '^[a-z0-9]{1,32}$'
+$$;
+create or replace view analytics.v_alchemy as
+  with r as (
+    select (ts at time zone 'Europe/Madrid')::date as day, player, duration_ms, analytics.num(detail->'acts', 0, 100000) as acts,
+      analytics.num(detail->'hits', 0, 1000) as hits, analytics.num(detail->'fails', 0, 100000) as fails,
+      analytics.num(detail->'repeats', 0, 100000) as repeats, analytics.num(detail->'valls', 0, 1000) as valls
+    from analytics.v_runs where game = 'alchemy'
+  )
+  select day, count(*) as runs, count(distinct player) as players, sum(acts) as tries, sum(hits) as discoveries,
+    sum(valls) as valls_discoveries, round(sum(acts) / nullif(sum(hits), 0), 2) as tries_per_discovery,
+    round(sum(fails) / nullif(sum(acts), 0), 3) as fail_share, round(sum(repeats) / nullif(sum(acts), 0), 3) as repeat_share,
+    percentile_cont(0.5) within group (order by duration_ms) as median_ms
+  from r group by day;
+-- last 30 days. Never found: an id of recipes.js that is not here
+create or replace view analytics.v_alchemy_elements as
+  select g.element, count(*) as finds, count(distinct r.player) as players
+  from analytics.v_runs r cross join lateral analytics.alchemy_got(r.detail) g
+  where r.game = 'alchemy' group by g.element;
+
+-- how many tries a level takes (the tracker's try / first / first_ms, per install)
+create or replace view analytics.v_attempts as
+  select game, level, least(analytics.num(props->'try', 1, 1e9), 30)::int as tries, count(*) as players,
+    percentile_cont(0.5) within group (order by analytics.num(props->'first_ms', 0, 1e12)) as median_ms_to_clear
+  from analytics.v_runs where props->'first' = 'true'::jsonb and analytics.num(props->'try', 1, 1e9) is not null group by 1, 2, 3;
+
+-- the last run of a visit: how many failures in a row came before leaving
+create or replace view analytics.v_last_runs as
+  select game, level, result, least(coalesce(analytics.num(props->'fails', 0, 1e9), 0), 10)::int as fails_in_a_row, count(*) as sessions
+  from (select distinct on (session_id) game, level, result, props from analytics.v_runs order by session_id, ts desc) l
+  group by 1, 2, 3, 4;
+
+-- runs that never sent an end: the page was hidden mid-run and nothing came after
+create or replace view analytics.v_abandons as
+  select h.props->>'run_game' as game, h.props->>'run_level' as level, count(*) as hidden_mid_run,
+    count(*) filter (where not exists (select 1 from analytics.events e
+      where e.session_id = h.session_id and e.seq > h.seq and e.name in ('run_start', 'run_end'))) as never_came_back
+  from analytics.events h join analytics.sessions s using (session_id)
+    join analytics.installs i on i.install_id = s.install_id
+  where h.name = 'page_hide' and h.props ? 'run_game' and not i.internal group by 1, 2;
+
+-- The histograms that outlive the raw events. d null in a part: n is a share of that day's, game's, level's and metric's total.
+create or replace view analytics.v_run_bins as
+  with r as (
+    select (ts at time zone 'Europe/Madrid')::date as day, game, coalesce(level, '') as level, result, score, props, detail
+    from analytics.v_runs where game is not null
+  ), b as (
+    select day, game, level, 'result' as metric, coalesce(result, '') as bin, 1::numeric as n, null::numeric as d from r
+    union all
+    select day, game, level, 'tap_phrase_miss', j.i::text, m.n, j.n
+      from r cross join lateral analytics.counts(r.detail->'pj') j join lateral analytics.counts(r.detail->'pm') m on m.i = j.i
+      where game = 'tap'
+    union all
+    select day, game, level, 'tap_note_miss', (array['gua', 'pa', 'guapa', 'hold', 'balloon'])[t.i + 1], m.n, t.n
+      from r cross join lateral analytics.counts(r.detail->'tn') t join lateral analytics.counts(r.detail->'tm') m on m.i = t.i
+      where game = 'tap' and t.i < 5
+    union all
+    select day, game, level, 'tap_timing', t.i::text, t.n, null
+      from r cross join lateral analytics.counts(r.detail->'dt') t where game = 'tap' and t.i < 9
+    union all
+    select day, game, level, 'pop_cause_stage', coalesce(result, '') || '@' || analytics.pop_stage(analytics.num(detail->'prog', 0, 1e9)), 1, null
+      from r where game = 'pop' and result <> 'quit' and detail ? 'prog'
+    union all
+    select day, game, level, 'lane_obstacle', coalesce(analytics.label(detail->'shown'), result) || '@' || analytics.metres_band(score), 1, null
+      from r where game = 'lane' and result not in ('quit', 'time')
+    union all
+    select day, game, level, 'memory_moves', least(score, 200)::text, 1, null
+      from r where game = 'memory' and result = 'clear' and score is not null
+    union all
+    select day, game, level, 'alchemy_found', g.element, 1, null
+      from r cross join lateral analytics.alchemy_got(r.detail) g where game = 'alchemy'
+    union all
+    select day, game, level, 'tries_to_clear', least(analytics.num(props->'try', 1, 1e9), 30)::int::text, 1, null
+      from r where props->'first' = 'true'::jsonb and analytics.num(props->'try', 1, 1e9) is not null
+  )
+  select day, game, level, metric, bin, sum(n)::bigint as n,
+    coalesce(sum(d), sum(sum(n)) over (partition by day, game, level, metric))::bigint as d
+  from b where bin is not null group by day, game, level, metric, bin;
+
+-- Nightly. A queued batch may arrive a week late (its ts is held to 7 days), so the last 9 days are written again; older
+-- days are never touched, as their raw rows may be gone.
+create or replace function public.analytics_rollup() returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_from date := (now() at time zone 'Europe/Madrid')::date - 8;
+begin
+  delete from analytics.run_bins where day >= v_from;
+  insert into analytics.run_bins select * from analytics.v_run_bins where day >= v_from;
+end $$;
 
 -- What the leaderboard schema already knew before the tracker, by public id.
 create or replace view analytics.v_existing_players as
@@ -415,10 +606,12 @@ create or replace view analytics.v_existing_hearts as
 -- Functions are executable by anyone by default, and the reader has usage on this schema: nobody but the owner.
 revoke all on all functions in schema analytics from public, anon, authenticated;
 revoke all on all tables in schema analytics from public, anon, authenticated;
-revoke all on function public.analytics_ingest(jsonb, text, text) from public, anon, authenticated;
-grant execute on function public.analytics_ingest(jsonb, text, text) to service_role;
+revoke all on function public.analytics_ingest(jsonb, text, text, uuid) from public, anon, authenticated;
+grant execute on function public.analytics_ingest(jsonb, text, text, uuid) to service_role;
 revoke all on function public.analytics_purge() from public, anon, authenticated;
 grant execute on function public.analytics_purge() to service_role;
+revoke all on function public.analytics_rollup() from public, anon, authenticated;
+grant execute on function public.analytics_rollup() to service_role;
 
 -- The panel's role. Created without login or password (this repository is public): the owner enables it by hand.
 do $$ begin
@@ -433,22 +626,25 @@ grant usage on schema analytics to analytics_reader;
 grant select on all tables in schema analytics to analytics_reader;
 alter default privileges in schema analytics grant select on tables to analytics_reader;
 do $$ declare t text; begin
-  foreach t in array array['installs', 'sessions', 'events', 'active_days', 'ip_day'] loop
+  foreach t in array array['installs', 'sessions', 'events', 'active_days', 'ip_day', 'games', 'run_bins'] loop
     execute format('alter table analytics.%I enable row level security', t);
     execute format('drop policy if exists reader on analytics.%I', t);
     execute format('create policy reader on analytics.%I for select to analytics_reader using (true)', t);
   end loop;
 end $$;
--- a function a view calls runs as the caller: v_players needs this one
-grant execute on function analytics.num(jsonb, numeric, numeric) to analytics_reader;
+-- a function a view calls runs as the caller: the views need these
+grant execute on function analytics.num(jsonb, numeric, numeric), analytics.label(jsonb), analytics.counts(jsonb),
+  analytics.pop_stage(numeric), analytics.metres_band(numeric), analytics.alchemy_got(jsonb) to analytics_reader;
 
--- Daily purge with pg_cron where the project has it; without it, call public.analytics_purge() with the service role.
+-- Daily rollup and purge with pg_cron where the project has it; without it, call public.analytics_rollup() and
+-- public.analytics_purge() with the service role.
 do $$ begin
   if exists(select 1 from pg_available_extensions where name = 'pg_cron') then
     create extension if not exists pg_cron;
+    perform cron.schedule('analytics-rollup', '7 3 * * *', 'select public.analytics_rollup()');
     perform cron.schedule('analytics-purge', '17 3 * * *', 'select public.analytics_purge()');
   end if;
 exception when others then
-  raise warning 'analytics: pg_cron not scheduled (%): call public.analytics_purge() daily', sqlerrm;
+  raise warning 'analytics: pg_cron not scheduled (%): call public.analytics_rollup() and analytics_purge() daily', sqlerrm;
 end $$;
 commit;

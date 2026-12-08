@@ -15,8 +15,7 @@ import { setupHelp, KINDS } from './help.js';
 import { guardGpu } from '#plassa/gpu-guard.js';
 import { lostGpu, GL_NAME, LOW } from '#plassa/quality.js';
 import { analytics } from '#plassa/analytics.js';
-import { store } from '#plassa/storage.js';
-import { savedName } from '../../../services/leaderboard-identity.js';
+import { sessionToken } from '../../../services/supabase-client.js';
 import { errors } from '#plassa/errors.js';
 import { settingsChunk } from '../../settings-chunk.js';
 import { watchUpdates } from '#plassa/update-watch.js';
@@ -167,7 +166,7 @@ booted = true;
 requestAnimationFrame(() => {
   document.documentElement.classList.add('ready');
   errors.start(); // the SDK loads when the browser is idle (nothing at all without a DSN)
-  analytics.start({ page: 'pop', context: () => ({ pid: savedName(store).publicId, gl: GL_NAME, quality: LOW ? 'low' : 'high' }) });
+  analytics.start({ page: 'pop', context: () => ({ token: sessionToken(), gl: GL_NAME, quality: LOW ? 'low' : 'high' }) });
   if (flow.mode === 'menu') startHomeMusic();
   // the tap the home's music needs (tap-start.js): the live Mulassa and Drac fade, the title glides to its place
   waitForTap({ label: t('home.tap'), onGo: unlock, into: $('play').parentElement, art: document.querySelector('#menu .c-art'), title: document.querySelector('#menu .pop-title'),
