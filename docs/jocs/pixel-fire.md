@@ -44,9 +44,12 @@ What the reference puzzle does and how each piece maps onto ours: `docs/jocs/pix
   - `levelTitle.js`: level title and the hard tag.
   - `intro.js`: the new-mechanic card.
   - `night.js`, `paving.js`, `stage.js`, `track.js`, `particles.js`: the night look and the rest of the scene.
-    The ground on every screen (owner's pick, 7 Dec 2026): small dark setts close to the belt cobbles' size. The board
-    adds a dark gutter and a kerb line on each side of the thin belt: `fireFloorGlsl.js`'s `BELT` define, set only by
-    `night.js`.
+    The ground on every screen is an indigo felt with no fires and no setts, and a marked vignette (owner's pick of twelve
+    smooth grounds, 8 Dec 2026: tiles fought with the blocks). The belt is «pedra lila» (`paving.js`) and the slots dark
+    rounded squares with no frame (`waitSlots.js`). The board adds a soft shadow along the belt:
+    `fireFloorGlsl.js`'s `BELT` define, set only by `night.js`.
+  - In the app the status bar is hidden, so on a notch or Dynamic Island phone the pause and music buttons sit beside it
+    and the level's number just under it (`style.css`'s `#hud`, from `--sat`); with no such strip they stay as on the web.
   - The diable, a 2D cut-out rig bent live every frame (no flipbook): `diableRig.js` (the maths, shared with the viewer),
     `diableAnim.js` (the clips, pre-sampled at 120 Hz), `sprite.js` (one mesh and one draw call each). `stage.js`'s
     `DIABLE` is its size. The live drawing is the kawaii «C1» girl (owner's pick, 8 Dec 2026): its parts are

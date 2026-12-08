@@ -65,26 +65,6 @@ export function createPaving({ terra, sinE, row, makeSprite }) {
     return { per, at };
   }
 
-  const ribbonTexCache = {};
-  function ribbonTex(rows) {
-    if (ribbonTexCache[rows]) return ribbonTexCache[rows];
-    const W = 1024, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H;
-    const x = c.getContext('2d');
-    x.fillStyle = terra.mortar; x.fillRect(0, 0, W, H);
-    let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const stone = (sx, sy, sw, sh, base) => {
-      const t = 0.85 + rnd() * 0.25, col = new THREE.Color(base).multiplyScalar(t);
-      x.fillStyle = '#' + col.getHexString();
-      x.beginPath(); x.roundRect(sx + 3, sy + 3, sw - 6, sh - 6, Math.min(sw, sh) * 0.28); x.fill();
-      x.fillStyle = '#ffffff22'; x.beginPath(); x.roundRect(sx + 5, sy + 5, sw - 12, (sh - 6) * 0.35, 6); x.fill();
-    };
-    const rowH = H / rows, sw = W / 6;
-    for (let r = 0; r < rows; r++) for (let k = -1; k < 7; k++) stone(k * sw + (r % 2) * sw / 2, r * rowH, sw, rowH, terra.band);
-    const t = new THREE.CanvasTexture(c);
-    t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-    return (ribbonTexCache[rows] = t);
-  }
-
   // the belt: a single file of the little cobbles, each the size of one of the old three-row band's (a third of world.track
   // long, STONE_W of it wide); STONES shades of them in a strip
   const STONES = 12;
@@ -137,17 +117,12 @@ export function createPaving({ terra, sinE, row, makeSprite }) {
     return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map, color, roughness: 0.85, side: THREE.DoubleSide, alphaTest: 0.5 }));
   }
 
-  // lighter than the square's setts and its dark gutter (night.js), so the path reads at a glance
-  const BELT_TINT = new THREE.Color('#e8b98a').multiplyScalar(1.7);
+  // pedra lila: lighter than the felt and its shadow along the belt (night.js), so the path reads at a glance (owner's pick, 8 Dec 2026)
+  const BELT_TINT = new THREE.Color('#d4cff5').multiplyScalar(3.2);
 
   // the rotllana lies along the line her feet follow (track.js), whole stones round the loop
   const beltMesh = (world) => ribbon(world, (u) => { const p = beltAt(world, u); return [p.x, p.z]; }, world.rr.per,
     STONE_W * world.track, trackTex(), (len) => Math.round(len / (world.track / 3)) / STONES, BELT_TINT);
 
-  function rotllanaMesh(world, bw, at) {
-    const rr = roundRect(at);
-    return ribbon(world, rr.at, rr.per, bw, ribbonTex(2), () => Math.max(1, Math.round(rr.per / (bw * 4))));
-  }
-
-  return { makeDiable, makeLabel, roundRect, beltMesh, rotllanaMesh };
+  return { makeDiable, makeLabel, roundRect, beltMesh };
 }

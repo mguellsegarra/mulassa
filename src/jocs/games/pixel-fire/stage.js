@@ -78,7 +78,8 @@ export function createStage() {
     renderer.setSize(w, h, false);
     camera.top = (h / 2) * world.u; camera.bottom = -camera.top; camera.right = (w / 2) * world.u; camera.left = -camera.right;
     const hud = getComputedStyle(document.getElementById('hud')), btn = getComputedStyle(document.getElementById('pause'));
-    const clear = parseFloat(hud.top) + parseFloat(btn.height) + HUD_GAP;
+    // beside a notch the level's number sits under the buttons (style.css), so the board clears whichever is lower
+    const clear = Math.max(parseFloat(hud.top) + parseFloat(btn.height), document.getElementById('levelNum').getBoundingClientRect().bottom) + HUD_GAP;
     const edge = h / 2 + ((world.zT - world.aimZ) * SIN_E - beltHalf) / world.u; // the rotllana's top at zoom 1
     camera.zoom = world.zoom = Math.min(1, (h - clear) / (h - edge));
     camera.updateProjectionMatrix();

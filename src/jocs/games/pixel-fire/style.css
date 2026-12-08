@@ -26,7 +26,14 @@ canvas#home-bg { z-index: 1; }
 :root:not(.ready) #menu { visibility: hidden; }
 
 /* HUD during play: pause left, restart right */
-#hud { position: fixed; z-index: 2; top: calc(var(--sat) + 16px); left: 16px; right: 16px; display: grid; grid-template-columns: var(--round-size, 44px) 1fr var(--round-size, 44px); align-items: start; pointer-events: none; }
+/* The app hides the status bar in play, so on a notch or Dynamic Island phone (`.corner`, Plassa's screen-corner.js) each
+   corner button sits on the screen corner's diagonal, 8 px inside its arc; where there is no such strip (Safari, iPhone SE,
+   iPad) they stay 16 px from the top. The level's number goes just under the notch, a little smaller (owner, 8 Dec 2026) */
+#hud { --hud-top: 16px; --hud-side: 16px; --notch-y: max(0px, calc(var(--sat) - 8px - var(--hud-top)));
+  position: fixed; z-index: 2; top: var(--hud-top); left: var(--hud-side); right: var(--hud-side);
+  display: grid; grid-template-columns: var(--round-size, 44px) 1fr var(--round-size, 44px); align-items: start; pointer-events: none; }
+/* the button's centre on the corner arc's 45° line, its radius plus the gap inside the arc: R - (R - 22 - 8) / √2 */
+.corner #hud { --hud-top: calc(var(--corner) - (var(--corner) - 30px) * .7071 - 22px); --hud-side: var(--hud-top); }
 #hud[hidden] { display: none; }
 #hud.wait { visibility: hidden; } /* main.js: until the board has painted */
 /* the first board's loading sheet sits on the same floor as the home, with no tint over it (owner, 8 Dec 2026) */
@@ -64,6 +71,8 @@ canvas#home-bg { z-index: 1; }
   border: 2px solid var(--button-border); background: var(--button-bg); color: var(--button-text); font-weight: 800; font-size: 15px; line-height: 1.2;
   animation: levelTagIn .5s cubic-bezier(.2, 1.4, .4, 1) both, levelTagOut .4s ease-in 2.2s forwards; }
 #levelTag[hidden] { display: none; }
+#levelNum, #levelTag { position: relative; top: var(--notch-y); }
+#levelNum { font-size: calc(clamp(22px, 6.4vw, 30px) - min(var(--sat), 40px) * .15); }
 #levelTag.veryHard { background: linear-gradient(180deg, #ff5a1a, #b81b09); border-color: #ffd15c; }
 @keyframes levelTagIn { from { opacity: 0; transform: scale(.6); } }
 @keyframes levelTagOut { to { opacity: 0; transform: scale(.8); visibility: hidden; } }

@@ -4,6 +4,7 @@ import { createFireFloor } from './fireFloor.js';
 import { createMusic } from './music.js';
 import { setupPopSound } from './sfx.js';
 import { setupOrientation } from '#plassa/orientation.js';
+import { setupScreenCorner } from '#plassa/screen-corner.js';
 import { onPageLeave, onPageReturn } from '#plassa/page-leave.js';
 import { onEveryGesture } from '#plassa/gesture.js';
 import { createPageAudio } from '#plassa/page-audio.js';
@@ -56,11 +57,10 @@ if (actx) {
 fireFloor.fit();
 addEventListener('resize', fireFloor.fit);
 
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let mode = 'menu';
 function frame(now) {
   if (!homeCanvas.hidden) {
-    fireFloor.draw(reducedMotion.matches ? 0 : now * 0.001);
+    fireFloor.draw();
   }
   audioPage?.watch?.(now);
   requestAnimationFrame(frame);
@@ -197,6 +197,7 @@ onEveryGesture(() => audioPage?.wake?.());
 onPageLeave(() => { if (mode === 'run') boardMod?.setPaused(true); }, { desktop: false });
 onPageReturn(() => { if (mode === 'run') boardMod?.setPaused(false); });
 setupOrientation(() => pause());
+setupScreenCorner(); // before the board fits its camera under the HUD
 stopDoubleTapZoom();
 errors.context({ game: 'pixel-fire' });
 errors.start();

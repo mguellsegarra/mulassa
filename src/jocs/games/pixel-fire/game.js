@@ -101,7 +101,7 @@ function start(i) {
   level.add(voxels, voxelEdge, voxelShadow, paving.beltMesh(world));
 
   counter.mount(level, braserBelly(world), !onlyRing);
-  if (!onlyRing) slots = buildWaitSlots({ level, world, paving, n: L.wait, x: slotX, row: ROW });
+  if (!onlyRing) slots = buildWaitSlots({ level, world, n: L.wait, x: slotX, row: ROW });
   all = [];
   // The actors draw the simulator's diables (`d`), which hold the rules' state: ammo, place in the queues, the belt.
   cols = queues.map((col, c) => col.map((d) => { const a = Object.assign(actors.make(d, c), { d }); all.push(a); return a; }));
