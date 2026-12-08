@@ -23,8 +23,11 @@ export function restoreHints(raw, now, foundCount) {
   return refreshHints(seen(s, foundCount), now);
 }
 
+// Dev and LAN hosts (main.js): the free start never ends, so hints stay endless for testing.
+let endless = false;
+export const endlessHints = () => { endless = true; };
 // The free start ends for good once you own enough, even if you start again.
-export const seen = (s, foundCount) => (s.introDone || foundCount < FREE_UNTIL ? s : { ...s, introDone: true });
+export const seen = (s, foundCount) => (endless ? { ...s, introDone: false } : s.introDone || foundCount < FREE_UNTIL ? s : { ...s, introDone: true });
 // This discovery is the one that ends the free start: the game explains the store once, right then.
 export const endsFreeStart = (s, foundCount) => !s.introDone && seen(s, foundCount).introDone;
 

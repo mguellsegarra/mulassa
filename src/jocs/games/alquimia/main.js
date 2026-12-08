@@ -1,9 +1,10 @@
 // Composition root: the page on Plassa (packages/plassa/src/), the game itself is game.js.
-import { Q } from '../../../core/flags.js';
+import { Q, DEV_HOST } from '../../../core/flags.js';
 import { start, stored } from './game.js';
 import { rulesFor } from './rules.js';
 import { warmIcons } from './icons.js';
 import { newPlayer } from './lesson.js';
+import { endlessHints } from './hints.js';
 import { t, applyWords } from './i18n.js';
 import { unlock, uiBlip, watchAudio } from './sound.js';
 import { stopDoubleTapZoom } from '#plassa/double-tap.js';
@@ -27,6 +28,7 @@ window.__gameBootWords = { title: t('fail.title'), text: t('fail.text'), retry: 
 const lines = bootLines($('boot-line'));
 applyWords();
 
+if (DEV_HOST.test(location.hostname)) endlessHints(); // dev and LAN hosts: endless hints for testing (hints.js); mulassa.cat keeps the store
 newPlayer(Q, localStorage); // ?nou, ?nou=pista (lesson.js); before start(), which reads the progress
 // ?valls (through Q too: dev and LAN hosts only): a played-in game with a dozen Valls elements; ?valls=primer: none yet, with Camisa castellera and Flor
 // ready, to see the first one arrive. Replaces this browser's progress.
