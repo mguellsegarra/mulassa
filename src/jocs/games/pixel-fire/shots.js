@@ -102,7 +102,7 @@ export function createShots({ scene, camera, blocks, particles, cosE, tween, eas
     const dur = Math.max(2 / 60, tipWorld.distanceTo(to) / world.shot);
     sparks.fire(a, to, dur);
     await tween(dur, () => {});
-    haptic('shoot'); // Pixel Flow's Shoot Haptic, on the block it pops
+    haptic('shoot'); // the reference puzzle's shoot haptic, on the block it pops
     popSound();
     if (!voxelIndex.hz.impact(e, { tween, ease, particles })) { explodeVoxel(c, r, pal[a.color], lastOfColour); jiggle(c, r); }
     a.pending--;
