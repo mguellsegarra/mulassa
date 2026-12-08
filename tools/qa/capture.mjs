@@ -2,7 +2,7 @@
 // Eina de dev (no entra al build): captura d'una sessió del joc amb la GPU real (Chrome + Metal), no SwiftShader.
 // Sortida a --out (def. /tmp/mulassa-capture/<hora>): frames.csv (ms de cada rAF), summary.json, video.mp4 i spike-N.jpg
 // (contact sheet al voltant dels pitjors frames). Un lock a /tmp fa que els agents facin cua: només un Chrome GPU alhora.
-// Ús: node tools/qa/capture.mjs --url='http://localhost:5178/?mute&autoplay&from=40' [--seconds=20] [--vp=393x852] [--dpr=2] [--touch] [--tap] [--pw=/tmp/ui-inv-pw] [--js='codi un cop carregat']
+// Ús: node tools/qa/capture.mjs --url='http://localhost:5178/tap/?mute&autoplay&from=40' [--seconds=20] [--vp=393x852] [--dpr=2] [--touch] [--tap] [--pw=/tmp/ui-inv-pw] [--js='codi un cop carregat']
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync, readFileSync, rmSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';

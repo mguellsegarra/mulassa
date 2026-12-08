@@ -24,11 +24,11 @@
   `<span class="sub">`. Stack them in `.sheet-actions`. Min height 48 px (44 on landscape phones).
   `.btn-compact` (with `.btn-link`): a quiet icon + label text link, no outline, clearly lesser than the sheet's buttons
   but still a 44 px target (padding) (the share sheet's WhatsApp · X · Altres); never for a sheet's main action.
-- Language in addresses: the choice lives in `localStorage` (`ui-language-v1`); switching never puts `?lang=` in the address, the challenge link (`challengeUrl`) and the Play button of `/<codi>/projecte/` (`/`) never carry it. `stripChallenge()` keeps a `lang` already in a visitor's URL, and the resolver still accepts a manual `?lang=xx` for that visit (tests, `?lang=pseudo` on dev hosts).
+- Language in addresses: the choice lives in `localStorage` (`ui-language-v1`); switching never puts `?lang=` in the address, the shared link and the Play button of `/<codi>/about/` (`/`) never carry it. The resolver still accepts a manual `?lang=xx` for that visit (tests, `?lang=pseudo` on dev hosts).
 - Share sheet: the primary shares **the image alone** (`navigator.share({ files })`, no title/text/url: with them iOS
-  hides «Desa la imatge» and targets swap or mangle it) or saves it; the caption + challenge link go only through the
+  hides «Desa la imatge» and targets swap or mangle it) or saves it; the caption + link go only through the
   quiet «O envia el missatge:» row (WhatsApp · X · Altres/Copia).
-- Exception: the language suggestion/notice (`#lang-tip`, `#lang-notice`, `ui/lang-ui.js`) is a rounded modal-style card (sheet frame: 2 px gold, 18 px radius, `#2a1a10`, Baloo 2), not a flat strip: it asks a question with buttons.
+- Exception: the language suggestion/notice (`#lang-tip`: Plassa's `lang-suggest.js`, every page, bottom of the screen; `#lang-notice`: `ui/lang-ui.js`) is a rounded modal-style card (sheet frame: 2 px gold, 18 px radius, `#2a1a10`, Baloo 2), not a flat strip: it asks a question with buttons.
 - Only real buttons look like buttons (outline + rounded). Tips, notes and labels are **flat with a coloured strip**
   on the left, no outline (`tipChip()` on canvas, `.sync-how`, practice instruction).
 - Canvas buttons (`drawButton`, results button) follow the same look: dark fill, gold outline, centred text.

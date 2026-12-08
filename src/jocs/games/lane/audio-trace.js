@@ -1,4 +1,4 @@
-// Dev-only on-screen trace of Lane's audio life, for an iPhone with no inspector at hand: /jocs/lane/?audiotrace on a dev
+// Dev-only on-screen trace of Lane's audio life, for an iPhone with no inspector at hand: /lane/?audiotrace on a dev
 // host (core/flags.js: the flag never passes on mulassa.cat). Off, every export does nothing and no listener is added.
 import { Q } from '../../../core/flags.js';
 

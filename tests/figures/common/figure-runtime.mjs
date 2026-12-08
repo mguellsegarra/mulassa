@@ -7,7 +7,7 @@ import { makeDanceChart } from '../../../src/game/chart.js';
 import { MULASSA, DRAC, recordKey, readFigureRecord, saveFigureRecord } from '../../../src/game/figures.js';
 import { readPreviousDanceRecord } from '../../../src/game/records.js';
 import { snapshotResult, EXPECTED_JUDGMENTS } from '../../../src/services/leaderboard-rules.js';
-import { challengeEligible, challengeUrl, challengeResult, shareText, HASHTAGS } from '../../../src/services/share.js';
+import { shareText, HASHTAGS } from '../../../src/services/share.js';
 
 const originalSong = runtime.song, originalBeat = runtime.BEAT;
 assert.equal(runtime.setFigureSong(DRAC), true);
@@ -65,10 +65,6 @@ for (const key of ['audio', 'ambient']) {
 assert.equal(recordKey(MULASSA, 1), 'record-points-mulassa-v3-1');
 assert.notEqual(recordKey(DRAC, 1), recordKey(MULASSA, 1));
 const dracRun = { figureId: DRAC.id, pct: 100, diff: 1 };
-assert.equal(challengeEligible(dracRun), true);
-assert.equal(challengeResult({ pct: 95, diff: 1 }, dracRun), null, 'a Mulassa challenge is not the Drac\'s');
-assert(challengeResult({ pct: 95, diff: 1, figure: DRAC.id }, dracRun).beaten);
-assert.equal(challengeUrl(100, 1, 'https://mulassa.cat/', DRAC.id), 'https://mulassa.cat/?repte=100-1-drac');
 assert(shareText(dracRun).includes('Drac'));
 assert(!shareText(dracRun).replace(HASHTAGS, '').includes('Mulassa'), 'the Drac\'s caption names the Drac (the game\'s hashtag aside)');
 assert(shareText(dracRun).startsWith('🐉'));
@@ -82,7 +78,7 @@ console.log('figure runtime: atomic song/grid/finale switching, variable chart t
 
 // Exercise the public selector boundary too: the game identity, audio and frozen publication snapshot switch together.
 let cleared = 0, switchedSong;
-const context = { parseChallenge: () => null, stripChallenge: () => '', store: { get: () => null },
+const context = { store: { get: () => null },
   Q: new URLSearchParams(), playFrom: 0, LEAD: 3.2, WINDOWS: [{}], Chip: class {},
   setFigureSong: runtime.setFigureSong, clearLeaderboardResult: () => { cleared++; },
   audioStub: { setSong: s => { switchedSong = s; } } };

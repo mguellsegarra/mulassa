@@ -50,7 +50,7 @@ export async function stagedLane(page, base, m0 = 1000) {
         renderer.render(scene, camera);
       };` });
   });
-  await page.goto(base + '/jocs/lane/?mute&m0=' + m0);
+  await page.goto(base + '/lane/?mute&m0=' + m0);
   await page.waitForSelector('html.ready');
   for (const id of ['tap-start', 'play']) {
     await page.waitForSelector('#' + id, { state: 'visible' });

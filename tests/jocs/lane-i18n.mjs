@@ -12,6 +12,6 @@ for (const code of LANGS) {
   assert.deepEqual(Object.keys(words).sort(), Object.keys(ca).sort(), code);
   for (const key of Object.keys(ca)) for (const form of forms(words[key])) assert.equal(marks(form), marks(forms(ca[key])[0]), `${code} ${key}`);
 }
-const html = readFileSync(new URL('../../jocs/lane/index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../../lane/index.html', import.meta.url), 'utf8');
 for (const [, key] of html.matchAll(/data-t(?:-aria)?="([^"]+)"/g)) assert.ok(key in ca, key);
 console.log(`lane-i18n: ok (${LANGS.length} languages)`);

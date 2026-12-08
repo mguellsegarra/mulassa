@@ -3,6 +3,7 @@
 // Seen once per profile on any device: the seen-notices registry (`news:<id>`, on the server); without a profile, or
 // offline, this device's own list (SEEN_KEY), which is also sent up once a profile reads the registry.
 import { tr } from '../i18n/messages.js';
+import { localHref } from '../i18n/locale.js';
 import { createSeenNotices } from '../services/seen-notices.js';
 const SEEN_KEY = 'news-seen';
 export const NEWS = [
@@ -21,7 +22,7 @@ function newsGameCard(template, game) {
   card.querySelector('p').textContent = tr(game.desc);
   const link = card.querySelector('a');
   link.id = `news-play-${game.id}`;
-  link.href = `/jocs/${game.id}/`;
+  link.href = localHref(`/${game.id}/`);
   link.setAttribute('aria-label', tr('ui.news.playGame', { name: game.name }));
   link.querySelector('span').textContent = tr('ui.news.play');
   return card;

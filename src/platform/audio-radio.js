@@ -1,5 +1,5 @@
 // The free mode's radio (ui/free-music.js picks the track), mixed into Chip.
-import { AudioFailure } from './audio-load.js';
+import { AudioFailure, atRoot } from './audio-load.js';
 
 export const RADIO = {
   // A whole song to listen to on the menu, on its own source: never this.src / t0 / buf (a run's clock, and setSong
@@ -29,7 +29,7 @@ export const RADIO = {
     let p = (this.radioBufs ??= new Map()).get(url);
     if (p) return p;
     let phase = 'fetch', status;
-    p = Promise.resolve().then(() => fetch(url)).then(r => { if (!r.ok) { phase = 'http'; status = r.status; throw new Error(); } phase = 'read'; return r.arrayBuffer(); })
+    p = Promise.resolve().then(() => fetch(atRoot(url))).then(r => { if (!r.ok) { phase = 'http'; status = r.status; throw new Error(); } phase = 'read'; return r.arrayBuffer(); })
       .then(a => { phase = 'decode'; return this.ctx.decodeAudioData(a); })
       .catch(e => { if (this.radioBufs.get(url) === p) this.radioBufs.delete(url); throw new AudioFailure(phase, e, status); });
     this.radioBufs.set(url, p);

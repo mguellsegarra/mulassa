@@ -2,18 +2,22 @@ import { readdir, readFile, rm, stat } from 'node:fs/promises';
 import { resolve, relative, sep } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { UNRELEASED_IDS } from '../../src/figures/index.js';
+import { LANGS, langSegment } from '../../packages/plassa/src/locale.js';
 import { LEVELS } from '../../src/jocs/games/memory/figures.js';
 
 const OMIT = new Set(['music/mulassa-taiko.wav', 'music/mulassa-taiko.mid', 'music/drac-taiko.mid', '.DS_Store']);
 // A root 404 disables Pages' SPA fallback: unknown URLs must not serve the game with HTTP 200.
-const REQUIRED = ['index.html', '404.html', '_headers', 'favicon.ico', 'favicon.svg', 'favicon-32.png',
-  'apple-touch-icon.png', 'icon-512.png', 'manifest.webmanifest', 'og.jpg', 'og-jocs.jpg', 'og-pop.jpg', 'og-lane.jpg', 'og-memory.jpg', // index.html's, jocs/'s, pop/'s, jocs/lane/'s and jocs/memory/'s og:image / twitter:image (tools/social/og/build.py)
+const REQUIRED = ['index.html', 'tap/index.html', 'jocs/index.html', 'pop/index.html', 'lane/index.html', 'memory/index.html', '404.html', '_headers', '_redirects', 'favicon.ico', 'favicon.svg', 'favicon-32.png',
+  'apple-touch-icon.png', 'icon-512.png', 'manifest.webmanifest', 'og.jpg', 'og-jocs.jpg', 'og-pop.jpg', 'og-lane.jpg', 'og-memory.jpg', // tap/'s, the home's, pop/'s, lane/'s and memory/'s og:image / twitter:image (tools/social/og/build.py)
   'news-lane.jpg', 'news-memory.jpg', // Novetats posters (tools/social/og/build.py)
   'og-1x1.jpg', 'og-jocs-1x1.jpg', 'og-pop-1x1.jpg', 'og-lane-1x1.jpg', 'og-memory-1x1.jpg', // their square twins, in each page's JSON-LD image (Google's thumbnail)
   'share/mulassa-valls.jpg', 'share/drac-valls.jpg', // the share card's fixed photos (share-card.js loadPhoto)
   'sfx/applause.mp3', // the crowd's applause (platform/audio.js loadApplause; tools/music/build_applause.mjs)
   'pop.webmanifest', 'pop-icon-180.png', 'pop-icon-512.png', 'jocs.webmanifest', 'jocs-icon-180.png', 'jocs-icon-512.png', 'lane.webmanifest', 'lane-icon-180.png', 'lane-icon-512.png',
   'memory.webmanifest', 'memory-icon-180.png', 'memory-icon-512.png'];
+
+// /<lang>/, /<lang>/tap/, /<lang>/pop/…: each language's copy of a public page (tools/deploy/page-variants.mjs)
+const EDITION = new RegExp(`^(?:${LANGS.map(langSegment).join('|')})/(?:(?:tap|pop|jocs|lane|memory)/)?index\\.html$`);
 
 // Reject unexpected public files rather than accidentally publishing sources or server code.
 export async function preparePages(directory, song) {
@@ -37,7 +41,7 @@ export async function preparePages(directory, song) {
     }
     return url.split('?')[0];
   });
-  const memoryCards = files.includes('jocs/memory/index.html')
+  const memoryCards = files.includes('memory/index.html')
     ? ['jocs/memory/cards/back.svg', 'jocs/memory/cards/table.jpg', ...new Set(LEVELS.flatMap(l => l.figures.map(f => `jocs/memory/cards/${f.id}.jpg`)))]
     : [];
   const required = [...REQUIRED, ...audio, ...memoryCards];
@@ -55,20 +59,18 @@ export async function preparePages(directory, song) {
       || /^assets\/[\w-]+\.mp3$/.test(name) // a home's music, imported by its page (Pop's and the games selector's: menu-music.js)
       || /^assets\/clouds-night-[\w-]+\.png$/.test(name) // Lane's night cloud atlas (src/jocs/games/lane/clouds.js)
       || /^fonts\/[\w-]+\.(woff2?|txt)$/.test(name)
-      || /^(captures\/[\w-]+\.jpg|videos\/[\w-]+\.(mp4|jpg))$/.test(name) // /projecte/'s screenshots
-      || /^[a-z]{2,3}(?:-[A-Za-z]{2,4})?\/projecte\/index\.(html|md)$/.test(name) // /<lang>/projecte/ from tools/deploy/seo-content/<lang>.json
+      || /^(captures\/[\w-]+\.jpg|videos\/[\w-]+\.(mp4|jpg))$/.test(name) // /about/'s screenshots
+      || /^[a-z]{2,3}\/about\/index\.(html|md)$/.test(name) // /<lang>/about/ from tools/deploy/seo-content/<lang>.json
       || /^photo-icons\/[\w-]+\.webp$/.test(name) // free play's drawn move buttons (src/ui/photo-icons.js)
       || /^escuts\/[\w-]+\.[0-9a-f]{8}\.\d+\.png$/.test(name) // the selector pills' arms (src/ui/escuts.js, tools/ui/build-escuts.mjs)
-      || /^jocs\/[\w-]+\/index\.html$/.test(name) // docs/jocs/README.md: one page per mini-game
-      || name === 'pop/index.html' // mulassa.cat/pop: Mulassa Pop
-      || name === 'jocs/index.html' // mulassa.cat/jocs: a short link to the games picker
+      || EDITION.test(name)
       || /^jocs\/[\w-]+\/(cards|hero)\/[\w-]+\.(jpg|svg|png|webp)$/.test(name) // a mini-game's own pictures; the games menu's cards and wide heroes
       || /^jocs\/menu\/video\/[\w-]+\.(mp4|jpg)$/.test(name) // the games menu's hero clips and their first frames (src/jocs/menu/hero-video.js)
       || name === 'campanar-valls.svg' // Configuració «Sobre el joc»
       || name === 'version.json' // vite.config.js buildStamp: the woken app's update check
-      || name === 'uaf-logo.jpg' // /projecte/'s credits: the Unió Anelles de la Flama logo
+      || name === 'uaf-logo.jpg' // /about/'s credits: the Unió Anelles de la Flama logo
       || name === 'share/bou-tradicional-valls.jpg' // the Bou's share photo, once it is released
-      || ['robots.txt', 'sitemap.xml', 'llms.txt', 'index.md', 'projecte/index.html', 'projecte/index.md'].includes(name); // tools/deploy/seo-pages.mjs + public/
+      || ['robots.txt', 'sitemap.xml', 'llms.txt', 'index.md', 'tap/index.md', 'about/index.html', 'about/index.md'].includes(name); // tools/deploy/seo-pages.mjs + public/
     if (!allowed) throw new Error(`Unexpected deployment file: ${name}`);
     if ((await stat(resolve(root, name))).size > 25 * 1024 * 1024) {
       throw new Error(`Pages file size exceeded: ${name}`);

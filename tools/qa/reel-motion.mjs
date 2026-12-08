@@ -17,7 +17,7 @@ const wrap = d => ((d + 540) % 360) - 180, deg = r => r * 180 / Math.PI;
 
 for (const fig of FIGS) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }), page = await ctx.newPage();
-  await page.goto(`${URL0}/?mute&mock&figura=${fig}${args.reel ? `&reel=${args.reel}` : ''}`);
+  await page.goto(`${URL0}/tap/?mute&mock&figura=${fig}${args.reel ? `&reel=${args.reel}` : ''}`);
   await page.waitForFunction(() => window.__dbg?.G?.state, null, { timeout: 60000 });
   await page.evaluate(async () => {
     (await import('/src/ui/reel-idle.js')).REEL_IDLE.after = 0;

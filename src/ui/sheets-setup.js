@@ -38,8 +38,9 @@ import { setupFeedback } from './feedback-ui.js';
 import { sheets } from './sheets.js';
 import './keyboard-room.js';
 import { tr } from '../i18n/messages.js';
+import { localHref } from '../i18n/locale.js';
 import { pauseMenu, howtoMenu, settingsMenu, privacyMenu, retryEl } from './handles.js';
-import { G, chip, menuMusic, clock, setMenuSound, setSelectedFigure, CHALLENGE, offsetMs, setOffsetMs } from '../game/state.js';
+import { G, chip, menuMusic, clock, setMenuSound, setSelectedFigure, offsetMs, setOffsetMs } from '../game/state.js';
 import { showPauseOptions } from './pause.js';
 import { togglePause, requestPauseAction } from './pause-actions.js';
 import { startPractice, startGame, toTitle, endPractice, choose, startWatch } from '../game/flow.js';
@@ -160,7 +161,7 @@ const board = setupBoard({ focusIn,
   onPlay: id => select.show(id),
   ...(mockBoard && { service: mockService, store: finalStore }) });
 sheets.board = board;
-// Comparteix (results only): the image and the challenge link, made on this device; closing gives the focus back to
+// Comparteix (results only): the image and the link, made on this device; closing gives the focus back to
 // the button only for keyboard players (Space would otherwise press it again instead of leaving the results)
 const share = setupShare({ focusIn, restore: () => focusIn({ focus: () => document.activeElement?.blur() }, 'results-share'), hero: loadPhoto, standing: f => board.standing(f), sfx: k => chip?.sfx(k), store: finalStore || store }); // only from its button, never by itself
 sheets.share = share;
@@ -197,11 +198,11 @@ const hint = setupDeviceHint({ focusIn, store, softwareGl, // the device tips, l
   account: () => (ownerKey(kv) ? (savedName(kv).verified ? 'linked' : 'guest') : 'none'), confirm: back => { profile.open('link', back); if (!profile.isOpen) back?.(); } }); // offline the profile sheet stays shut: focus back to the selector
 sheets.hint = hint;
 sheets.freeGate = setupFreeGate({ focusIn, store, onEnter: () => enterFree() }); // an upright iPhone is asked to turn before free play
-// a mini-game sends a player who has no name for its board here (/#nom-pop or /#nom-lane, -canvi for a released one): the name
+// a mini-game sends a player who has no name for its board here (/tap/#nom-pop or /tap/#nom-lane, -canvi for a released one): the name
 // sheet at once, and back to the game once it closes, made or not (docs/jocs/pop-ranking.md)
-const NAME_BACK = { pop: '/pop/', lane: '/jocs/lane/' };
+const NAME_BACK = { pop: '/pop/', lane: '/lane/' };
 const nameFor = globalThis.location?.hash?.match(/^#nom-(pop|lane)(-canvi)?$/);
-if (nameFor) { history.replaceState(null, '', '/' + location.search); profile.open(nameFor[2] ? 'rename' : 'create', () => location.replace(NAME_BACK[nameFor[1]])); }
+if (nameFor) { history.replaceState(null, '', location.pathname + location.search); profile.open(nameFor[2] ? 'rename' : 'create', () => location.replace(localHref(NAME_BACK[nameFor[1]]))); }
 const news = setupNews({ focusIn, store, played: () => hasPlayed(store), onGames: openGames, force: Q.has('novetats'), ...(!mockBoard && { service, notices: seenNotices }) }); // seen per profile on any device (the mock: device only); ?novetats on a dev host shows it again
 sheets.news = news;
 // The greeting waits for calm: a playable figure (Mulassa, Drac) on screen and no touch or key for a while, so its sheet never
@@ -234,7 +235,7 @@ const heartTip = setupHeartTip({ store, hearts, figure: () => (select.pending ? 
 const writeToBox = (request, back) => needConfirmed(request.kind === 'general' ? 'feedback' : request.kind, () => feedback.show(back, request));
 sheets.feedback = feedback;
 const select = setupSelect({ store, keyboard: () => keyboardNav, busy: () => sheetUp() || viewMode, reduced: () => CALM.matches,
-  firstLevel: CHALLENGE?.diff ?? null, firstFigure: idOfKey(Q.get('figura')) ?? CHALLENGE?.figure ?? null, // ?figura (debug), else a challenge's figure: the selector opens on it
+  firstFigure: idOfKey(Q.get('figura')), // ?figura (debug): the selector opens on it
   demo: DEMO, getError: () => G.audioError, standing: f => board.standing(f), levelPodium: (f, l) => board.levelPodium(f, l), ranked: board.configured, onBoard: f => board.openBoard(() => select.refocus(), { figure: f.id }), onCard: p => card.open(p, () => select.refocus()),
   sfx: k => chip?.sfx(k), onSelect: f => { setSelectedFigure(f); greeting.greet(); },
   onPlay: (level, figure) => { setSelectedFigure(figure); choose(level); },

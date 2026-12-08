@@ -64,7 +64,7 @@ try {
         path(file), String(quality)], { input: png });
       await page.close();
     }
-    await recordClips(browser, { ...recipe, url: base + '/jocs/lane/?autoplay&mute' }, path(menu + '/video'));
+    await recordClips(browser, { ...recipe, url: base + '/lane/?autoplay&mute' }, path(menu + '/video'));
     await exportStories(browser, path('frames'), url, 'ffmpeg');
   });
   if (menuOnly) {

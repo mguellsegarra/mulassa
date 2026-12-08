@@ -13,7 +13,7 @@ import { launchBrowser } from './capture-lib.mjs';
 
 const arg = name => process.argv.find(a => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const has = name => process.argv.includes(`--${name}`);
-const URL0 = arg('url') ?? 'https://beta.mulassa.cat/';
+const URL0 = arg('url') ?? 'https://beta.mulassa.cat/tap/';
 const MAIL = arg('mail'); // amb --mail el pas del correu espera el codi a <dir>/code.txt (algú el llegeix i l'hi deixa)
 const LOCAL = has('local');
 const pw = process.env.PLAYWRIGHT_DIR ?? '/tmp/ui-inv-pw';
@@ -304,7 +304,7 @@ async function run(dev) {
       return `imatge ${img.files.join(', ')}; text ${(txt.text ?? '').length} caràcters; ${link ?? 'sense enllaç'}`;
     });
 
-    if (link) await step('enllaç del repte', async () => {
+    if (link) await step('enllaç compartit', async () => {
       await page.goto(link.replace(/^https:\/\/[^/]+/, new URL(URL0).origin), { waitUntil: 'domcontentloaded', timeout: 60000 });
       await page.waitForFunction(() => document.getElementById('loader')?.hidden ?? true, null, { timeout: 120000 });
       if (await visible('#boot-watchdog')) throw new Error('no carrega');

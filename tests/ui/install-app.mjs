@@ -29,7 +29,7 @@ assert.equal(stepsFor({ ua: `${UA.iphone} Ddg/18.0 DuckDuckGo/7` }), null, 'Duck
 assert.equal(stepsFor({ ua: UA.iphone, standalone: true }), null, 'the installed app');
 
 // every case has its list in the sheet
-const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../../tap/index.html', import.meta.url), 'utf8');
 const sheet = html.slice(html.indexOf('<dialog id="install-steps-menu"'), html.indexOf('</dialog>', html.indexOf('<dialog id="install-steps-menu"')));
 for (const k of ['iphone', 'ipad', 'firefox', 'inapp']) assert.match(sheet, new RegExp(`<ol class="ios-steps" data-for="${k}"`), k);
 

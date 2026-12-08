@@ -138,23 +138,24 @@ const $ = id => nodes.get(id), win = { innerWidth: 393, innerHeight: 852, addEve
 let boards = [], sounds = [], played = [], how = 0, drafts = [], busy = false, selected = [];
 const heartN = new Map(), heartMine = new Set();
 let standingOf = async f => (f === DRAC.id ? { pos: 3, total: 12 } : { pos: 7, total: 1350 });
+rememberLevel(store, MULASSA.id, 0);
 saveFigureRecord(store, BOU, 1, 0.5, 500, 10); // the Bou already played: the strip in catalogue order, the Mulassa first
 const api = setupSelect({ doc, win, store, keyboard: () => true, reduced: () => true, busy: () => busy,
-  sfx: k => sounds.push(k), firstLevel: 0, standing: f => standingOf(f), onBoard: f => boards.push(f.id), ranked: true, demo: true, // ?demo stays off outside a dev build
+  sfx: k => sounds.push(k), standing: f => standingOf(f), onBoard: f => boards.push(f.id), ranked: true, demo: true, // ?demo stays off outside a dev build
   onPlay: (d, f) => played.push([d, f.id]), onSelect: f => selected.push(f.id), onHowto: () => how++, onWrite: draft => drafts.push(draft), hearts: { count: id => heartN.get(id) ?? 0, mine: id => heartMine.has(id), paint() {}, tap() {} } });
 const key = (key, options = {}) => { const e = { key, ...options, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } }; for (const f of handlers.keydown) f(e); return e; };
 const click = (root, target = root) => root.fire('click', { target });
 api.visible(true); await Promise.resolve();
 assert.match($('select-entity').innerHTML, /<svg.*<span>Unió Anelles de la Flama<\/span>/, 'UAF badge uses its flame and full name');
 assert.equal($('select-song-credit').textContent, 'Francesc Bofarull i Figuerola · 1987');
-assert.equal($('select-level').children[0].attrs['aria-pressed'], 'true', 'challenge overrides remembered level once');
+assert.equal($('select-level').children[0].attrs['aria-pressed'], 'true', 'the remembered level is marked');
 const SEASON = / · (Hivern|Primavera|Estiu|Tardor) \d{4}$/;
 assert.match($('select-pos').textContent, /^Posició 7 de 1\.350 · /, 'the real board, not the ?demo position'); assert.match($('select-pos').textContent, SEASON, 'the open season after the place'); const lv = () => $('select-level').children;
 assert(!/12\.340|8\.120/.test([...lv()].map(b => b.html).join('')), 'nor its made-up records');
 assert([...lv()].every((b, i) => b.html === ['FÀCIL', 'NORMAL', 'DIFÍCIL'][i] && !/rècord/.test(b.attrs['aria-label'])), 'no record: the name alone, no dash or empty line');
 assert.equal($('select-rank-tile').attrs['aria-label'], `Classificació: ${$('select-pos').textContent}`);
 click($('select-rank-tile')); assert.deepEqual(boards, [MULASSA.id], 'the line opens Classificacions on the selected figure');
-assert(!readFileSync(new URL('../../../index.html', import.meta.url), 'utf8').includes('select-first'), 'the leader lives in Classificacions only');
+assert(!readFileSync(new URL('../../../tap/index.html', import.meta.url), 'utf8').includes('select-first'), 'the leader lives in Classificacions only');
 assert(!$('select-rank-tile').hidden, 'a position from the board is shown');
 assert.equal($('select-rank-tile').attrs['data-loading'], false, 'the answered line is no placeholder bar');
 assert($('select-act').hidden, 'difficulty is a second step');
@@ -557,7 +558,7 @@ assert.match($('select-pos').textContent, /^Posició 7 de 1\.350 · /, 'returnin
   memory.delete(identity);
   await swap(); assert(!/^Posició 2 /.test($('select-pos').textContent), 'signed out: never the previous profile\'s place');
   standingOf = answer; await swap(); }
-const html = readFileSync(new URL('../../../index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../../../tap/index.html', import.meta.url), 'utf8');
 assert(!html.includes('id="select-free"') && /<button id="free" class="round-btn"[^>]*aria-label="Mulassa Games"/.test(html), 'the games are the corner button «Mulassa Games», not a dock button');
 assert.match(html, /<section id="select-pending"/); assert(!html.includes('id="soon-menu"'), 'no sheet: a pending figure shows in place');
 assert.match(html, /href="mailto:holi@mulassa.cat"/);
@@ -672,9 +673,9 @@ for (const figure of sourceCatalog.figures) assert.equal(heartCall({ ...figure, 
   setupSelect({ doc, win, store: fresh, reduced: () => true, onPlay() {}, hearts: { count: () => 0, mine: () => false, paint() {}, tap() {} } });
   assert.equal($('select-strip').children[0].dataset.id, MULASSA.id, 'played: back in catalogue order');
 }
-{ // the rehearsal under the page cover (ui/select-warm.js): shown and inert, the host told nothing, the challenge's level kept for the real opening
+{ // the rehearsal under the page cover (ui/select-warm.js): shown and inert, the host told nothing
   const m = new Map(), st = { get: k => m.get(k) ?? null, set: (k, v) => m.set(k, v) }, told = [];
-  const sel = setupSelect({ doc, win, store: st, reduced: () => true, firstLevel: 2, onPlay() {}, onSelect: f => told.push(f.id), hearts: { count: () => 0, mine: () => false, paint() {}, tap() {} } });
+  const sel = setupSelect({ doc, win, store: st, reduced: () => true, onPlay() {}, onSelect: f => told.push(f.id), hearts: { count: () => 0, mine: () => false, paint() {}, tap() {} } });
   sel.visible(true, true);
   assert(!$('select').hidden && $('select').inert, 'rehearsal: on show, inert');
   assert.deepEqual(told, [], 'rehearsal: no figure told to the host');
@@ -683,7 +684,6 @@ for (const figure of sourceCatalog.figures) assert.equal(heartCall({ ...figure, 
   sel.visible(true);
   assert(!$('select').inert, 'the real opening takes input');
   assert.deepEqual(told, [BOU.id], 'and tells its figure');
-  assert.equal($('select-level').children[2].attrs['aria-pressed'], 'true', 'the challenge\'s level survived the rehearsal');
   sel.visible(false); sel.visible(true, true); sel.visible(true);
   assert.deepEqual(told, [BOU.id, BOU.id], 'a rehearsal turning straight into the real opening still tells the host');
 }

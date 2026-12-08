@@ -27,7 +27,7 @@ export function errorsMode({ dsn, hostname = '', search = '', webdriver = false 
   return hostname === PROD_HOST ? 'production' : hostname === BETA_HOST ? 'beta' : hostname.endsWith('.pages.dev') ? 'preview' : 'production';
 }
 
-// Query strings and fragments go (?repte=…, tokens a provider might put there); the path stays.
+// Query strings and fragments go (tokens a provider might put there); the path stays.
 export const scrubUrl = url => (typeof url === 'string' ? url.replace(/[?#].*$/s, '') : url);
 export const scrubText = text => (typeof text === 'string' ? text.replace(/(\b(?:https?|blob):\/\/[^\s?#"'<>]*)[?#][^\s"'<>]*/g, '$1') : text);
 

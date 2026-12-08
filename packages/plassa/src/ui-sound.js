@@ -33,5 +33,5 @@ export function blipOn(ctx, out) {
 
 // Every press of a button or a link drawn as one; the main game keeps its own sounds per action and leaves this off.
 export function soundOnPress(root = document) {
-  root.addEventListener('click', e => { if (e.target.closest?.('button:not(:disabled), a.btn, a.round-btn, a.exit')) uiSound(); });
+  root.addEventListener('click', e => { if (e.target.closest?.('button:not(:disabled), a.btn, a.round-btn, a.exit, a.game-card, a.game-play')) uiSound(); });
 }

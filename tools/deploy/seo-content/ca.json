@@ -28,9 +28,9 @@
       [
         "Més informació",
         [
-          "[Sobre el projecte](https://mulassa.cat/projecte/): què és, d’on surt i qui l’ha fet.",
+          "[Sobre el projecte](https://mulassa.cat/about/): què és, d’on surt i qui l’ha fet.",
           "El [codi és obert a GitHub](https://github.com/mguellsegarra/mulassa-tap-tap-dance): la idea és que s’hi vagin afegint figures del bestiari festiu d’arreu dels Països Catalans.",
-          "Per jugar, obre [mulassa.cat](https://mulassa.cat/)."
+          "Per jugar, obre [mulassa.cat](https://mulassa.cat/tap/)."
         ]
       ]
     ]
@@ -109,5 +109,42 @@
         ]
       ]
     ]
+  },
+  "pages": {
+    "tap": {
+      "title": "Mulassa Tap Tap Dance | La Mulassa, el Drac i el Bou de Valls",
+      "description": "Fes ballar la Mulassa, el Drac i el Bou de Valls al compàs de la música. Un joc de ritme gratuït que porta el bestiari festiu català al teu navegador.",
+      "ogTitle": "Mulassa Tap Tap Dance · Mulassa, Drac i Bou",
+      "ogDescription": "Fes ballar la Mulassa, el Drac i el Bou de Valls al compàs de la música. Un joc de ritme gratuït que porta el bestiari festiu català al teu navegador.",
+      "ogImageAlt": "La Mulassa, el Drac i el Bou de Valls amb el logotip de Mulassa Tap Tap Dance."
+    },
+    "jocs": {
+      "title": "Mulassa Games | Fem una partideta?",
+      "description": "Tens una estona? La Mulassa també. Entra a Mulassa Games, obre un joc i deixa't endur per la partida. Fet a Valls, per jugar des d'on siguis.",
+      "ogTitle": "Mulassa Games · Tens una estona?",
+      "ogDescription": "Tens una estona? La Mulassa també. Entra a Mulassa Games, obre un joc i deixa't endur per la partida. Fet a Valls, per jugar des d'on siguis.",
+      "ogImageAlt": "Logotip de Mulassa sobre les quatre icones dels jocs en fila: la Mulassa, la Mulassa amb el Drac, dues cartes del Bou i la Mulassa davant els Gegants. A baix, un distintiu daurat de mulassa.cat."
+    },
+    "pop": {
+      "title": "Mulassa Pop | Posa a prova els reflexos",
+      "description": "Una Mulassa vermella? Toca-la. Una bomba? Desactiva-la. Posa a prova els reflexos a Mulassa Pop.",
+      "ogTitle": "Mulassa Pop · A punt per tocar?",
+      "ogDescription": "Una Mulassa vermella? Toca-la. Una bomba? Desactiva-la. Posa a prova els reflexos a Mulassa Pop.",
+      "ogImageAlt": "Logotip de Mulassa Pop sobre un tauler amb Dracs, Mulasses en caselles grogues i una bomba; Mulasses volant a l'esquerra i un distintiu daurat de mulassa.cat."
+    },
+    "lane": {
+      "title": "Mulassa Lane | Corre cap a Valls sense xocar",
+      "description": "La Mulassa i el Bou Tradicional s'alternen en les curses cap a Valls. Esquiva els Nans de la Ciutat, els Gegants i els Gegantons.",
+      "ogTitle": "Mulassa Lane · Corre cap a Valls",
+      "ogDescription": "La Mulassa i el Bou Tradicional s'alternen en les curses cap a Valls. Esquiva els Nans de la Ciutat, els Gegants i els Gegantons.",
+      "ogImageAlt": "Logotip de Mulassa Lane sobre la carretera de nit, amb la Mulassa a l'esquerra, els Gegants al mig amb el campanar entremig, fanals encesos i el Bou a la dreta. A baix, un distintiu daurat de mulassa.cat."
+    },
+    "memory": {
+      "title": "Mulassa Memory | Fes parelles amb el Seguici",
+      "description": "Gira les cartes i troba les parelles del Seguici de Valls. Juga els vuit nivells o tria una Sorpresa.",
+      "ogTitle": "Mulassa Memory · Fes parelles amb el Seguici",
+      "ogDescription": "Gira les cartes i troba les parelles del Seguici de Valls. Juga els vuit nivells o tria una Sorpresa.",
+      "ogImageAlt": "Logotip de Mulassa Memory sobre vuit cartes de cara amb l'Àliga, el Bou, el Lleó, el Basilisc, l'Ós, el Drac, els Cavallets i els Gegants. A baix, un distintiu daurat de mulassa.cat."
+    }
   }
 }

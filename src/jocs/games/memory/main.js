@@ -293,7 +293,7 @@ requestAnimationFrame(() => {
   // the tap the music needs (tap-start.js), as Pop's: the title and the five figures big; the row fades, the title glides home
   waitForTap({
     label: t('home.tap'), onGo: unlock, into: $('play').closest('.home-sheet'),
-    art: $('row'), title: document.querySelector('.memory-title'),
+    art: $('row'), title: document.querySelector('.memory-title'), onIn: sheets.suggestLang,
   });
   setTimeout(hideBoot, 400);
 });

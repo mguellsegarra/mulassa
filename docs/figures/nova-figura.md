@@ -129,9 +129,8 @@ Copia aquesta llista a la PR i omple-la. Cada línia diu què cal decidir, l'exe
 - [ ] **Estat del moviment manual**: va a `PHOTO.<cos>` a `src/game/photo-control.js`, i la fitxa diu quin cos fa servir (`photoBody`) i la sacsejada en aterrar d'un salt (`landing`).
 - [ ] **Pantalla inicial**: si la figura balla a la pantalla d'inici al costat de la Mulassa. Va a la fitxa (`splashHost`, `splashPartner`).
 
-### Compartir, repte i classificació
-- [ ] **Frases de compartir** per a repte superat, rècord, superat i fallat, amb el seu emoji. Van a la fitxa (`shareLines`, `shareEmoji`) i a `services.share.<clau>.*`.
-- [ ] **Repte** (`?repte=94-2-<clau>`). Va a la fitxa (`challenge`).
+### Compartir i classificació
+- [ ] **Frases de compartir** per a rècord, superat i fallat, amb el seu emoji. Van a la fitxa (`shareLines`, `shareEmoji`) i a `services.share.<clau>.*`.
 - [ ] **Targeta de compartir**: nom, subtítol i colors. Va a `src/hud/share-card.js` i a `hud.card.<clau>Sub` / `hud.card.alt<Clau>`.
 - [ ] **Estadístiques**: nom curt. Va a `src/ui/stats-view.js`.
 - [ ] **Ràdio del joc lliure**: la cançó i el color del punt. Van a `src/ui/free-music.js` i a `src/styles/feedback.css`.

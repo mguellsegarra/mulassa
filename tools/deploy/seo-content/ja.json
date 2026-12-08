@@ -28,7 +28,7 @@
       [
         "Més informació",
         [
-          "[Sobre el projecte](https://mulassa.cat/projecte/): què és, d’on surt i qui l’ha fet.",
+          "[Sobre el projecte](https://mulassa.cat/about/): què és, d’on surt i qui l’ha fet.",
           "El [codi és obert a GitHub](https://github.com/mguellsegarra/mulassa-tap-tap-dance): la idea és que s’hi vagin afegint figures del bestiari festiu d’arreu dels Països Catalans.",
           "Per jugar, obre [mulassa.cat](https://mulassa.cat/)."
         ]
@@ -109,5 +109,42 @@
         ]
       ]
     ]
+  },
+  "pages": {
+    "tap": {
+      "title": "Mulassa Tap Tap Dance | Mulassa・Drac・Bou de Valls",
+      "description": "音楽に合わせてMulassa、Drac、Bou de Vallsを踊らせよう。カタルーニャの祭りの獣たちがブラウザーに登場する、無料のリズムゲームです。",
+      "ogTitle": "Mulassa Tap Tap Dance · Mulassa・Drac・Bou",
+      "ogDescription": "音楽に合わせてMulassa、Drac、Bou de Vallsを踊らせよう。カタルーニャの祭りの獣たちがブラウザーに登場する、無料のリズムゲームです。",
+      "ogImageAlt": "Mulassa Tap Tap DanceのロゴとMulassa、Drac、Bou de Valls。"
+    },
+    "jocs": {
+      "title": "Mulassa Games | ひと遊びしない？",
+      "description": "ちょっと時間ある？Mulassaも空いてるよ。Mulassa Gamesで好きなゲームを開いて遊ぼう。Valls発、どこからでも。",
+      "ogTitle": "Mulassa Games · ちょっと時間ある？",
+      "ogDescription": "ちょっと時間ある？Mulassaも空いてるよ。Mulassa Gamesで好きなゲームを開いて遊ぼう。Valls発、どこからでも。",
+      "ogImageAlt": "4つのゲームアイコン（Mulassa、MulassaとDrac、Bouのカード2枚、巨人たちの前のMulassa）の上にMulassaロゴ。下に金色のmulassa.catバッジ。"
+    },
+    "pop": {
+      "title": "Mulassa Pop | 反射神経を試そう",
+      "description": "赤いMulassaを見つけたらタップ。爆弾なら解除。Mulassa Popで反射神経を試そう。",
+      "ogTitle": "Mulassa Pop · タップの準備はいい？",
+      "ogDescription": "赤いMulassaを見つけたらタップ。爆弾なら解除。Mulassa Popで反射神経を試そう。",
+      "ogImageAlt": "Drac、黄色いマスのMulassa、爆弾が並ぶ盤面の上にMulassa Popのロゴ。左に飛ぶMulassaと金色のmulassa.catバッジ。"
+    },
+    "lane": {
+      "title": "Mulassa Lane | ぶつからずにVallsへ走ろう",
+      "description": "MulassaとBou Tradicionalが交代でVallsへ疾走。小人たち、巨人たち、小さな巨人たちをよけよう。",
+      "ogTitle": "Mulassa Lane · Vallsへ走ろう",
+      "ogDescription": "MulassaとBou Tradicionalが交代でVallsへ疾走。小人たち、巨人たち、小さな巨人たちをよけよう。",
+      "ogImageAlt": "夜の道路の上にMulassa Laneのロゴ。左にMulassa、中央に鐘楼を挟む巨人たち、灯る街灯、右にBou。下に金色のmulassa.catバッジ。"
+    },
+    "memory": {
+      "title": "Mulassa Memory | パレードの人形で絵合わせ",
+      "description": "カードをめくってVallsの祭り行列のペアを探そう。全8レベルに挑戦するか、おたのしみを選べます。",
+      "ogTitle": "Mulassa Memory · パレードの人形で絵合わせ",
+      "ogDescription": "カードをめくってVallsの祭り行列のペアを探そう。全8レベルに挑戦するか、おたのしみを選べます。",
+      "ogImageAlt": "ワシ、Bou、ライオン、バジリスク、クマ、Drac、馬の張り子、巨人たちの表向きカード8枚の上にMulassa Memoryロゴ。下に金色のmulassa.catバッジ。"
+    }
   }
 }

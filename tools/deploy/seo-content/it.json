@@ -28,7 +28,7 @@
       [
         "Més informació",
         [
-          "[Sobre el projecte](https://mulassa.cat/projecte/): què és, d’on surt i qui l’ha fet.",
+          "[Sobre el projecte](https://mulassa.cat/about/): què és, d’on surt i qui l’ha fet.",
           "El [codi és obert a GitHub](https://github.com/mguellsegarra/mulassa-tap-tap-dance): la idea és que s’hi vagin afegint figures del bestiari festiu d’arreu dels Països Catalans.",
           "Per jugar, obre [mulassa.cat](https://mulassa.cat/)."
         ]
@@ -109,5 +109,42 @@
         ]
       ]
     ]
+  },
+  "pages": {
+    "tap": {
+      "title": "Mulassa Tap Tap Dance | La Mulassa, il Drac e il Bou de Valls",
+      "description": "Fai ballare la Mulassa, il Drac e il Bou de Valls a tempo di musica. Un gioco di ritmo gratuito che porta il bestiario delle feste catalane nel browser.",
+      "ogTitle": "Mulassa Tap Tap Dance · Mulassa, Drac e Bou",
+      "ogDescription": "Fai ballare la Mulassa, il Drac e il Bou de Valls a tempo di musica. Un gioco di ritmo gratuito che porta il bestiario delle feste catalane nel browser.",
+      "ogImageAlt": "La Mulassa, il Drac e il Bou de Valls con il logo di Mulassa Tap Tap Dance."
+    },
+    "jocs": {
+      "title": "Mulassa Games | Facciamo una partita?",
+      "description": "Hai un momento? Anche la Mulassa. Entra in Mulassa Games, apri un gioco e lasciati prendere dalla partita. Fatto a Valls, da giocare ovunque.",
+      "ogTitle": "Mulassa Games · Hai un momento?",
+      "ogDescription": "Hai un momento? Anche la Mulassa. Entra in Mulassa Games, apri un gioco e lasciati prendere dalla partita. Fatto a Valls, da giocare ovunque.",
+      "ogImageAlt": "Logo di Mulassa sopra le quattro icone dei giochi in fila: la Mulassa, la Mulassa con il Drac, due carte del Bou e la Mulassa davanti ai Giganti. In basso, un badge dorato di mulassa.cat."
+    },
+    "pop": {
+      "title": "Mulassa Pop | Metti alla prova i riflessi",
+      "description": "Una Mulassa rossa? Toccala. Una bomba? Disinnescala. Metti alla prova i riflessi in Mulassa Pop.",
+      "ogTitle": "Mulassa Pop · Pronto a toccare?",
+      "ogDescription": "Una Mulassa rossa? Toccala. Una bomba? Disinnescala. Metti alla prova i riflessi in Mulassa Pop.",
+      "ogImageAlt": "Logo di Mulassa Pop su una griglia con Drac, Mulassa su caselle gialle e una bomba; Mulassa che volano a sinistra e un badge dorato di mulassa.cat."
+    },
+    "lane": {
+      "title": "Mulassa Lane | Corri verso Valls senza sbattere",
+      "description": "La Mulassa e il Bou Tradicional si alternano nelle corse verso Valls. Schiva i Nani della Città, i Giganti e i Piccoli Giganti.",
+      "ogTitle": "Mulassa Lane · Corri verso Valls",
+      "ogDescription": "La Mulassa e il Bou Tradicional si alternano nelle corse verso Valls. Schiva i Nani della Città, i Giganti e i Piccoli Giganti.",
+      "ogImageAlt": "Logo di Mulassa Lane sulla strada di notte, con la Mulassa a sinistra, i Giganti al centro con il campanile in mezzo, lampioni accesi e il Bou a destra. In basso, un badge dorato di mulassa.cat."
+    },
+    "memory": {
+      "title": "Mulassa Memory | Abbina le figure del corteo",
+      "description": "Gira le carte e trova le coppie del corteo festivo di Valls. Gioca tutti gli otto livelli o scegli una Sorpresa.",
+      "ogTitle": "Mulassa Memory · Abbina le figure del corteo",
+      "ogDescription": "Gira le carte e trova le coppie del corteo festivo di Valls. Gioca tutti gli otto livelli o scegli una Sorpresa.",
+      "ogImageAlt": "Logo di Mulassa Memory su otto carte scoperte con l'Aquila, il Bou, il Leone, il Basilisco, l'Orso, il Drac, i Cavallini e i Giganti. In basso, un badge dorato di mulassa.cat."
+    }
   }
 }

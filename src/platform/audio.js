@@ -3,7 +3,7 @@
 import { errors } from '../services/errors.js';
 import { Q } from '../core/flags.js';
 import { latency, RAW, audioClock } from './audio-clock.js';
-import { AudioFailure, audioFailureTags, readAll } from './audio-load.js';
+import { AudioFailure, audioFailureTags, readAll, atRoot } from './audio-load.js';
 import { VOICES } from './audio-voices.js';
 import { RADIO } from './audio-radio.js';
 import { resumeAudioContext, wakeAudioContext } from '#plassa/audio-wake.js';
@@ -58,13 +58,13 @@ export class Chip {
   }
 
   loadAmbient() {
-    return fetch((this.menuUrls ?? this.urls)?.ambient ?? 'music/mulassa-taiko-ambient.mp3').then(r => r.arrayBuffer()).then(a => this.ctx.decodeAudioData(a));
+    return fetch(atRoot((this.menuUrls ?? this.urls)?.ambient ?? 'music/mulassa-taiko-ambient.mp3')).then(r => r.arrayBuffer()).then(a => this.ctx.decodeAudioData(a));
   }
 
   loadRecording() {
     const recording = this.recording = {};
     let phase = 'fetch', status;
-    const got = new Promise(resolve => resolve(fetch(this.urls?.audio ?? 'music/mulassa-taiko.mp3'))).then(response => {
+    const got = new Promise(resolve => resolve(fetch(atRoot(this.urls?.audio ?? 'music/mulassa-taiko.mp3')))).then(response => {
       if (!response.ok) { phase = 'http'; status = response.status; throw new Error(); }
       phase = 'read';
       return readAll(response, k => { if (this.recording === recording) this.loaded = k; });

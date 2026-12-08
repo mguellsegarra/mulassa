@@ -1,0 +1,26 @@
+# The mini-games moved to the root (installed icons and shared links still ask the old paths). Exact paths only: nothing here may
+# catch /jocs/ itself (the launcher, where Games icons start) nor the pictures under /jocs/<id>/cards/.
+/jocs/lane /lane/ 301
+/jocs/lane/ /lane/ 301
+/jocs/lane/index.html /lane/ 301
+/jocs/memory /memory/ 301
+/jocs/memory/ /memory/ 301
+/jocs/memory/index.html /memory/ 301
+# The project page moved to /about/; Simplified Chinese lives at /zh/
+/projecte /about/ 301
+/projecte/ /about/ 301
+/projecte/index.html /about/ 301
+/projecte/index.md /about/index.md 301
+/zh-Hans /zh/ 301
+# placeholders and splats last (Pages matches the static rules first)
+/:lang/jocs/lane /:lang/lane/ 301
+/:lang/jocs/lane/ /:lang/lane/ 301
+/:lang/jocs/lane/index.html /:lang/lane/ 301
+/:lang/jocs/memory /:lang/memory/ 301
+/:lang/jocs/memory/ /:lang/memory/ 301
+/:lang/jocs/memory/index.html /:lang/memory/ 301
+/zh-Hans/* /zh/:splat 301
+/:lang/projecte /:lang/about/ 301
+/:lang/projecte/ /:lang/about/ 301
+/:lang/projecte/index.html /:lang/about/ 301
+/:lang/projecte/index.md /:lang/about/index.md 301

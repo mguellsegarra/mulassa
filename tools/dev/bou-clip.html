@@ -65,7 +65,7 @@ async function load(from = 0) {
   const me = ++run, [w, h] = $('fmt').value.split('x').map(Number), k = Math.min(1, ($('box').parentElement.clientWidth || w) / w);
   Object.assign($('box').style, { width: `${w * k}px`, height: `${h * k}px` }); Object.assign(game.style, { width: `${w}px`, height: `${h}px`, transform: `scale(${k})` });
   REEL = null; $('status').textContent = 'carregant…';
-  game.src = `/?mock&figura=bou${from > 0.5 ? `&from=${from.toFixed(2)}` : ''}`;
+  game.src = `/tap/?mock&figura=bou${from > 0.5 ? `&from=${from.toFixed(2)}` : ''}`;
   await new Promise(res => { const t = setInterval(() => { if (game.contentWindow?.__dbg?.G?.state) { clearInterval(t); res(); } }, 200); });
   if (me !== run) return;
   const win = game.contentWindow; win.document.hasFocus = () => true; // (the game runs only in the focused window)

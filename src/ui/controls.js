@@ -5,7 +5,7 @@ import { showAvatars, photoHelpAvailable } from './photo-avatars.js';
 import { sheets } from './sheets.js';
 import { selectRehearsing, selectEntry } from './select-warm.js';
 import { howtoMenu, settingsMenu, privacyMenu, pauseMenu, hide, howtoEl, settingsEl, freeEl, musicEl, pauseEl, skipEl, retryEl } from './handles.js';
-import { G, clock, CHALLENGE, setFreeSound } from '../game/state.js';
+import { G, clock, setFreeSound } from '../game/state.js';
 import { selectedFigure } from '../game/figure-song.js';
 import { markSeen } from '../game/figures.js';
 import { store } from '../platform/storage.js';
@@ -17,6 +17,7 @@ import { COARSE, CALM } from '../core/env.js';
 import { photoOrient } from './fullscreen.js';
 import { curtain } from './curtain.js';
 import { tr } from '../i18n/messages.js';
+import { localHref } from '../i18n/locale.js';
 
 const practiceLabel = document.getElementById('skip-label'), practiceIcon = document.getElementById('skip-icon');
 const CTL = { photoExit: tr('ui.controls.photoExit'), photo: tr('ui.controls.photo'), plaza: tr('ui.controls.plaza'), photoHelp: tr('ui.controls.photoHelp'), howto: tr('ui.controls.howto'), // resolved once: updateControls runs per frame
@@ -112,8 +113,8 @@ export function freeDance(b) {
   if (Math.abs(drift) > 40) freeStep.currentTime = want; // a loop, a seek or a new song: back on the beat
 }
 export function enterFree() { if (sheets.freeGate?.ask()) return; curtain(() => { setView(true); if (viewMode) sheets.music?.playFigure(G.figureId); }); } // the figure's own song (a pending selection: the last playable one, the one she drives)
-// Mulassa Games is its own page (jocs/index.html): replace, so bfcache does not keep the game frozen in memory (docs/jocs/README.md)
-export const openGames = () => location.replace('/jocs/');
+// Mulassa Games is its own page (index.html, the site's home): replace, so bfcache does not keep the game frozen in memory (docs/jocs/README.md)
+export const openGames = () => location.replace(localHref('/'));
 freeEl.addEventListener('click', () => { if (G.state === 'select') openGames(); });
 document.getElementById('rotate-exit').addEventListener('click', () => curtain(() => setView(false)));
 let helpWas = null; // which help the ? last said it opens (null: not written yet)
@@ -149,7 +150,7 @@ export function updateControls() {
   }
   const result = G.state === 'results' && !G.watch && clock - G.resT > 1; // (the dance demo ends on its own sheet)
   sheets.board.results(result); // with TOCA PER TORNAR: no stray tap from the last notes
-  sheets.share.results(result, G.shareRun, CHALLENGE); // the row itself (#results-actions)
+  sheets.share.results(result, G.shareRun); // the row itself (#results-actions)
   hide(retryEl, !result);
   sheets.watch?.frame();
 }

@@ -12,9 +12,8 @@ import { WINDOWS, quality, starsFor } from './progress.js';
 import { restTimeline } from './bubble-rules.js';
 import { stepAt, buildStep, stepBeats, stepDone, stepPassed, STEPS, practiceSeen } from './practice.js';
 import { pick } from '../scene/models.js';
-import { challengeResult } from '../services/share.js';
 import { fabricateRun, FINAL } from '../dev/final-test.js';
-import { chip, audioEngine, G, clock, songTime, CHALLENGE, setChip, setBigPending, startMenuAudio, setWIN } from './state.js';
+import { chip, audioEngine, G, clock, songTime, setChip, setBigPending, startMenuAudio, setWIN } from './state.js';
 import { audioFailureTags } from '../platform/audio-load.js';
 import { closePauseMenu } from '../ui/pause.js';
 import { pageActive, playFrom, LEAD, CLICKS, AUTOPLAY, FROM, Q, STARS } from '../core/env.js';
@@ -105,7 +104,7 @@ export function startWatch() {
 function watched() { // the plaça cheers the dance; ui/watch-ui.js then offers to play it
   chip.stop();
   markSeen(store, selectedFigure); // the whole ball watched ends the new figure's shine, as a record does
-  Object.assign(G, { state: 'results', resT: clock, reason: 'clear', challenge: null, shareRun: null });
+  Object.assign(G, { state: 'results', resT: clock, reason: 'clear', shareRun: null });
   burst(M.pos.x, M.pos.y);
   chip.sfx('ovation');
 }
@@ -242,13 +241,12 @@ export function finish(reason) {
   G.state = 'results';
   G.resT = clock;
   const run = { figureId: selectedFigure.id, score: recordScore, pct: Math.round(value), diff: G.diff, reason: G.reason, stars: G.stars, newRecord: G.newRecord, maxCombo: G.maxCombo, t: G.resT, practice: false };
-  G.challenge = challengeResult(CHALLENGE, run); // null unless it was the challenge's level
   G.shareRun = run; // what «Comparteix» shows (share-ui.js); the leaderboard's snapshot above is untouched
   if (G.reason === 'clear') { G.chantT = clock; burst(M.pos.x, M.pos.y); chip.sfx('ovation'); }
   else chip.sfx(G.diff === 2 ? 'laugh' : 'menu');
 }
 // ?final: the results screen of a consistent made-up run (src/dev/final-test.js) through the real finish(): the snapshot,
-// the publish prompt, Comparteix, a friend's ?repte. 'record' has no earlier record to beat; 'clear' a better one;
+// the publish prompt, Comparteix. 'record' has no earlier record to beat; 'clear' a better one;
 // 'collapse' ends fallen. No record is saved. The audio engine waits, suspended, for the first tap.
 export function startFinal() {
   setChip(audioEngine());

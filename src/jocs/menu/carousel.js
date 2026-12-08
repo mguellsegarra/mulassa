@@ -2,10 +2,11 @@
 // chooses it, so nobody starts a game by accident; «Juga» in the hero plays (main.js, with chosen()).
 import { setupHeroVideo } from './hero-video.js';
 import { keyboardNav } from '#plassa/focus.js';
+import { localHref } from '#plassa/locale.js';
 export function setupGamesCarousel(doc = document) {
   const by = id => doc.getElementById(id), row = by('games-grid'), hero = by('games-hero');
   const cards = [...row.querySelectorAll('[data-game]')];
-  const heroName = by('games-hero-name'), heroDesc = by('games-hero-desc');
+  const heroName = by('games-hero-name'), heroDesc = by('games-hero-desc'), heroPlay = by('games-hero-play');
   let on = -1, wheelAt = 0, drag = null, dragged = false, stillTurn = 0, syncQueued = 0;
 
   const wide = matchMedia('(min-width: 701px)'), art = by('games-hero-art');
@@ -55,6 +56,8 @@ export function setupGamesCarousel(doc = document) {
     hero.dataset.game = card.dataset.game; // its colour (style.css)
     hero.classList.toggle('soon', 'soon' in card.dataset); // nothing to play yet: no «Juga»
     showStill();
+    const href = card.getAttribute('href'); // «Juga» links to the chosen game; a surprise card has none
+    if (href) heroPlay.setAttribute('href', localHref(href)); else heroPlay.removeAttribute('href');
     heroName.textContent = card.querySelector('.sel-card-name').textContent;
     heroDesc.textContent = card.querySelector('.game-desc').textContent;
   };

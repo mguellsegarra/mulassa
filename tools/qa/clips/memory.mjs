@@ -4,7 +4,7 @@
 // recorder's held clock. The loop: it starts on the dealt board, face down; after the last pair it deals the level again,
 // so the clip ends on the same face-down board and the dissolve shows no pair turning back. Run `npm run dev` first; PORT
 // if it is not 5178.
-export const url = `http://localhost:${process.env.PORT ?? 5178}/jocs/memory/?mute`;
+export const url = `http://localhost:${process.env.PORT ?? 5178}/memory/?mute`;
 export const seconds = 13; // the 8 pairs and a new deal
 export const css = '#hud, .cover { visibility: hidden !important; } #rotate { display: none !important; }'; // the cards and the felt only (the sheets of the replay too)
 export const crf = 29; // as Pop's

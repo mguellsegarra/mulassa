@@ -32,7 +32,7 @@
 .sel-seg .btn[data-level="2"][aria-pressed="true"]::before { animation-duration: 1.6s; }
 .sel-seg .btn[data-level="2"]:focus-visible { animation: sel-quake .42s cubic-bezier(.36, .07, .19, .97); }
 .sel-seg .btn[data-level="2"][aria-pressed="true"]:focus-visible { animation: sel-quake .42s cubic-bezier(.36, .07, .19, .97), sel-shiver .5s linear .42s infinite, sel-glow var(--lv-t) ease-in-out infinite; }
-/* The level marked on entry (the figure's last one, NORMAL at first, or a challenge's) looks chosen, tremble included,
+/* The level marked on entry (the figure's last one, NORMAL at first) looks chosen, tremble included,
    but skips a tap's pop and shake: only a tap shakes. Its trembles carry their own names (same keyframes) so a tap
    on it restarts them behind the shake instead of keeping them running over it. */
 .sel-seg[data-quiet] .btn[aria-pressed="true"] { animation: sel-glow var(--lv-t) ease-in-out infinite; }

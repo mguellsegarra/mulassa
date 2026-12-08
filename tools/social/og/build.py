@@ -1,5 +1,5 @@
 # Link-preview images (og:image): the game's, public/og.jpg (the three figures, 16/11/2026), and the mini-games' pages'
-# public/og-jocs.jpg (/jocs/), public/og-pop.jpg (/pop/) public/og-lane.jpg (/jocs/lane/) and public/og-memory.jpg (/jocs/memory/).
+# public/og-jocs.jpg (/jocs/), public/og-pop.jpg (/pop/) public/og-lane.jpg (/lane/) and public/og-memory.jpg (/memory/).
 # Shared MULASSA lettering and gold mulassa.cat pill over each page's art. The /jocs/ preview uses the approved J1 Fila
 # layout: four text-free game icons in a row on a warm dark background, or a 2×2 grid in the square version.
 # The other pages use full-bleed art. A new game's page = one more entry in PAGES.

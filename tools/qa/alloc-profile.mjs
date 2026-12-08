@@ -2,12 +2,12 @@
 // CPU, docs/agents/device-profiling.md). Headless Chrome on a dev server: V8's sampling heap profiler over 10 s of the splash
 // and 10 s of the selector's idle reel; prints MB/s by function, and natives/three.js by the game function that called them.
 // The JavaScript is the same on every phone, so the allocators found here are the phone's. Playwright: /tmp/ui-inv-pw.
-// usage: node tools/qa/alloc-profile.mjs [url=http://127.0.0.1:5178/?mute]
+// usage: node tools/qa/alloc-profile.mjs [url=http://127.0.0.1:5178/tap/?mute]
 const { chromium } = await import(`${process.env.PLAYWRIGHT_DIR ?? '/tmp/ui-inv-pw'}/node_modules/playwright/index.mjs`);
 const b = await chromium.launch({ headless: true, args: ['--use-angle=metal', '--js-flags=--expose-gc'] });
 const ctx = await b.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
 const page = await ctx.newPage(), cdp = await ctx.newCDPSession(page);
-await page.goto(process.argv[2] ?? 'http://127.0.0.1:5178/?mute', { waitUntil: 'load' }); await page.waitForTimeout(8000);
+await page.goto(process.argv[2] ?? 'http://127.0.0.1:5178/tap/?mute', { waitUntil: 'load' }); await page.waitForTimeout(8000);
 const sample = async (label, ms) => {
   await cdp.send('HeapProfiler.enable');
   await cdp.send('HeapProfiler.startSampling', { samplingInterval: 4096, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });

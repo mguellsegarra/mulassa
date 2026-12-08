@@ -5,7 +5,7 @@ import { selectCss } from './page.mjs';
 import vm from 'node:vm';
 import { tr } from '../../src/i18n/messages.js';
 // The selector sheet must load after the older corner CSS; otherwise it darkens/obscures the actual controls.
-const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../../tap/index.html', import.meta.url), 'utf8');
 const css = selectCss();
 assert(html.indexOf('/src/styles/select.css') > html.indexOf('/src/styles/feedback.css'), 'selector chrome overrides load last');
 const layer = Number(css.match(/#select \{[^}]*z-index:\s*(\d+)/)[1]);
@@ -42,7 +42,7 @@ const doc = { addEventListener(k, f) { (handlers[k] ||= []).push(f); }, body: { 
   } };
 const $ = id => doc.getElementById(id), sheets = { sync: {}, board: { configured: true, results() {} }, share: { results() {} }, feedback: { configured: false }, select: { visible(on) { this.shown = on; } } };
 const state = { state: 'splash', paused: false }, ctx = { tr, document: doc, navigator: { userActivation: { isActive: true } }, performance: { now: () => time },
-  G: state, selectedFigure: { id: 'mulassa-valls' }, markSeen: () => {}, store: {}, COARSE: { matches: false }, sheets, clock: 10, CHALLENGE: null, keyboardNav: true, hide: (el, hidden) => { el.hidden = hidden; },
+  G: state, selectedFigure: { id: 'mulassa-valls' }, markSeen: () => {}, store: {}, COARSE: { matches: false }, sheets, clock: 10, keyboardNav: true, hide: (el, hidden) => { el.hidden = hidden; },
   howtoMenu: {}, settingsMenu: {}, privacyMenu: {}, pauseMenu: {},
   howtoEl: $('howto'), settingsEl: $('settings'), freeEl: $('free'), musicEl: $('music'), pauseEl: $('pause'), skipEl: $('skip'), retryEl: $('retry'),
   addEventListener(k, f) { (handlers[k] ||= []).push(f); }, clearTimeout() {}, setTimeout() { return 1; },

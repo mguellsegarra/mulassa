@@ -16,7 +16,7 @@ function jpegSize(file) {
     i += 2 + len;
   }
 }
-for (const [page, path] of [['jocs/index.html', 'jocs/'], ['pop/index.html', 'pop/'], ['jocs/lane/index.html', 'jocs/lane/'], ['jocs/memory/index.html', 'jocs/memory/']]) {
+for (const [page, path] of [['index.html', ''], ['pop/index.html', 'pop/'], ['lane/index.html', 'lane/'], ['memory/index.html', 'memory/']]) {
   const html = readFileSync(new URL(`../../${page}`, import.meta.url), 'utf8');
   const meta = (attr, key) => html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]+)"`))?.[1];
   const image = meta('property', 'og:image');
@@ -31,14 +31,17 @@ for (const [page, path] of [['jocs/index.html', 'jocs/'], ['pop/index.html', 'po
   assert(!/name="robots" content="[^"]*noindex/.test(html), `${page}: indexed`);
   assert(html.includes(`<link rel="canonical" href="https://mulassa.cat/${path}">`), `${page}: canonical`);
   assert(sitemap.includes(`<loc>https://mulassa.cat/${path}</loc>`), `${page}: in the sitemap`);
-  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]*)<\/script>/)[1]);
+  const found = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]*)<\/script>/)[1]);
+  const ld = found['@graph']?.find(n => n['@type'] === 'CollectionPage') ?? found;
   const square = file.replace('.jpg', '-1x1.jpg');
   assert.deepEqual(ld.image, [`https://mulassa.cat/${square}`, image], `${page}: JSON-LD image, square first`);
   assert.deepEqual(jpegSize(square), [1200, 1200], `${square}: 1200×1200`);
   assert.equal(meta('property', 'og:image:width'), '1200');
   assert.equal(meta('property', 'og:image:height'), '630');
 }
-const home = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+const home = readFileSync(new URL('../../tap/index.html', import.meta.url), 'utf8');
+assert(home.includes('<link rel="canonical" href="https://mulassa.cat/tap/">') && home.includes('<meta property="og:url" content="https://mulassa.cat/tap/">'), 'the dance\'s canonical is /tap/');
+assert(!/noindex/.test(home) && sitemap.includes('<loc>https://mulassa.cat/tap/</loc>'), '/tap/ indexed and listed');
 const homeLd = JSON.parse(home.match(/<script type="application\/ld\+json">([^<]*)<\/script>/)[1])['@graph'].find(n => n['@type'] === 'VideoGame');
 assert.deepEqual(homeLd.image, ['https://mulassa.cat/og-1x1.jpg', 'https://mulassa.cat/og.jpg'], 'the home: square first');
 assert.deepEqual(jpegSize('og-1x1.jpg'), [1200, 1200]);

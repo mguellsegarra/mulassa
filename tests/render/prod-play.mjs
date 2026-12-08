@@ -29,7 +29,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 375, height: 667 }, deviceScaleFactor: 1 });
   await page.addInitScript(() => localStorage.setItem('gpu-hint', 'off')); // on software GL (no Chrome) its once-ever tip would take the taps
   const errors = []; page.on('pageerror', e => errors.length < 3 && errors.push(e.stack ?? e.message));
-  await page.goto(`${server.resolvedUrls.local[0]}?mute`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${server.resolvedUrls.local[0]}tap/?mute`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.getElementById('loader')?.hidden ?? true, null, { timeout: 120000 });
   await page.mouse.click(187, 400); // the splash's tap
   await page.waitForFunction(() => window.__dbg.G.state === 'select', null, { timeout: 30000 });
@@ -114,7 +114,7 @@ try {
       return start.apply(this, args);
     };
   });
-  await memory.goto(`${server.resolvedUrls.local[0]}jocs/memory/`);
+  await memory.goto(`${server.resolvedUrls.local[0]}memory/`);
   await memory.waitForSelector('#tap-start');
   await memory.locator('#boot').waitFor({ state: 'hidden' });
   assert.equal(await memory.evaluate(() => window.__memoryContexts.length), 1, 'output device opened before the tap');
@@ -130,5 +130,5 @@ try {
   assert.equal(await memory.evaluate(() => window.__memoryLinks), warmLinks, 'the first deal reuses the linked card program');
   await memory.close();
   console.log('prod play: Memory prepares its output device under the cover and plays its music on tap');
-  await checkLanePause(browser, `${server.resolvedUrls.local[0]}jocs/lane/?mute`);
+  await checkLanePause(browser, `${server.resolvedUrls.local[0]}lane/?mute`);
 } finally { await server?.close(); await browser.close(); rmSync(outDir, { recursive: true, force: true }); }

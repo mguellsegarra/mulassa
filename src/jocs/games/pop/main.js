@@ -26,6 +26,7 @@ import { scrollHints } from '#plassa/scroll-hint.js';
 import { bootLines } from '#plassa/boot-lines.js';
 import { hideBoot } from '#plassa/boot.js';
 import { onPageLeave } from '#plassa/page-leave.js';
+import { showLangSuggest } from '#plassa/lang-suggest.js';
 import '#plassa/focus.js'; // keyboard vs pointer: <html data-keys> while keys drive the page
 
 const $ = id => document.getElementById(id);
@@ -188,6 +189,9 @@ requestAnimationFrame(() => {
   if (flow.mode === 'menu') startHomeMusic();
   // the tap the home's music needs (tap-start.js): the live Mulassa and Drac fade, the title glides to its place
   waitForTap({ label: t('home.tap'), onGo: unlock, into: $('play').parentElement, art: document.querySelector('#menu .c-art'), title: document.querySelector('#menu .pop-title'),
-    onIn: () => sheetsLoad.then(m => { if (flow.mode === 'menu') m?.deviceHint(); }) }); // an app's own browser: its tip, over the whole home (still there when a slow chunk comes)
+    onIn: () => {
+      showLangSuggest({ here: () => flow.mode === 'menu' && !document.querySelector('.cover:not([hidden]):not(#boot):not(#menu)') }); // the home only
+      sheetsLoad.then(m => { if (flow.mode === 'menu') m?.deviceHint(); }); // an app's own browser: its tip, over the whole home (still there when a slow chunk comes)
+    } });
   setTimeout(hideBoot, 400);
 });

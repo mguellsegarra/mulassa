@@ -17,7 +17,7 @@ console.log('unreleased-figure: ok');
 // Marker: a name private to the Bou's own module (bou-show.js).
 import { build } from 'vite';
 const bundled = async set => {
-  const out = await build({ configFile: false, logLevel: 'silent', plugins: [unreleasedFigure(set)], build: { write: false, minify: false, reportCompressedSize: false } });
+  const out = await build({ configFile: false, logLevel: 'silent', plugins: [unreleasedFigure(set)], build: { write: false, minify: false, reportCompressedSize: false, rollupOptions: { input: 'tap/index.html' } } /* the dance's page: the root is the launcher */ });
   return (Array.isArray(out) ? out : [out]).flatMap(o => o.output).some(c => c.type === 'chunk' && c.code.includes('BOU_GROW'));
 };
 assert.equal(await bundled(new Set(['bou-tradicional-valls'])), false, 'unreleased: the Bou is not in the build');

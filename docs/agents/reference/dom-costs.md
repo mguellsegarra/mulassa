@@ -116,7 +116,7 @@ the method and its tools: `docs/agents/device-profiling.md`.
   notice, a new panel. Each of those still compiles its GPU programs at its first show, right when the player is looking.
 - The selector's first show paid the same compiles (~125 programs, two ~300 ms frames right under the splash's tap): it is
   rehearsed once under the page cover instead (`ui/select-warm.js`, `select-ui.js` `visible(on, rehearsal)`: shown inert,
-  the host told nothing, the challenge's level kept, then hidden; only when the cover lifts on the splash). S10, 2026-11-11,
+  the host told nothing, then hidden; only when the cover lifts on the splash). S10, 2026-11-11,
   production build, cold, three alternated runs: time lost in frames over 50 ms around the opening 637-821 ms -> 251-302,
   its longest frame 268-385 -> 101; the cover stays ~0.6 s longer on average (0.9 s at least while it rehearses, 2.5 s at
   most on a device that never runs smooth). Anything new the selector shows at its opening is warmed with it for free;

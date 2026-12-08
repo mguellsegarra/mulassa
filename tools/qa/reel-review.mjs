@@ -57,7 +57,7 @@ async function run(fig, prop, mode, [w, h]) {
   await ctx.addInitScript(() => { try { for (const k of ['gpu-hint', 'ios-hint']) localStorage.setItem(k, 'off'); } catch {} });
   const page = await ctx.newPage();
   page.on('pageerror', e => console.log(tag, 'pageerror', e.message));
-  await page.goto(`${URL0}/?mute&mock&figura=${fig}`);
+  await page.goto(`${URL0}/tap/?mute&mock&figura=${fig}`);
   await page.waitForFunction(() => window.__dbg?.G?.state, null, { timeout: 60000 });
   const info = await page.evaluate(async ([fig, prop, mode]) => {
     if (mode === 'idle') (await import('/src/ui/reel-idle.js')).REEL_IDLE.after = 0; // the UI out at once: the shot has the whole screen

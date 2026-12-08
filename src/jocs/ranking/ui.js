@@ -3,6 +3,7 @@
 // as on mulassa.cat's boards (src/ui/profile-notes.js): a guest's quieter, a confirmed address's with its check or chosen badge.
 import { badgeName } from '../../ui/badge-names.js';
 import { playerName, boardRow } from '#plassa/board.js';
+import { localHref } from '#plassa/locale.js';
 import { openPages, nextPage, wanted, capped, CAP } from './board-pages.js';
 
 export const SUPABASE = !!import.meta.env.VITE_SUPABASE_URL;
@@ -22,7 +23,7 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
   let sent = 0, boardReq = 0, cardReq = 0, topReq = 0, waiting = null, sending = null; // waiting: the run the name step is for
 
   // After a run: the server plays it again and answers with the place; a player with no name makes one in the profile's
-  // steps right here (src/jocs/settings.js; mulassa.cat's /#nom-<game> if that chunk fails), and the run waits (ranking.keep) to go then.
+  // steps right here (src/jocs/settings.js; mulassa.cat's /tap/#nom-<game> if that chunk fails), and the run waits (ranking.keep) to go then.
   const publish = run => send(bodyOf(run));
   // ask: a nameless answer opens the name step; not when the run is sent again as that step closes (it would open again)
   async function send(body, ask = true) {
@@ -49,7 +50,7 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
       line.textContent = t(nameless ? 'rank.noName' : 'rank.error');
       line.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out' });
       name.hidden = !nameless;
-      name.href = e.code === 'released' ? `/#nom-${game}-canvi` : `/#nom-${game}`;
+      name.href = localHref(e.code === 'released' ? `/tap/#nom-${game}-canvi` : `/tap/#nom-${game}`);
       name.dataset.kind = e.code === 'released' ? 'rename' : 'create';
       // a new player is asked a moment after the line, every run, as the main game's publish prompt (until «No m'ho tornis a
       // recordar»); the button stays for after «Ara no» (a released name keeps only the button: its sheet says why)

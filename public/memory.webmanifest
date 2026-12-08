@@ -2,7 +2,7 @@
   "id": "/jocs/memory/",
   "name": "Mulassa Memory",
   "short_name": "Mulassa Memory",
-  "start_url": "/jocs/memory/",
+  "start_url": "/memory/",
   "scope": "/",
   "display": "fullscreen",
   "orientation": "any",
