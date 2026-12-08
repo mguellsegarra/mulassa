@@ -2,14 +2,13 @@
 // lands on the belt a tongue of its flame jumps to her maça's tip, which flashes. Four sprites, built once and reused.
 import * as THREE from 'three';
 import { ROW, REF } from './stage.js';
+import { beltAt } from './track.js';
 import { glowTex } from './sprite.js';
 
 // the atlas's cell in the art's units (tools/dev/pixel-fire-entrada/braser.py); FOOT: the legs' bottom, TOP: the flame's
 // tip, MOUTH: where the tongue leaves the flame
 const CELL = { x: -24, y: -292, w: 976, h: 1248 }, FRAMES = 4, FOOT = 927, TOP = -258, MOUTH = -120, CX = 464;
 const FPS = 9, TALL = 2.33;         // from FOOT to TOP, of a diable's width (world.ds)
-const SCREEN_X = 0.082; // its middle, of the layout's width from its left edge (owner's placement, 7 Dec 2026)
-const BY = 0.32;         // feet raised above the slots, of a diable's width
 // the belt counter on the plate (braser.py's PLATE, middle 585): the label's middle and height. 10 below the plate's middle
 // because Baloo's digits sit high in their 'middle' baseline; that height leaves the same margin all round the ink
 const BELLY = { y: 595, h: 296 };
@@ -35,8 +34,13 @@ function tongueTexture() {
 }
 
 const unitOf = (world) => (TALL * world.ds) / (FOOT - TOP);
-// its feet just above the waiting slots
-const feet = (world, out) => out.set(((SCREEN_X - 0.5) * world.ds) / REF.diable, 0, world.slotZ - (world.slotH / 2 + (0.03 + BY) * world.ds) * ROW);
+// phone (portrait): the owner's placement, its middle at that fraction of the layout's width and its feet just above the
+// waiting slots (7 Dec 2026). Landscape (desktop, tablet): its belly plate where the left and bottom runs of cobbles meet,
+// centred on both (8 Dec 2026)
+const SCREEN_X = 0.082, BY = 0.32; // of the layout's width from its left edge; feet over the slots, of a diable's width
+const feet = (world, out) => innerWidth > innerHeight
+  ? out.set(world.xL, 0, beltAt(world, 0).z + (FOOT - BELLY.y) * unitOf(world) * ROW)
+  : out.set(((SCREEN_X - 0.5) * world.ds) / REF.diable, 0, world.slotZ - (world.slotH / 2 + (0.03 + BY) * world.ds) * ROW);
 
 // the belt counter's box, centred on the plate on its belly (counter.js; the label is twice as wide as tall)
 export function braserBelly(world) {
