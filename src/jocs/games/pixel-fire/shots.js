@@ -24,9 +24,9 @@ export function createShots({ scene, camera, blocks, particles, cosE, tween, eas
     const [m, i, e] = voxelIndex[r * world.W + c];
     const pos = blocks.blockPos(world, c, r);
     blocks.drawBlockShadow(board, world);
-    // Embers: sparks of the block's own colour plus fire sparks; the colour's last block gets a bigger burst.
+    // Embers: the block's own colour as debris plus sparks; the colour's last block gets a bigger burst.
     tmpV.copy(pos); tmpV.y += 0.5;
-    particles.burstColour(tmpV, hex, lastOfColour ? 14 : 7);
+    particles.burstDebris(tmpV, hex, lastOfColour ? 14 : 7);
     particles.burstSparks(tmpV, lastOfColour ? 45 : 8, lastOfColour ? 6 : 4);
     tween(POP.dur, (k) => {
       const f = k * 12;
