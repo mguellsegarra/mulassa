@@ -265,7 +265,7 @@ function showOver(won, why) {
   over_.hidden = false;
   requestAnimationFrame(() => requestAnimationFrame(() => over_.classList.add('on'))); // after the first paint so the transition runs
 }
-document.getElementById('restart').onclick = () => start(li);
+export const restart = () => start(li); // the pause sheet's «Reinicia», once confirmed
 
 let last = performance.now(), time = 0;
 function advance(dt) {

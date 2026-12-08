@@ -28,7 +28,7 @@ canvas#home-bg { z-index: 1; }
 #hud[hidden] { display: none; }
 /* solid, with a halo: the diables trot under them along the top of the rotllana */
 #hud button { pointer-events: auto; background: #220907; box-shadow: 0 0 0 4px #0c0f22b3, 0 3px 10px #0009; }
-#restart { grid-column: 3; }
+#hud-music { grid-column: 3; }
 .stat { display: none; }
 /* A hard level says so as it starts, then the tag goes; a very hard one in full ember */
 #levelTag { grid-column: 2; grid-row: 1; justify-self: center; align-self: center; padding: 6px 14px; border-radius: 999px;

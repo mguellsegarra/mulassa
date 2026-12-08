@@ -24,7 +24,7 @@
     <button id="pause" class="round-btn" data-t-aria="pause" aria-label="Pausa"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
     <div class="stat"><strong id="title"></strong><span id="belt"></span><span id="hint"></span></div>
     <span id="levelTag" hidden></span>
-    <button id="restart" type="button" class="round-btn" aria-label="Torna a començar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/></svg></button>
+    <button id="hud-music" type="button" class="round-btn music-btn" data-t-aria="music" aria-label="Música" aria-pressed="true"><!-- music-icon --></button>
   </div>
   <div id="intro" class="cover" hidden><div class="sheet"><div id="introArt"></div><h2 id="introTitle"></h2><p id="introLine"></p><button id="introBtn" type="button" class="btn btn-primary btn-big"></button></div></div>
   <div id="over" class="cover" hidden><div class="sheet"><h2 id="overTitle"></h2><button id="overBtn" type="button" class="btn btn-primary btn-big"></button></div></div>
@@ -76,8 +76,9 @@
 
   <div id="pause-menu" class="cover" hidden>
     <div class="sheet">
-      <h2 data-t="pause">Pausa</h2>
-      <div class="sheet-actions"><button id="resume" class="btn btn-primary" data-t="resume">Continua</button><button id="quit" class="btn" data-t="quit">Surt</button></div>
+      <h2 id="pause-title" data-t="pause">Pausa</h2>
+      <div id="pause-actions" class="sheet-actions"><button id="resume" class="btn btn-primary" data-t="resume">Continua</button><button id="restart" type="button" class="btn" data-t="restart">Reinicia el nivell</button><button id="quit" class="btn" data-t="quit">Surt</button></div>
+      <div id="restart-confirm" class="sheet-actions" hidden><button id="restart-yes" type="button" class="btn btn-primary" data-t="restart.yes">Sí, torna a començar</button><button id="restart-no" type="button" class="btn" data-t="restart.no">No</button></div>
     </div>
   </div>
 

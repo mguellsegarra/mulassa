@@ -110,7 +110,19 @@ function pause() {
   mode = 'paused';
   boardMod?.setPaused(true);
   show('pause-menu', true);
+  askRestart(false);
 }
+
+// «Reinicia el nivell» lives in the pause sheet and asks first: a stray tap never throws a level away (owner, 8 Dec 2026)
+function askRestart(on) {
+  show('pause-actions', !on);
+  show('restart-confirm', on);
+  $('pause-title').textContent = t(on ? 'restart.ask' : 'pause');
+  focusIn($('pause-menu'), on ? 'restart-no' : 'resume');
+}
+$('restart').addEventListener('click', () => askRestart(true));
+$('restart-no').addEventListener('click', () => askRestart(false));
+$('restart-yes').addEventListener('click', () => { boardMod?.restart(); resume(); });
 
 function resume() {
   if (mode !== 'paused') return;
@@ -136,8 +148,8 @@ $('pause').addEventListener('click', pause);
 $('resume').addEventListener('click', resume);
 $('quit').addEventListener('click', toMenu);
 
-// Music toggle (Plassa's shared preference), on the home and on the path
-const musicBtns = [$('menu-music'), $('path-music')];
+// Music toggle (Plassa's shared preference), on the home, the path and in play
+const musicBtns = [$('menu-music'), $('path-music'), $('hud-music')];
 const syncMusicBtns = () => {
   const on = musicPref.get();
   for (const btn of musicBtns) {
@@ -163,6 +175,7 @@ const topCover = () => [path.sheet, path.screen, $('pause-menu'), $('over')].fin
 const back = () => {
   if (!path.sheet.hidden) path.closeSheet();
   else if (!path.screen.hidden) closePath();
+  else if (mode === 'paused' && !$('restart-confirm').hidden) askRestart(false);
   else if (mode === 'paused') resume();
 };
 setupSheetKeys({ top: topCover });
