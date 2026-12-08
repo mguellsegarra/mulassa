@@ -29,12 +29,6 @@ const len = (x, y) => Math.sqrt(x * x + y * y);
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
-// The suit mask: the red suit, arms and mittens included, takes the colla's colour; face, hair, shoes and maça do not.
-// The art is flat, so the suit is simply "red with next to no green or blue" (hair is browner). The dark line art counts
-// too: the game's shader leaves its darkest pixels as drawn and tints the blend between line and cloth.
-export const suitMask = (name) => (name.startsWith('foot') || name === 'maca' ? null
-  : (r, g, b) => (r > 30 ? Math.round(255 * smooth(.42, .3, Math.max(g, b) / r)) : 0));
-
 // the point being mapped (view px), in and out. A typed array, so V8 boxes no number on its way: this runs per point
 export const pt = new Float64Array(2);
 const put = (x, y) => { pt[0] = x; pt[1] = y; };
@@ -134,7 +128,7 @@ function armFree() { // the mitten flops round the wrist
 function fist() { const u = pt[0] - g0X, v = pt[1] - g0Y; put(GX + u * fistC - v * fistS, GY + u * fistS + v * fistC); }
 function armHold() { // the hand keeps its shape round the grip, the sleeve takes the stretch
   const x = pt[0], y = pt[1];
-  const w = smooth(66, 36, len(x - g0X, y - g0Y));
+  const w = smooth(92, 66, len(x - g0X, y - g0Y)); // rigid out to past the mitten's cuff, or its seams streak
   if (w >= 1) { fist(); return; }
   alongHose(SLEEVE);
   const ax = pt[0], ay = pt[1];

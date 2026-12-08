@@ -1,4 +1,4 @@
-// The diable noia («A Cap gros») animated live: the 2D cut-out rig (diableRig.js, clips in diableAnim.js) bends one mesh
+// The diable noia (kawaii «C1») animated live: the 2D cut-out rig (diableRig.js, clips in diableAnim.js) bends one mesh
 // per diable every rendered frame, from continuous time, so it is as smooth as the screen. All of them share one texture
 // of the parts and its suit mask (public/jocs/pixel-fire/sprites/, packed by tools/dev/diable-sprites/tools/bake.mjs … a)
 // and each is one draw call. The mesh stands with her feet on the floor, facing the camera; the view comes from the way
@@ -31,13 +31,18 @@ const FRAG = `uniform sampler2D uMap, uMask; uniform vec3 uTint; uniform float u
     gl_FragColor = c;
   }`;
 const RED = '#e8261c';   // the suit as drawn: this colour needs no tint
+// the levels' black would sink into the dark ground: her suit wears a charcoal (owner, 8 Dec 2026), the blocks stay black
+const SUIT = { '#2a1d18': '#4e4b55' };
 // grid step per part (view px): only as fine as its bend needs at phone size; the pole only bends along its length
 const CELL = { head: [34, 34], torso: [26, 26], ponytail: [22, 22], leg_a: [16, 14], leg_b: [16, 14], arm_free: [18, 18], arm_hold: [15, 15], maca: [200, 30] };
 const EDGE = 4;          // view px of the parts' empty margin the grids take in, for the filtering
+// The ammo count hangs from this height (view px): actors.js puts it 1.6 × as far under her feet as this is over them.
+// A fixed height, not a point of the drawing, so a new drawing leaves the count where it is
+const COUNT_FROM = 619;
 const DEPTH = .004;      // each part this much nearer than the one under it (of 1.5 tall), so the depth test keeps the order
 // on the profile, which arm is nearer is only the drawing order: the maça's arm and pole in front of her body, but under
 // her head, as the wind-up swings the pole across the face (it never goes over it, the owner's rule)
-const NEAR = ['foot_b', 'leg_b', 'foot_a', 'leg_a', 'arm_free', 'torso', 'arm_hold', 'maca', 'fingers', 'head', 'ponytail'];
+const NEAR = ['ponytail', 'foot_b', 'leg_b', 'foot_a', 'leg_a', 'arm_free', 'torso', 'arm_hold', 'maca', 'fingers', 'head'];
 
 export const glowTex = (() => {   // the carretilla's soft light on the night round her: a gaussian with no edge to read as a ball
   const N = 64, c = document.createElement('canvas'); c.width = c.height = N;
@@ -128,8 +133,9 @@ function build({ map, mask, templates, tables }, height, tint) {
   mesh.frustumCulled = false;   // its points move every frame
   const root = new THREE.Group(), inner = new THREE.Group(), tip = new THREE.Object3D();
   root.add(inner); inner.add(mesh); inner.add(tip);
-  const belly = new THREE.Object3D(); // where the ammo count goes, on views whose parts give a `belly` point
-  inner.add(belly);
+  const countAt = new THREE.Object3D();
+  countAt.position.y = (GROUND - COUNT_FROM) * u;   // as at rest, before her first frame
+  inner.add(countAt);
   // the carretilla's light: a small glow at the maça's tip, no sparks (they cluttered the rotllana at phone size)
   const umb = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, toneMapped: false }));
   umb.visible = false;
@@ -141,7 +147,7 @@ function build({ map, mask, templates, tables }, height, tint) {
   const row = new Float32Array(N), from = new Float32Array(N);
   let doing = '', blend = 1;
   const prev = new THREE.Vector3(), seen = { ok: false };
-  const setTint = (hex) => { uniforms.uTinted.value = hex && hex !== RED ? 1 : 0; if (hex) uniforms.uTint.value.set(hex); };
+  const setTint = (colour) => { const hex = SUIT[colour] ?? colour; uniforms.uTinted.value = hex && hex !== RED ? 1 : 0; if (hex) uniforms.uTint.value.set(hex); };
   setTint(tint);
   const use = (T) => {
     if (shown === T) return;
@@ -166,11 +172,9 @@ function build({ map, mask, templates, tables }, height, tint) {
     pt[0] = T.V.spike[0]; pt[1] = T.V.spike[1];
     PARTS.maca();
     tip.position.set((pt[0] - hip) * u * mesh.scale.x, (GROUND - pt[1]) * u, .05);
-    if (T.V.belly) { // it rides the torso
-      pt[0] = T.V.belly[0]; pt[1] = T.V.belly[1];
-      PARTS.torso();
-      belly.position.set((pt[0] - hip) * u * mesh.scale.x, (GROUND - pt[1]) * u, .05);
-    }
+    pt[0] = hip; pt[1] = COUNT_FROM;   // it rides the torso
+    PARTS.torso();
+    countAt.position.set((pt[0] - hip) * u * mesh.scale.x, (GROUND - pt[1]) * u, .05);
   };
   // a one-shot clip (shoot, lift), off the belt. A shot asked while the clip plays (faster than it lasts) waits for its fire
   // key, or goes at once if that has passed; the clip starts again once it ends. A different clip cuts the last short,
@@ -184,8 +188,8 @@ function build({ map, mask, templates, tables }, height, tint) {
   };
   return {
     root, tip, setTint,
-    // the ammo count's world point: the view's belly, or her chest while the parts have none (root's matrix up to date)
-    chest(out) { return shown?.V.belly ? belly.getWorldPosition(out) : root.localToWorld(out.set(0, .34, 0)); },
+    // the world point the ammo count hangs from (root's matrix up to date)
+    chest(out) { return countAt.getWorldPosition(out); },
     umbrella(on) { lit = on; },
     // standing: resolves on the shoot clip's fire key. On the rotllana the throw rides on the trot and the spark has gone
     shoot() { if (mode !== 'trot') return play('shoot'); asked = true; return Promise.resolve(); },

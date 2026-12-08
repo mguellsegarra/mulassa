@@ -49,9 +49,11 @@ What the reference puzzle does and how each piece maps onto ours: `docs/jocs/pix
     `night.js`.
   - The diable, a 2D cut-out rig bent live every frame (no flipbook): `diableRig.js` (the maths, shared with the viewer),
     `diableAnim.js` (the clips, pre-sampled at 120 Hz), `sprite.js` (one mesh and one draw call each). `stage.js`'s
-    `DIABLE` is its size. The live drawing's parts are `tools/dev/diable-sprites/pieces-a2/`: a copy of
-    `redisseny/cos-opus/pieces/` (the jacket with a flame hem, owner's pick, 7 Dec 2026, over the «A Cap gros» parts of
-    `redisseny/panxa-banyes-final/build.py`, which refuses to overwrite pieces-a2 without `--force`). Its `pieces.json`
+    `DIABLE` is its size. The live drawing is the kawaii «C1» girl (owner's pick, 8 Dec 2026): its parts are
+    `tools/dev/diable-sprites/pieces-c1/`, built by `redisseny/kawaii-c1/build.py` (`uv run build.py`). The suit that
+    takes the level's colour, mittens included, is each part's `mask/<name>.png`, not a colour rule. The levels' black
+    (`#2a1d18`) is worn as a charcoal (`sprite.js`'s `SUIT`, owner, 8 Dec 2026); the blocks stay black. `pieces-a2/` is the
+    previous drawing, kept for the viewer's comparison (`index.html#peces=c1`) and read by `build.py`. `pieces.json`
     gives the horns' roots. The ammo count sits under the feet (`actors.js`, owner's pick, 7 Dec 2026), 1.5× its first
     size (`stage.js`'s `count`). After a change to the pieces, repack them and the viewer's atlas with
     `node tools/dev/diable-sprites/tools/bake.mjs <dev server url> <playwright module> a`.
