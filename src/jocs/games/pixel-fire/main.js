@@ -2,6 +2,7 @@
 import { t, applyWords } from './i18n.js';
 import { createFireFloor } from './fireFloor.js';
 import { createMusic } from './music.js';
+import { setupPopSound } from './sfx.js';
 import { setupOrientation } from '#plassa/orientation.js';
 import { onPageLeave, onPageReturn } from '#plassa/page-leave.js';
 import { onEveryGesture } from '#plassa/gesture.js';
@@ -40,7 +41,12 @@ const actx = AudioCtx ? new AudioCtx() : null;
 const bus = actx ? actx.createGain() : null;
 if (bus) bus.connect(actx.destination);
 const music = actx ? createMusic(actx, bus) : null;
-const audioPage = actx ? createPageAudio(actx, bus, { hearing: () => music.hearing(), desktop: false }) : null;
+// The ♪ is the music's only: a level's pops (sfx.js) sound with it off, so a level in play is heard too. ?mute: no pops
+const popsOn = !!actx && !params.has('mute');
+if (popsOn) setupPopSound(actx, bus);
+const audioPage = actx ? createPageAudio(actx, bus, { hearing: () => music.hearing() || (popsOn && mode === 'run'), desktop: false }) : null;
+// off the board with the music off nothing sounds: the context stops, so iOS gives the other app its music back (as Memory)
+const restAudio = () => { if (!music?.hearing()) audioPage?.hush(); };
 if (actx) {
   const blip = blipOn(actx, bus);
   setUiSound(blip);
@@ -111,6 +117,7 @@ function pause() {
   boardMod?.setPaused(true);
   show('pause-menu', true);
   askRestart(false);
+  restAudio();
 }
 
 // «Reinicia el nivell» lives in the pause sheet and asks first: a stray tap never throws a level away (owner, 8 Dec 2026)
@@ -129,6 +136,7 @@ function resume() {
   mode = 'run';
   show('pause-menu', false);
   boardMod?.setPaused(false);
+  audioPage?.wake?.(); // after mode: a paused level is not heard, and the tap's own wake found a silent page
 }
 
 function toMenu() {
@@ -140,6 +148,7 @@ function toMenu() {
   homeCanvas.hidden = false;
   show('menu', true);
   music?.menu();
+  restAudio();
 }
 
 $('play').addEventListener('click', openPath);

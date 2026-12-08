@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { createSparks } from './spark.js';
 import { haptic } from '#plassa/haptics.js';
+import { popSound } from './sfx.js';
 
 const POP = {
   dur: 12 / 60,
@@ -102,6 +103,7 @@ export function createShots({ scene, camera, blocks, particles, cosE, tween, eas
     sparks.fire(a, to, dur);
     await tween(dur, () => {});
     haptic('shoot'); // Pixel Flow's Shoot Haptic, on the block it pops
+    popSound();
     if (!voxelIndex.hz.impact(e, { tween, ease, particles })) { explodeVoxel(c, r, pal[a.color], lastOfColour); jiggle(c, r); }
     a.pending--;
     if (last && a.pending === 0) burnOut(a);

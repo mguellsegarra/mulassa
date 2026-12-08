@@ -23,6 +23,7 @@ import { buildWaitSlots, glowWaitSlots } from './waitSlots.js';
 import { pfStartIndex, pfReached, beginRun, noteMove, noteTick, endRun } from './progress.js';
 import { createPerf } from './perf.js';
 import { haptic, hushHaptics } from '#plassa/haptics.js';
+import { hushPopSound } from './sfx.js';
 
 const { renderer, scene, camera, fitCamera } = createStage();
 
@@ -118,10 +119,10 @@ function start(i) {
 }
 // A reloaded page plays the saved taps again at their ticks, unseen and silent, up to the tick it was left on (progress.js).
 async function replay(back) {
-  plan = back.moves.slice(); hushHaptics(true);
+  plan = back.moves.slice(); hushHaptics(true); hushPopSound(true);
   // each await lets the shots that landed in that step finish (shots.js awaits its tweens), as between two frames
   for (let n = 0; n < 1e5 && sim.tick < back.tick && !over; n++) { advance(0.05); await null; }
-  hushHaptics(false); plan = null; noteTick(sim.tick);
+  hushHaptics(false); hushPopSound(false); plan = null; noteTick(sim.tick);
 }
 
 // Level entry: blocks drop in row by row (bottom row first), then the queues hop into place; input waits for it.
