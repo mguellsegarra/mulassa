@@ -22,11 +22,18 @@ enum LinkedPage {
         #endif
     }
 
-    // Over whatever shows (the launcher, or a game it opened); a second link reloads the page already open.
+    // Over whatever shows (the launcher, or a game it opened). A second link closes the page already open and opens a fresh
+    // one: loading it into the same web view kept the earlier games alive in its back/forward cache (350-550 MB each plus
+    // their WebGL), and after many links a game took ~30 s to start until the app was killed (8 Dec 2026).
     static func open(_ page: URL, from root: UIViewController?) {
         var top = root
-        while let next = top?.presentedViewController { top = next }
-        if let open = top as? LinkedPageController { open.load(page); return }
+        while let next = top?.presentedViewController {
+            if let open = next as? LinkedPageController, let under = open.presentingViewController {
+                open.dismiss(animated: false) { LinkedPage.open(page, from: under) } // also closes the shake's alert over it
+                return
+            }
+            top = next
+        }
         let controller = LinkedPageController()
         controller.load(page)
         top?.present(controller, animated: true)
