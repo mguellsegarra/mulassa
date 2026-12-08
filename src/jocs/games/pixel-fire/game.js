@@ -78,7 +78,10 @@ function clearLevel() {
   labels.clear();
 }
 
+let levelCb = () => {};
+export const onLevel = cb => { levelCb = cb; }; // the page's music follows the level
 function start(i) {
+  levelCb(i);
   li = i; L = list[i]; PAL = L.palette ?? PALETTE; clearLevel(); over = false; won = false; timeScale = 1;
   document.getElementById('over').hidden = true;
   document.getElementById('over').classList.remove('on');

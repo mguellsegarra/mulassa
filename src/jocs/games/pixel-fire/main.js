@@ -1,6 +1,7 @@
 // Mulassa Pixel Fire — Plassa composition root (home and level path over the night square + lazy-mounted Three.js board).
 import { t, applyWords } from './i18n.js';
 import { createFireFloor } from './fireFloor.js';
+import { createMusic } from './music.js';
 import { setupOrientation } from '#plassa/orientation.js';
 import { onPageLeave, onPageReturn } from '#plassa/page-leave.js';
 import { onEveryGesture } from '#plassa/gesture.js';
@@ -33,12 +34,13 @@ const lines = bootLines($('boot-line'));
 const homeCanvas = $('home-bg');
 const fireFloor = createFireFloor(homeCanvas); // behind the home and the level path; the board draws its own
 
-// Audio context for UI blips (music track comes later)
+// One audio context for the UI blips and the music
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 const actx = AudioCtx ? new AudioCtx() : null;
 const bus = actx ? actx.createGain() : null;
 if (bus) bus.connect(actx.destination);
-const audioPage = actx ? createPageAudio(actx, bus, { hearing: () => false, desktop: false }) : null;
+const music = actx ? createMusic(actx, bus) : null;
+const audioPage = actx ? createPageAudio(actx, bus, { hearing: () => music.hearing(), desktop: false }) : null;
 if (actx) {
   const blip = blipOn(actx, bus);
   setUiSound(blip);
@@ -90,11 +92,13 @@ async function start(i) {
   show('pause-menu', false);
   show('over', false);
   show('hud', true);
+  music?.level(i);
   audioPage?.wake?.();
   const fresh = !boardPromise;
   if (fresh) loading.show();
   pfPick(i); // a board loading now starts on this level
   const mod = await ensureBoard();
+  mod.onLevel(n => music?.level(n)); // the end sheet's next level starts inside the board
   if (!fresh) mod.play(i);
   mod.setPaused(false);
   // the home's floor stays on top until the board has painted its own under it, so the square never blinks
@@ -123,6 +127,7 @@ function toMenu() {
   show('hud', false);
   homeCanvas.hidden = false;
   show('menu', true);
+  music?.menu();
 }
 
 $('play').addEventListener('click', openPath);
@@ -141,7 +146,7 @@ const syncMusicBtns = () => {
   }
 };
 syncMusicBtns();
-for (const btn of musicBtns) btn.addEventListener('click', () => { musicPref.set(!musicPref.get()); syncMusicBtns(); });
+for (const btn of musicBtns) btn.addEventListener('click', () => { musicPref.set(!musicPref.get()); syncMusicBtns(); music?.sync(); audioPage?.wake?.(); });
 
 // Back to /jocs/ with location.replace (docs/jocs/README.md)
 $('back').addEventListener('click', e => {
@@ -192,7 +197,7 @@ if ((params.has('l') || resumeAt != null) && !directBoard) {
   if (!(import.meta.env.DEV && params.has('skipTap'))) {
     waitForTap({
       label: t('home.tap'),
-      onGo: () => audioPage?.wake?.(),
+      onGo: () => { music?.menu(); audioPage?.wake?.(); },
       into: $('menu').querySelector('.sheet-actions'),
       title: $('menu').querySelector('.pf-title'),
     });
