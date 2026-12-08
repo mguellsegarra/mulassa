@@ -19,15 +19,40 @@ export function cornerRadius(width, height, inset) {
   return r ? r[inset >= 48 ? 1 : 0] : inset;
 }
 
+// The top cutout's rects (CSS px, [left, top, right, bottom]) sorted by where they sit: how far a corner one reaches in from
+// its side (l, r) and how low one across the middle third comes (c). shortcut: a hole in a side third counts as a corner
+// one even when it sits clear of the corner; every phone seen keeps it near the corner.
+export function cutoutReach(rects, width) {
+  let l = 0, r = 0, c = 0;
+  for (const [left, , right, bottom] of rects) {
+    if (right < width / 3) l = Math.max(l, right);
+    else if (left > width * 2 / 3) r = Math.max(r, width - left);
+    else c = Math.max(c, bottom);
+  }
+  return { l, r, c };
+}
+
+// Android's app knows the real values (GameSession.kt, API 31+) and sends them once the page has loaded:
+// window.plassaScreen = { corner: [top left, top right], cutouts: [[left, top, right, bottom]] } in CSS px, then a
+// `plassa-screen` event. They set --cutout-l, --cutout-r and --cutout-c, which only exist when the app sent them.
 export function setupScreenCorner() {
   const probe = document.createElement('div');
   probe.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';
   document.body.append(probe);
   const update = () => {
     const inset = parseFloat(getComputedStyle(probe).paddingTop) || 0, root = document.documentElement;
+    const native = inset > 0 ? window.plassaScreen : null; // an old WebView padded by the app keeps the page off the cutout
     root.classList.toggle('corner', inset > 0);
-    root.style.setProperty('--corner', `${cornerRadius(screen.width, screen.height, inset)}px`);
+    // a radius of 0 is an emulator or an unknown corner: the inset, as on an unknown iPhone
+    const corner = native ? Math.max(inset, ...native.corner) : cornerRadius(screen.width, screen.height, inset);
+    root.style.setProperty('--corner', `${corner}px`);
+    const reach = native && cutoutReach(native.cutouts, innerWidth);
+    for (const k of ['l', 'r', 'c']) {
+      if (reach) root.style.setProperty(`--cutout-${k}`, `${reach[k]}px`); else root.style.removeProperty(`--cutout-${k}`);
+    }
   };
   update();
   addEventListener('resize', update);
+  // the values come after the first layout: a resize, so whatever fits itself under the HUD fits again
+  addEventListener('plassa-screen', () => dispatchEvent(new Event('resize')));
 }

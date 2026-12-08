@@ -29,7 +29,9 @@ canvas#home-bg { z-index: 1; }
 /* The app hides the status bar in play, so on a notch or Dynamic Island phone (`.corner`, Plassa's screen-corner.js) each
    corner button sits on the screen corner's diagonal, 8 px inside its arc; where there is no such strip (Safari, iPhone SE,
    iPad) they stay 16 px from the top. The level's number goes just under the notch, a little smaller (owner, 8 Dec 2026) */
-#hud { --hud-top: 16px; --hud-side: 16px; --notch-y: max(0px, calc(var(--sat) - 8px - var(--hud-top)));
+/* On Android the app says where the camera is (--cutout-*): the number drops only under a camera in the middle, and a
+   corner button that would cover a hole moves in beside it, 8 px clear, level with the other (owner, 8 Dec 2026) */
+#hud { --hud-top: 16px; --hud-side: 16px; --notch-y: max(0px, calc(var(--cutout-c, var(--sat)) - 8px - var(--hud-top)));
   position: fixed; z-index: 2; top: var(--hud-top); left: var(--hud-side); right: var(--hud-side);
   display: grid; grid-template-columns: var(--round-size, 44px) 1fr var(--round-size, 44px); align-items: start; pointer-events: none; }
 /* the button's centre on the corner arc's 45° line, its radius plus the gap inside the arc: R - (R - 22 - 8) / √2 */
@@ -41,6 +43,9 @@ canvas#home-bg { z-index: 1; }
 /* solid, with a halo: the diables trot under them along the top of the rotllana */
 #hud button { pointer-events: auto; background: #220907; box-shadow: 0 0 0 4px #0c0f22b3, 0 3px 10px #0009; }
 #hud-music { grid-column: 3; }
+/* -100vw: no cutout there, no move */
+#pause { translate: max(0px, calc(var(--cutout-l, -100vw) + 8px - var(--hud-side))) 0; }
+#hud-music { translate: min(0px, calc(var(--hud-side) - 8px - var(--cutout-r, -100vw))) 0; }
 #pause-menu .btn > svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; } /* the pause sheet's icons: Pop's line icons */
 #pause-menu .btn > svg.fill { fill: currentColor; stroke: none; }
 .stat { display: none; }
