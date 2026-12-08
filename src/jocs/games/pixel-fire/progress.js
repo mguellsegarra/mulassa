@@ -11,7 +11,7 @@ let pick = null;
 export const pfPick = (i) => { pick = i; };
 
 export function pfStartIndex(list) {
-  const at = q.has('l') ? +q.get('l') : pick ?? pfReachedIndex();
+  const at = pick ?? (q.has('l') ? +q.get('l') : pfReachedIndex());
   return Math.max(0, Math.min(at, list.length - 1));
 }
 // A win advances it, never backwards, and not when `?l=` picked the level.
@@ -24,12 +24,13 @@ let saved = null, run = null;
 try { saved = JSON.parse(store.get(RUN)); } catch { /* a broken save is no save */ }
 const write = () => store.set(RUN, JSON.stringify(run));
 
-// The level to go back to at boot, or null.
-export const savedRunLevel = () => (Number.isInteger(saved?.li) ? saved.li : null);
+// The level to go back to at boot, or null. The run keeps the `?l=` it was opened with: the same link opened again (the app
+// reloads it after iOS drops the web view) goes on, even on a later level; another link starts its own level.
+export const savedRunLevel = () => (Number.isInteger(saved?.li) && (saved.l ?? null) === q.get('l') ? saved.li : null);
 // A level starts: the run saved at boot for this same level, once, to replay; any other start begins a new one.
 export function beginRun(id, li) {
   const back = saved?.id === id && Array.isArray(saved.moves) ? saved : null;
-  saved = null; run = { id, li, moves: [], tick: 0 }; write();
+  saved = null; run = { id, li, l: q.get('l'), moves: [], tick: 0 }; write();
   return back;
 }
 export function noteMove(tick, from) { if (run) { run.moves.push({ tick, ...from }); run.tick = tick; write(); } }

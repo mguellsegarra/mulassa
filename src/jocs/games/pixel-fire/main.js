@@ -180,7 +180,7 @@ if ((params.has('l') || resumeAt != null) && !directBoard) {
   // phone's web view, or the app was closed) goes on from the same play
   show('menu', false);
   document.documentElement.classList.add('ready');
-  start(params.has('l') ? +params.get('l') || 0 : resumeAt);
+  start(resumeAt ?? (+params.get('l') || 0));
 } else if (directBoard) {
   mode = 'run';
   show('menu', false);

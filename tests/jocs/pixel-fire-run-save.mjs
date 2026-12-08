@@ -23,7 +23,17 @@ test('each tap is kept with its tick, a pause keeps its tick, and the end of the
   noteMove(5, { col: 1 });
   noteTick(12); // the phone locks: the game pauses here
   noteTick(7); // a tick never goes back
-  assert.deepEqual(stored(), { id: 'c', li: 3, moves: [{ tick: 5, col: 1 }], tick: 12 });
+  assert.deepEqual(stored(), { id: 'c', li: 3, l: null, moves: [{ tick: 5, col: 1 }], tick: 12 });
   endRun();
   assert.equal(stored(), null);
+});
+
+test('a test link (?l=) goes back to the run it opened, even on a later level, and another link starts clean', async () => {
+  const boot = async (search, save) => {
+    mem.set(KEY, JSON.stringify(save)); globalThis.location = { search };
+    return (await import(`../../src/jocs/games/pixel-fire/progress.js?${search}${Math.random()}`)).savedRunLevel();
+  };
+  assert.equal(await boot('?l=0', { id: 'b', li: 2, l: '0', moves: [], tick: 9 }), 2);
+  assert.equal(await boot('?l=4', { id: 'b', li: 2, l: '0', moves: [], tick: 9 }), null);
+  assert.equal(await boot('?l=0', { id: 'b', li: 2, moves: [], tick: 9 }), null); // a run opened from the home
 });
