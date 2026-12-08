@@ -46,7 +46,6 @@ const paving = createPaving({ terra, sinE: SIN_E, row: ROW, makeSprite });
 const labels = new Set();
 document.fonts?.load("800 62px 'Baloo 2'").then(() => labels.forEach((l) => l.redraw()));
 
-const tmpV = new THREE.Vector3();
 const beltRect = () => ({ cx: (world.xL + world.xR) / 2, cz: ((world.zT + world.zB) / 2) * SIN_E, hx: (world.xR - world.xL) / 2, hz: ((world.zB - world.zT) / 2) * SIN_E, R: world.corner });
 const colX = (c) => (c - (cols.length - 1) / 2) * world.pitch;
 const slotX = (k) => (k - (L.wait - 1) / 2) * world.slotPitch;
@@ -235,16 +234,11 @@ async function leaveBelt(a, gone) {
 }
 // the rules' belt: spent diables still flying off are drawn but no longer count
 function updateHud() { counter.draw(L.belt - sim.belt.length, L.belt); }
-// Victory: the rest of the motion speeds up while the diables still walk, then a castell de focs, then the modal.
+// Victory: the rest of the motion speeds up while the diables still walk, then the modal.
 async function win() {
   over = won = true; endRun();
   const mine = level;
   for (let t0 = 0; belt.some((a) => a.state === 'belt') && t0 < 1.5; t0 += 0.1) await tween(0.1, () => {});
-  for (let k = 0; k < 7; k++) {
-    particles.burstSparks(tmpV.set((Math.random() - 0.5) * world.W, 3 + k * 0.9, (Math.random() - 0.5) * world.H * 0.6), 60, 7);
-    haptic(k % 2 ? 'fireworkSoft' : 'fireworkHeavy');
-    await tween(0.14, () => {});
-  }
   await tween(0.5, () => {});
   if (mine === level) { haptic('win'); pfReached(li + 1, list.length); showOver(true); }
 }

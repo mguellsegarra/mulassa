@@ -15,7 +15,8 @@
   --page-bg: radial-gradient(ellipse at 50% 100%, #5e0f18 0%, #120305 72%) #120305;
   --boot-bg: #000;
   --boot-tile: #8e1626; /* garnet silhouettes over black */
-  --boot-card: #000000b3;
+  --boot-card: #000; /* opaque: the tiles showed through the line (owner, 8 Dec) */
+  --boot-card-border: 3px solid var(--button-border);
   --game: #ff4a3d;
   --score: #ffad42;
 }
