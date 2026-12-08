@@ -1,6 +1,12 @@
 const UAF = 'https://uaf.cat/seguici-ceremonial/';
 // Where each fact in locales/ca.json (fact.<id>) comes from. Not shown to the player: the game has no external links.
 export const SOURCES = {
+  llamp: 'https://www.weather.gov/safety/lightning-temperature', // fact by Gemini, approved by Marc (Dec 2026)
+  fanal: 'https://www.english-heritage.org.uk/visit/inspire-me/blog/blog-posts/history-of-lighting/', // fact by Gemini, approved by Marc (Dec 2026)
+  conreu: 'https://www.fao.org/conservation-agriculture/in-practice/species-diversification/en/', // fact by Gemini, approved by Marc (Dec 2026)
+  mula: 'https://www.enciclopedia.cat/gran-enciclopedia-catalana/mul', // fact by Gemini, approved by Marc (Dec 2026)
+  nen: 'https://medlineplus.gov/ency/article/002045.htm', // fact by Gemini, approved by Marc (Dec 2026)
+  pi: 'https://www.woodlandtrust.org.uk/blog/when-do-pine-cones-fall-and-what-to-do-with-them', // fact by Gemini, approved by Marc (Dec 2026)
   casa: 'https://home.nps.gov/tuma/learn/historyculture/adobe-bricks.htm',
   persona: 'https://humanorigins.si.edu/evidence/genetics/one-species-living-worldwide',
   colla: 'https://ich.unesco.org/en/RL/human-towers-castells-00364',

@@ -268,3 +268,22 @@ algunes cartes només surten d'una manera. En Marc va aprovar:
 
 Amb aquests canvis hi ha 267 receptes i 10 onades. La Festa Major i Sant Joan
 passen a l'onada 7, Valls a la 6 i les Decennals a la 8.
+
+## Notes del provador (8 de desembre de 2026)
+
+Un provador de 13 anys va escriure 27 notes a la llista impresa. Neon i Fable van proposar
+solucions per a cada nota, el provador en va triar una a la pàgina de revisió i els dos models
+van revisar el paquet sencer. En Marc va aprovar:
+
+- Les triades del provador, amb la nota 171 com la va escriure a mà: Camisa castellera + Tomàquet = Colla Joves.
+- Sis cartes noves: Llamp (Pluja + Pluja, Foc + Núvol), Fanal (Vidre + Ferro forjat), Conreu (Persona + Planta),
+  Mula (Animal + Conreu), Nen (Persona + Persona) i Pi (Arbre + Fruits secs).
+- Llum = Fanal + Llamp; Sol = Foc + Pedra, i el Ferro passa a Foguera + Pedra; Colla = Persona + Poble i Nen + Nen;
+  Mulassa = Bèstia + Mula; Enxaneta, Aligons, Nans i Ball de la Primera es fan amb Nen.
+- Retocs dels models: treure Casa + Colla = Poble (feia un cercle), afegir Animal + Bosc = Panerola i
+  posar cada recepta nova al lloc de la que substitueix, perquè l'ordre de la llista és el de les pistes i el del llibre.
+- Es desfan decisions del 6 de desembre: Bèstia + Calçot = Bou de Valls (ara Bou Tradicional + Aigua), Sol + Foc = Llum,
+  Fang + Sol = Vida i Pagès + Animal = Cavall.
+
+Resultat: 277 receptes i 207 elements, cap parella repetida, tot abastable, cap element general depèn d'un de Valls,
+10 onades. Cap element desapareix, així que el progrés desat continua sent vàlid.

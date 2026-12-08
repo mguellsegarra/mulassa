@@ -41,3 +41,12 @@ test('approved recipes and the book prefer the intuitive calçot combinations', 
   assert.deepEqual(rules.ingredientsOf('calcot'), ['ceba', 'terra']);
   assert.deepEqual(rules.ingredientsOf('calcotada'), ['calcot', 'foc']);
 });
+
+test("the tester's notes: the book and the hints show the new recipes, not the ones they replaced", () => {
+  const rules = rulesFor();
+  assert.deepEqual(rules.ingredientsOf('ferro'), ['foguera', 'pedra']); // appended at the end, Pedra + Brasa (wave 7) won
+  assert.deepEqual(rules.ingredientsOf('llum'), ['fanal', 'llamp']);
+  assert.deepEqual(rules.ingredientsOf('animal'), ['celula', 'terra']);
+  assert.deepEqual(rules.ingredientsOf('colla'), ['persona', 'poble']);
+  assert.equal(rules.mix(BASE, 'foc', 'terra').result, null); // note 10: no longer Pedra
+});
