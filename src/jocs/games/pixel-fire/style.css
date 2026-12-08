@@ -1,21 +1,22 @@
 /* Mulassa Pixel Fire's own screens: the infernal background canvas and the home (G1: Forja de Magma).
    The look is the base (Plassa's base.css and game.css); this file sets its colour tokens and wordmark. */
 :root {
-  --accent: #ff6a1a;
-  --button-border: #ff9436;
-  --button-gold-bg: linear-gradient(180deg, #ffd15c 0%, #ff6a1a 54%, #b81b09 100%);
-  --button-bg: #220907e8;
-  --ink: #260603;
+  --accent: #ff4a3d;
+  --button-border: #e8323a;
+  --button-gold-bg: linear-gradient(180deg, #ff7a6a 0%, #e0262e 54%, #8e1626 100%); /* garnet like the boot's tiles */
+  --button-bg: #1e0609e8;
+  --ink: #24070b;
+  --primary-ink: #fff4e4; /* light on garnet: dark ink would not read */
   --button-text: #fff4e4;
-  --sheet-color: #260a08;
-  --sheet-bg: linear-gradient(#3d120c, #1a0605);
+  --sheet-color: #24070b;
+  --sheet-bg: linear-gradient(#3e0d14, #160406);
   --sheet-radius: 24px;
-  --page-edge: #140404;
-  --page-bg: radial-gradient(ellipse at 50% 100%, #63160a 0%, #140404 72%) #140404;
+  --page-edge: #120305;
+  --page-bg: radial-gradient(ellipse at 50% 100%, #5e0f18 0%, #120305 72%) #120305;
   --boot-bg: #000;
   --boot-tile: #8e1626; /* garnet silhouettes over black */
   --boot-card: #000000b3;
-  --game: #ff6a1a;
+  --game: #ff4a3d;
   --score: #ffad42;
 }
 

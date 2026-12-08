@@ -20,8 +20,8 @@ button:focus-visible, a:focus-visible { outline: var(--focus); outline-offset: v
 a.btn:not(.btn-compact, .btn-link, [hidden]) { display: grid; place-content: center; } /* a link drawn as a button (the in-app tip's jump, «Publica el resultat»): a <button> centres its line by itself, a block link left it 3 px high; not .btn-compact or .btn-link links (share, code), which stay inline */
 .btn > svg { display: inline-block; flex: none; width: 22px; height: 22px; margin: -3px 10px 0 0; vertical-align: middle; }
 .btn .sub { display: block; margin-top: 2px; font-size: 14px; font-weight: 700; color: var(--muted); }
-.btn-primary { background: var(--button-gold-bg); color: var(--ink); }
-.btn-primary .sub { color: color-mix(in srgb, var(--ink) 70.2%, transparent); }
+.btn-primary { background: var(--button-gold-bg); color: var(--primary-ink, var(--ink)); } /* --primary-ink: a game whose fill is too dark for --ink */
+.btn-primary .sub { color: color-mix(in srgb, var(--primary-ink, var(--ink)) 70.2%, transparent); }
 .btn-secondary { background: var(--button-bg); border-color: var(--button-border); color: var(--button-text); } /* = the plain .btn, spelled out: gold edge, never filled */
 .btn-link { display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: 40px; padding: 4px 12px; border-color: transparent; background: none; color: var(--muted); font-size: 16px; text-align: center; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--muted) 40%, transparent); text-underline-offset: 3px; }
 .btn-link:active { transform: none; }
