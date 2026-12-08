@@ -15,3 +15,10 @@ export function onPageLeave(fn, { desktop = true } = {}) {
   addEventListener('blur', onBlur);
   addEventListener('pagehide', fn);
 }
+// Back on the page (shown, focused, out of bfcache): fn runs once the page is active again.
+export function onPageReturn(fn) {
+  const check = () => { if (pageActive()) fn(); };
+  document.addEventListener('visibilitychange', check);
+  addEventListener('focus', check);
+  addEventListener('pageshow', check);
+}

@@ -2,7 +2,7 @@
 import { t, applyWords } from './i18n.js';
 import { createFireFloor } from './fireFloor.js';
 import { setupOrientation } from '#plassa/orientation.js';
-import { onPageLeave } from '#plassa/page-leave.js';
+import { onPageLeave, onPageReturn } from '#plassa/page-leave.js';
 import { onEveryGesture } from '#plassa/gesture.js';
 import { createPageAudio } from '#plassa/page-audio.js';
 import { errors } from '#plassa/errors.js';
@@ -164,7 +164,10 @@ setupSheetKeys({ top: topCover });
 closeOnBackdrop(back);
 addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
 onEveryGesture(() => audioPage?.wake?.());
-onPageLeave(() => pause(), { desktop: false }); // a computer pauses only by the button or Escape
+// Leaving the app or locking the phone holds the board with no pause sheet, and coming back goes on (owner, 7 Dec 2026);
+// a computer stops only by the button or Escape
+onPageLeave(() => { if (mode === 'run') boardMod?.setPaused(true); }, { desktop: false });
+onPageReturn(() => { if (mode === 'run') boardMod?.setPaused(false); });
 setupOrientation(() => pause());
 stopDoubleTapZoom();
 errors.context({ game: 'pixel-fire' });
