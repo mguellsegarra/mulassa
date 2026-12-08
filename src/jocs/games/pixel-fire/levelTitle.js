@@ -8,5 +8,7 @@ export function showLevelTitle(L, i, n) {
   document.getElementById('title').textContent = [L.name, `${i + 1}/${n}`, tough && t(`level.${hard}`)].filter(Boolean).join(' · ');
   const tag = document.getElementById('levelTag');
   tag.hidden = !tough; tag.className = hard; tag.textContent = tough ? t(`level.${hard}`) : '';
-  tag.style.animation = 'none'; void tag.offsetWidth; tag.style.animation = ''; // a retry shows it again
+  const num = document.getElementById('levelNum');
+  num.textContent = t('level.n', { n: i + 1 });
+  for (const el of [tag, num]) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; } // a retry shows them again
 }

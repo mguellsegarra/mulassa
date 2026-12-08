@@ -26,7 +26,7 @@ a.round-btn { box-sizing: border-box; display: inline-flex; align-items: center;
 .cover { position: fixed; z-index: 3; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; box-sizing: border-box; padding: calc(var(--sat) + 16px) 16px calc(var(--sab) + 16px); background: color-mix(in srgb, var(--page-edge) 55%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
 .cover .sheet { width: min(360px, 100%); padding: 16px 16px 18px; flex: 0 1 auto; } /* +2 px at the foot: an h2's cap-top sits ~18–21 px inside the top border while the last .btn's edge reaches the padding */
 /* the loading sheet (loading-cover.js): no blur, a layer that costs a phone frames while it is busy loading */
-.loading-cover { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.loading-cover { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--loading-cover-bg, color-mix(in srgb, var(--page-edge) 55%, transparent)); } /* --loading-cover-bg: none keeps a game's floor untinted */
 .loading-cover .sheet { width: min(240px, 100%); text-align: center; }
 .loading-cover p { margin: 0 0 12px; }
 .loading-bar { height: 8px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--accent) 22%, transparent); }

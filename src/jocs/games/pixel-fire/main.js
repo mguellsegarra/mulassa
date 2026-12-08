@@ -97,6 +97,7 @@ async function start(i) {
   show('menu', false);
   show('pause-menu', false);
   show('over', false);
+  $('hud').classList.add('wait'); // laid out for the board's camera, but unseen until the board has painted with its level number
   show('hud', true);
   music?.level(i);
   audioPage?.wake?.();
@@ -108,7 +109,7 @@ async function start(i) {
   if (!fresh) mod.play(i);
   mod.setPaused(false);
   // the home's floor stays on top until the board has painted its own under it, so the square never blinks
-  requestAnimationFrame(() => requestAnimationFrame(() => { loading.hide(); if (mode !== 'menu') homeCanvas.hidden = true; }));
+  requestAnimationFrame(() => requestAnimationFrame(() => { loading.hide(); $('hud').classList.remove('wait'); if (mode !== 'menu') homeCanvas.hidden = true; }));
 }
 
 function pause() {
