@@ -153,9 +153,24 @@ class GameSession(private val activity: BridgeActivity) {
         // again right after it, before the first frame, or the status bar blinked over the iris
         activity.window.decorView.post { hideStatusBar() }
         activity.bridge?.addWebViewListener(object : WebViewListener() {
-            override fun onPageLoaded(webView: WebView?) { loaded++ }
+            override fun onPageLoaded(webView: WebView?) { loaded++; tellScreen() }
         })
         showCover()
+    }
+
+    // The screen's real top corners and camera, which the web cannot read, for the HUD beside them (Plassa screen-corner.js):
+    // window.plassaScreen in CSS px (dp) and a `plassa-screen` event, after every page load, under the iris.
+    // shortcut: not sent again on a fold or a rotation; phones are portrait only and tablets landscape only.
+    private fun tellScreen() {
+        if (android.os.Build.VERSION.SDK_INT < 31) return
+        val insets = activity.window.decorView.rootWindowInsets ?: return
+        val dp = activity.resources.displayMetrics.density
+        val corner = listOf(android.view.RoundedCorner.POSITION_TOP_LEFT, android.view.RoundedCorner.POSITION_TOP_RIGHT)
+            .map { (insets.getRoundedCorner(it)?.radius ?: 0) / dp }
+        val cutouts = insets.displayCutout?.boundingRects.orEmpty().filter { it.top <= 0 && !it.isEmpty }
+            .map { org.json.JSONArray(listOf(it.left / dp, it.top / dp, it.right / dp, it.bottom / dp)) }
+        val screen = JSONObject().put("corner", org.json.JSONArray(corner)).put("cutouts", org.json.JSONArray(cutouts))
+        activity.bridge?.webView?.evaluateJavascript("window.plassaScreen=$screen;dispatchEvent(new Event('plassa-screen'))", null)
     }
 
     // The launcher's settings are the game's too (native-shell.md, contract 4): its language and music saved where the web reads
