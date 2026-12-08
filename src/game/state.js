@@ -5,6 +5,7 @@ import { song, menuSong, selectedFigure, setFigureSong } from './figure-song.js'
 import { clearLeaderboardResult } from '../services/leaderboard-result.js';
 import { Q, playFrom, LEAD, pageActive } from '../core/env.js';
 import { WINDOWS } from './progress.js';
+import { analytics } from '../services/analytics.js';
 
 export let WIN = WINDOWS[0]; // the judge windows in use (flow.js sets the run's level)
 export const setWIN = v => (WIN = v);
@@ -54,6 +55,7 @@ export let menuMusic = store.get('menu-music') !== 'off';
 export function setMenuSound(on) { // the speaker and the radio's «Silenci» are this one preference
   menuMusic = on;
   store.set('menu-music', on ? 'on' : 'off');
+  analytics.track('music_toggle', { result: on ? 'on' : 'off' });
   engine?.setMenuMusic(on);
 }
 export const setFreeSound = on => engine?.setFree(on); // free mode: the plaça's murmur stays with the menu music off

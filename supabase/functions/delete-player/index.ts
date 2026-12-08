@@ -27,6 +27,7 @@ Deno.serve(async (req: Request) => {
   try {
     const { data, error } = await admin.auth.getUser(bearer);
     if (error || !data.user || !isPlayer(data.user)) return reply(401, { error: 'authentication_required' });
+    // the cascade to the profile also takes its name out of analytics, keeping the rows (202612080001, a trigger)
     const deleted = await admin.auth.admin.deleteUser(data.user.id);
     if (deleted.error) return reply(503, { error: 'deletion_failed' });
     return reply(200, { deleted: true });

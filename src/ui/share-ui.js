@@ -10,6 +10,7 @@ import { SITE, shareText, bragWorthy, shareMode, linkMode, shareLinks, isCancel 
 import { drawCard, cardAlt, toJpeg, loadCardFonts } from '../hud/share-card.js';
 import { ALIAS_KEY, savedName } from '../services/leaderboard-identity.js';
 import { errors } from '../services/errors.js';
+import { analytics } from '../services/analytics.js';
 import { badgeImage } from './player-badges.js';
 
 const FORMAT_KEY = 'share-format';
@@ -35,6 +36,7 @@ export function setupShare({ focusIn, restore = () => {}, hero = () => null, sta
     return { figureId: run.figureId, score: run.score, diff: run.diff, rank, stars: run.stars, pct: run.pct, maxCombo: run.maxCombo, diffName: DIFFS[run.diff].name, reason: run.reason,
       newRecord: run.newRecord, alias, verified: Boolean(alias && who.verified) };
   };
+  const shared = channel => analytics.track('share', { game: 'tap', level: `${run.figureId}/${run.version}/${run.diff}`, result: channel });
   const say = (text, ok = false) => { status.textContent = text; status.classList.toggle('ok', ok); };
   function setPrimary(mode, busy = !file) { // the label only: the icon (share / save) follows data-mode in CSS
     $('share-image-label').textContent = tr(busy ? 'ui.share.preparing' : mode === 'share' ? 'ui.share.shareImage' : 'ui.share.saveImage');
@@ -130,12 +132,14 @@ export function setupShare({ focusIn, restore = () => {}, hero = () => null, sta
     if (primary.dataset.mode === 'share') {
       let p;
       try { p = nav.share({ files: [file] }); } catch (e) { p = Promise.reject(e); }
-      Promise.resolve(p).then(() => say(tr('ui.share.shared'), true), e => { if (!isCancel(e)) { errors.report('share-failed', { name: e?.name || 'Error' }); say(tr('ui.share.shareFailed')); } });
+      const sent = () => { shared('share'); say(tr('ui.share.shared'), true); };
+      Promise.resolve(p).then(sent, e => { if (!isCancel(e)) { errors.report('share-failed', { name: e?.name || 'Error' }); say(tr('ui.share.shareFailed')); } });
       return;
     }
     const a = doc.createElement('a'); // no file sharing here: save it, then post it anywhere
     a.href = previewUrl; a.download = file.name; a.rel = 'noopener';
     doc.body.appendChild(a); a.click(); a.remove();
+    shared('download');
     say(tr('ui.share.saved'), true);
   }
   // Més…: the caption + link (no image) to the system sheet; without one («Copia»), the link to the clipboard,
@@ -146,11 +150,12 @@ export function setupShare({ focusIn, restore = () => {}, hero = () => null, sta
     if (more.dataset.mode === 'share') {
       let p;
       try { p = nav.share({ text, url: link }); } catch (e) { p = Promise.reject(e); }
-      Promise.resolve(p).then(() => say(tr('ui.share.shared'), true), e => { if (!isCancel(e)) { errors.report('share-failed', { name: e?.name || 'Error' }); say(tr('ui.share.linkFailed', { link })); } });
+      const sent = () => { shared('link'); say(tr('ui.share.shared'), true); };
+      Promise.resolve(p).then(sent, e => { if (!isCancel(e)) { errors.report('share-failed', { name: e?.name || 'Error' }); say(tr('ui.share.linkFailed', { link })); } });
       return;
     }
     const full = `${text} ${link}`; // as WhatsApp gets it: the caption + the link
-    const copied = () => say(tr('ui.share.textCopied'), true);
+    const copied = () => { shared('copy'); say(tr('ui.share.textCopied'), true); };
     const byHand = () => {
       try { // inside the dialog: a modal's top layer makes everything outside it inert
         const t = doc.createElement('textarea');
@@ -162,6 +167,7 @@ export function setupShare({ focusIn, restore = () => {}, hero = () => null, sta
     };
     try { nav.clipboard.writeText(full).then(copied, byHand); } catch { byHand(); }
   });
+  for (const k of ['x', 'whatsapp']) $(`share-${k}`).addEventListener('click', () => shared(k));
   $('share-close').addEventListener('click', () => menu.close());
   menu.addEventListener('close', () => { req++; tapped = false; restore(); });
 

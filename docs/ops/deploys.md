@@ -19,7 +19,7 @@ How to take a change through beta and production without waiting on the wrong ru
   and validates the version first. To force a workflow-only change through beta:
   `gh workflow run deploy-pages.yml --ref main` (a GitHub write: show it and wait for the owner's OK).
 - Functions no longer have independent push or manual triggers. The reusable workflow deploys `delete-player`, then
-  `pop-score`, then `lane-score`, after migrations and before Pages, using the selected environment's `SUPABASE_ACCESS_TOKEN`.
+  `pop-score`, then `lane-score`, then `track`, after migrations and before Pages, using the selected environment's `SUPABASE_ACCESS_TOKEN`.
   Existing environment names, variables and secrets are unchanged. Both backend jobs also refuse beta's project ref
   pointing at production. The migration workflow's separate manual maintenance/baseline entrypoint remains available;
   it does not deploy functions or Pages and is not the release path.

@@ -36,7 +36,8 @@ Moved out of AGENTS.md; the rules are unchanged.
   `headers={'Authorization': 'Bearer ' + token}` and a timeout, keeping the header out of logs.
   Use the EU host. Verify `project.slug` in the issue response before fetching its event.
   Select diagnostic fields instead of dumping request bodies, headers, user data or complete payloads.
-- `Users = 0` is not proof of no affected players: the SDK removes user identity. Keep observations separate
+- `Users = 0` is not proof of no affected players: the SDK removes user identity. The one id a report may carry is the
+  tag `sid`, the analytics session (`docs/ops/analytics.md`). Keep observations separate
   from suspected causes. A recovered WebGL context is not proof the subsequent render works.
 - Routine authorized reads need no new confirmation. Resolving, archiving, deleting, commenting, changing
   rules or permissions, and creating credentials require the repository owner's explicit confirmation in chat.

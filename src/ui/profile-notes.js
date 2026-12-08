@@ -83,3 +83,10 @@ export function profileBadgeEntry(doc, nameEl) {
   b.type = 'button'; b.className = 'badge-edit'; b.dataset.act = 'badge'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-label', tr('ui.badge.entry'));
   mark.replaceWith(b); b.append(mark); b.insertAdjacentHTML('beforeend', BADGE_PENCIL);
 }
+// the profile sheet's two questions (src/ui/profile-ui.js)
+export const PROFILE_CONFIRM = {
+  delete: { title: tr('ui.profile.delete.title'), yes: tr('ui.profile.delete.yes'), done: tr('ui.profile.delete.done'),
+    lead: () => tr('ui.profile.delete.lead') },
+  signout: { title: tr('ui.profile.signout.title'), yes: tr('ui.profile.signout.yes'), done: tr('ui.profile.signout.done'),
+    lead: mail => tr('ui.profile.signout.lead', { mail }) },
+};

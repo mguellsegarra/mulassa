@@ -42,3 +42,11 @@ export function stripScroll(row, win, reduced) {
   }
   return { to, stop, get target() { return frame ? target : row.scrollLeft; } };
 }
+export function wheelRow(row, by) { // a vertical mouse wheel browses a horizontal row
+  row.addEventListener('wheel', e => {
+    if (e.ctrlKey || row.scrollWidth <= row.clientWidth) return;
+    e.preventDefault();
+    const delta = Math.abs(e.deltaX) >= Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    by(delta * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? row.clientWidth : 1));
+  }, { passive: false });
+}

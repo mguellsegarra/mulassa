@@ -6,8 +6,10 @@ import { recordKey, readFigureRecord, saveFigureRecord, markSeen } from './figur
 import { comparableScore } from './score-scale.js';
 import { beatsRecord } from './records.js';
 import { song, selectedFigure, countInAt, startCueAt, BEATS, beatAt, FINALE_T } from './figure-song.js';
+import { traitsOf } from '../figures/index.js';
 import { store } from '../platform/storage.js';
 import { errors } from '../services/errors.js';
+import { analytics } from '../services/analytics.js';
 import { WINDOWS, quality, starsFor } from './progress.js';
 import { restTimeline } from './bubble-rules.js';
 import { stepAt, buildStep, stepBeats, stepDone, stepPassed, STEPS, practiceSeen } from './practice.js';
@@ -37,12 +39,18 @@ export function unlock() {
   toTitle();
 }
 function leaveRun(kind) { // every way a run ends calls this; stats.js counts the first one only, then the upload may go (after the song)
+  let counted; // closeRun builds it only for a run that counts
   if (closeRun(() => {
     const practice = !!G.practice, value = quality(G.counts), done = kind === 'end' || kind === 'collapse';
-    return { kind: practice ? 'practice' : kind, figureId: G.figureId, version: G.figureVersion, level: G.diff, date: localDate(),
+    return counted = { kind: practice ? 'practice' : kind, figureId: G.figureId, version: G.figureVersion, level: G.diff, date: localDate(),
       seconds: practice ? Math.max(0, clock - G.practice.t0) : Math.max(0, Math.min(G.collapseT ? G.playedSec : songTime(), song.end)), counts: done ? G.counts : null, errors: done ? G.errors : null,
       ...(done && !practice ? chartTallies(G.chart) : {}), maxCombo: G.maxCombo, stars: starsFor(value), score: comparableScore(G.score, G.diff, G.figureVersion), quality: value };
-  }, !debugUsed)) statsSync.afterRun();
+  }, !debugUsed)) { statsSync.afterRun(); reportRun(kind, counted); }
+}
+function reportRun(kind, run) { // analytics' run_end, the level as the stats' bucket key
+  analytics.runEnd({ level: run.kind === 'practice' ? 'practice' : `${run.figureId}/${run.version}/${run.level}`,
+    result: kind !== 'end' ? kind : run.quality >= 70 ? 'clear' : 'fail', score: run.score, ms: run.seconds * 1000,
+    p: { stars: run.stars, quality: Math.round(run.quality), max_combo: run.maxCombo, ...run.counts } });
 }
 export function toTitle() {
   leaveRun('quit');
@@ -100,8 +108,12 @@ export function startWatch() {
   startGame(1);
   G.watch = true;
   armRun(false); // a demo is nobody's game
+  analytics.runStart(null);
+  reportWatch('start');
 }
+function reportWatch(result) { analytics.track('watch', { game: 'tap', level: `${G.figureId}/${G.figureVersion}/${G.diff}`, result }); }
 function watched() { // the plaça cheers the dance; ui/watch-ui.js then offers to play it
+  reportWatch('end');
   chip.stop();
   markSeen(store, selectedFigure); // the whole ball watched ends the new figure's shine, as a record does
   Object.assign(G, { state: 'results', resT: clock, reason: 'clear', shareRun: null });
@@ -140,6 +152,7 @@ function beginRun(diff, chart) { // shared by the song and the practice: a clean
   sweepConfetti();
   G.audioError = null;
   armRun(!AUTOPLAY && !FROM && STARS < 0 && !FINAL && !debugUsed);
+  analytics.runStart({ game: 'tap', level: `${G.figureId}/${G.figureVersion}/${diff}`, p: { song: traitsOf(G.figureId).key } }); // run_end carries it too
 }
 // ------------------------------------------------------------------ practice (first game)
 // Five short steps (practice.js) on the real lane with the real judge and FX, over a click track on the song's
@@ -215,6 +228,7 @@ function practiceDone(P) { // past the last step, however it got there: A BALLAR
 export function endPractice() { // finished or skipped (SALTA): either way it won't come back by itself
   if (!G.practice) return; // already ended (SALTA and the timer in the same frame, a second tap)
   leaveRun('practice');
+  analytics.track('practice_done', { game: 'tap', result: G.practice.doneT == null ? 'skipped' : 'done' });
   const then = G.practice.then;
   store.set(TUTORIAL, 'done');
   seenNotices.mark(statsSync.owner, TUTORIAL); // no profile yet: practiceSeen sends it once there is one
@@ -240,7 +254,7 @@ export function finish(reason) {
   if (G.newRecord && !FINAL) saveFigureRecord(store, selectedFigure, G.diff, value, G.score, G.maxCombo);
   G.state = 'results';
   G.resT = clock;
-  const run = { figureId: selectedFigure.id, score: recordScore, pct: Math.round(value), diff: G.diff, reason: G.reason, stars: G.stars, newRecord: G.newRecord, maxCombo: G.maxCombo, t: G.resT, practice: false };
+  const run = { figureId: selectedFigure.id, version: G.figureVersion, score: recordScore, pct: Math.round(value), diff: G.diff, reason: G.reason, stars: G.stars, newRecord: G.newRecord, maxCombo: G.maxCombo, t: G.resT, practice: false };
   G.shareRun = run; // what «Comparteix» shows (share-ui.js); the leaderboard's snapshot above is untouched
   if (G.reason === 'clear') { G.chantT = clock; burst(M.pos.x, M.pos.y); chip.sfx('ovation'); }
   else chip.sfx(G.diff === 2 ? 'laugh' : 'menu');

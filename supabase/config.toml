@@ -11,3 +11,7 @@ verify_jwt = false
 [functions.lane-score]
 # As pop-score: Auth.getUser verifies the JWT in the handler.
 verify_jwt = false
+
+[functions.track]
+# No account: the page's sendBeacon cannot send a key. Origin, size and rate limits are the gate.
+verify_jwt = false

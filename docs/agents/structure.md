@@ -202,7 +202,8 @@ autoplay), which orchestrate `hud/`, `scene/` and `ui/`.
   do not).
 - `feedback.js` — client of the `workers/feedback` Cloudflare Worker (`VITE_FEEDBACK_URL`). The Worker checks Turnstile
   and e-mails each message to the `FEEDBACK_TO` secret; nothing is stored. Never put a personal address in the repo.
-- `captcha.js` (Turnstile), `share.js`, `errors.js` + `sentry-load.js`.
+- `captcha.js` (Turnstile), `share.js`, `errors.js` + `sentry-load.js`, `analytics.js` (all Plassa re-exports;
+  `docs/ops/analytics.md`; each game's calls: `games/lane/report.js`, `games/memory/report.js`).
 - The home-screen app's update check: `update.js` + `update-rules.js`, over `update-watch.js` (on waking, compare
   `/version.json` with ours and reload on a newer build, only when the page says it is quiet; the mini-games use it too).
 

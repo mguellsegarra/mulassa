@@ -9,11 +9,12 @@ import { createBoard } from './board.js';
 import { markDone, doneCount } from './levels.js';
 import { renderHomeArt, createSheets } from './sheets.js';
 import { t, applyWords } from './i18n.js';
-import { prepareAudio, unlock, musicOn, setMusicOn, setPlayingAudio, watchAudio, SFX } from './audio.js';
+import { prepareAudio, unlock, bindMusicButtons, setPlayingAudio, watchAudio, SFX } from './audio.js';
 import { haptic } from '#plassa/haptics.js';
 import { guardGpu } from '#plassa/gpu-guard.js';
 import { lostGpu, GL_NAME } from '#plassa/quality.js';
 import { errors } from '#plassa/errors.js';
+import { levelLabel, memoryReady, memoryStarted, memoryEnded, memoryLeft } from './report.js';
 import { watchUpdates } from '#plassa/update-watch.js';
 import { stopDoubleTapZoom } from '#plassa/double-tap.js';
 import { onEveryGesture } from '#plassa/gesture.js';
@@ -41,7 +42,7 @@ let board = null, game = null, buttons = [], booted = false, gpuLost = false;
 let run = null, missing = null, deals = null;
 errors.context(() => ({
   game: 'memory',
-  level: run ? (run.free ? `free-${run.free}` : LEVELS[run.i].id) : 'none',
+  level: run ? levelLabel(run) : 'none',
   booted, gl: GL_NAME,
 }));
 
@@ -50,6 +51,7 @@ const clearButtons = () => { for (const b of buttons) b.remove(); buttons = []; 
 
 const sheets = createSheets({
   onBare() {
+    memoryLeft(game);
     run = null; game = null; missing = null;
     clearButtons();
     setPlayingAudio(false);
@@ -127,6 +129,7 @@ async function deal(mine) {
   const [next] = await Promise.all([deals.take(level, mine.free), yieldBoot()]);
   if (!next || run !== mine) return;
   game = next; missing = null;
+  memoryStarted(mine);
   clearButtons();
   buttons = game.cards.map((_, i) => {
     const b = document.createElement('button');
@@ -177,6 +180,7 @@ async function levelDone() {
   SFX.win();
   haptic('big');
   const mine = run;
+  memoryEnded('clear', game);
   await board.wait(1300);
   if (run !== mine) return;
   run = null;
@@ -217,15 +221,7 @@ $('back').addEventListener('click', e => {
   e.preventDefault();
   exitGame($('back').href);
 });
-const musicBtns = document.querySelectorAll('.music-btn'); // the HUD's, the home's and the pickers'
-const syncMusicBtn = () => {
-  for (const b of musicBtns) {
-    b.setAttribute('aria-pressed', String(musicOn()));
-    b.querySelector('.music-off').toggleAttribute('hidden', musicOn());
-  }
-};
-for (const b of musicBtns) b.addEventListener('click', () => { setMusicOn(!musicOn()); syncMusicBtn(); });
-syncMusicBtn();
+bindMusicButtons(document.querySelectorAll('.music-btn')); // the HUD's, the home's and the pickers'
 
 const back = () => {
   if (document.querySelector('dialog[open]') || !$('next-menu').hidden) return;
@@ -290,6 +286,7 @@ for (const id of ['play', 'home-free', 'home-levels']) $(id).disabled = false;
 requestAnimationFrame(() => {
   document.documentElement.classList.add('ready');
   errors.start(); // the SDK loads when the browser is idle (nothing at all without a DSN)
+  memoryReady(GL_NAME);
   // the tap the music needs (tap-start.js), as Pop's: the title and the five figures big; the row fades, the title glides home
   waitForTap({
     label: t('home.tap'), onGo: unlock, into: $('play').closest('.home-sheet'),

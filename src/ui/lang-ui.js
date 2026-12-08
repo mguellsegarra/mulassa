@@ -4,6 +4,7 @@ import { LANGS, lang, localeMeta } from '../i18n/locale.js';
 import { tr } from '../i18n/messages.js';
 import { LANG_KEY, reloadUrl, reloadWaits } from './lang-rules.js';
 import { showLangSuggest } from './lang-suggest.js';
+import { analytics } from '../services/analytics.js';
 
 const LANG_GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>';
 const LANG_CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
@@ -38,11 +39,12 @@ export function setupLang({ store, state, location = globalThis.location, histor
   doc.body.appendChild(mk('style', { textContent: LANG_CSS }));
 
   // --- safe reload: a run or an open feedback sheet makes it wait; it goes through when the menus are back
-  let pending = null, timer = 0;
+  let pending = null, pendingCode = '', timer = 0;
   const feedbackOpen = () => Boolean(doc.getElementById('feedback-menu')?.open);
   function flush() {
     if (!pending || reloadWaits({ state: state(), feedbackOpen: feedbackOpen() })) return;
     clearInterval(timer); const to = pending; pending = null;
+    analytics.track('lang_change', { p: { from: current, to: pendingCode } }, true); // urgent: the page reloads
     history.replaceState(history.state, '', to); location.reload(); // the catalogue is fixed per page; no extra history entry
   }
   function switchTo(code) {
@@ -50,6 +52,7 @@ export function setupLang({ store, state, location = globalThis.location, histor
     if (code === lang()) { if (pending) { pending = null; clearInterval(timer); store.set(LANG_KEY, code); } return; } // picking the current one cancels a waiting change
     store.set(LANG_KEY, code); // blocked storage is fine: then (and only then) the URL carries the choice for this visit
     const editions = !globalThis.Capacitor?.isNativePlatform?.(); // the app's own files have no /<lang>/ copies
+    pendingCode = code;
     pending = reloadUrl(location.href, code, { persisted: store.get(LANG_KEY) === code, editions });
     clearInterval(timer); timer = setInterval(flush, 500); flush();
   }

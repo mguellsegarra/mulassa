@@ -52,7 +52,7 @@ for (const f of files.filter(f => rel(f).startsWith('game/') && !/\/(flow|judge|
 const THIN = new Set([
   'platform/render-quality.js', 'ui/badge-tip.js', 'platform/boot.js', 'platform/double-tap.js',
   'ui/focus.js', 'platform/haptics.js', 'platform/storage.js', 'services/update-rules.js',
-  'services/errors.js', 'services/sentry-load.js', 'services/update-watch.js', 'i18n/locale.js', 'ui/lang-suggest.js',
+  'services/analytics.js', 'services/errors.js', 'services/sentry-load.js', 'services/update-watch.js', 'i18n/locale.js', 'ui/lang-suggest.js',
 ]);
 for (const n of THIN) assert.equal(
   readFileSync(join(root, n), 'utf8').split('\n').filter(l => l && !l.startsWith('//')).join(),
@@ -82,7 +82,7 @@ const FORBID = {
   scene: ['ui', 'services', 'dev'],
   hud: ['ui', 'services', 'dev'],
 };
-const ALLOWED_UP = new Set(['services/errors.js', 'figures/index.js']); // any importer: the crash reporter every layer calls; the traits table is data with no imports
+const ALLOWED_UP = new Set(['services/errors.js', 'services/analytics.js', 'figures/index.js']); // any importer: the reporters every layer calls; the traits table is data with no imports
 const ALLOWED_EDGES = new Set(`hud/balloon.js>ui/handles.js hud/draw.js>ui/handles.js hud/results.js>ui/sheets.js hud/results.js>services/share.js hud/share-card.js>services/share.js`.split(' ')); // the HUD reads the DOM handles and builds the share text
 for (const f of files) {
   const from = rel(f);
