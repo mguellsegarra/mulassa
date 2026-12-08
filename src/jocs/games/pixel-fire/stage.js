@@ -10,17 +10,27 @@ const DIABLE = (import.meta.env?.DEV && +new URLSearchParams(location.search).ge
 // the ammo count's size on a diable, a factor of its first one (1.5×, owner's pick 7 Dec 2026); ?xifra=2 (dev) compares sizes
 const COUNT = (import.meta.env?.DEV && +new URLSearchParams(location.search).get('xifra')) || 1.5;
 // the reference's layout, as fractions of its 1440×3040 screen. unit: the square's own scale (its stones, slabs and balls)
-const HUD_GAP = 16; // px between the HUD's buttons and the rotllana
+// ?ajudes (dev): the helps beside the waiting slots, Desfer on the left and the rest behind a button on the right (owner,
+// 8 Dec 2026), on the store Pixel Flow's heights
+const AJUDES = import.meta.env?.DEV && new URLSearchParams(location.search).has('ajudes');
+// px between the HUD's buttons and the rotllana; 6 with ?ajudes, as high as the store Pixel Flow's (owner, 8 Dec 2026)
+const HUD_GAP = AJUDES ? 6 : 16;
 
 export const REF = {
   aspect: 1440 / 3040, beltHalfW: 0.431, beltHalfH: 0.2354, beltMidY: 0.3496, corner: 0.08, track: 0.102,
   // queueStep: 0.079 in the reference; more room between rows (owner, 7 Dec 2026)
   board: 0.658, pitch: 0.171, queueY: 0.79, queueStep: 0.112, diable: DIABLE, count: COUNT, unit: 0.11,
   speed: 0.667, shot: 2.9,
+  // where the ammo count sits, from her feet in feet-to-chest heights: -1.6 under her (owner's pick, 7 Dec 2026), 1 on her chest
+  countAt: -1.6,
   // the waiting slots are ours: boxes the standing diable (about 1.2 × 1.5 of DIABLE) fits in, with the same margin all
   // round, between the counter and the queues' heads (widths and heights of the screen's width, slotY of its height)
   slotY: 0.699, slot: 1.6 * DIABLE, slotH: 1.5 * DIABLE + 0.035, slotPitch: 1.6 * DIABLE + 0.012,
 };
+// ?ajudes (dev): the store Pixel Flow's rotllana and slots (level 146, 393×852; rendered offsets measured on our own capture),
+// diables, counts and rows as in the game (owner, 8 Dec 2026). The
+// slots narrow so a help button fits on each side of them
+if (AJUDES) Object.assign(REF, { beltHalfW: 0.456, beltMidY: 0.2849, beltHalfH: 0.2407, slotY: 0.643, queueY: 0.704, slot: 0.13, slotPitch: 0.14 });
 
 // The square's sizes for a W×H board on this screen, from the reference's layout: the world the game draws in.
 export function layoutWorld(W, H) {
@@ -44,6 +54,11 @@ export function createStage() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.domElement.classList.add('board-canvas');
+  if (AJUDES) {
+    document.getElementById('ajudes').hidden = false;
+    const more = document.querySelector('.aid-r'), open = more.querySelector('.aid-open');
+    open.addEventListener('click', () => open.setAttribute('aria-expanded', more.classList.toggle('open')));
+  }
   document.body.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -72,6 +87,11 @@ export function createStage() {
     const aim = new THREE.Vector3(0, 0, world.viewZ);
     camera.position.copy(aim).addScaledVector(new THREE.Vector3(0, SIN_E, COS_E), 400);
     camera.lookAt(aim); camera.updateMatrixWorld();
+    if (AJUDES) { // the help buttons sit level with the slots, centred in the room beside them (style.css)
+      const v = new THREE.Vector3(2 * world.slotPitch + world.slot / 2, 0, world.slotZ).project(camera);
+      document.documentElement.style.setProperty('--slot-y', `${((1 - v.y) / 2) * h}px`);
+      document.documentElement.style.setProperty('--slot-side', `${((1 - v.x) / 2) * w}px`);
+    }
   }
   return { renderer, scene, camera, fitCamera };
 }

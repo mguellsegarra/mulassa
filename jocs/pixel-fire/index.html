@@ -25,6 +25,15 @@
     <div class="stat"><strong id="title"></strong><span id="belt"></span><span id="hint"></span></div>
     <span id="levelTag" hidden></span>
     <button id="hud-music" type="button" class="round-btn music-btn" data-t-aria="music" aria-label="Música" aria-pressed="true"><!-- music-icon --></button>
+    <!-- the helps, dev only behind ?ajudes (stage.js): beside the waiting slots, Desfer on the left and the other four behind a
+         button on the right; no logic yet; provisional labels, the final copy is Codex's -->
+    <div id="ajudes" hidden>
+      <div class="aid-l"><button type="button" class="aid" aria-label="Desfer"><img src="/jocs/pixel-fire/sprites/ajudes/desfer.webp" alt=""><span class="aid-n">1</span></button></div>
+      <div class="aid-r">
+        <div class="aid-more"><button type="button" class="aid" aria-label="Saquer"><img src="/jocs/pixel-fire/sprites/ajudes/saquer.webp" alt=""><span class="aid-n">1</span></button><button type="button" class="aid" aria-label="Encenedor"><img src="/jocs/pixel-fire/sprites/ajudes/encenedor.webp" alt=""><span class="aid-n">1</span></button><button type="button" class="aid" aria-label="Diablessa"><img src="/jocs/pixel-fire/sprites/ajudes/diablessa.webp" alt=""><span class="aid-n">1</span></button><button type="button" class="aid" aria-label="Llucifer"><img src="/jocs/pixel-fire/sprites/ajudes/llucifer.webp" alt=""><span class="aid-n">1</span></button></div>
+        <button type="button" class="aid aid-open" aria-label="Ajudes" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="#fbeee4" stroke-width="3.4" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></button>
+      </div>
+    </div>
   </div>
   <div id="intro" class="cover" hidden><div class="sheet"><div id="introArt"></div><h2 id="introTitle"></h2><p id="introLine"></p><button id="introBtn" type="button" class="btn btn-primary btn-big"></button></div></div>
   <div id="over" class="cover" hidden><div class="sheet"><h2 id="overTitle"></h2><button id="overBtn" type="button" class="btn btn-primary btn-big"></button></div></div>

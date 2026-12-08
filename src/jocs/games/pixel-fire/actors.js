@@ -116,7 +116,7 @@ export function createActors({ paving, particles, tween, ease, labels, camera, g
       // the one in front in the queues. Nudged back inside the screen
       a.sp.chest(tmpV);
       const foot = a.sp.root.localToWorld(ft.set(0, 0, 0));
-      tmpV.lerpVectors(foot, tmpV, -1.6).sub(foot); // as far below the feet as 1.6 of the feet-to-chest height (owner: a gap under them)
+      tmpV.lerpVectors(foot, tmpV, REF.countAt).sub(foot); // -1.6: as far below the feet as 1.6 of the feet-to-chest height (owner: a gap under them)
       // eased, so it rides along with her but not every step of the trot
       if (!a.lblOff) a.lblOff = tmpV.clone(); else a.lblOff.lerp(tmpV, 1 - Math.exp(-dt * 4));
       tmpV.copy(foot).add(a.lblOff);
