@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../src');
 const PROVIDED = new Set(`song-mulassa.json song-drac.json platform/polyfills.js platform/render-quality.js platform/audio.js platform/audio-load.js services/errors.js services/analytics.js
-  services/leaderboard-result.js services/leaderboard.js services/leaderboard-identity.js services/share.js game/chart.js game/progress.js game/practice.js game/energy.js game/dance.js
+  services/leaderboard-result.js services/leaderboard.js services/leaderboard-identity.js services/supabase-client.js services/share.js game/chart.js game/progress.js game/practice.js game/energy.js game/dance.js
   game/bubble-rules.js figures/drac/dance-drac.js figures/drac/drac-feet.js figures/drac/drac-motion.js hud/stars.js hud/logo-motion.js scene/models.js scene/models/colla.js figures/drac/drac.js scene/balloon3d.js scene/framing.js scene/orbit.js
   hud/share-card.js scene/crowd-fx.js ui/select-ui.js ui/board-ui.js ui/publish-ui.js ui/profile-ui.js ui/share-ui.js ui/feedback-ui.js ui/sync-sheet.js ui/loader.js ui/sheet-fade.js ui/curtain.js
   ui/account-ui.js ui/seasons-ui.js ui/season-end-ui.js ui/player-card.js services/stats-sync.js

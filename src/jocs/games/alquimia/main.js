@@ -6,6 +6,7 @@ import { warmIcons } from './icons.js';
 import { newPlayer } from './lesson.js';
 import { t, applyWords } from './i18n.js';
 import { unlock, uiBlip, watchAudio } from './sound.js';
+import { report } from './report.js';
 import { stopDoubleTapZoom } from '#plassa/double-tap.js';
 import { setupOrientation } from '#plassa/orientation.js';
 import { onNativeBack, exitGame } from '#plassa/native.js';
@@ -83,6 +84,7 @@ await lines.finished();
 requestAnimationFrame(() => {
   document.documentElement.classList.add('ready');
   errors.start();
+  report.ready(window);
   icons = warmIcons(stored());
   sheetsLoad.then(m => { if (game.mode === 'menu') m?.deviceHint(); }); // an app's own browser: its tip, over the menu
   showLangSuggest({ here: () => game.mode === 'menu' }); // a first visit in another language

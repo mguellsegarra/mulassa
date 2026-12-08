@@ -309,7 +309,7 @@ const service = (o = {}) => ({ configured: true, asked: [], async seasons(f) { t
   assert(/<header class="notice-ribbon"><svg[^>]*aria-hidden="true"/.test(notice) && /<h2 id="stats-notice-title"[^>]*>Nova temporada!<\/h2>/.test(notice), 'the title is real text inside the ribbon');
   assert(/<h2 id="stats-notice-title"[^>]*>Nova temporada!<\/h2>[^]*class="pos p1"[^]*class="pos p2"/.test(notice) && /data-privacy-open[^>]*>Privadesa<\/button>[^]*id="stats-notice-ok"[^>]*>D’acord</.test(notice), 'title, the two medals, then Privadesa and D’acord');
   const privacy = html.slice(html.indexOf('<section data-privacy="leaderboards"'), html.indexOf('</section>', html.indexOf('<section data-privacy="leaderboards"')));
-  assert(/sumats entre (tots )?els teus dispositius/.test(privacy) && /Mai no s’hi envia l’hora en què jugues ni cap dada del dispositiu/.test(privacy) && /Tot s’esborra amb el perfil/.test(privacy), 'Privadesa keeps what the notice dropped');
+  assert(/sumats entre (tots )?els teus dispositius/.test(privacy) && /no s’hi inclou l’hora en què jugues ni cap dada del dispositiu/.test(privacy) && /s’esborren amb el perfil/.test(privacy), 'Privadesa keeps what the notice dropped');
   assert(/Crea un perfil per guardar-les i sortir a les classificacions/.test(sheet('account-menu')));
   assert(/<button id="settings-profile" type="button" class="btn btn-secondary" hidden aria-haspopup="dialog"[^>]*>[^]*?Perfil<span class="sub"/.test(html), 'Perfil opens from ⚙ Configuració');
   // layout rules (docs: names never cut; a lone season card not stranded at the top of the fixed-height hall; stat tiles read from the top)

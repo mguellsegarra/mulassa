@@ -33,7 +33,7 @@ export function tickGame(t, vt, beat, dt) {
     // The festa (fireworks, lights, crowd, chant) is for everyone; only the double points need >= 70%.
     const fin = t >= FINALE_T && t < song.tail + 0.6 && !G.collapseT, dbl = fin && G.guapo >= 70;
     if (fin && !G.finale) { G.finaleT = clock; chip.sfx('fanfare3'); firework(); firework(); }
-    if (dbl && !G.doublePoints) G.doubleT = clock; // the x2 tag pops when the bonus starts (maybe mid-finale)
+    if (dbl && !G.doublePoints) { G.doubleT = clock; G.gotDouble = true; } // the x2 tag pops when the bonus starts (maybe mid-finale)
     G.finale = fin; G.doublePoints = dbl;
     if (fin && Math.floor(beat) !== G.finBeat) { // every beat: a firework, a puff of confetti, a thump
       G.finBeat = Math.floor(beat);

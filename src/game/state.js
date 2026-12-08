@@ -17,7 +17,8 @@ export const setOffsetMs = v => (offsetMs = v);
 //   the run (game/flow.js starts and ends it; game/judge.js scores it; game/tick.js, once a frame, sets sec, finale,
 //     doublePoints and eeeh, and eases shown / shownE)
 //     chart, balloons, next (the next unjudged note), diff, counts {perfect, good, miss}, errors, score, combo, maxCombo, streak
-//     (misses in a row), guapo (the ENCERTS %), energy (l'ànim), energyWarn, hold, activePhrase / phraseCounts, doublePoints,
+//     (misses in a row), guapo (the ENCERTS %), energy (l'ànim), energyWarn, energyMin and gotDouble (the lowest ànim and
+//     whether double points came, for run-detail.js), hold, activePhrase / phraseCounts, doublePoints,
 //     sec ('A' | 'B'), go (the first note's time), finale / eeeh / collapseT (the coda, its shout, the fall), previous / newRecord /
 //     recordKey / stars / reason / shareRun / resT (the result), practice, resuming, watch (the dance demo: the song
 //     plays itself, nothing is judged for the player, saved or shared)

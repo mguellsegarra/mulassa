@@ -4,8 +4,7 @@ import './platform/polyfills.js';
 import { PHOTO } from './game/photo-control.js';
 import { errors, errorName } from './services/errors.js';
 import { analytics } from './services/analytics.js';
-import { savedName } from './services/leaderboard-identity.js';
-import { store } from './platform/storage.js';
+import { sessionToken } from './services/supabase-client.js';
 import { loadStats } from './game/stats.js';
 import './services/update.js';
 import { song, selectedFigure, beatAt, BEAT } from './game/figure-song.js';
@@ -75,7 +74,7 @@ errors.context(() => ({ state: G.state, diff: G.diff, practice: !!G.practice, pa
 // analytics' context, read when a batch is sent; the stats' device id only once they have been saved
 function tapIdentity() {
   const stats = loadStats();
-  return { pid: savedName(store).publicId, deviceId: stats.since ? stats.deviceId : undefined, gl: GPU.renderer, quality: renderProfile.name };
+  return { token: sessionToken(), deviceId: stats.since ? stats.deviceId : undefined, gl: GPU.renderer, quality: renderProfile.name };
 }
 
 // ------------------------------------------------------------------ loop

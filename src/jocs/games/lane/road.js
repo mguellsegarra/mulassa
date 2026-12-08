@@ -24,12 +24,14 @@ export function shadow(w = .85, l = 1.2) {
   return s;
 }
 
+const EPIC_KINDS = EPICS.map(e => e.kind);
 // dev: ?egg=<kind> (one of epics.js EPICS), or ?alcaldessa, shows every Nan as that one
 const devQuery = import.meta.env.DEV && new URLSearchParams(location.search);
 const ALL_EGG = devQuery && (EPICS.find(e => e.kind === devQuery.get('egg'))?.kind ?? (devQuery.has('alcaldessa') && 'alcaldessa'));
 
 export function createRoad(scene, lanterns) {
   let epic = () => null; // which Nans this run shows as an epic (start)
+  const epicsShown = EPICS.map(() => 0); // how many of each this run, for analytics (report.js)
   const views = new Map(); // a thing of the run → its figure in the scene
   const pool = new Map(); // kind → unused pooled entries { g, tick, phase, kind }
 
@@ -62,7 +64,8 @@ export function createRoad(scene, lanterns) {
   return {
     get: thing => views.get(thing),
     drop,
-    start(seed) { epic = createEpics(seed); }, // a new run
+    start(seed) { epic = createEpics(seed); epicsShown.fill(0); }, // a new run
+    epicsShown,
     clear() {
       for (const thing of views.keys()) drop(thing);
       lanterns.shine(lamps);
@@ -93,7 +96,9 @@ export function createRoad(scene, lanterns) {
     },
     // `m`: the run's metres as it comes; the view's kind is what she sees (and the end sheet names), the thing's the rules'
     show(thing, m) {
-      const v = acquire(KINDS.includes(thing.kind) ? ALL_EGG || epic(m) || thing.kind : thing.kind, thing.flat, thing.wide);
+      const egg = KINDS.includes(thing.kind) ? ALL_EGG || epic(m) : null;
+      if (egg) epicsShown[EPIC_KINDS.indexOf(egg)]++;
+      const v = acquire(egg || thing.kind, thing.flat, thing.wide);
       for (const lamp of v.lamps) {
         lamp.fresh = 2;
         lamp.x = lamp.z = lamp.vx = lamp.vz = 0;
