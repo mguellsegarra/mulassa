@@ -91,7 +91,7 @@ export function createBlocks({ scene, camElev }) {
   async function runBlockViewer({ camera, renderer, particles }) {
     const { OrbitControls } = await import('three/examples/jsm/controls/OrbitControls.js');
     document.documentElement.classList.add('fons');
-    particles.debris.visible = particles.sparks.visible = particles.embers.visible = false;
+    particles.sparks.visible = particles.embers.visible = false;
     const k = Math.SQRT1_2, model = new THREE.Group();
     model.scale.set(1, cosE / k, sinE / k);
     const hullMat = new THREE.MeshBasicMaterial({ color: '#120608', side: THREE.BackSide }), items = [], eye = new THREE.Vector3(), at = new THREE.Vector3();

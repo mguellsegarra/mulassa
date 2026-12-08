@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { createStage, layoutWorld, CAM_ELEV, SIN_E, COS_E, ROW } from './stage.js';
 import { createActors } from './actors.js';
 import { createMouths, slotOf, HIDDEN } from './mouths.js';
-import { PALETTE, loadLevels } from './levels.js';
+import { PALETTE, levelIndex, loadLevel } from './levels.js';
 import { ammoMismatch } from './logic.js';
 import { createSim, groupFor, send as simSend, step as simStep, stuck, solve } from './sim.js';
 import { loadDiableSprite } from './sprite.js';
@@ -56,7 +56,7 @@ let sim, plan, stationS, tickAcc = 0, tickRate = 1, L, PAL, slots = [], li, boar
 let paused = false, seenWait = false, won = false, entering = false, timeScale = 1;
 export function setPaused(v) { paused = !!v; if (paused && sim) noteTick(sim.tick); }
 export const boardCanvas = renderer.domElement;
-export function play(i) { if (i !== li || over) start(Math.min(i, list.length - 1)); }
+export const play = (i) => (i === warmed ? begin(i) : i !== li || over ? start(Math.min(i, list.length - 1)) : null); // resolves once the level is built
 const shots = createShots({
   scene, camera, blocks, particles, cosE: COS_E, tween, ease, updateHud, onWin: win,
   getState: () => ({ board, world, voxelIndex, voxelEdge, belt, level, over, pal: PAL }),
@@ -80,12 +80,15 @@ function clearLevel() {
 
 let levelCb = () => {};
 export const onLevel = cb => { levelCb = cb; }; // the page's music follows the level
-function start(i) {
-  levelCb(i);
-  li = i; L = list[i]; PAL = L.palette ?? PALETTE; clearLevel(); over = false; won = false; timeScale = 1;
+let starting = 0, warmed = null; // warmed: the level built under the home, not begun
+// warm: build level i and compile its shaders under the home, so the tap on «Juga» only begins it (8 Dec 2026)
+async function start(i, warm = false) {
+  const mine = ++starting, data = await loadLevel(list[i].n);
+  if (mine !== starting) return; // a later start won the wait
+  if (list[i + 1]) loadLevel(list[i + 1].n); // the next level is ready when this one is won
+  li = i; L = data; PAL = L.palette ?? PALETTE; clearLevel(); over = false; won = false; timeScale = 1;
   document.getElementById('over').hidden = true;
   document.getElementById('over').classList.remove('on');
-  showLevelTitle(L, i, list.length);
   hintEl.textContent = '';
   sim = createSim(L); board = sim.board; tickAcc = 0;
   // ?solve (dev only): the game plays the solver's winning taps by itself, on the ticks the solver made them
@@ -113,6 +116,13 @@ function start(i) {
   tickRate = (world.speed * sim.lap.length) / world.per; // a lap takes as long as the drawn belt at world.speed
   if (onlyRing) { voxels.visible = voxelEdge.visible = voxelShadow.visible = false; for (const a of all) a.g.visible = false; }
   fit(); updateHud(); builtW = innerWidth;
+  if (warm) { warmed = i; return renderer.compileAsync(scene, camera); }
+  begin(i);
+}
+function begin(i) {
+  warmed = null;
+  levelCb(i);
+  showLevelTitle(L, i, list.length);
   const back = beginRun(L.id, i);
   if (back) replay(back); else enter();
 }
@@ -157,7 +167,7 @@ const placeInColumn = (a, c, j, instant) => {
 };
 const fit = () => { fitCamera(world, (STONE_W * world.track) / 2); night.level(level, world, beltRect()); };
 let builtW = 0; // a new width rebuilds the level; a new height alone (Safari's bars) refits it and play goes on (owner, 7 Dec 2026)
-addEventListener('resize', () => world && (innerWidth !== builtW ? start(li) : fit()));
+addEventListener('resize', () => world && (innerWidth !== builtW ? start(li, warmed != null) : fit()));
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 renderer.domElement.addEventListener('pointerdown', (e) => {
@@ -271,7 +281,7 @@ function advance(dt) {
 const perf = createPerf(renderer);
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000) * timeScale; last = now;
-  if (paused) { requestAnimationFrame(frame); return; }
+  if (paused || warmed != null) { requestAnimationFrame(frame); return; } // a warmed level waits unseen for play()
   timeScale += ((won && belt.some((a) => a.state === 'belt') ? 2.5 : 1) - timeScale) * 0.1;
   const t0 = perf && performance.now();
   advance(dt);
@@ -282,8 +292,8 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-const list = await loadLevels();
+const list = await levelIndex();
 if (new URLSearchParams(location.search).has('visor')) blocks.runBlockViewer({ camera, renderer, particles });
-else { start(pfStartIndex(list)); requestAnimationFrame(frame); }
+else { await start(pfStartIndex(list), !onlyRing); requestAnimationFrame(frame); } // the page's play() begins it
 window.__flow = { get board() { return board; }, get level() { return level; }, get cols() { return cols; },
   get waiting() { return waiting; }, get belt() { return belt; }, get sim() { return sim; }, send, camera };

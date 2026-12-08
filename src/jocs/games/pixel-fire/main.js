@@ -19,7 +19,7 @@ import { waitForTap } from '#plassa/tap-start.js';
 import { musicPref } from '#plassa/music-pref.js';
 import { levelIndex, mechanicUnlocks } from './levels.js';
 import { createLevelPath } from './levelPath.js';
-import { pfReachedIndex, pfPick, savedRunLevel } from './progress.js';
+import { pfReachedIndex, savedRunLevel } from './progress.js';
 import '#plassa/focus.js';
 import { focusIn } from '#plassa/focus.js';
 import { createLoadingCover } from '#plassa/loading-cover.js';
@@ -74,11 +74,14 @@ function ensureBoard() {
   if (!boardPromise) boardPromise = import('./game.js').then(m => { boardMod = m; return m; });
   return boardPromise;
 }
+// The board (three.js, sprites, levels' index) loads under the boot lines and the home, so a tap on «Juga» only builds
+// its level (8 Dec 2026); a failure surfaces on that tap's await
+ensureBoard().catch(() => {});
 
 // The home's button opens the level path, which plays the furthest level reached or a past one.
 const [levels, unlocks] = await Promise.all([levelIndex(), mechanicUnlocks()]);
 const reached = () => Math.min(pfReachedIndex(), levels.length - 1);
-const loading = createLoadingCover(t('board.loading')); // the first board's download, until it has painted
+const loading = createLoadingCover(t('board.loading')); // a board still downloading at the tap, until it has painted
 const path = createLevelPath({ levels, unlocks, reached, onPlay: start });
 
 function openPath() {
@@ -101,12 +104,10 @@ async function start(i) {
   show('hud', true);
   music?.level(i);
   audioPage?.wake?.();
-  const fresh = !boardPromise;
-  if (fresh) loading.show();
-  pfPick(i); // a board loading now starts on this level
+  loading.show(); // shows only past its delay
   const mod = await ensureBoard();
   mod.onLevel(n => music?.level(n)); // the end sheet's next level starts inside the board
-  if (!fresh) mod.play(i);
+  await mod.play(i);
   mod.setPaused(false);
   // the home's floor stays on top until the board has painted its own under it, so the square never blinks
   requestAnimationFrame(() => requestAnimationFrame(() => { loading.hide(); $('hud').classList.remove('wait'); if (mode !== 'menu') homeCanvas.hidden = true; }));

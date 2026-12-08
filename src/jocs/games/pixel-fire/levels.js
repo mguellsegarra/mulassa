@@ -12,7 +12,10 @@ const DIR = '/tools/dev/pixel-fire/pf-levels/';
 export const levelIndex = async () => (await (await fetch(DIR + 'index.json')).json()).filter((l) => !l.missing.length);
 // The level that first brings each mechanic ({ id, level }), written by tools/dev/pixel-fire/pf-unlocks.mjs.
 export const mechanicUnlocks = async () => (await fetch(DIR + 'unlocks.json')).json();
-// shortcut: all ~390 levels (1.5 MB) load at once; load each on start if the board's boot gets slow.
-export async function loadLevels() {
-  return Promise.all((await levelIndex()).map(async ({ n }) => (await fetch(`${DIR}${n}.json`)).json()));
+// One level's file, fetched once: the board asks for the one it starts and the next, not all ~830 (each a round trip
+// that on a phone's Wi-Fi kept the loading sheet up ~10 s, 8 Dec 2026).
+const fetched = new Map();
+export function loadLevel(n) {
+  if (!fetched.has(n)) fetched.set(n, fetch(`${DIR}${n}.json`).then((r) => r.json()));
+  return fetched.get(n);
 }

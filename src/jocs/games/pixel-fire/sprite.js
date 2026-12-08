@@ -15,7 +15,7 @@ const VERT = `attribute vec2 aShift; uniform float uBlink; varying vec2 vUv;
 // light, as the blocks do). The suit (the mask: no skin, hair, shoes or maça) takes the colour, keeping its shading (the
 // red channel), worked in linear light. The mask runs over the line art too, so no red rim is left at its edges; only
 // pixels that are still red and not near black take the colour, so the face's lines and the hair beside them stay as drawn
-const FRAG = `uniform sampler2D uMap, uMask; uniform vec3 uTint; uniform float uTinted;
+const FRAG = `uniform sampler2D uMap, uMask; uniform vec3 uTint; uniform float uTinted, uFade;
   varying vec2 vUv;
   void main() {
     vec4 c = texture2D(uMap, vUv, -.4);
@@ -28,8 +28,11 @@ const FRAG = `uniform sampler2D uMap, uMask; uniform vec3 uTint; uniform float u
         c.rgb = linearToOutputTexel(vec4(l, 1.)).rgb * c.a;
       }
     }
-    gl_FragColor = c;
+    gl_FragColor = c * uFade;
   }`;
+// A faded diable first lays down her nearest part's depth alone, so her parts never show through one another
+const DEPTH_FRAG = `uniform sampler2D uMap; varying vec2 vUv;
+  void main() { if (texture2D(uMap, vUv, -.4).a < .5) discard; gl_FragColor = vec4(0.); }`;
 const RED = '#e8261c';   // the suit as drawn: this colour needs no tint
 // the levels' black would sink into the dark ground: her suit wears a charcoal (owner, 8 Dec 2026), the blocks stay black
 const SUIT = { '#2a1d18': '#4e4b55' };
@@ -127,12 +130,15 @@ function build({ map, mask, templates, tables }, height, tint) {
   const position = attr(new Float32Array(verts * 3), 3).setUsage(THREE.DynamicDrawUsage), uv = attr(new Float32Array(verts * 2), 2), shift = attr(new Float32Array(verts * 2), 2);
   const index = attr(new Uint16Array(tris), 1);
   geo.setAttribute('position', position); geo.setAttribute('uv', uv); geo.setAttribute('aShift', shift); geo.setIndex(index);
-  const uniforms = { uMap: { value: map }, uMask: { value: mask }, uTint: { value: new THREE.Color() }, uTinted: { value: 0 }, uBlink: { value: 0 } };
+  const uniforms = { uMap: { value: map }, uMask: { value: mask }, uTint: { value: new THREE.Color() }, uTinted: { value: 0 }, uBlink: { value: 0 }, uFade: { value: 1 } };
   const material = new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG, transparent: true, premultipliedAlpha: true, side: THREE.DoubleSide, forceSinglePass: true });
+  const depthMat = new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: DEPTH_FRAG, colorWrite: false, transparent: true, side: THREE.DoubleSide, forceSinglePass: true });
+  const depthOnly = new THREE.Mesh(geo, depthMat); // created before the mesh: same depth, so it draws first
+  depthOnly.frustumCulled = false; depthOnly.visible = false;
   const mesh = new THREE.Mesh(geo, material);
   mesh.frustumCulled = false;   // its points move every frame
   const root = new THREE.Group(), inner = new THREE.Group(), tip = new THREE.Object3D();
-  root.add(inner); inner.add(mesh); inner.add(tip);
+  root.add(inner); inner.add(depthOnly, mesh); inner.add(tip);
   const countAt = new THREE.Object3D();
   countAt.position.y = (GROUND - COUNT_FROM) * u;   // as at rest, before her first frame
   inner.add(countAt);
@@ -188,13 +194,15 @@ function build({ map, mask, templates, tables }, height, tint) {
   };
   return {
     root, tip, setTint,
+    // a diable behind the head of her queue, out of reach: see-through as her count (owner, 8 Dec 2026)
+    fade(on) { uniforms.uFade.value = on ? .45 : 1; depthOnly.visible = on; },
     // the world point the ammo count hangs from (root's matrix up to date)
     chest(out) { return countAt.getWorldPosition(out); },
     umbrella(on) { lit = on; },
     // standing: resolves on the shoot clip's fire key. On the rotllana the throw rides on the trot and the spark has gone
     shoot() { if (mode !== 'trot') return play('shoot'); asked = true; return Promise.resolve(); },
     lift() { play('lift'); },   // the maça up, the carretilla spraying while it is held
-    dispose() { geo.dispose(); material.dispose(); umb.material.dispose(); root.removeFromParent(); umb.removeFromParent(); },
+    dispose() { geo.dispose(); material.dispose(); depthMat.dispose(); umb.material.dispose(); root.removeFromParent(); umb.removeFromParent(); },
     // g: the game's group (where she stands, which way she faces, her size); body: its squash and bob; move: 'stand', 'walk',
     // 'belt' (trotting round the rotllana) or 'jump' (jumpLen: how long the game's jump lasts)
     follow(g, body, move, dt, camera, jumpLen = .93) {

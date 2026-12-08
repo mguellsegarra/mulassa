@@ -1,16 +1,9 @@
-// Debris cubes and additive fire sparks for Mulassa Pixel Fire.
+// Additive fire sparks, and sparks of a block's colour, for Mulassa Pixel Fire.
 import * as THREE from 'three';
 
-const MAXD = 500;
 const MAXS = 900;
 
 export function createParticles(scene) {
-  const debris = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), new THREE.MeshLambertMaterial(), MAXD);
-  debris.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  debris.frustumCulled = false;
-  scene.add(debris);
-  const dParts = [];
-
   const sparkGeo = new THREE.BufferGeometry();
   const sparkPos = new Float32Array(MAXS * 3), sparkCol = new Float32Array(MAXS * 3);
   sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
@@ -41,11 +34,11 @@ export function createParticles(scene) {
   scene.add(embers);
   const eSlots = Array.from({ length: MAXE }, () => ({ at: null, p: new THREE.Vector3(), v: new THREE.Vector3(), g: 0, life: 0, max: 1 }));
   let eNext = 0;
-  const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), tmpC = new THREE.Color();
+  const WHITE = new THREE.Color(1, 1, 1), tmpC = new THREE.Color();
 
-  function spark(p, v, life = 0.6, hot = 1, smoke = false) {
+  function spark(p, v, life = 0.6, hot = 1, smoke = false, col = null) {
     if (sParts.length >= MAXS) sParts.shift();
-    sParts.push({ p: p.clone(), v, life, max: life, hot, smoke });
+    sParts.push({ p: p.clone(), v, life, max: life, hot, smoke, col });
   }
   // the umbrella's sparks for dt seconds at the tip `at` of a diable of size ds: about 40 a second, thrown up and out on
   // every side and falling past the tip's height as they cool, the ribs of an umbrella. They ride the tip (at is read each frame, so it
@@ -75,37 +68,16 @@ export function createParticles(scene) {
       spark(p, v, 0.4 + Math.random() * 0.5);
     }
   }
-  function burstDebris(p, hex, n = 7, up = 3.5) {
+  // whatever breaks throws sparks of its own colour, never cubes (owner, 8 Dec 2026): up and out, falling as they cool
+  function burstColour(p, hex, n = 7, up = 3.5) {
+    // sparks add light, so a dark block's would vanish: its colour lit up to at least half lightness
+    const col = new THREE.Color(hex), hsl = col.getHSL({});
+    col.setHSL(hsl.h, hsl.s, Math.max(hsl.l, 0.5));
     for (let i = 0; i < n; i++) {
-      if (dParts.length >= MAXD) dParts.shift();
-      dParts.push({
-        p: p.clone(),
-        v: new THREE.Vector3((Math.random() - 0.5) * 4, up * (0.6 + Math.random() * 0.6), (Math.random() - 0.5) * 4),
-        r: new THREE.Euler(Math.random() * 3, Math.random() * 3, 0),
-        w: (Math.random() - 0.5) * 12,
-        life: 0.9, max: 0.9, col: new THREE.Color(hex),
-      });
+      spark(p, new THREE.Vector3((Math.random() - 0.5) * 5, up * (0.6 + Math.random() * 0.6), (Math.random() - 0.5) * 5), 0.5 + Math.random() * 0.4, 1, false, col);
     }
   }
   function step(dt) {
-    for (let i = dParts.length - 1; i >= 0; i--) {
-      const d = dParts[i];
-      d.life -= dt;
-      d.v.y -= 14 * dt;
-      d.p.addScaledVector(d.v, dt);
-      if (d.p.y < 0.1) { d.p.y = 0.1; d.v.y *= -0.35; d.v.x *= 0.6; d.v.z *= 0.6; }
-      d.r.x += d.w * dt; d.r.y += d.w * dt;
-      if (d.life <= 0) dParts.splice(i, 1);
-    }
-    dParts.forEach((d, i) => {
-      tmpS.setScalar(Math.min(1, d.life / (d.max * 0.5)));
-      tmpM.compose(d.p, tmpQ.setFromEuler(d.r), tmpS);
-      debris.setMatrixAt(i, tmpM);
-      debris.setColorAt(i, d.col);
-    });
-    debris.count = dParts.length;
-    debris.instanceMatrix.needsUpdate = true;
-    if (debris.instanceColor) debris.instanceColor.needsUpdate = true;
     for (let i = sParts.length - 1; i >= 0; i--) {
       const s = sParts[i];
       s.life -= dt;
@@ -117,7 +89,9 @@ export function createParticles(scene) {
     sParts.forEach((s, i) => {
       const k = s.life / s.max;
       sparkPos.set([s.p.x, s.p.y, s.p.z], i * 3);
-      if (s.smoke) tmpC.setScalar(0.42 * k); else tmpC.setRGB(1, 0.45 + 0.55 * k * s.hot, 0.15 * k).multiplyScalar(k);
+      if (s.smoke) tmpC.setScalar(0.42 * k);
+      else if (s.col) tmpC.copy(s.col).lerp(WHITE, 0.5 * k * k).multiplyScalar(1.4 * k); // white-hot, then the block's colour, dimming
+      else tmpC.setRGB(1, 0.45 + 0.55 * k * s.hot, 0.15 * k).multiplyScalar(k);
       sparkCol.set([tmpC.r, tmpC.g, tmpC.b], i * 3);
     });
     sparkGeo.setDrawRange(0, sParts.length);
@@ -135,7 +109,7 @@ export function createParticles(scene) {
     emberGeo.attributes.position.needsUpdate = true;
     emberGeo.attributes.color.needsUpdate = true;
   }
-  function clear() { dParts.length = sParts.length = 0; for (const e of eSlots) e.life = 0; }
+  function clear() { sParts.length = 0; for (const e of eSlots) e.life = 0; }
 
-  return { debris, sparks, embers, spark, umbrella, ring, smoke, burstSparks, burstDebris, step, clear };
+  return { sparks, embers, spark, umbrella, ring, smoke, burstSparks, burstColour, step, clear };
 }

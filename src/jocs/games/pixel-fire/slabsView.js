@@ -8,7 +8,7 @@ const LOOK = {
   ice: { color: '#bfefff', opacity: 0.55, debris: '#aee9ff' },
   wood: { color: '#a96a30', opacity: 1, debris: '#cd7f35' },
 };
-const chipGeo = new THREE.BoxGeometry(1, 0.35, 0.6), chipMats = ['#e9a455', '#cd7f35', '#a4622c'].map((color) => new THREE.MeshBasicMaterial({ color, toneMapped: false }));
+const WOOD_CHIP = '#e9a455';
 
 export function buildSlabs({ board, world, blockPos, blockShape, group, sight, countSprite }) {
   const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), tmpP = new THREE.Vector3(), tmpP2 = new THREE.Vector3();
@@ -38,19 +38,8 @@ export function buildSlabs({ board, world, blockPos, blockShape, group, sight, c
   function missing(v, hp) { return Math.round(v.order.length * 0.75 * (1 - hp / v.full)); }
   // Where plank j (two per tile, the far one first) lies, from its tile's place `at`.
   const plankAt = (v, j, at, out) => out.copy(at).add({ x: 0, y: 0.02, z: (j % 2 ? 0.25 : -0.25) * v.depth * v.k });
-  // Big pieces of plank thrown out from `at`, falling as they go.
-  function chips(at, n, size, { tween, ease }) {
-    for (let j = 0; j < n; j++) {
-      const m = new THREE.Mesh(chipGeo, chipMats[j % 3]), a = Math.random() * 2 * Math.PI, far = size * (0.8 + 1.4 * Math.random()), up = 2 + Math.random() * 3;
-      const big = size * (0.4 + 0.4 * Math.random()), spin = (Math.random() - 0.5) * 9;
-      m.renderOrder = 6; group.add(m);
-      tween(0.55 + 0.35 * Math.random(), (k, raw) => {
-        m.position.set(at.x + Math.cos(a) * far * raw, at.y + 0.6 + up * raw * (1.4 - raw), at.z + Math.sin(a) * far * raw);
-        m.rotation.set(spin * raw, spin * raw * 0.7, spin * raw * 0.4);
-        m.scale.setScalar(big * Math.min(1, 3 * (1 - raw)) + 0.001);
-      }, ease.lin).then(() => group.remove(m));
-    }
-  }
+  // The plank's pieces thrown out from `at`, as sparks of the wood's colour (owner, 8 Dec 2026)
+  const chips = (at, n, { particles }) => particles.burstColour(at.clone().setY(at.y + 0.6), WOOD_CHIP, n);
   // Lays out slab v's tiles at scale v.k (moved by off(c, r, pos) when it is given) and its count at the middle.
   function lay(v, off) {
     v.tiles.forEach(([c, r], j) => {
@@ -85,7 +74,7 @@ export function buildSlabs({ board, world, blockPos, blockShape, group, sight, c
     const every = Math.max(1, Math.ceil(v.tiles.length / 14)); // about 14 bursts, however big the slab
     v.tiles.filter((_, j) => j % every === 0).forEach(([c, r]) => {
       const p = blockPos(world, c, r);
-      particles.burstDebris(p.clone().setY(p.y + 0.5), v.look.debris, 5);
+      particles.burstColour(p.clone().setY(p.y + 0.5), v.look.debris, 5);
     });
     tween(0.35, (k) => { v.k = 1 - k; lay(v); }, ease.lin).then(() => { v.k = 0; v.mesh.visible = false; if (v.planks) v.planks.visible = false; });
   }
@@ -94,10 +83,10 @@ export function buildSlabs({ board, world, blockPos, blockShape, group, sight, c
   const impact = (e, fx) => e.ice?.forEach(({ slab, hp }) => setHp(slab, hp, fx));
   // A hammer's strike (e.slab, e.hp): the wood's count, the planks it knocks off and the pieces that fly.
   const strike = (e, fx) => {
-    const v = slabs[e.slab], [mc, mr] = middle(e.slab), at = blockPos(world, mc, mr).clone(), spread = 0.6 * Math.max(v.s.w, v.s.h);
+    const v = slabs[e.slab], [mc, mr] = middle(e.slab), at = blockPos(world, mc, mr).clone();
     const off = e.hp > 0 ? v.order.slice(v.gone.size, missing(v, e.hp)) : v.order.filter((j) => !v.gone.has(j));
-    off.forEach((j) => { v.gone.add(j); chips(plankAt(v, j, blockPos(world, ...v.tiles[j >> 1]), new THREE.Vector3()), 2, 0.8 * v.s.size, fx); });
-    chips(at, e.hp > 0 ? 12 : 24, Math.min(spread, 1.4 * v.s.size), fx);
+    off.forEach((j) => { v.gone.add(j); chips(plankAt(v, j, blockPos(world, ...v.tiles[j >> 1]), new THREE.Vector3()), 2, fx); });
+    chips(at, e.hp > 0 ? 12 : 24, fx);
     lay(v);
     setHp(e.slab, e.hp, fx);
     if (e.hp > 0) fx.tween(0.25, (k, raw) => { v.k = 1 - 0.08 * Math.sin(Math.PI * raw); lay(v); }, fx.ease.lin);

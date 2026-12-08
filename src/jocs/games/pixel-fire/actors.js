@@ -47,7 +47,7 @@ export function createActors({ paving, particles, tween, ease, labels, camera, g
       a.sp.setTint(hex); if (text) a.label.draw(a.hooded ? '?' : a.ammo, j > 0);
     };
     const hex = a.hooded ? HOOD : pal[a.color]; // behind the head only the count fades
-    paint(reveal ? HOOD : hex, !reveal); if (reveal) a.label.draw('?'); a.g.rotation.y = 0;
+    paint(reveal ? HOOD : hex, !reveal); if (reveal) a.label.draw('?'); a.sp.fade(j > 0); a.g.rotation.y = 0;
     if (instant) { a.g.position.copy(to); return; }
     // the queue closes up from the head back, each diable a beat after the one in front, with a little hop and landing squash
     (j ? tween(0.05 * j, () => {}) : Promise.resolve()).then(() => {

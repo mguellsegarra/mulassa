@@ -199,7 +199,7 @@ export function buildHazards({ board, world, pal, blockPos, drawShadow, blockSha
     v.label.draw(left);
     if (left > 0) return;
     const { particles } = fx, at = v.a.g.position;
-    particles.burstDebris(at.clone().setY(at.y + 1), '#aee9ff', 14); particles.burstSparks(at.clone().setY(at.y + 1), 10, 4);
+    particles.burstColour(at.clone().setY(at.y + 1), '#aee9ff', 14); particles.burstSparks(at.clone().setY(at.y + 1), 10, 4);
     v.a.g.remove(v.cube, v.label.sprite); frozen.delete(d);
   }
 
@@ -244,7 +244,7 @@ export function buildHazards({ board, world, pal, blockPos, drawShadow, blockSha
         if (cell.t !== t) return;
         const { c, r } = cell;
         blockPos(world, c, r, tmpP);
-        particles.burstDebris(tmpP.clone().setY(tmpP.y + 0.3), hex, 4);
+        particles.burstColour(tmpP.clone().setY(tmpP.y + 0.3), hex, 4);
         tween(0.25 + 0.03 * (was - 1 - t), (k) => { v.k[j] = 1 - k; layBody(v); }, ease.lin);
       });
       layBody(v);
@@ -262,8 +262,8 @@ export function buildHazards({ board, world, pal, blockPos, drawShadow, blockSha
     }
     // finished: the box goes up in a burst, like the last block of a colour
     drawShadow(board, world);
-    particles.burstDebris(at.clone().setY(at.y + 0.5), v.hex, 18);
-    if (v.egg != null) particles.burstDebris(at.clone().setY(at.y + 0.5), SHELL_HEX, 10);
+    particles.burstColour(at.clone().setY(at.y + 0.5), v.hex, 18);
+    if (v.egg != null) particles.burstColour(at.clone().setY(at.y + 0.5), SHELL_HEX, 10);
     particles.burstSparks(at.clone().setY(at.y + 0.5), 45, 6);
     const tray = trays[v.egg];
     if (tray && tray.eggs.every((j) => board.big[j].hp <= 0)) tween(0.3, (k) => tray.g.scale.setScalar(1 - k), ease.lin).then(() => { tray.g.visible = false; });
