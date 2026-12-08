@@ -145,6 +145,13 @@
       "ogTitle": "Mulassa Memory · 给游行偶人配对",
       "ogDescription": "翻开卡牌，找出Valls节庆巡游中的成对偶人。挑战全部八个关卡，或选一局惊喜。",
       "ogImageAlt": "Mulassa Memory标志位于八张正面朝上的卡牌上方，分别是鹰、Bou、狮子、蛇怪、熊、Drac、竹马和巨人。下方为金色mulassa.cat徽章。"
+    },
+    "alchemy": {
+      "title": "Mulassa Alchemy | 组合元素，创造新事物",
+      "description": "组合火、土、水和风，发现各种新元素。找出叠人塔、烤葱、节庆巡游偶人以及所有Valls元素。",
+      "ogTitle": "Mulassa Alchemy · 组合元素，创造新事物",
+      "ogDescription": "组合火、土、水和风，发现各种新元素。找出叠人塔、烤葱、节庆巡游偶人以及所有Valls元素。",
+      "ogImageAlt": "Mulassa标志位于排成一行的四个游戏图标上方：Mulassa、Mulassa与Drac、两张Bou卡牌，以及巨人前的Mulassa。下方为金色mulassa.cat徽章。"
     }
   }
 }

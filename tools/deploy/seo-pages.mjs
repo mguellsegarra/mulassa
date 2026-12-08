@@ -112,7 +112,7 @@ export const llmsTxt = (baseTxt, content) => {
 };
 
 // the home in Markdown: the launcher's words and every game's, no copy of its own
-const homeMd = ({ pages }) => `# ${pages.jocs.title.split(' |')[0]}\n\n${pages.jocs.description}\n\n${['tap', 'pop', 'lane', 'memory'].map(id => `- [${pages[id].title.split(' |')[0]}](${SITE}${PAGES[id].canonical}): ${pages[id].description}`).join('\n')}\n`;
+const homeMd = ({ pages }) => `# ${pages.jocs.title.split(' |')[0]}\n\n${pages.jocs.description}\n\n${['tap', 'pop', 'lane', 'memory', 'alchemy'].map(id => `- [${pages[id].title.split(' |')[0]}](${SITE}${PAGES[id].canonical}): ${pages[id].description}`).join('\n')}\n`;
 
 export async function writeSeoPages(dist, content) {
   content ??= await loadContent();

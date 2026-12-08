@@ -145,6 +145,13 @@
       "ogTitle": "Mulassa Memory · 축제 인형의 짝을 찾아요",
       "ogDescription": "카드를 뒤집어 Valls 축제 행렬의 짝을 찾아보세요. 8개 레벨을 모두 즐기거나 깜짝 놀이를 고를 수 있어요.",
       "ogImageAlt": "독수리, Bou, 사자, 바실리스크, 곰, Drac, 목마, 거인들이 앞면으로 놓인 카드 여덟 장 위의 Mulassa Memory 로고. 아래에 금색 mulassa.cat 배지."
+    },
+    "alchemy": {
+      "title": "Mulassa Alchemy | 원소를 합쳐 새로운 걸 만들어요",
+      "description": "불, 땅, 물, 바람을 합쳐 새로운 원소를 발견해 보세요. 인간 탑과 칼솟, 축제 행렬의 인형, 그리고 Valls의 모든 원소를 찾아봐요.",
+      "ogTitle": "Mulassa Alchemy · 원소를 합쳐 새로운 걸 만들어요",
+      "ogDescription": "불, 땅, 물, 바람을 합쳐 새로운 원소를 발견해 보세요. 인간 탑과 칼솟, 축제 행렬의 인형, 그리고 Valls의 모든 원소를 찾아봐요.",
+      "ogImageAlt": "나란히 놓인 게임 아이콘 네 개(Mulassa, Drac과 함께한 Mulassa, Bou 카드 두 장, 거인들 앞의 Mulassa) 위의 Mulassa 로고. 아래에 금색 mulassa.cat 배지."
     }
   }
 }

@@ -145,6 +145,13 @@
       "ogTitle": "Mulassa Memory · パレードの人形で絵合わせ",
       "ogDescription": "カードをめくってVallsの祭り行列のペアを探そう。全8レベルに挑戦するか、おたのしみを選べます。",
       "ogImageAlt": "ワシ、Bou、ライオン、バジリスク、クマ、Drac、馬の張り子、巨人たちの表向きカード8枚の上にMulassa Memoryロゴ。下に金色のmulassa.catバッジ。"
+    },
+    "alchemy": {
+      "title": "Mulassa Alchemy | 要素を合わせて新しいものを作ろう",
+      "description": "火、土、水、風を組み合わせて新しい要素を発見しよう。人間の塔やカルソッツ、祭りの行列の人形、そしてVallsの要素をすべて見つけてね。",
+      "ogTitle": "Mulassa Alchemy · 要素を合わせて新しいものを作ろう",
+      "ogDescription": "火、土、水、風を組み合わせて新しい要素を発見しよう。人間の塔やカルソッツ、祭りの行列の人形、そしてVallsの要素をすべて見つけてね。",
+      "ogImageAlt": "4つのゲームアイコン（Mulassa、MulassaとDrac、Bouのカード2枚、巨人たちの前のMulassa）の上にMulassaロゴ。下に金色のmulassa.catバッジ。"
     }
   }
 }

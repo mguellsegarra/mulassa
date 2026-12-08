@@ -21,6 +21,7 @@ try {
     assert(buttons.length, `${page}: missing music button`);
     for (const [, body] of buttons) assert.equal(body.trim(), icon, `${page}: missing shared music SVG`);
   }
+  assert(!readFileSync(join(out, 'alchemy/index.html'), 'utf8').includes('<!-- mulassa-sheets'), 'alchemy: mulassa.cat\'s sheets put in');
   const assets = join(out, 'assets');
   const sizes = readdirSync(assets).filter(f => f.endsWith('.js')).map(f => [f, gzipSync(readFileSync(join(assets, f)), { level: 9 }).length]).sort((a, b) => b[1] - a[1]);
   const [name, size] = sizes[0];

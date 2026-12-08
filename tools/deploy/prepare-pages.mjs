@@ -7,7 +7,7 @@ import { LEVELS } from '../../src/jocs/games/memory/figures.js';
 
 const OMIT = new Set(['music/mulassa-taiko.wav', 'music/mulassa-taiko.mid', 'music/drac-taiko.mid', '.DS_Store']);
 // A root 404 disables Pages' SPA fallback: unknown URLs must not serve the game with HTTP 200.
-const REQUIRED = ['index.html', 'tap/index.html', 'jocs/index.html', 'pop/index.html', 'lane/index.html', 'memory/index.html', '404.html', '_headers', '_redirects', 'favicon.ico', 'favicon.svg', 'favicon-32.png',
+const REQUIRED = ['index.html', 'tap/index.html', 'jocs/index.html', 'pop/index.html', 'lane/index.html', 'memory/index.html', 'alchemy/index.html', '404.html', '_headers', '_redirects', 'favicon.ico', 'favicon.svg', 'favicon-32.png',
   'apple-touch-icon.png', 'icon-512.png', 'manifest.webmanifest', 'og.jpg', 'og-jocs.jpg', 'og-pop.jpg', 'og-lane.jpg', 'og-memory.jpg', // tap/'s, the home's, pop/'s, lane/'s and memory/'s og:image / twitter:image (tools/social/og/build.py)
   'news-lane.jpg', 'news-memory.jpg', // Novetats posters (tools/social/og/build.py)
   'og-1x1.jpg', 'og-jocs-1x1.jpg', 'og-pop-1x1.jpg', 'og-lane-1x1.jpg', 'og-memory-1x1.jpg', // their square twins, in each page's JSON-LD image (Google's thumbnail)
@@ -17,7 +17,7 @@ const REQUIRED = ['index.html', 'tap/index.html', 'jocs/index.html', 'pop/index.
   'memory.webmanifest', 'memory-icon-180.png', 'memory-icon-512.png'];
 
 // /<lang>/, /<lang>/tap/, /<lang>/pop/…: each language's copy of a public page (tools/deploy/page-variants.mjs)
-const EDITION = new RegExp(`^(?:${LANGS.map(langSegment).join('|')})/(?:(?:tap|pop|jocs|lane|memory)/)?index\\.html$`);
+const EDITION = new RegExp(`^(?:${LANGS.map(langSegment).join('|')})/(?:(?:tap|pop|jocs|lane|memory|alchemy)/)?index\\.html$`);
 
 // Reject unexpected public files rather than accidentally publishing sources or server code.
 export async function preparePages(directory, song) {

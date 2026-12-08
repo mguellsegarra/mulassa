@@ -145,6 +145,13 @@
       "ogTitle": "Mulassa Memory · Match the parade figures",
       "ogDescription": "Flip the cards and match the pairs from Valls's festive procession. Play through all eight levels or pick a Surprise round.",
       "ogImageAlt": "Mulassa Memory logo above eight face-up cards showing the Eagle, Bou, Lion, Basilisk, Bear, Drac, Hobby Horses and Giants. Below, a gold mulassa.cat badge."
+    },
+    "alchemy": {
+      "title": "Mulassa Alchemy | Combine elements to make new ones",
+      "description": "Combine fire, earth, water and wind to discover new elements. Find castells, calçots, figures from the procession and all the Valls elements.",
+      "ogTitle": "Mulassa Alchemy · Combine elements to make new ones",
+      "ogDescription": "Combine fire, earth, water and wind to discover new elements. Find castells, calçots, figures from the procession and all the Valls elements.",
+      "ogImageAlt": "Mulassa logo above the four game icons in a row: the Mulassa, the Mulassa with the Drac, two Bou cards, and the Mulassa in front of the Giants. Below, a gold mulassa.cat badge."
     }
   }
 }

@@ -145,6 +145,13 @@
       "ogTitle": "Mulassa Memory · Găsește perechile din alai",
       "ogDescription": "Întoarce cărțile și găsește perechile din alaiul festiv din Valls. Joacă toate cele opt niveluri sau alege o Surpriză.",
       "ogImageAlt": "Sigla Mulassa Memory deasupra a opt cărți cu fața în sus: Acvila, Bou, Leul, Baziliscul, Ursul, Drac, Căluții și Uriașii. Jos, o insignă aurie mulassa.cat."
+    },
+    "alchemy": {
+      "title": "Mulassa Alchemy | Combină elemente și descoperă",
+      "description": "Combină foc, pământ, apă și vânt pentru a descoperi elemente noi. Găsește castells, calçots, figuri din alai și toate elementele din Valls.",
+      "ogTitle": "Mulassa Alchemy · Combină elemente și descoperă",
+      "ogDescription": "Combină foc, pământ, apă și vânt pentru a descoperi elemente noi. Găsește castells, calçots, figuri din alai și toate elementele din Valls.",
+      "ogImageAlt": "Sigla Mulassa deasupra celor patru pictograme de jocuri în linie: Mulassa, Mulassa cu Drac, două cărți cu Bou și Mulassa în fața Uriașilor. Jos, o insignă aurie mulassa.cat."
     }
   }
 }

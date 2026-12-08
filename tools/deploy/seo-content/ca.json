@@ -145,6 +145,13 @@
       "ogTitle": "Mulassa Memory · Fes parelles amb el Seguici",
       "ogDescription": "Gira les cartes i troba les parelles del Seguici de Valls. Juga els vuit nivells o tria una Sorpresa.",
       "ogImageAlt": "Logotip de Mulassa Memory sobre vuit cartes de cara amb l'Àliga, el Bou, el Lleó, el Basilisc, l'Ós, el Drac, els Cavallets i els Gegants. A baix, un distintiu daurat de mulassa.cat."
+    },
+    "alchemy": {
+      "title": "Mulassa Alchemy | Combina elements i crea’n de nous",
+      "description": "Combina foc, terra, aigua i vent per descobrir nous elements. Troba castells, calçots, figures del Seguici i tots els elements de Valls.",
+      "ogTitle": "Mulassa Alchemy · Combina elements i crea’n de nous",
+      "ogDescription": "Combina foc, terra, aigua i vent per descobrir nous elements. Troba castells, calçots, figures del Seguici i tots els elements de Valls.",
+      "ogImageAlt": "Logotip de Mulassa sobre les quatre icones dels jocs en fila: la Mulassa, la Mulassa amb el Drac, dues cartes del Bou i la Mulassa davant els Gegants. A baix, un distintiu daurat de mulassa.cat."
     }
   }
 }

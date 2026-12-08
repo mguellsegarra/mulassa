@@ -22,7 +22,7 @@ https://beta.mulassa.cat/*
   Cache-Control: public, max-age=31536000, immutable
 
 # The page itself always revalidates, so a deploy reaches everyone at once. Pages joins the headers of every rule that matches,
-# so each page is named by one rule only: /:lang/ is also /tap/, /jocs/, /pop/, /lane/ and /memory/ (and every /<lang>/), and
+# so each page is named by one rule only: /:lang/ is also /tap/, /jocs/, /pop/, /lane/, /memory/ and /alchemy/ (and every /<lang>/), and
 # /:lang/index.html their files. Placeholders, as Pages caps the rules at 100.
 /
   Cache-Control: no-cache
@@ -51,6 +51,10 @@ https://beta.mulassa.cat/*
 /:lang/memory/
   Cache-Control: no-cache
 /:lang/memory/index.html
+  Cache-Control: no-cache
+/:lang/alchemy/
+  Cache-Control: no-cache
+/:lang/alchemy/index.html
   Cache-Control: no-cache
 /version.json
   Cache-Control: no-cache

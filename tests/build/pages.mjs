@@ -43,7 +43,7 @@ console.log('Pages deployment change detection ok');
 const song = { audio: 'music/main.mp3?v=abc123', ambient: 'music/menu.mp3?v=def456' };
 const files = ['index.html', '404.html', '_headers', 'favicon.ico', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png',
   'news-lane.jpg', 'news-memory.jpg',
-  'icon-512.png', 'manifest.webmanifest', 'tap/index.html', 'jocs/index.html', 'pop/index.html', 'lane/index.html', 'memory/index.html', '_redirects', 'es/index.html', 'es/tap/index.html', 'zh/lane/index.html', 'zh/about/index.html', 'about/index.md',
+  'icon-512.png', 'manifest.webmanifest', 'tap/index.html', 'jocs/index.html', 'pop/index.html', 'lane/index.html', 'memory/index.html', 'alchemy/index.html', '_redirects', 'es/index.html', 'es/tap/index.html', 'zh/lane/index.html', 'zh/about/index.html', 'about/index.md',
   // Memory's pictures stay under /jocs/memory/ though its page is /memory/
   'jocs/memory/cards/back.svg', 'jocs/memory/cards/table.jpg', ...new Set(LEVELS.flatMap(l => l.figures.map(f => `jocs/memory/cards/${f.id}.jpg`))), 'og.jpg', 'og-jocs.jpg', 'og-pop.jpg', 'og-lane.jpg', 'og-memory.jpg', 'og-1x1.jpg', 'og-jocs-1x1.jpg', 'og-pop-1x1.jpg', 'og-lane-1x1.jpg', 'og-memory-1x1.jpg', 'share/mulassa-valls.jpg', 'share/drac-valls.jpg', 'sfx/applause.mp3', 'pop.webmanifest', 'pop-icon-180.png', 'pop-icon-512.png', 'jocs.webmanifest', 'jocs-icon-180.png', 'jocs-icon-512.png', 'lane.webmanifest', 'lane-icon-180.png', 'lane-icon-512.png',
   'memory.webmanifest', 'memory-icon-180.png', 'memory-icon-512.png', 'photo-icons/drac-foc.webp', 'escuts/valls.4c7844e3.44.png', 'assets/index-abc.js', 'music/main.mp3', 'music/menu.mp3',
@@ -156,14 +156,14 @@ try {
   }
   // every page is named by exactly one Cache-Control rule: Pages joins the headers of all that match
   const matching = url => Object.entries(rules).filter(([p, r]) => r['cache-control'] && new RegExp(`^${p.replace('*', '.*').replace(':lang', '[^/]+')}$`).test(url));
-  for (const url of ['/', '/index.html', '/es/', ...['tap', 'jocs', 'pop', 'lane', 'memory'].flatMap(p => [`/${p}/`, `/${p}/index.html`, `/es/${p}/`, `/es/${p}/index.html`])])
+  for (const url of ['/', '/index.html', '/es/', ...['tap', 'jocs', 'pop', 'lane', 'memory', 'alchemy'].flatMap(p => [`/${p}/`, `/${p}/index.html`, `/es/${p}/`, `/es/${p}/index.html`])])
     assert.deepEqual(matching(url).map(([, r]) => r['cache-control']), ['no-cache'], `${url} revalidates, once`);
   // the old mini-game addresses move to the root; nothing catches the launcher at /jocs/ or the pictures under /jocs/<id>/
   const redirects = (await readFile(new URL('../../public/_redirects', import.meta.url), 'utf8')).split('\n').filter(l => l && !l.startsWith('#')).map(l => l.split(' '));
-  for (const game of ['lane', 'memory']) for (const pre of ['', '/:lang']) assert.deepEqual(redirects.find(([from]) => from === `${pre}/jocs/${game}/`)?.slice(1), [`${pre}/${game}/`, '301']);
+  for (const game of ['lane', 'memory', 'alchemy']) for (const pre of ['', '/:lang']) assert.deepEqual(redirects.find(([from]) => from === `${pre}/jocs/${game}/`)?.slice(1), [`${pre}/${game}/`, '301']);
   for (const [from, to] of [['/projecte/', '/about/'], ['/projecte/index.md', '/about/index.md'], ['/:lang/projecte/', '/:lang/about/'], ['/:lang/projecte/index.md', '/:lang/about/index.md'], ['/zh-Hans/*', '/zh/:splat']])
     assert.deepEqual(redirects.find(r => r[0] === from)?.slice(1), [to, '301'], from);
-  assert(redirects.every(([from]) => /(\/jocs\/(lane|memory)|\/projecte)(\/|\/index\.(html|md))?$|^\/zh-Hans(\/\*)?$/.test(from)), 'old paths only');
+  assert(redirects.every(([from]) => /(\/jocs\/(lane|memory|alchemy)|\/projecte)(\/|\/index\.(html|md))?$|^\/zh-Hans(\/\*)?$/.test(from)), 'old paths only');
   assert.equal(rules['/*']['cache-control'], undefined, 'no site-wide Cache-Control (Pages would merge it into every rule)');
   assert.equal(rules['/*']['x-content-type-options'], 'nosniff');
   assert.equal(rules['https://beta.mulassa.cat/*']?.['x-robots-tag'], 'noindex', 'beta stays out of search engines');

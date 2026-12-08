@@ -6,6 +6,9 @@
 /jocs/memory /memory/ 301
 /jocs/memory/ /memory/ 301
 /jocs/memory/index.html /memory/ 301
+/jocs/alchemy /alchemy/ 301
+/jocs/alchemy/ /alchemy/ 301
+/jocs/alchemy/index.html /alchemy/ 301
 # The project page moved to /about/; Simplified Chinese lives at /zh/
 /projecte /about/ 301
 /projecte/ /about/ 301
@@ -19,6 +22,9 @@
 /:lang/jocs/memory /:lang/memory/ 301
 /:lang/jocs/memory/ /:lang/memory/ 301
 /:lang/jocs/memory/index.html /:lang/memory/ 301
+/:lang/jocs/alchemy /:lang/alchemy/ 301
+/:lang/jocs/alchemy/ /:lang/alchemy/ 301
+/:lang/jocs/alchemy/index.html /:lang/alchemy/ 301
 /zh-Hans/* /zh/:splat 301
 /:lang/projecte /:lang/about/ 301
 /:lang/projecte/ /:lang/about/ 301

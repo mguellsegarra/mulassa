@@ -1,12 +1,13 @@
 // Phones play upright and tablets sideways, as in the Mulassa game: the other way round a cover asks to turn (the web can't
 // lock orientation on iOS or outside fullscreen, so the cover is the lock). Mouse devices may have any window shape.
-export const wrongOrient = ({ coarse, shortSide, w, h }) => coarse && (shortSide >= 600 ? h > w : w > h);
+// A game whose page has <body class="tablet-free"> (Alchemy) lets a tablet stand either way.
+export const wrongOrient = ({ coarse, shortSide, w, h, tabletFree = false }) => coarse && (shortSide >= 600 ? !tabletFree && h > w : w > h);
 
 export function setupOrientation(onWrong) {
-  const coarse = matchMedia('(pointer: coarse)');
+  const coarse = matchMedia('(pointer: coarse)'), tabletFree = document.body.classList.contains('tablet-free');
   const check = () => {
     const tablet = coarse.matches && Math.min(screen.width, screen.height) >= 600;
-    const wrong = wrongOrient({ coarse: coarse.matches, shortSide: Math.min(screen.width, screen.height), w: innerWidth, h: innerHeight });
+    const wrong = wrongOrient({ coarse: coarse.matches, shortSide: Math.min(screen.width, screen.height), w: innerWidth, h: innerHeight, tabletFree });
     document.body.classList.toggle('tablet', tablet);
     document.body.classList.toggle('wrong-orient', wrong);
     if (wrong) onWrong();

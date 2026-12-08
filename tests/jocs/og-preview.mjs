@@ -16,7 +16,7 @@ function jpegSize(file) {
     i += 2 + len;
   }
 }
-for (const [page, path] of [['index.html', ''], ['pop/index.html', 'pop/'], ['lane/index.html', 'lane/'], ['memory/index.html', 'memory/']]) {
+for (const [page, path] of [['index.html', ''], ['pop/index.html', 'pop/'], ['lane/index.html', 'lane/'], ['memory/index.html', 'memory/'], ['alchemy/index.html', 'alchemy/']]) {
   const html = readFileSync(new URL(`../../${page}`, import.meta.url), 'utf8');
   const meta = (attr, key) => html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]+)"`))?.[1];
   const image = meta('property', 'og:image');

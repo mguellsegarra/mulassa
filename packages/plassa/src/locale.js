@@ -34,7 +34,7 @@ export function resolveTag(tag, allowed = LANGS) {
 export const URL_SEGMENTS = { 'zh-Hans': 'zh' };
 export const langSegment = code => URL_SEGMENTS[code] ?? code;
 export const segmentLang = segment => LANGS.find(code => code !== DEFAULT_LANG && langSegment(code) === segment) ?? null;
-export const PUBLIC_PATHS = ['/', '/tap/', '/jocs/', '/pop/', '/lane/', '/memory/'];
+export const PUBLIC_PATHS = ['/', '/tap/', '/jocs/', '/pop/', '/lane/', '/memory/', '/alchemy/'];
 export const pathLang = (pathname = '') => segmentLang(pathname.split('/')[1]);
 // The same public page in `code`, or null for a path with no editions (a dev page, the app's .html files).
 export function langPath(pathname, code) {

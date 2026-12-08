@@ -26,7 +26,7 @@ const buildStamp = { name: 'build-stamp', generateBundle() { this.emitFile({ typ
   transformIndexHtml: html => html.replace("'__MULASSA_BUILD__'", JSON.stringify(build)) };
 // One page per mini-game (docs/jocs/README.md): a full navigation is what frees the main game's memory.
 // index.html is Mulassa Games, the site's home; each game has its folder at the root (a new one adds its line here).
-const pages = ['index.html', 'tap/index.html', 'pop/index.html', 'lane/index.html', 'memory/index.html'];
+const pages = ['index.html', 'tap/index.html', 'pop/index.html', 'lane/index.html', 'memory/index.html', 'alchemy/index.html'];
 // A game page's boot watchdog must run even when its module fails to load: inlined as a classic script, never bundled.
 // Its boot screen's running Mulassa is painted before any script: one copy for every game (packages/plassa/src/mula-load.html).
 const WATCHDOG = '<script id="boot-watchdog" src="/packages/plassa/src/boot-watchdog.js"></script>';

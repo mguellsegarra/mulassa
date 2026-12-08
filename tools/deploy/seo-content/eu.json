@@ -145,6 +145,13 @@
       "ogTitle": "Mulassa Memory · Parekatu segizioko irudiak",
       "ogDescription": "Eman buelta kartei eta aurkitu Vallseko segizioko bikoteak. Jokatu zortzi mailak edo aukeratu Ezusteko bat.",
       "ogImageAlt": "Mulassa Memory logotipoa ahoz gora dauden zortzi kartaren gainean: Arranoa, Bou, Lehoia, Basiliskoa, Hartza, Drac, Zaldikoak eta Erraldoiak. Behean, mulassa.cat urrezko bereizgarria."
+    },
+    "alchemy": {
+      "title": "Mulassa Alchemy | Elkartu elementuak, sortu berriak",
+      "description": "Elkartu sua, lurra, ura eta haizea elementu berriak aurkitzeko. Bilatu castellak, calçotak, segizioko irudiak eta Vallseko elementu guztiak.",
+      "ogTitle": "Mulassa Alchemy · Elkartu elementuak, sortu berriak",
+      "ogDescription": "Elkartu sua, lurra, ura eta haizea elementu berriak aurkitzeko. Bilatu castellak, calçotak, segizioko irudiak eta Vallseko elementu guztiak.",
+      "ogImageAlt": "Mulassa logotipoa errenkadan jarritako lau joko-ikonoen gainean: Mulassa, Mulassa Drac-ekin, Bou-ren bi karta eta Mulassa Erraldoien aurrean. Behean, mulassa.cat urrezko bereizgarria."
     }
   }
 }

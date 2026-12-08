@@ -145,6 +145,13 @@
       "ogTitle": "Mulassa Memory · Abbina le figure del corteo",
       "ogDescription": "Gira le carte e trova le coppie del corteo festivo di Valls. Gioca tutti gli otto livelli o scegli una Sorpresa.",
       "ogImageAlt": "Logo di Mulassa Memory su otto carte scoperte con l'Aquila, il Bou, il Leone, il Basilisco, l'Orso, il Drac, i Cavallini e i Giganti. In basso, un badge dorato di mulassa.cat."
+    },
+    "alchemy": {
+      "title": "Mulassa Alchemy | Combina elementi e creane di nuovi",
+      "description": "Combina fuoco, terra, acqua e vento per scoprire nuovi elementi. Trova castells, calçot, figure del corteo e tutti gli elementi di Valls.",
+      "ogTitle": "Mulassa Alchemy · Combina elementi e creane di nuovi",
+      "ogDescription": "Combina fuoco, terra, acqua e vento per scoprire nuovi elementi. Trova castells, calçot, figure del corteo e tutti gli elementi di Valls.",
+      "ogImageAlt": "Logo di Mulassa sopra le quattro icone dei giochi in fila: la Mulassa, la Mulassa con il Drac, due carte del Bou e la Mulassa davanti ai Giganti. In basso, un badge dorato di mulassa.cat."
     }
   }
 }

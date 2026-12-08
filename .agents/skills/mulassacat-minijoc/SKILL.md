@@ -62,6 +62,7 @@ selector or a page that skips the base.
 | Words per game (`locales/*.json`) and the saved language | `words.js`, `locale.js` |
 | The first visit's language suggestion: `showLangSuggest({ here })` once the home is whole, never in play | `lang-suggest.js` |
 | A board's row and a player's name with its badge (the badge's tap tip) | `board.js`, `badge-tip.js` |
+| The way back to Mulassa Games (a.exit, its bubble, the app's launcher) | `exit.js` |
 | Best score on this device | `best.js` |
 | A run's 3, 2, 1 | `countdown.js` |
 | Storage, haptics, double-tap zoom guard, shader warmup | `storage.js`, `haptics.js`, `double-tap.js`, `boot.js` |

@@ -9,7 +9,7 @@ and lists them in `sitemap.xml` / `llms.txt`. A new language = a new file with t
 - `projecte`: `title`, `lead`, `captures` / `videos` (same number and order; tuples, only texts translated), `sections` (same count and order,
   `[heading, [paragraphs]]`). Markers `**bold**`, `[text](url)`, `{cor}`, `{campanar}`, `{uaf}` stay as in `ca.json`.
 - `home` is read from `ca` only.
-- `pages`: the head of each game page, per language (`tap`, `jocs`, `pop`, `lane`, `memory`): `title`, `description`, `ogTitle`,
+- `pages`: the head of each game page, per language (`tap`, `jocs`, `pop`, `lane`, `memory`, `alchemy`): `title`, `description`, `ogTitle`,
   `ogDescription` (also Twitter's), `ogImageAlt`. `tools/deploy/page-variants.mjs` writes them into `/<code>/…`; a missing key
   keeps the Catalan one. `ca.json` repeats the HTML heads (the source to translate; tests/build/seo.mjs keeps them equal).
 

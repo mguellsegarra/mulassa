@@ -7,6 +7,7 @@ import { createResults } from './results.js';
 import { createFlow } from './flow.js';
 import { setupRankingUI } from './ranking-ui.js';
 import { setupOrientation } from '#plassa/orientation.js';
+import { setupExit } from '#plassa/exit.js';
 import { t, applyWords } from './i18n.js';
 import { setMusicOn, musicOn, startHomeMusic, unlock, audioPage, watchAudio, SFX } from './audio.js';
 import { setupLevelStep } from './level-step.js';
@@ -53,30 +54,7 @@ guardGpu([$('game'), $('menu-hero')], {
 watchUpdates(() => (flow.mode === 'menu' || flow.mode === 'over') && !document.querySelector('.cover:not([hidden]):not(#boot):not(#end-menu), dialog[open]'));
 
 applyWords();
-// From Mulassa Games (/jocs/, location.replace keeps the referrer) the corner's bubble says «Torna als jocs»; a shared
-// link, a typed address or a reload (which keeps the first referrer, the selector no longer behind) gets an invitation (style.css)
-if (!document.referrer.startsWith(`${location.origin}/`) || performance.getEntriesByType('navigation')[0]?.type === 'reload') {
-  $('back').classList.add('more');
-  $('back').querySelector('.exit-tip').textContent = t('more');
-}
-// the bubble never runs under the corner row (a narrow phone, a long language, «Instal·la l'app» shown): it stays away then
-const exitTip = $('back').querySelector('.exit-tip'), cornerRow = document.querySelector('#menu .corner-row');
-function fitExitTip() {
-  exitTip.hidden = false; // measured shown (its width), then hidden in the same task: never painted in between
-  const first = [...cornerRow.children].find(el => !el.hidden);
-  exitTip.hidden = Boolean(first) && $('back').getBoundingClientRect().left + exitTip.offsetLeft + exitTip.offsetWidth + 8 > first.getBoundingClientRect().left;
-}
-addEventListener('resize', fitExitTip);
-new MutationObserver(fitExitTip).observe(cornerRow, { subtree: true, attributeFilter: ['hidden'] });
-document.fonts.ready.then(fitExitTip);
-
-// the way back replaces this page as the selector's cards did (location.replace): a link back and forth would grow the history.
-// Still a real link (no script, a new tab with ctrl/⌘/middle click)
-$('back').addEventListener('click', e => {
-  if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-  e.preventDefault();
-  location.replace($('back').href);
-});
+setupExit($('back'), { more: t('more'), row: document.querySelector('#menu .corner-row') });
 $('game').addEventListener('pointerdown', e => flow.tap(e.clientX, e.clientY));
 const levelStep = setupLevelStep({ t, onPlay: flow.start }); // «Juga» asks for the level first; «Torna-hi» keeps it
 // «Com es juga?», and the first «Juga» goes through it (help.js), once

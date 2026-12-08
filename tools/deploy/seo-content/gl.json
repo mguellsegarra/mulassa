@@ -145,6 +145,13 @@
       "ogTitle": "Mulassa Memory · Fai parellas co cortexo",
       "ogDescription": "Dálle a volta ás cartas e atopa as parellas do cortexo festivo de Valls. Xoga os oito niveis ou elixe unha Sorpresa.",
       "ogImageAlt": "Logotipo de Mulassa Memory sobre oito cartas boca arriba coa Aguia, o Bou, o León, o Basilisco, o Oso, o Drac, os Cabaliños e os Xigantes. Abaixo, un distintivo dourado de mulassa.cat."
+    },
+    "alchemy": {
+      "title": "Mulassa Alchemy | Combina elementos e crea novos",
+      "description": "Combina lume, terra, auga e vento para descubrir novos elementos. Atopa castells, calçots, figuras do cortexo e todos os elementos de Valls.",
+      "ogTitle": "Mulassa Alchemy · Combina elementos e crea novos",
+      "ogDescription": "Combina lume, terra, auga e vento para descubrir novos elementos. Atopa castells, calçots, figuras do cortexo e todos os elementos de Valls.",
+      "ogImageAlt": "Logotipo de Mulassa sobre as catro iconas dos xogos en fila: a Mulassa, a Mulassa co Drac, dúas cartas do Bou e a Mulassa diante dos Xigantes. Abaixo, un distintivo dourado de mulassa.cat."
     }
   }
 }

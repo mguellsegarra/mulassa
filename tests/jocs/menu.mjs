@@ -54,6 +54,8 @@ assert(!main.includes('games-menu') && !main.includes('games-sheet.css'), 'no ga
 assert(main.includes("if (location.hash === '#jocs') location.replace("), 'an old /#jocs link goes to the page');
 assert(readFileSync('src/ui/controls.js', 'utf8').includes("location.replace(localHref('/'))"), 'the gamepad goes to the page');
 assert(readFileSync('pop/index.html', 'utf8').includes('<a id="back" class="exit corner-l" href="/">'), 'Pop\'s way back is the page, a real link');
-assert(/\$\('back'\)\.addEventListener\('click'[\s\S]*?location\.replace\(\$\('back'\)\.href\)/.test(readFileSync('src/jocs/games/pop/main.js', 'utf8')), '…replacing Pop\'s page as the selector does, so the history does not grow');
+// the click handler lives in the shared base (plassa/exit.js), and Pop wires its corner link through it
+assert(/link\.addEventListener\('click'[\s\S]*?exitGame\(link\.href\)/.test(readFileSync('packages/plassa/src/exit.js', 'utf8')), '…replacing the game\'s page as the selector does, so the history does not grow');
+assert(/setupExit\(\$\('back'\)/.test(readFileSync('src/jocs/games/pop/main.js', 'utf8')), 'Pop\'s way back goes through the shared exit');
 assert(!existsSync('public/jocs/index.html'), 'no redirect stub over the built page');
 console.log(`Mulassa Games: ${ids.length} cards with their pictures and pages, on Plassa, the main game leads there ok`);

@@ -245,6 +245,7 @@ autoplay), which orchestrate `hud/`, `scene/` and `ui/`.
   its own copy, which its server replay needs). Lane plays them: `games/lane/music.js` (the player: tempo and voices rise with
   her speed, a level enters on a phrase) through `games/lane/band.js` (the voices); `games/lane/sound.js` `music` binds it to
   the page (one tune a run, the ♪ switch, `?mute`). `tools/music/render_lane_run.mjs` renders a run's music to listen to.
+- `src/jocs/games/alquimia/` — Mulassa Alchemy, at `alchemy/index.html` (mulassa.cat/alchemy): `main.js` (composition root), `game.js` (menu and bench), `rules.js` + `recipes.js` + `other-ways.js` (content, pure), `hints.js`, `lesson.js`, `overlays.js` (discovery and book), `coach.js`, `fx.js`, `icons.js`, `art.js`, `sound.js`, `settings.js` (⚙), `sources.js` (each fact's source), `locales/`.
 - `src/jocs/games/<id>/` — a mini-game, its own page and its own code (docs/jocs/README.md). `pop/` is Mulassa Pop, at
   `pop/index.html` (mulassa.cat/pop):
   - `main.js` (composition root), `rules.js` (no drawing), `board.js` (the 3D board), `board-sparks.js`, `board-blast.js` (the game-over blast: its

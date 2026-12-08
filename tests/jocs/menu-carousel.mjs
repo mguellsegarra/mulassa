@@ -130,6 +130,11 @@ assert.equal(carousel.chosen(), cards[1], 'once there, the finger chooses again'
 row.scrollLeft = 70; frame();
 assert.equal(carousel.chosen(), cards[0], 'the nearest snap position, not the nearest edge');
 assert.deepEqual(cards.map(c => c.tabIndex), [0, -1, -1, -1], 'Tab enters the row on the chosen card');
+// a wide row (six cards on a desktop) ends before the last cards reach their snap: they all rest at the end
+row.scrollWidth = 700; carousel.take(cards[3], { detail: 1 }); row.scrollLeft = 300; frame(); // max 300: cards 2 and 3 clamp to it
+row.fire('pointerdown', { pointerType: 'touch' }); frame();
+assert.equal(carousel.chosen(), cards[3], 'at the end of the row, the last card chosen stays chosen');
+row.scrollWidth = 1100; row.scrollLeft = 0; frame(); // back to the first card for the wheel
 
 // a wheel: one step for a whole stream (a trackpad's swipe and its inertia); sideways too where every card shows
 const grid = row.h.wheel[0], wheel = (dx, dy) => grid({ deltaX: dx, deltaY: dy, preventDefault() {} });

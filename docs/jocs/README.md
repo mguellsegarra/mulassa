@@ -27,7 +27,7 @@ The owner's choices. A game takes its name when it enters this branch; folders, 
 | Mulassa Memory | `memory` | `jocs/memory` |
 | Mulassa Crush | `crush` | `jocs/crush` |
 | Mulassa Drop | `suika` | `jocs/suika` |
-| Mulassa Alchemy | `alquimia` | `jocs/alquimia` |
+| Mulassa Alchemy | `alquimia` (page `/alchemy/`, pictures `public/jocs/alchemy/`) | here |
 | Mulassa City | `subara` | `jocs/subara` |
 | Mulassoku | `murdoku`; players must never read «Murdoku» | `jocs/murdoku` |
 | Mulassa Run | `corre` | `jocs/corre` |
@@ -52,7 +52,8 @@ cannot be unloaded, and hand-releasing three.js, audio and canvas caches is frag
 /tap/            Tap Tap Dance
 /pop/            Mulassa Pop
 /lane/           Mulassa Lane
-/memory/         Mulassa Memory; a new game takes its own folder at the root
+/memory/         Mulassa Memory
+/alchemy/        Mulassa Alchemy; a new game takes its own folder at the root
 ```
 
 - One rule for every hop between the menu and a game: `location.replace()`, so bfcache does not keep the page frozen in memory
@@ -106,6 +107,7 @@ The how-to is `.agents/skills/mulassacat-minijoc/SKILL.md`; the wider account an
 - A home's music from a rendered file: `menu-music.js` (Pop's home and the selector).
 - Words and state: `music-pref.js` (Plassa's one music switch, mulassa.cat's `menu-music` key), `words.js` (a game's `locales/*.json`) over `locale.js` (the saved language), `lang-suggest.js` (the first visit's language suggestion, once across every page), `storage.js`, `best.js`,
   `haptics.js`, `countdown.js`.
+- The way back: `exit.js` (a game's a.exit to Mulassa Games, its «Més jocs!» bubble kept clear of the corner row).
 - Boards: `board.js` (a board's row and a player's name with its badge, as mulassa.cat's; the game brings the art, the words
   and its own cells) over `badge-tip.js`.
 - Settings and account (one account everywhere, inventari §2): `sheets.css` (the modal sheets' corner × and scrolling body,

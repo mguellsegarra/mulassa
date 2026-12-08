@@ -145,6 +145,13 @@
       "ogTitle": "Mulassa Memory · Forme les paires du cortège",
       "ogDescription": "Retourne les cartes et trouve les paires du cortège de Valls. Joue les huit niveaux ou choisis une Surprise.",
       "ogImageAlt": "Logo de Mulassa Memory sur huit cartes visibles avec l'Aigle, le Bou, le Lion, le Basilic, l'Ours, le Drac, les Chevaux-jupons et les Géants. En bas, un badge doré mulassa.cat."
+    },
+    "alchemy": {
+      "title": "Mulassa Alchemy | Combine des éléments pour en créer",
+      "description": "Combine le feu, la terre, l'eau et le vent pour découvrir de nouveaux éléments. Trouve des castells, des calçots, des figures du cortège et tous les éléments de Valls.",
+      "ogTitle": "Mulassa Alchemy · Combine des éléments pour en créer",
+      "ogDescription": "Combine le feu, la terre, l'eau et le vent pour découvrir de nouveaux éléments. Trouve des castells, des calçots, des figures du cortège et tous les éléments de Valls.",
+      "ogImageAlt": "Logo de Mulassa au-dessus des quatre icônes de jeux alignées : la Mulassa, la Mulassa avec le Drac, deux cartes du Bou et la Mulassa devant les Géants. En bas, un badge doré mulassa.cat."
     }
   }
 }

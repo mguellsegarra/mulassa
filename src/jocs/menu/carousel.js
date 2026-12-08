@@ -75,6 +75,7 @@ export function setupGamesCarousel(doc = document) {
       if (gap < least) { least = gap; best = i; }
     });
     if (aim >= 0) { if (best === aim) aim = -1; return; } // a move under way already chose its card
+    if (row.scrollLeft >= max - 1 && on > best) return; // the row's end: the last cards all rest there, keep the one chosen
     choose(best);
   };
   const fits = () => row.scrollWidth <= row.clientWidth + 1; // a big screen shows every card: nothing scrolls, a click chooses
