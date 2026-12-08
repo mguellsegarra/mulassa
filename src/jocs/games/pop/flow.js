@@ -1,6 +1,6 @@
 // The game's flow: home → run → (pause) → blast → end sheet, and the run's clock. It owns the run, its rules' events
 // (rules.js) turned into what is seen and heard, and which screen is up. main.js builds it and drives step() every frame.
-import { newGame, tick } from './rules.js';
+import { newGame, tick, GOODIES } from './rules.js';
 import { createRun, TICKS_PER_S } from './run.js';
 import { startMusic, stopMusic, pauseMusic, resumeMusic, followGame, startHomeMusic, armAudio, SFX } from './audio.js';
 import { BOT_FROM, botTap, botChord } from './autoplay.js';
@@ -11,7 +11,9 @@ import { level } from './level.js';
 import { RANKING } from './ranking-ui.js';
 import { createCountdown } from '#plassa/countdown.js';
 import { store } from '#plassa/storage.js';
+import { analytics } from '#plassa/analytics.js';
 import { SONGS, SONG_IDS } from './songs.js';
+import { popTally, popDetail, popEnded } from './report.js';
 
 const COLORS = { hit: ['#c0283c', '#d9a521', '#fff3d6', '#1f5c33'], goodie: ['#f5c518', '#fff3d6', '#ffe066'], gold: ['#f5c518', '#ffe066', '#fff3d6', '#ffb321'] };
 const layout = () => (innerWidth > innerHeight ? { cols: 6, rows: 4 } : { cols: 4, rows: 6 });
@@ -37,6 +39,7 @@ export function createFlow({ board, hero, hud, results, rankingUI, t, booted }) 
   let run = null, game = null, mode = 'menu', endTimer = 0, clock = 0, bellAt = 0; // clock: the run's play time, in seconds
   let carrAt = 3, burnt = [], labels = [], chordPts = 0, chord = []; // carrAt: the dev carretilla's next time; burnt: the Mulassas the carretilla is taking; labels: their «+N», each due at its game time; chord: this chord's cells
   let begun = false, song = 'mulassa'; // the run's music has started; its tune
+  let tally = popTally(); // what the player did this run, for analytics (report.js): integers, counted where each tap lands
   const count = createCountdown($('count'), { each: EACH, beat: SFX.count, done: () => {
     mode = 'play';
     if (begun) resumeMusic(); else startMusic(run.tune, song); // after a pause the tune goes on where it stopped
@@ -55,6 +58,8 @@ export function createFlow({ board, hero, hud, results, rankingUI, t, booted }) 
       board.shake(.12);
     } else if (event === 'chord') { // any good tap: a Mulassa, a petard put out, a goodie
       const k = kind.combo;
+      if (k > tally.cmax) tally.cmax = k;
+      if (k === 2) tally.ch++;
       if (k === 1) chord = [];
       chord.push(cell.i);
       // a chord bursts gold over each of its cells (the first one's too, once it is one), bigger as it grows
@@ -71,9 +76,11 @@ export function createFlow({ board, hero, hud, results, rankingUI, t, booted }) 
       if (k > 1) hud.combo(k, chordPts);
       if (k > 1) board.shake(.03 * Math.min(k, 5)); // a chord's taps add up to a jolt
     } else if (event === 'burn') {
+      tally.burn++;
       board.burn(cell);
       burnt.push([cell.i, kind.gained]); // her points come with her pop (below)
     } else if (event === 'goodie') {
+      tally.gd[GOODIES.indexOf(kind)]++;
       SFX.goodie();
       haptic('big');
       board.burst(cell.i, COLORS.goodie, 40, 1.2);
@@ -85,6 +92,7 @@ export function createFlow({ board, hero, hud, results, rankingUI, t, booted }) 
       }
       if (kind === 'campanar') SFX.bell();
     } else if (event === 'defuse') {
+      tally.df++;
       SFX.goodie();
       haptic('hit');
       board.burst(cell.i, COLORS.goodie, 30);
@@ -94,7 +102,8 @@ export function createFlow({ board, hero, hud, results, rankingUI, t, booted }) 
       results.blast(cell);
       mode = 'ending';
       hud.setSlow(false, false);
-      endTimer = setTimeout(() => { mode = 'over'; results.show(run, { practice: (BOT && !BOT_SENDS) || BELL }); }, END_SHEET_MS);
+      const d = popDetail(game, tally, cell); // now: the blast's ticks go on ageing the cells
+      endTimer = setTimeout(() => { mode = 'over'; results.show(run, { practice: (BOT && !BOT_SENDS) || BELL, d }); }, END_SHEET_MS);
     }
   }
 
@@ -102,8 +111,10 @@ export function createFlow({ board, hero, hud, results, rankingUI, t, booted }) 
     clearTimeout(endTimer);
     song = nextSong();
     run = createRun({ ...layout(), seed: crypto.getRandomValues(new Uint32Array(1))[0], level: level(), on, form: SONGS[song].form });
+    analytics.runStart(BOT || BELL ? null : { game: 'pop', level: String(run.level), p: { song } });
     clock = 0;
     begun = false;
+    tally = popTally();
     carrAt = 3;
     burnt = []; labels = [];
     game = run.game;
@@ -121,6 +132,7 @@ export function createFlow({ board, hero, hud, results, rankingUI, t, booted }) 
 
   function showMenu() {
     clearTimeout(endTimer);
+    if (run) popEnded('quit', run, false, popDetail(run.game, tally)); // nothing after an end sheet
     stopMusic();
     burnt = []; labels = [];
     game = newGame({ ...layout(), on });
@@ -154,7 +166,10 @@ export function createFlow({ board, hero, hud, results, rankingUI, t, booted }) 
   function tap(x, y) {
     if (mode !== 'play') return;
     const i = board.pick(x, y);
-    if (i >= 0) run.tap(i);
+    if (i < 0) return;
+    const c = game.cells[i];
+    if (c.kind === 'mula' && c.left < c.life / 5) tally.close++; // read before the tap turns the cell
+    run.tap(i);
   }
 
   // dt: this frame's seconds, already capped by main.js so a stalled tab does not burn the fuses

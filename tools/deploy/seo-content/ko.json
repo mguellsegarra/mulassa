@@ -28,7 +28,7 @@
       [
         "Més informació",
         [
-          "[Sobre el projecte](https://mulassa.cat/projecte/): què és, d’on surt i qui l’ha fet.",
+          "[Sobre el projecte](https://mulassa.cat/about/): què és, d’on surt i qui l’ha fet.",
           "El [codi és obert a GitHub](https://github.com/mguellsegarra/mulassa-tap-tap-dance): la idea és que s’hi vagin afegint figures del bestiari festiu d’arreu dels Països Catalans.",
           "Per jugar, obre [mulassa.cat](https://mulassa.cat/)."
         ]
@@ -109,5 +109,49 @@
         ]
       ]
     ]
+  },
+  "pages": {
+    "tap": {
+      "title": "Mulassa Tap Tap Dance | Mulassa, Drac, Bou de Valls",
+      "description": "음악에 맞춰 Mulassa, Drac, Bou de Valls를 춤추게 해요. 카탈루냐 축제의 동물 조형물을 브라우저에서 만나는 무료 리듬 게임이에요.",
+      "ogTitle": "Mulassa Tap Tap Dance · Mulassa, Drac, Bou",
+      "ogDescription": "음악에 맞춰 Mulassa, Drac, Bou de Valls를 춤추게 해요. 카탈루냐 축제의 동물 조형물을 브라우저에서 만나는 무료 리듬 게임이에요.",
+      "ogImageAlt": "Mulassa Tap Tap Dance 로고와 Mulassa, Drac, Bou de Valls."
+    },
+    "jocs": {
+      "title": "Mulassa Games | 가볍게 한 판 할까요?",
+      "description": "잠깐 시간 있나요? Mulassa도 있어요. Mulassa Games에서 게임을 골라 바로 즐겨 보세요. Valls에서 만든 게임, 어디서나 플레이할 수 있어요.",
+      "ogTitle": "Mulassa Games · 잠깐 시간 있나요?",
+      "ogDescription": "잠깐 시간 있나요? Mulassa도 있어요. Mulassa Games에서 게임을 골라 바로 즐겨 보세요. Valls에서 만든 게임, 어디서나 플레이할 수 있어요.",
+      "ogImageAlt": "나란히 놓인 게임 아이콘 네 개(Mulassa, Drac과 함께한 Mulassa, Bou 카드 두 장, 거인들 앞의 Mulassa) 위의 Mulassa 로고. 아래에 금색 mulassa.cat 배지."
+    },
+    "pop": {
+      "title": "Mulassa Pop | 순발력을 시험해 보세요",
+      "description": "빨간 Mulassa가 나오면 터치. 폭탄이 나오면 해체. Mulassa Pop에서 순발력을 시험해 보세요.",
+      "ogTitle": "Mulassa Pop · 터치할 준비됐나요?",
+      "ogDescription": "빨간 Mulassa가 나오면 터치. 폭탄이 나오면 해체. Mulassa Pop에서 순발력을 시험해 보세요.",
+      "ogImageAlt": "Drac, 노란 칸의 Mulassa, 폭탄이 놓인 보드 위의 Mulassa Pop 로고. 왼쪽에 날아오르는 Mulassa들과 금색 mulassa.cat 배지."
+    },
+    "lane": {
+      "title": "Mulassa Lane | 부딪히지 말고 Valls로 달려요",
+      "description": "Mulassa와 Bou Tradicional이 번갈아 Valls로 달려요. 도시의 난쟁이들, 거인들, 작은 거인들을 피해 보세요.",
+      "ogTitle": "Mulassa Lane · Valls로 달려요",
+      "ogDescription": "Mulassa와 Bou Tradicional이 번갈아 Valls로 달려요. 도시의 난쟁이들, 거인들, 작은 거인들을 피해 보세요.",
+      "ogImageAlt": "밤길 위의 Mulassa Lane 로고. 왼쪽에 Mulassa, 가운데 종탑을 사이에 둔 거인들, 켜진 가로등, 오른쪽에 Bou. 아래에 금색 mulassa.cat 배지."
+    },
+    "memory": {
+      "title": "Mulassa Memory | 축제 인형의 짝을 찾아요",
+      "description": "카드를 뒤집어 Valls 축제 행렬의 짝을 찾아보세요. 8개 레벨을 모두 즐기거나 깜짝 놀이를 고를 수 있어요.",
+      "ogTitle": "Mulassa Memory · 축제 인형의 짝을 찾아요",
+      "ogDescription": "카드를 뒤집어 Valls 축제 행렬의 짝을 찾아보세요. 8개 레벨을 모두 즐기거나 깜짝 놀이를 고를 수 있어요.",
+      "ogImageAlt": "독수리, Bou, 사자, 바실리스크, 곰, Drac, 목마, 거인들이 앞면으로 놓인 카드 여덟 장 위의 Mulassa Memory 로고. 아래에 금색 mulassa.cat 배지."
+    },
+    "alchemy": {
+      "title": "Mulassa Alchemy | 원소를 합쳐 새로운 걸 만들어요",
+      "description": "불, 땅, 물, 바람을 합쳐 새로운 원소를 발견해 보세요. 인간 탑과 칼솟, 축제 행렬의 인형, 그리고 Valls의 모든 원소를 찾아봐요.",
+      "ogTitle": "Mulassa Alchemy · 원소를 합쳐 새로운 걸 만들어요",
+      "ogDescription": "불, 땅, 물, 바람을 합쳐 새로운 원소를 발견해 보세요. 인간 탑과 칼솟, 축제 행렬의 인형, 그리고 Valls의 모든 원소를 찾아봐요.",
+      "ogImageAlt": "불 위의 가마솥 옆에 놓인 Mulassa Alchemy 로고. 가마솥에서 불꽃, 물방울, 칼솟, 인간 탑이 떠오르고 이를 바라보는 Mulassa. 아래에 금색 mulassa.cat 배지."
+    }
   }
 }

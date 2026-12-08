@@ -368,7 +368,7 @@ async function main() {
   try { await Promise.all(Array.from({ length: WORKERS }, worker)); }
   finally { await real.close().catch(() => {}); await soft?.close().catch(() => {}); srv.closeAllConnections?.(); srv.close(); }
   const covered = new Set(db.flatMap(c => (c.showing ?? '').split(',')));
-  const missing = [...readFileSync(join(ROOT, 'index.html'), 'utf8').matchAll(/<dialog[^>]*id="([^"]+)"/g)].map(m => m[1]).filter(id => !covered.has(id));
+  const missing = [...readFileSync(join(ROOT, 'tap/index.html'), 'utf8').matchAll(/<dialog[^>]*id="([^"]+)"/g)].map(m => m[1]).filter(id => !covered.has(id));
   if (missing.length && !args.only && !args.vps) console.log(`fulles sense cap pantalla a SCREENS: ${missing.join(', ')}`);
   console.log(`fet: ${db.filter(c => c.ok).length} captures, ${db.filter(c => !c.ok).length} fallides → ${join(OUT, 'index.html')}`);
 }

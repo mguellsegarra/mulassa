@@ -136,3 +136,5 @@ dialog .perk-code { --perk: var(--accent); }
 #privacy-menu p a, #privacy-menu p a:visited, .feedback-small a, .feedback-small a:visited { color: var(--button-text); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; overflow-wrap: anywhere; border-radius: 3px; }
 #privacy-menu p a:hover, .feedback-small a:hover { color: #ff9a4a; }
 .about-links a:visited { color: var(--accent); }
+/* the Bústia's field in the game's colours, not mulassa.cat's gold on brown (first Pop's style.css) */
+dialog .feedback-field { border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: var(--page-edge); }

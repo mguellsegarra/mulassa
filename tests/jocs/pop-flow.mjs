@@ -57,7 +57,8 @@ const $ = id => els[id] ??= fakeEl();
 const calls = [];
 const board = { setGame: () => calls.push('setGame'), fit() {}, frame() {}, burst() {}, shake() {}, punch() {}, fountain() {}, burn() {}, dragonFire: () => new Map([[1, .5]]), pick: () => -1, insets: { top: 0 } };
 const hud = { sync: (g, force) => calls.push(force ? 'sync:force' : 'sync'), setSlow() {}, floatText: (i, text) => calls.push(`float:${text}`), combo() {}, watchInset() {} };
-const flow = createFlow({ board, hero: { back() {} }, hud, results: { blast() {}, show() {} }, rankingUI: { sync() {} }, t: k => k, booted: () => false });
+const shown = [];
+const flow = createFlow({ board, hero: { back() {} }, hud, results: { blast() {}, show: (run, opts) => shown.push(opts) }, rankingUI: { sync() {} }, t: k => k, booted: () => false });
 const toPlay = () => { for (let n = 0; n < 60 && flow.mode !== 'play'; n++) flow.step(.05); assert.equal(flow.mode, 'play'); };
 
 flow.start();
@@ -103,6 +104,29 @@ toPlay();
   assert.equal(words(), 0, 'a quit drops it: the next run never shows the last one\'s');
   flow.pause(true);
   assert.equal($('pause-menu').attrs['data-unasked'], false, 'the ⏸ button or Escape: its backdrop and buttons work at once');
+}
+flow.showMenu();
+
+{ // analytics: what the player did is counted in the rules' events, and the end hands its detail to the results sheet
+  flow.start();
+  toPlay();
+  const g = flow.game, cell = i => g.cells[i];
+  Object.assign(cell(5), { kind: 'mula', left: .5, life: 5 });
+  board.pick = () => 5;
+  flow.tap(0, 0); // in the last fifth of her fuse
+  for (const k of [1, 2, 3]) g.on('chord', cell(0), { combo: k, gained: k });
+  g.on('goodie', cell(1), 'carretilla', { gained: 0 });
+  g.on('defuse', cell(1));
+  g.on('burn', cell(1), { gained: 1 });
+  Object.assign(cell(7), { kind: 'mula', prev: 'drac', age: 1, left: .001, life: 5 });
+  shown.length = 0;
+  flow.step(.05);
+  assert.equal(flow.mode, 'ending');
+  for (let n = 0; n < 10; n++) flow.step(.05); // the blast ages the cells: the detail was taken before it
+  await new Promise(go => setTimeout(go, 1300));
+  const { d } = shown[0];
+  assert.deepEqual([d.close, d.cmax, d.ch, d.gd, d.df, d.burn, d.prev, d.hits], [1, 3, 1, [0, 0, 1], 1, 1, 'drac', 1]);
+  assert(d.age < 1100, `age at the end, not at the sheet (${d.age})`);
 }
 flow.showMenu();
 await close();

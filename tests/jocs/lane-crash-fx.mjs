@@ -9,7 +9,7 @@ import { createCrashFx, CRASH_CONFETTI, CRASH_DUST, CRASH_CREAM } from '../../sr
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const style = readFileSync(resolve(root, 'src/jocs/games/lane/style.css'), 'utf8');
-const html = readFileSync(resolve(root, 'jocs/lane/index.html'), 'utf8');
+const html = readFileSync(resolve(root, 'lane/index.html'), 'utf8');
 
 function isRedHue(hex) {
   const m = /^#([0-9a-f]{6})$/i.exec(hex);

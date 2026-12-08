@@ -449,8 +449,10 @@
   "ui.games.tip": "Ще ігри!",
   "ui.news.text": "Перша мінігра: тисни на червоних Mulassa та знешкоджуй бомби!",
   "ui.news.twoGames": "Дві нові ігри!",
+  "ui.news.newGame": "Нова гра!",
   "ui.news.laneDesc": "Біжи до Valls без зіткнень",
   "ui.news.memoryDesc": "Знайди пари фігур із ходи",
+  "ui.news.alchemyDesc": "Поєднуй елементи й створюй нові",
   "ui.news.play": "Грати",
   "ui.news.playGame": "Грати в {name}"
 }

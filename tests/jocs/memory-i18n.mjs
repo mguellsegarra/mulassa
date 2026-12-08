@@ -12,7 +12,7 @@ for (const code of LANGS) {
   assert.deepEqual(Object.keys(words).sort(), Object.keys(ca).sort(), code);
   for (const key of Object.keys(ca)) for (const form of forms(words[key])) assert.equal(marks(form), marks(forms(ca[key])[0]), `${code} ${key}`);
 }
-const html = readFileSync(new URL('../../jocs/memory/index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../../memory/index.html', import.meta.url), 'utf8');
 for (const [, key] of html.matchAll(/data-t(?:-aria)?="([^"]+)"/g)) assert.ok(key in ca, key);
 
 // Occitan (oc) has no Intl.PluralRules data in Node/browsers: Plassa words.js must fall back to French rules (0 and 1 -> one, 2 -> other).

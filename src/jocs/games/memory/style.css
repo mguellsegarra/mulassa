@@ -1,5 +1,5 @@
 /* Mulassa Memory's own screens: the board's room, its HUD, the home and its levels. The look is the base
-   (packages/plassa/src/base.css, game.css, linked first by jocs/memory/index.html); this file only sets Memory's colour tokens. */
+   (packages/plassa/src/base.css, game.css, linked first by memory/index.html); this file only sets Memory's colour tokens. */
 :root { --accent: #5ee0a8; --button-gold-bg: linear-gradient(180deg, #a2f2cd 0%, #5ee0a8 55%, #34bf86 100%); --button-bg: #0f3328e8; --ink: #06261b; --sheet-color: #0f3328; --sheet-bg: linear-gradient(#17493b, #0f3328); --sheet-radius: 24px; --page-edge: #042519; --page-bg: #042519; --boot-bg: radial-gradient(ellipse at 50% 35%, #1d644d, #042519 72%) #042519; --game: #5ee0a8; } /* the table's felt green (cards/table.jpg), not the base's brown */
 #scene { position: fixed; inset: 0; width: 100%; height: 100%; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

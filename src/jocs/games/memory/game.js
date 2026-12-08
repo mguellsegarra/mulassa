@@ -6,18 +6,24 @@ export function shuffled(items, rng = Math.random) {
 }
 
 export function createGame(figures, rng) {
-  const cards = shuffled([...figures, ...figures], rng).map(figure => ({ figure, up: false }));
-  const game = { cards, moves: 0, pairs: 0, total: figures.length, open: [],
+  const cards = shuffled([...figures, ...figures], rng).map(figure => ({ figure, up: false, seen: 0 }));
+  // seen: how often each card was turned; known: misses with what was needed already shown (report.js)
+  const game = { cards, moves: 0, pairs: 0, known: 0, total: figures.length, open: [],
     // null: this card can't be turned now. A miss stays open until hide(), so the player can see both.
     flip(i) {
       const card = cards[i];
       if (!card || card.up || game.open.length === 2) return null;
       card.up = true;
+      card.seen++;
       game.open.push(i);
       if (game.open.length === 1) return { type: 'open', card };
       game.moves++;
       const [a, b] = game.open;
-      if (cards[a].figure !== cards[b].figure) return { type: 'miss', card, a, b };
+      if (cards[a].figure !== cards[b].figure) {
+        // avoidable: the second card had been turned before, or the first one's twin had
+        if (card.seen > 1 || cards.some(c => c !== cards[a] && c.figure === cards[a].figure && c.seen)) game.known++;
+        return { type: 'miss', card, a, b };
+      }
       game.open = [];
       game.pairs++;
       return { type: 'match', card, a, b, won: game.pairs === game.total };

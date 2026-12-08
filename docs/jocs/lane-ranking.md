@@ -108,7 +108,7 @@ former mayor 98% / 5.4%. `tests/jocs/lane-epics.mjs` checks the seed, the ramp, 
 The board UI, its service and mock, and ⚙ are the games' own, shared with Pop: `src/jocs/ranking/` (`ui.js`, `service.js`,
 `mock.js`, `board-pages.js`) and `src/jocs/settings.js`, each game binding them with its name and particulars
 (`src/jocs/games/lane/account.js`, `ranking.js`, `ranking-mock.js`, `settings.js`). A nameless player is sent to
-mulassa.cat's `/#nom-lane` if the ⚙ chunk fails (src/ui/sheets-setup.js), and comes back to `/jocs/lane/`.
+mulassa.cat's `/tap/#nom-lane` if the ⚙ chunk fails (src/ui/sheets-setup.js), and comes back to `/lane/`.
 
 The scoring function returns HTTP 422 with `implausible` when the metres cannot come from the run's ticks (or the ticks
 exceed 20 minutes); the shared ranking client forgets that pending run on both submission and home sync. A run that

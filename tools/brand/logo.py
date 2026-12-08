@@ -8,7 +8,7 @@
 #   ios/.../mulassa_logo.imageset, android/.../drawable/mulassa_logo.xml   the apps' launcher logo
 #   src/brand/mulassa-<game>.svg             the lockup with each game's word under it, for anything a game needs it in
 #                                            (stores, press, videos): TAP TAP DANCE, POP and GAMES (the app)
-#   index.html, jocs/index.html, pop/index.html   every <g class="ml-logo"> and the glint's <path class="ml-lletres">
+#   tap/index.html, index.html, pop/index.html   every <g class="ml-logo"> and the glint's <path class="ml-lletres">
 #   uv run --with fonttools --with brotli --with uharfbuzz --with numpy --with scipy --with pillow --with resvg-py \
 #     python tools/brand/logo.py          (needs potrace: brew install potrace)
 import io, pathlib, re, subprocess, tempfile
@@ -22,7 +22,7 @@ from scipy import ndimage as nd
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / 'src' / 'brand'
-PAGES = ['index.html', 'jocs/index.html', 'pop/index.html', 'jocs/lane/index.html', 'jocs/memory/index.html']
+PAGES = ['tap/index.html', 'index.html', 'pop/index.html', 'lane/index.html', 'memory/index.html']
 RED, CREAM, INK = '#e8382f', '#fff3d6', '#2a1a10'
 DARK = '#000'  # the logo's line and volume: black (the owner, 29 Nov 2026); INK stays the words' outline
 K = 13.5  # raster px per logo unit: the letters' cap height comes out near the 705 px the shapes were tuned at
@@ -159,9 +159,9 @@ if __name__ == '__main__':
         f'    <group android:translateX="{-vx}" android:translateY="{-vy}">{paths}\n    </group>\n</vector>\n')
     # each game's word under the logo, as the pages draw it: Baloo 800 in the game's colour on a dark outline
     WORDS = {  # file: text, colour, font-size, letter-spacing, textLength, baseline, outline width (all in logo units)
-        'tap-tap-dance': ('TAP TAP DANCE', '#f5c518', 36.1, 0, 250, 100.5, 6),  # index.html's .sel-logo
+        'tap-tap-dance': ('TAP TAP DANCE', '#f5c518', 36.1, 0, 250, 100.5, 6),  # tap/index.html's .sel-logo
         'pop': ('POP', '#ff7ac6', 50, 2.5, None, 113, 8),  # pop/index.html's .pop-word
-        'games': ('GAMES', '#f5c518', 37.5, 1.5, None, 105, 7.5),  # jocs/index.html's .games-word
+        'games': ('GAMES', '#f5c518', 37.5, 1.5, None, 105, 7.5),  # index.html's .games-word
     }
     for file, (text, colour, size, spacing, length, base, ow) in WORDS.items():
         w = letters(text, size=size, spacing=spacing, length=length, base=base)

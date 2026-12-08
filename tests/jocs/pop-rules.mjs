@@ -153,6 +153,9 @@ test('phones want portrait, tablets landscape, a mouse anything', async () => {
   assert.equal(wrongOrient({ ...tablet, w: 1024, h: 768 }), false);
   assert.equal(wrongOrient({ ...tablet, w: 768, h: 1024 }), true);
   assert.equal(wrongOrient({ ...mouse, w: 400, h: 900 }), false);
+  // Alchemy's page (body.tablet-free): a tablet stands either way, a phone still upright
+  assert.equal(wrongOrient({ ...tablet, w: 768, h: 1024, tabletFree: true }), false);
+  assert.equal(wrongOrient({ ...phone, w: 667, h: 375, tabletFree: true }), true);
 });
 
 test('a Mulassa every N beats: 2 at the start, then 1.5 and 1, never faster; Normal and Difícil start at 1.5', () => {

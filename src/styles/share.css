@@ -47,7 +47,7 @@
 #share-image:disabled { opacity: 1; background: #f5c51833; border-color: #f5c51866; color: #e8d8b8; -webkit-text-fill-color: #e8d8b8; cursor: progress; filter: none; transform: none; } /* «Preparant la imatge…» */
 #share-image[data-mode="share"] .ico-save, #share-image:not([data-mode="share"]) .ico-share { display: none; }
 #share-menu #share-status { margin: 0; }
-/* the link only (caption + challenge link, no image): a muted label and three quiet text links, clearly under the
+/* the link only (caption + link, no image): a muted label and three quiet text links, clearly under the
    primary; Més… = the system sheet with the text (or, without one, copies the link) */
 .share-links { margin-block: -2px -8px; } /* visible spacing, with non-overlapping 44 px link targets */
 .share-links-label { margin: 0; color: #e8d8b8a6; font-size: 14px; line-height: 18px; }

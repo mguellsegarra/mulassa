@@ -28,7 +28,7 @@
       [
         "Més informació",
         [
-          "[Sobre el projecte](https://mulassa.cat/projecte/): què és, d’on surt i qui l’ha fet.",
+          "[Sobre el projecte](https://mulassa.cat/about/): què és, d’on surt i qui l’ha fet.",
           "El [codi és obert a GitHub](https://github.com/mguellsegarra/mulassa-tap-tap-dance): la idea és que s’hi vagin afegint figures del bestiari festiu d’arreu dels Països Catalans.",
           "Per jugar, obre [mulassa.cat](https://mulassa.cat/)."
         ]
@@ -109,5 +109,49 @@
         ]
       ]
     ]
+  },
+  "pages": {
+    "tap": {
+      "title": "Mulassa Tap Tap Dance | Mulassa, Drac și Bou de Valls",
+      "description": "Fă Mulassa, Drac și Bou de Valls să danseze în ritmul muzicii. Un joc de ritm gratuit care aduce în browser figurile de animale de la sărbătorile catalane.",
+      "ogTitle": "Mulassa Tap Tap Dance · Mulassa, Drac și Bou",
+      "ogDescription": "Fă Mulassa, Drac și Bou de Valls să danseze în ritmul muzicii. Un joc de ritm gratuit care aduce în browser figurile de animale de la sărbătorile catalane.",
+      "ogImageAlt": "Mulassa, Drac și Bou de Valls cu sigla Mulassa Tap Tap Dance."
+    },
+    "jocs": {
+      "title": "Mulassa Games | Jucăm o partidă?",
+      "description": "Ai puțin timp liber? Și Mulassa are. Intră în Mulassa Games, alege un joc și lasă-te prins de partidă. Făcut în Valls, de jucat de oriunde.",
+      "ogTitle": "Mulassa Games · Ai puțin timp?",
+      "ogDescription": "Ai puțin timp liber? Și Mulassa are. Intră în Mulassa Games, alege un joc și lasă-te prins de partidă. Făcut în Valls, de jucat de oriunde.",
+      "ogImageAlt": "Sigla Mulassa deasupra celor patru pictograme de jocuri în linie: Mulassa, Mulassa cu Drac, două cărți cu Bou și Mulassa în fața Uriașilor. Jos, o insignă aurie mulassa.cat."
+    },
+    "pop": {
+      "title": "Mulassa Pop | Pune-ți reflexele la încercare",
+      "description": "O Mulassa roșie? Atinge-o. O bombă? Dezamorseaz-o. Pune-ți reflexele la încercare în Mulassa Pop.",
+      "ogTitle": "Mulassa Pop · Gata să atingi?",
+      "ogDescription": "O Mulassa roșie? Atinge-o. O bombă? Dezamorseaz-o. Pune-ți reflexele la încercare în Mulassa Pop.",
+      "ogImageAlt": "Sigla Mulassa Pop pe o tablă cu Draci, Mulasse pe pătrate galbene și o bombă; Mulasse zburând în stânga și o insignă aurie mulassa.cat."
+    },
+    "lane": {
+      "title": "Mulassa Lane | Aleargă spre Valls fără ciocniri",
+      "description": "Mulassa și Bou Tradicional fac cu schimbul în cursele spre Valls. Ferește-te de Piticii Orașului, de Uriași și de Micii Uriași.",
+      "ogTitle": "Mulassa Lane · Aleargă spre Valls",
+      "ogDescription": "Mulassa și Bou Tradicional fac cu schimbul în cursele spre Valls. Ferește-te de Piticii Orașului, de Uriași și de Micii Uriași.",
+      "ogImageAlt": "Sigla Mulassa Lane deasupra șoselei noaptea, cu Mulassa în stânga, Uriașii la mijloc încadrând clopotnița, felinare aprinse și Bou în dreapta. Jos, o insignă aurie mulassa.cat."
+    },
+    "memory": {
+      "title": "Mulassa Memory | Găsește perechile din alai",
+      "description": "Întoarce cărțile și găsește perechile din alaiul festiv din Valls. Joacă toate cele opt niveluri sau alege o Surpriză.",
+      "ogTitle": "Mulassa Memory · Găsește perechile din alai",
+      "ogDescription": "Întoarce cărțile și găsește perechile din alaiul festiv din Valls. Joacă toate cele opt niveluri sau alege o Surpriză.",
+      "ogImageAlt": "Sigla Mulassa Memory deasupra a opt cărți cu fața în sus: Acvila, Bou, Leul, Baziliscul, Ursul, Drac, Căluții și Uriașii. Jos, o insignă aurie mulassa.cat."
+    },
+    "alchemy": {
+      "title": "Mulassa Alchemy | Combină elemente și descoperă",
+      "description": "Combină foc, pământ, apă și vânt pentru a descoperi elemente noi. Găsește castells, calçots, figuri din alai și toate elementele din Valls.",
+      "ogTitle": "Mulassa Alchemy · Combină elemente și descoperă",
+      "ogDescription": "Combină foc, pământ, apă și vânt pentru a descoperi elemente noi. Găsește castells, calçots, figuri din alai și toate elementele din Valls.",
+      "ogImageAlt": "Sigla Mulassa Alchemy lângă un cazan pe foc, din care ies o flacără, o picătură de apă, un calçot și un castell, cu Mulassa privind. Jos, o insignă aurie mulassa.cat."
+    }
   }
 }

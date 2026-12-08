@@ -14,13 +14,14 @@ try {
   await build({ root: fileURLToPath(new URL('../..', import.meta.url)), logLevel: 'silent', build: { outDir: out, emptyOutDir: true } });
   const icon = readFileSync(new URL('../../packages/plassa/src/music-icon.html', import.meta.url), 'utf8').trim();
   assert.match(icon, /^<svg\b/);
-  for (const page of ['pop/index.html', 'jocs/memory/index.html', 'jocs/lane/index.html']) {
+  for (const page of ['pop/index.html', 'memory/index.html', 'lane/index.html']) {
     const html = readFileSync(join(out, page), 'utf8');
     assert(!html.includes('<!-- music-icon -->'), `${page}: unresolved music icon`);
     const buttons = [...html.matchAll(/<button\b[^>]*\bdata-t-aria="music"[^>]*>([\s\S]*?)<\/button>/g)];
     assert(buttons.length, `${page}: missing music button`);
     for (const [, body] of buttons) assert.equal(body.trim(), icon, `${page}: missing shared music SVG`);
   }
+  assert(!readFileSync(join(out, 'alchemy/index.html'), 'utf8').includes('<!-- mulassa-sheets'), 'alchemy: mulassa.cat\'s sheets put in');
   const assets = join(out, 'assets');
   const sizes = readdirSync(assets).filter(f => f.endsWith('.js')).map(f => [f, gzipSync(readFileSync(join(assets, f)), { level: 9 }).length]).sort((a, b) => b[1] - a[1]);
   const [name, size] = sizes[0];

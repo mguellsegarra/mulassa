@@ -438,8 +438,10 @@
   "ui.games.tip": "Alte jocuri!",
   "ui.news.text": "Primul mini-joc: atinge Mulassele roșii și dezamorsează bombele!",
   "ui.news.twoGames": "Două jocuri noi!",
+  "ui.news.newGame": "Un joc nou!",
   "ui.news.laneDesc": "Aleargă spre Valls fără ciocniri",
   "ui.news.memoryDesc": "Găsește perechile din alai",
+  "ui.news.alchemyDesc": "Combină elemente și descoperă",
   "ui.news.play": "Joacă",
   "ui.news.playGame": "Joacă {name}"
 }

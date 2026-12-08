@@ -29,7 +29,7 @@ try {
   const context = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   const page = await context.newPage(), cdp = await context.newCDPSession(page);
   page.errors = []; page.on('pageerror', e => page.errors.push(e.message));
-  await page.goto(`http://localhost:${server.config.server.port}/?mute`);
+  await page.goto(`http://localhost:${server.config.server.port}/tap/?mute`);
   await page.waitForFunction(() => document.getElementById('loader')?.hidden ?? true, null, { timeout: 120000 });
   await page.waitForTimeout(4000); // past the first frames' one-off work
   const allocated = async ms => {

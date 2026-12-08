@@ -12,9 +12,8 @@ export const FIGURE_TRAITS = Object.freeze({
     drumroll: 'balloon', // what a drumroll shows: balloon | carretilles | esquellot
     article: 'fem', // «amb la Mulassa» / «amb el Drac»
     cardFile: null, cardAlt: 'hud.card.altMula', // the share image's file name (null: the game's) and its alt text
-    shareKey: null, // the share caption: null = the outcome lines (record, challenge…), else this one key
-    shareLines: 'services.share.', shareEmoji: '🫏', // the outcome lines' keys (prefix + challenge | record | clear | fail) and their opening emoji
-    challenge: true, // the ?repte challenge link
+    shareKey: null, // the share caption: null = the outcome lines (record, clear…), else this one key
+    shareLines: 'services.share.', shareEmoji: '🫏', // the outcome lines' keys (prefix + record | clear | fail) and their opening emoji
     playCam: 'mula', // the play camera's follow (scene/cameras.js MULA_CAM / DRAC_CAM)
     wideClearance: false, // free play: the crowd and props keep the Drac's wider clearance
     photoE: null, // free play: what E does
@@ -30,13 +29,13 @@ export const FIGURE_TRAITS = Object.freeze({
   'drac-valls': Object.freeze({
     sceneScale: 6.0 * 0.492 / 4.03, sceneReach: 6.0 * 0.492 / 4.03, domTheme: 'fig-drac',
     key: 'drac', drumroll: 'carretilles', article: 'masc', cardFile: 'drac-de-valls.jpg', cardAlt: 'hud.card.altDrac',
-    shareKey: null, shareLines: 'services.share.drac.', shareEmoji: '🐉', challenge: true, playCam: 'drac', wideClearance: true, photoE: 'sparks',
+    shareKey: null, shareLines: 'services.share.drac.', shareEmoji: '🐉', playCam: 'drac', wideClearance: true, photoE: 'sparks',
     photoBody: 'drac', springs: false, splashHost: false, splashPartner: true, splashSolo: false, landing: 0.9, frameLength: false, reelCalm: false, novelty: false,
   }),
   'bou-tradicional-valls': Object.freeze({
     sceneScale: 0.8, sceneReach: 0.9, domTheme: 'fig-bou',
     key: 'bou', drumroll: 'esquellot', article: 'masc', cardFile: 'bou-tradicional-de-valls.jpg', cardAlt: 'hud.card.altBou',
-    shareKey: 'services.share.bou', shareLines: null, shareEmoji: null, challenge: false, playCam: 'mula', wideClearance: false, photoE: null,
+    shareKey: 'services.share.bou', shareLines: null, shareEmoji: null, playCam: 'mula', wideClearance: false, photoE: null,
     photoBody: 'bou', springs: false, splashHost: false, splashPartner: false, splashSolo: true, landing: 0.9, frameLength: false, reelCalm: true, novelty: true, // reelCalm: the selector's showreel camera follows it slowly (scene/cameras.js)
   }),
 });

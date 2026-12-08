@@ -27,14 +27,14 @@ The owner's choices. A game takes its name when it enters this branch; folders, 
 | Mulassa Memory | `memory` | `jocs/memory` |
 | Mulassa Crush | `crush` | `jocs/crush` |
 | Mulassa Drop | `suika` | `jocs/suika` |
-| Mulassa Alchemy | `alquimia` | `jocs/alquimia` |
+| Mulassa Alchemy | `alquimia` (page `/alchemy/`, pictures `public/jocs/alchemy/`) | here |
 | Mulassa City | `subara` | `jocs/subara` |
 | Mulassoku | `murdoku`; players must never read «Murdoku» | `jocs/murdoku` |
 | Mulassa Run | `corre` | `jocs/corre` |
 
 A game's branch holds its pages, code, pictures, tests and `_headers` lines as they were in 1.3.0 before the removal (Memory and Crush also their card). A merge of that branch does not
 bring them back (the removal is newer), so take its files with `git checkout jocs/<id> -- jocs/<id> src/jocs/games/<id> public/jocs/<id>`
-plus its tests and docs, then add its card in `jocs/index.html` (a `.game-card` with `data-game`), its colour, its words in `src/jocs/menu/locales/` and its `_headers` lines.
+plus its tests and docs, move its page to `<id>/index.html`, then add its card in `index.html` (a `.game-card` with `data-game`), its colour, its words in `src/jocs/menu/locales/` and its `_headers` lines.
 
 Each new game gets a colour for its card and logo, a line in `NEWS` (`src/ui/news-sheet.js`), a card after the last game and its link preview (`tools/social/og/build.py`, `docs/agents/seo.md`). The «Aviat» surprise cards (`data-soon`, nothing to play, each in the colour of the game it stands for) fill the row; a new game takes the place of the first one.
 
@@ -48,19 +48,21 @@ Separate pages on the same domain, in the same tab. Only a full page navigation 
 cannot be unloaded, and hand-releasing three.js, audio and canvas caches is fragile.
 
 ```
-/                main game
-/jocs/           menu (Mulassa Games)
+/                menu (Mulassa Games); /jocs/ is a copy, for installed icons and the app
+/tap/            Tap Tap Dance
 /pop/            Mulassa Pop
-/jocs/memory/    the other games: one page each, when they release
-/jocs/crush/
+/lane/           Mulassa Lane
+/memory/         Mulassa Memory
+/alchemy/        Mulassa Alchemy; a new game takes its own folder at the root
 ```
 
-- One rule for every hop between the main game, `/jocs/` and a game: `location.replace()`, so bfcache does not keep the page
-  frozen in memory and no history entry piles up (a card goes menu → game with it, a game's way back to `/jocs/` too, as does the
-  main game's gamepad). The browser's back button therefore skips them, so every page has its own visible way back.
+- One rule for every hop between the menu and a game: `location.replace()`, so bfcache does not keep the page frozen in memory
+  and no history entry piles up (a card goes menu → game with it, a game's way back to `/` too, as does Tap's gamepad). The
+  browser's back button therefore skips them, so every page has its own visible way back. Hops keep the address's language
+  (`locale.js` `localHref`). Old addresses: `docs/agents/seo.md`.
 - The menu loads no game; a game loads its own code and `shared/`. three.js stays out unless a game needs it.
 - Same origin: `localStorage` and the Supabase session are shared.
-- `public/manifest.webmanifest` has `start_url: "/"` and no `scope`, so these URLs should stay inside the installed app. A subdomain would leave it.
+- Every manifest has `scope: "/"`, so these URLs stay inside an installed app. A subdomain would leave it.
 - Rejected: teardown within one page, iframes (and `_headers` sets `frame-ancestors 'none'`), new tabs (the main game stays alive
   behind them and an installed app leaves its window), separate repos or builds per game.
 - Known costs: returning rebuilds the scene and shaders, though files come from the cache. Music needs a new tap on each page. On
@@ -103,8 +105,9 @@ The how-to is `.agents/skills/mulassacat-minijoc/SKILL.md`; the wider account an
   (shader warmup), `errors.js` + `sentry-load.js`, `update-watch.js` + `update-rules.js`, `gpu-guard.js`, `quality.js`
   + `render-quality.js`, `orientation.js`.
 - A home's music from a rendered file: `menu-music.js` (Pop's home and the selector).
-- Words and state: `music-pref.js` (Plassa's one music switch, mulassa.cat's `menu-music` key), `words.js` (a game's `locales/*.json`) over `locale.js` (the saved language), `storage.js`, `best.js`,
+- Words and state: `music-pref.js` (Plassa's one music switch, mulassa.cat's `menu-music` key), `words.js` (a game's `locales/*.json`) over `locale.js` (the saved language), `lang-suggest.js` (the first visit's language suggestion, once across every page), `storage.js`, `best.js`,
   `haptics.js`, `countdown.js`.
+- The way back: `exit.js` (a game's a.exit to Mulassa Games, its «Més jocs!» bubble kept clear of the corner row).
 - Boards: `board.js` (a board's row and a player's name with its badge, as mulassa.cat's; the game brings the art, the words
   and its own cells) over `badge-tip.js`.
 - Settings and account (one account everywhere, inventari §2): `sheets.css` (the modal sheets' corner × and scrolling body,
@@ -126,10 +129,33 @@ The how-to is `.agents/skills/mulassacat-minijoc/SKILL.md`; the wider account an
   they depend on main-game translation, sheet fade/backdrop and install UI modules. Moving those imports into Plassa
   would violate its dependency boundary; the settings/account migration must address them together.
 
+## Analytics
+
+What a game sends (`#plassa/analytics.js`; keys, limits and each game's own detail: `docs/ops/analytics.md`). Each
+game has a `report.js` with its calls and a pure detail builder, held to the limits by `tests/services/run-detail.mjs`.
+
+| Field | Rule |
+| --- | --- |
+| `runStart({ game, level, p })` | `level`: a stable id (`A-Za-z0-9:_/.-`), never a display name; `p`: the variant that takes turns |
+| `runEnd({ result, score, ms, p, d })` | once per run, on a quit too |
+| `result` | `clear`, `fail`, `quit`, `restart`, `time`, or the id of what ended the run |
+| `ms` | play time: pauses and hidden time out |
+| `p.record` | this run raised the device's best |
+
+In a new game's `d`, three keys mean the same everywhere: `prog` (how far the run got, in the game's own stage unit),
+`acts` (taps, moves, flips, drops) and `at` (where it ended, in the level's own position unit). The rest is the game's:
+one main histogram, what ended the run and its state then, help used by kind as an array. The tracker adds `try`,
+`first`, `first_ms`, `row` and `fails` by itself. The four games that came first keep their own names for these.
+Alchemy (`alquimia/report.js`) has no end: its run is a stretch on the board.
+
+Counters are plain integers or arrays made at the run's start, added to where the game already handles the tap, hit or
+spawn, never in a frame loop and never in a file the server replays; strings and histograms are built at run end. A new
+page also needs its row in `analytics.games`.
+
 ## Steps
 
 Done for 1.3.0: the infrastructure (`vite.config.js` inputs, the `tools/deploy/prepare-pages.mjs` allowlist, `no-cache` for the HTML in
-`public/_headers`), the `/jocs/` page and Pop, and the selector's gamepad button. Still to do:
+`public/_headers`), the menu page and Pop, and the selector's gamepad button. Still to do:
 
 1. On an iPhone and an Android with the app installed, check that the hop between pages stays in the app, that memory drops, and how
    long the return takes. Change the plan here if it fails.
@@ -140,8 +166,6 @@ Follow `docs/agents/seo.md` if the games should appear in search (sitemap, `llms
 
 ## Open questions
 
-- Where the menu lives. Decided for 1.3.0: the main game stays at `/`, the menu at `/jocs/`, with no change to entry, links, search pages or `start_url`. The owner
-  has floated the menu at mulassa.cat itself. That gives a very light first load, but adds a tap before the game, moves it to a new URL and
-  needs redirects and rebuilt public pages. It can still be done later.
+- Where the menu lives: at `/`, with Tap at `/tap/` (owner, 8 Dec 2026, in one release).
 - The URL word: `jocs` is a proposal.
 - The double tap on the plaça can stay as a free play shortcut.

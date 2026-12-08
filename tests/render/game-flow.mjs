@@ -439,6 +439,20 @@ assert(run('G.praise === null && M.missT === clock && S.pitch.v > pitchV'), 'a w
 assert.equal(run('typeof guia'), 'undefined', 'there is no guide beside the mulassa');
 console.log('headline slot and wrong-move contracts ok');
 
+// Analytics (game/run-detail.js): the judge leaves each press's signed error and the lowest ànim; leaving the run sends them.
+run(`var runEnds = [], wasRunEnd = analytics.runEnd; analytics.runEnd = f => runEnds.push(f);
+  startGame(1); G.state = 'play'; offsetMs = 0; runEnds.length = 0;
+  var timed = G.chart.filter(n => !n.big && !n.balloon && !n.end && n.input === 'L');
+  G.next = G.chart.indexOf(timed[0]); songNow = timed[0].t + 0.02; press('L');
+  G.next = G.chart.indexOf(timed[1]); songNow = timed[1].t - 0.01; press('R'); var low = G.energy;
+  G.next = G.chart.indexOf(timed[2]); songNow = timed[2].t; press('L');
+  toTitle(); analytics.runEnd = wasRunEnd;`);
+assert(run('Math.abs(timed[0].dt - 0.02) < 1e-9 && Math.abs(timed[1].dt + 0.01) < 1e-9'), 'the signed error stays on the note');
+const tapEnd = run('runEnds[0]');
+assert.deepEqual([tapEnd.result, tapEnd.d.dt[4], tapEnd.d.dt[5], tapEnd.d.x2], ['quit', 2, 1, false]);
+assert(run('low < 1 && runEnds[0].d.emin === Math.round(low * 100)'), 'the lowest ànim, though it recovered');
+console.log('run detail wiring ok');
+
 // Every HUD screen draws without throwing (an exception mid-frame would leave the canvas transformed/clipped):
 // each headline tier, a wrong move, the finale, a globus, a hold, the collapse and every results card.
 run(`var hudT = G.chart[G.next].t;

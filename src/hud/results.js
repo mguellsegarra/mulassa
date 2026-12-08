@@ -60,8 +60,8 @@ function resultStars(n, x, y, r, t) {
 export function drawResults() {
   H.fillStyle = 'rgba(42,26,16,0.4)'; H.fillRect(0, 0, W, HH);
   const lost = G.reason === 'collapse'; // a collapse is a defeat: no stars, no quality % (they would read as a pass)
-  const row = 17, STAR_H = lost ? 0 : 76, rec = lost ? 0 : G.newRecord ? 34 : G.previous ? 22 : 8, chl = G.challenge ? 20 : 0, url = 14; // chl: a friend's challenge; url: the address
-  const pw = Math.min(340, W - 20), ph = (lost ? 154 : 184) + STAR_H + rec + chl + url, x0 = W / 2 - pw / 2;
+  const row = 17, STAR_H = lost ? 0 : 76, rec = lost ? 0 : G.newRecord ? 34 : G.previous ? 22 : 8, url = 14; // url: the address
+  const pw = Math.min(340, W - 20), ph = (lost ? 154 : 184) + STAR_H + rec + url, x0 = W / 2 - pw / 2;
   // Top to bottom: the card, the measured DOM row, the tip, TOCA PER TORNAR.
   const top = (SAFE.t + 8) / K, bottom = HH - (SAFE.b + 10) / K, rowH = resultsReserve() / K, rowGap = ROW_GAP / K, extra = BELOW_EXTRA / K;
   const tipH = 26, btnH = 30, room = bottom - top - ph - tipH - btnH - 14 - rowGap - rowH - extra; // 14: the CONSELL label
@@ -113,7 +113,6 @@ export function drawResults() {
     const best = tr('hud.results.bestPoints', { score: fmtNum(G.previous.score) }), bl = textWidth(RES.best, 9), bv = textWidth(best, 11), bx = W / 2 - (bl + 6 + bv) / 2;
     text(RES.best, bx, qy + 23, 9, C.cream, 'left'); text(best, bx + bl + 6, qy + 22, 11, C.score, 'left');
   }
-  if (G.challenge) text(G.challenge.line, W / 2, y0 + ph - url - chl + 8, G.challenge.beaten ? 11 : 9.5, G.challenge.beaten ? C.gold : '#5fd4c8'); // a friend's ?repte (same level)
   text(SITE_LABEL, W / 2, y0 + ph - 9, 7, '#e8d8b8'); // small, inside the card: a screenshot still says where to play
   // the tip, outside the card
   const e = G.errors, others = e.silent + e.early + e.late + e.move;

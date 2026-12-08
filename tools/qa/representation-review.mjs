@@ -33,7 +33,7 @@ try {
    await context.addInitScript(()=>{let s=424242;Math.random=()=>{s=(s+0x6d2b79f5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};});
    page=await context.newPage();const errors=[];page.on('pageerror',e=>{const message=e.stack??e.message;if(!errors.includes(message))errors.push(message);});
    const playParams=mode==='finale'?`&autoplay&from=${finaleTime}`:mode==='play'?'&autoplay':'';
-   await page.goto(`${origin}/?mute&representation=${baseline?'off':'on'}&representationSeed=${seed}${playParams}`,{waitUntil:'networkidle'});
+   await page.goto(`${origin}/tap/?mute&representation=${baseline?'off':'on'}&representationSeed=${seed}${playParams}`,{waitUntil:'networkidle'});
    await page.waitForFunction(()=>window.__mulassaBooted===true);await page.locator('#loader').waitFor({state:'hidden',timeout:30000});
    if(baseline){
     const rewritten=baseline.replace(/from '(\.\.?\/[^']+)'/g,(_,path)=>`from '${new URL(path,origin+'/src/scene/representation.js').href}'`).replace("from 'three'",`from '${origin}/node_modules/three/build/three.module.js'`);

@@ -30,7 +30,7 @@
   at the chosen level), playable on the MP3 with a click per note, the same editor; «Copia el JSON» is ported by hand to
   `tools/music/build_bou_chart.mjs`.
 - **Record** = most comparable points per level, device (`beatsRecord`; keys per version: the Mulassa's `record-points-mulassa-v3-<level>`, the Drac's `record-drac-valls-<level>`; the previous dance's keys are only read, as «Rècord del ball anterior» in Perfil, and never compared) and
-  server (`submit_result`), as the board ranks; the % only breaks ties. Points: thousands dots, `C.score` lilac (points only). `?repte` stays on %.
+  server (`submit_result`), as the board ranks; the % only breaks ties. Points: thousands dots, `C.score` lilac (points only).
 - **Ànim de la plaça** (energy/health): starts full, misses drain it, hits refill; empty = the mulassa collapses.
   Tuning lives in `src/game/energy.js` (misses from full to empty: FÀCIL 13, NORMAL 10, DIFÍCIL 8). The practice never drains.
 - In-game top HUD (`drawTop`): one row, the pixel mulassa (`mulaPortrait`: leans back and throbs below 35%, hops on a refill) + the ÀNIM bar (health); under it, a centred pill of a fixed width with no captions, in the pixel font, hidden until a note is judged: the PUNTS (six digits, one sprite per digit, `C.score`, those not reached yet dimmed like LEDs, the same value as the results), a dash and the ENCERTS % (the quality: perfect = 1, good = 0.8); the 70% goal is only on the results screen.

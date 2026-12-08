@@ -1,6 +1,7 @@
 import { hugBubble } from './free-gate.js';
 import { IN_APP } from './profile-notes.js';
 import { errors } from '../services/errors.js';
+import { analytics } from '../services/analytics.js';
 // «Instal·la l’app» in ⚙ Configuració. Chromium browsers (Chrome, Edge, Samsung Internet) hand over their install prompt
 // (beforeinstallprompt) once the page qualifies, and the button opens it. Where no prompt exists the button shows that
 // browser's own steps (#install-steps-menu, one list per device): Safari on an iPhone or iPad, Firefox on Android, and an
@@ -15,6 +16,7 @@ export function stepsFor({ ua = '', touch = 0, standalone = false } = {}) {
   if (/iPad/.test(ua) || (/Macintosh/.test(ua) && touch > 1)) return 'ipad'; // iPadOS says «Macintosh»: its touch points tell
   return /iPhone|iPod/.test(ua) ? 'iphone' : null;
 }
+const installStep = result => analytics.track('install_prompt', { result });
 export function setupInstall({ focusIn, back, button = 'settings-install', ua = navigator.userAgent ?? '', touch = navigator.maxTouchPoints ?? 0, standalone = navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches, doc = document, listen = addEventListener }) {
   const by = id => doc.getElementById(id), btn = by(button), sheet = by('install-steps-menu');
   const steps = stepsFor({ ua, touch, standalone });
@@ -27,7 +29,14 @@ export function setupInstall({ focusIn, back, button = 'settings-install', ua = 
   listen('beforeinstallprompt', e => { prompt = e; refresh(); });
   listen('appinstalled', () => { prompt = null; refresh(); });
   btn.addEventListener('click', () => {
-    if (prompt) { const p = prompt; prompt = null; refresh(); Promise.resolve(p.prompt()).catch(e => errors.report('install-prompt-failed', { reason: e?.name ?? 'unknown' })); return; } // a dismissal brings a fresh event later
+    if (prompt) { // a dismissal brings a fresh event later
+      const p = prompt; prompt = null; refresh();
+      installStep('shown');
+      Promise.resolve(p.prompt()).then(() => p.userChoice).then(c => c && installStep(c.outcome)) // accepted | dismissed
+        .catch(e => errors.report('install-prompt-failed', { reason: e?.name ?? 'unknown' }));
+      return;
+    }
+    installStep('instructions');
     btn.closest('dialog')?.close(); sheet.showModal(); hugBubble(sheet, doc); focusIn(sheet, 'install-steps-ok');
   });
   for (const id of ['install-steps-ok', 'install-steps-close']) by(id).addEventListener('click', () => sheet.close());

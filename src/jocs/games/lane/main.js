@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { warmScene, yieldBoot } from '#plassa/boot.js';
 import { createWorld, onDrum } from './world.js';
-import { NAMES, LAND_S, createRunners } from './figures.js';
+import { LAND_S, createRunners } from './figures.js';
 import { createRoad, shadow } from './road.js';
 import { framing, easeTo, fader, createViewport } from './culprit.js';
 import { showCredits, creditsSheet } from './credits.js';
@@ -21,6 +21,8 @@ import { onPageLeave } from '#plassa/page-leave.js';
 import { onEveryGesture } from '#plassa/gesture.js';
 import { guardGpu, rendererOrCard } from '#plassa/gpu-guard.js';
 import { errors } from '#plassa/errors.js';
+import { laneReady, laneStarted, laneEnded } from './report.js';
+import { fillEndSheet } from './end-sheet.js';
 import { watchUpdates } from '#plassa/update-watch.js';
 import { stopDoubleTapZoom } from '#plassa/double-tap.js';
 import { bootLines } from '#plassa/boot-lines.js';
@@ -100,6 +102,7 @@ function start() {
   mula.persistNext(); // reload from run or end still swaps runner next visit
   player.visible = true;
   mode = 'run';
+  laneStarted(mula.voice);
   wake(); // inside the tap, after mode: the end sheet is not hearing(), and iOS would leave the run's session 'ambient'
   last = performance.now();
   entering = true;
@@ -132,13 +135,8 @@ function finish() {
   view.flush();
   music.stop(); // time's up; after a hit it has already broken off
   const m = run.metres, raised = best.raiseBest(m), hit = culprit && road.get(culprit);
-  $('end-menu').classList.toggle('shot', !!hit);
-  $('end-hit').hidden = !hit;
-  // «Has xocat contra» over the name, as Pop's culprit: who she saw (road.js: a Nan may be shown as an epic, epics.js)
-  $('end-title').textContent = hit ? NAMES[hit.kind] ?? t(`figure.${hit.kind}`) : t('end.title');
-  $('end-score').textContent = t('end.metres', { m });
-  $('end-sub').textContent = raised ? t('end.newRecord') : t('end.best', { m: best.best() });
-  $('end-sub').classList.toggle('record', raised);
+  laneEnded(culprit?.kind ?? 'time', run, mula.voice, raised, road, culprit);
+  fillEndSheet({ hit, m, raised, best: best.best() });
   $('hud').hidden = true;
   rankingUI.endScreen();
   $('end-menu').hidden = false;
@@ -167,6 +165,7 @@ function aimHome() {
   culprit = shot = null; fadeMula(1); camera.position.copy(CAM); camera.lookAt(0, 1.1, -10);
 }
 function toMenu() {
+  if (run) laneEnded('quit', run, mula.voice, false, road);
   mode = 'menu';
   entering = false;
   controls.clear();
@@ -293,7 +292,7 @@ await rehearseRun($('menu'), $('hud'), () => renderer.render(scene, camera));
 player.visible = false; // the home shows the road to Valls; the runner comes with «Juga» (owner, 2 Dec 2026)
 roadView = await createHomeRoad(renderer, scene, camera, $('menu'), LOW);
 // The built settings chunk imports Lane's words from this entry. Finish module evaluation before waiting on it.
-prepareHome(lines, rankingUI, roadView, () => mode === 'menu').then(() => requestAnimationFrame(frame));
+prepareHome(lines, rankingUI, roadView, () => mode === 'menu').then(() => { laneReady(GL_NAME, LOW); requestAnimationFrame(frame); });
 if (import.meta.env.DEV) window.__lane = {
   get run() { return run?.game; }, get log() { return run?.log; }, get mode() { return mode; }, get lane() { return run?.lane ?? 1; }, get crashed() { return crashed; }, start, move,
 };

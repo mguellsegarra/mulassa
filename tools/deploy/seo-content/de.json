@@ -28,7 +28,7 @@
       [
         "Més informació",
         [
-          "[Sobre el projecte](https://mulassa.cat/projecte/): què és, d’on surt i qui l’ha fet.",
+          "[Sobre el projecte](https://mulassa.cat/about/): què és, d’on surt i qui l’ha fet.",
           "El [codi és obert a GitHub](https://github.com/mguellsegarra/mulassa-tap-tap-dance): la idea és que s’hi vagin afegint figures del bestiari festiu d’arreu dels Països Catalans.",
           "Per jugar, obre [mulassa.cat](https://mulassa.cat/)."
         ]
@@ -109,5 +109,49 @@
         ]
       ]
     ]
+  },
+  "pages": {
+    "tap": {
+      "title": "Mulassa Tap Tap Dance | Mulassa, Drac und Bou de Valls",
+      "description": "Lass Mulassa, Drac und Bou de Valls im Takt tanzen. Ein kostenloses Rhythmusspiel, das katalanische Festfiguren in deinen Browser bringt.",
+      "ogTitle": "Mulassa Tap Tap Dance · Mulassa, Drac & Bou",
+      "ogDescription": "Lass Mulassa, Drac und Bou de Valls im Takt tanzen. Ein kostenloses Rhythmusspiel, das katalanische Festfiguren in deinen Browser bringt.",
+      "ogImageAlt": "Die Mulassa, der Drac und der Bou de Valls mit dem Logo von Mulassa Tap Tap Dance."
+    },
+    "jocs": {
+      "title": "Mulassa Games | Lust auf eine Runde?",
+      "description": "Kurz Zeit? Die Mulassa auch. Öffne Mulassa Games, wähl ein Spiel und leg direkt los. Gemacht in Valls, spielbar überall.",
+      "ogTitle": "Mulassa Games · Kurz Zeit?",
+      "ogDescription": "Kurz Zeit? Die Mulassa auch. Öffne Mulassa Games, wähl ein Spiel und leg direkt los. Gemacht in Valls, spielbar überall.",
+      "ogImageAlt": "Mulassa-Logo über vier Spielsymbolen in einer Reihe: die Mulassa, die Mulassa mit dem Drac, zwei Bou-Karten und die Mulassa vor den Riesen. Unten ein goldenes mulassa.cat-Abzeichen."
+    },
+    "pop": {
+      "title": "Mulassa Pop | Teste deine Reflexe",
+      "description": "Eine rote Mulassa? Tipp sie an. Eine Bombe? Entschärf sie. Teste deine Reflexe in Mulassa Pop.",
+      "ogTitle": "Mulassa Pop · Bereit zum Tippen?",
+      "ogDescription": "Eine rote Mulassa? Tipp sie an. Eine Bombe? Entschärf sie. Teste deine Reflexe in Mulassa Pop.",
+      "ogImageAlt": "Logo von Mulassa Pop über einem Spielfeld mit Dracs, Mulassas auf gelben Feldern und einer Bombe; fliegende Mulassas links und ein goldenes mulassa.cat-Abzeichen."
+    },
+    "lane": {
+      "title": "Mulassa Lane | Renn nach Valls ohne Crash",
+      "description": "Die Mulassa und der Bou Tradicional wechseln sich beim Rennen nach Valls ab. Weich den Zwergen, Riesen und Kleinen Riesen aus.",
+      "ogTitle": "Mulassa Lane · Renn nach Valls",
+      "ogDescription": "Die Mulassa und der Bou Tradicional wechseln sich beim Rennen nach Valls ab. Weich den Zwergen, Riesen und Kleinen Riesen aus.",
+      "ogImageAlt": "Logo von Mulassa Lane über einer nächtlichen Straße, links die Mulassa, in der Mitte die Riesen mit dem Glockenturm dazwischen, leuchtende Laternen und rechts der Bou. Unten ein goldenes mulassa.cat-Abzeichen."
+    },
+    "memory": {
+      "title": "Mulassa Memory | Finde die Paare im Festzug",
+      "description": "Deck die Karten auf und finde die Paare aus dem Festzug von Valls. Spiel alle acht Level oder wähl eine Überraschung.",
+      "ogTitle": "Mulassa Memory · Finde die Paare im Festzug",
+      "ogDescription": "Deck die Karten auf und finde die Paare aus dem Festzug von Valls. Spiel alle acht Level oder wähl eine Überraschung.",
+      "ogImageAlt": "Logo von Mulassa Memory über acht offenen Karten mit Adler, Bou, Löwe, Basilisk, Bär, Drac, Steckenpferden und Riesen. Unten ein goldenes mulassa.cat-Abzeichen."
+    },
+    "alchemy": {
+      "title": "Mulassa Alchemy | Kombiniere Elemente zu neuen",
+      "description": "Kombiniere Feuer, Erde, Wasser und Wind, um neue Elemente zu entdecken. Finde Castells, Calçots, Figuren des Festzugs und alle Valls-Elemente.",
+      "ogTitle": "Mulassa Alchemy · Kombiniere Elemente zu neuen",
+      "ogDescription": "Kombiniere Feuer, Erde, Wasser und Wind, um neue Elemente zu entdecken. Finde Castells, Calçots, Figuren des Festzugs und alle Valls-Elemente.",
+      "ogImageAlt": "Logo von Mulassa Alchemy neben einem Kessel über dem Feuer, aus dem eine Flamme, ein Wassertropfen, ein Calçot und ein Castell aufsteigen, während die Mulassa zuschaut. Unten ein goldenes mulassa.cat-Abzeichen."
+    }
   }
 }

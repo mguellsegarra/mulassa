@@ -6,6 +6,7 @@ import { mkdtemp, mkdir, writeFile, access, rm, symlink, open, readFile } from '
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { preparePages } from '../../tools/deploy/prepare-pages.mjs';
+import { LEVELS } from '../../src/jocs/games/memory/figures.js';
 import { pagesDeployNeeded } from '../../tools/deploy/pages-deploy-needed.mjs';
 
 const pkg = { version: '1.1.0', scripts: { build: 'vite build', check: 'node check.mjs' }, dependencies: { three: '1' } };
@@ -41,8 +42,10 @@ console.log('Pages deployment change detection ok');
 
 const song = { audio: 'music/main.mp3?v=abc123', ambient: 'music/menu.mp3?v=def456' };
 const files = ['index.html', '404.html', '_headers', 'favicon.ico', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png',
-  'news-lane.jpg', 'news-memory.jpg',
-  'icon-512.png', 'manifest.webmanifest', 'og.jpg', 'og-jocs.jpg', 'og-pop.jpg', 'og-lane.jpg', 'og-memory.jpg', 'og-1x1.jpg', 'og-jocs-1x1.jpg', 'og-pop-1x1.jpg', 'og-lane-1x1.jpg', 'og-memory-1x1.jpg', 'share/mulassa-valls.jpg', 'share/drac-valls.jpg', 'sfx/applause.mp3', 'pop.webmanifest', 'pop-icon-180.png', 'pop-icon-512.png', 'jocs.webmanifest', 'jocs-icon-180.png', 'jocs-icon-512.png', 'lane.webmanifest', 'lane-icon-180.png', 'lane-icon-512.png',
+  'news-lane.jpg', 'news-memory.jpg', 'news-alchemy.jpg',
+  'icon-512.png', 'manifest.webmanifest', 'tap/index.html', 'jocs/index.html', 'pop/index.html', 'lane/index.html', 'memory/index.html', 'alchemy/index.html', '_redirects', 'es/index.html', 'es/tap/index.html', 'zh/lane/index.html', 'zh/about/index.html', 'about/index.md',
+  // Memory's pictures stay under /jocs/memory/ though its page is /memory/
+  'jocs/memory/cards/back.svg', 'jocs/memory/cards/table.jpg', ...new Set(LEVELS.flatMap(l => l.figures.map(f => `jocs/memory/cards/${f.id}.jpg`))), 'og.jpg', 'og-jocs.jpg', 'og-pop.jpg', 'og-lane.jpg', 'og-memory.jpg', 'og-alchemy.jpg', 'og-1x1.jpg', 'og-jocs-1x1.jpg', 'og-pop-1x1.jpg', 'og-lane-1x1.jpg', 'og-memory-1x1.jpg', 'og-alchemy-1x1.jpg', 'share/mulassa-valls.jpg', 'share/drac-valls.jpg', 'sfx/applause.mp3', 'pop.webmanifest', 'pop-icon-180.png', 'pop-icon-512.png', 'jocs.webmanifest', 'jocs-icon-180.png', 'jocs-icon-512.png', 'lane.webmanifest', 'lane-icon-180.png', 'lane-icon-512.png',
   'memory.webmanifest', 'memory-icon-180.png', 'memory-icon-512.png', 'photo-icons/drac-foc.webp', 'escuts/valls.4c7844e3.44.png', 'assets/index-abc.js', 'music/main.mp3', 'music/menu.mp3',
   'music/mulassa-taiko.wav', 'music/mulassa-taiko.mid', '.DS_Store'];
 const root = await mkdtemp(join(tmpdir(), 'mulassa-pages-'));
@@ -108,7 +111,7 @@ try {
   await assert.rejects(access(join(multi, 'music/drac-taiko.mid')));
   const missingDrac = await fixture('missing-drac');
   await assert.rejects(preparePages(missingDrac, [song, dracSong]), /Missing deployment file: music\/drac-taiko/);
-  for (const unexpected of ['_worker.js', '.env', 'functions/api.js', 'music/private.wav']) {
+  for (const unexpected of ['xx/index.html', 'zh-Hans/index.html', 'projecte/index.html', 'es/other/index.html', '_worker.js', '.env', 'functions/api.js', 'music/private.wav']) {
     const folder = await fixture(unexpected.replaceAll('/', '-'));
     await mkdir(join(folder, unexpected, '..'), { recursive: true });
     await writeFile(join(folder, unexpected), 'unexpected');
@@ -125,7 +128,7 @@ try {
   assert.match(notFound, /<html lang="ca" translate="no">/);
   assert.match(notFound, /<meta name="robots" content="noindex">/);
   assert.match(notFound, /href="\/"/);
-  assert.match(notFound, /href="\/projecte\/"/);
+  assert.match(notFound, /href="\/about\/"/);
   assert(!/<script\b|http-equiv="refresh"/i.test(notFound), 'the 404 must not load or redirect to the game');
   await assert.rejects(preparePages(missing, { ...song, audio: 'https://example.com/main.mp3' }),
     /Expected local content-versioned MP3/);
@@ -151,7 +154,16 @@ try {
     assert.match(rules[path]?.['cache-control'] ?? '', /max-age=31536000/, `${path} cached for a year`);
     assert.match(rules[path]['cache-control'], /immutable/);
   }
-  for (const path of ['/', '/index.html']) assert.equal(rules[path]?.['cache-control'], 'no-cache', `${path} revalidates`);
+  // every page is named by exactly one Cache-Control rule: Pages joins the headers of all that match
+  const matching = url => Object.entries(rules).filter(([p, r]) => r['cache-control'] && new RegExp(`^${p.replace('*', '.*').replace(':lang', '[^/]+')}$`).test(url));
+  for (const url of ['/', '/index.html', '/es/', ...['tap', 'jocs', 'pop', 'lane', 'memory', 'alchemy'].flatMap(p => [`/${p}/`, `/${p}/index.html`, `/es/${p}/`, `/es/${p}/index.html`])])
+    assert.deepEqual(matching(url).map(([, r]) => r['cache-control']), ['no-cache'], `${url} revalidates, once`);
+  // the old mini-game addresses move to the root; nothing catches the launcher at /jocs/ or the pictures under /jocs/<id>/
+  const redirects = (await readFile(new URL('../../public/_redirects', import.meta.url), 'utf8')).split('\n').filter(l => l && !l.startsWith('#')).map(l => l.split(' '));
+  for (const game of ['lane', 'memory', 'alchemy']) for (const pre of ['', '/:lang']) assert.deepEqual(redirects.find(([from]) => from === `${pre}/jocs/${game}/`)?.slice(1), [`${pre}/${game}/`, '301']);
+  for (const [from, to] of [['/projecte/', '/about/'], ['/projecte/index.md', '/about/index.md'], ['/:lang/projecte/', '/:lang/about/'], ['/:lang/projecte/index.md', '/:lang/about/index.md'], ['/zh-Hans/*', '/zh/:splat']])
+    assert.deepEqual(redirects.find(r => r[0] === from)?.slice(1), [to, '301'], from);
+  assert(redirects.every(([from]) => /(\/jocs\/(lane|memory|alchemy)|\/projecte)(\/|\/index\.(html|md))?$|^\/zh-Hans(\/\*)?$/.test(from)), 'old paths only');
   assert.equal(rules['/*']['cache-control'], undefined, 'no site-wide Cache-Control (Pages would merge it into every rule)');
   assert.equal(rules['/*']['x-content-type-options'], 'nosniff');
   assert.equal(rules['https://beta.mulassa.cat/*']?.['x-robots-tag'], 'noindex', 'beta stays out of search engines');
@@ -174,27 +186,61 @@ try {
   for (const url of [real.audio, real.ambient]) assert.match(url, /^music\/[\w-]+\.mp3\?v=[a-f0-9]+$/, 'immutable music needs a versioned URL');
   console.log('Pages cache headers ok');
 
-  // index.html: the old Pages host redirects to mulassa.cat before anything else loads (path, ?repte=… and hash kept);
-  // preview deployments and dev hosts stay where they are. No CSP in _headers may block the inline script.
-  const html = readPage();
-  const head = html.slice(0, html.indexOf('</head>'));
-  const redirect = head.match(/<script>([^<]*mulassa-tap-tap-dance\.pages\.dev[^<]*)<\/script>/)?.[1];
-  assert(redirect, 'inline redirect script in <head>');
-  assert(head.indexOf(redirect) < Math.min(...['<style', '<link rel="preload"', 'type="module"'].map(s => head.indexOf(s)).filter(i => i >= 0)),
-    'the redirect runs before styles, preloads and the bundle');
-  assert.match(head, /<link rel="canonical" href="https:\/\/mulassa\.cat\/">/);
+  // The old Pages host redirects to mulassa.cat before anything else loads (path, query and hash kept), from the dance and from the
+  // home; preview deployments and dev hosts stay. No CSP in _headers may block the inline scripts.
+  const early = (page, find) => {
+    const head = page.slice(0, page.indexOf('</head>'));
+    const script = head.match(find)?.[1];
+    assert(script, 'inline redirect script in <head>');
+    assert(head.indexOf(script) < Math.min(...['<style', '<link rel="preload"', 'type="module"'].map(s => head.indexOf(s)).filter(i => i >= 0)),
+      'the redirect runs before styles, preloads and the bundle');
+    return script;
+  };
+  const tapPage = readPage(), home = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
+  const redirect = early(tapPage, /<script>([^<]*mulassa-tap-tap-dance\.pages\.dev[^<]*)<\/script>/), oldLinks = early(home, /<script id="old-links">([^<]*)<\/script>/);
+  assert.match(tapPage, /<link rel="canonical" href="https:\/\/mulassa\.cat\/tap\/">/);
+  assert.match(home, /<link rel="canonical" href="https:\/\/mulassa\.cat\/">/);
+  assert.match(home, /<a [^>]*href="\/tap\/"/, 'a crawlable link to the dance');
   assert(!Object.values(rules).some(r => /(script|default)-src/.test(r['content-security-policy'] ?? '')), 'no CSP that would block the inline redirect (frame-ancestors alone is fine)');
   assert(Object.values(rules).some(r => /frame-ancestors 'none'/.test(r['content-security-policy'] ?? '') && r['x-frame-options'] === 'DENY'), 'the game cannot be framed');
   const { runInNewContext } = await import('node:vm');
-  const visit = (hostname, pathname = '/', search = '', hash = '') => {
-    const location = { hostname, pathname, search, hash, replaced: null, replace(url) { this.replaced = url; } };
-    runInNewContext(redirect, { location });
-    return location.replaced;
+  const visit = (script, { hostname = 'mulassa.cat', pathname = '/', search = '', hash = '', installed = false, standalone, referrer = '', Capacitor } = {}) => {
+    const went = { to: null, rewritten: null };
+    const location = { hostname, origin: `https://${hostname}`, pathname, search, hash, replace(url) { went.to = url; } };
+    runInNewContext(script, { window: { Capacitor }, location, history: { replaceState: (_, __, url) => { went.rewritten = url; } }, navigator: { standalone },
+      matchMedia: () => ({ matches: installed }), document: { referrer } });
+    return went;
   };
-  assert.equal(visit('mulassa-tap-tap-dance.pages.dev', '/', '?repte=abc123&mute', '#x'), 'https://mulassa.cat/?repte=abc123&mute#x');
-  assert.equal(visit('mulassa-tap-tap-dance.pages.dev', '/index.html'), 'https://mulassa.cat/index.html');
-  for (const host of ['abc123.mulassa-tap-tap-dance.pages.dev', 'mulassa.cat', 'localhost', '192.168.1.20'])
-    assert.equal(visit(host, '/', '?repte=abc123'), null, `${host} stays`);
+  for (const script of [redirect, oldLinks]) {
+    const old = { hostname: 'mulassa-tap-tap-dance.pages.dev' };
+    assert.equal(visit(script, { ...old, search: '?ref=abc123&mute', hash: '#x' }).to, 'https://mulassa.cat/?ref=abc123&mute#x');
+    assert.equal(visit(script, { ...old, pathname: '/index.html' }).to, 'https://mulassa.cat/index.html');
+  }
+  for (const hostname of ['abc123.mulassa-tap-tap-dance.pages.dev', 'mulassa.cat', 'localhost', '192.168.1.20'])
+    assert.equal(visit(redirect, { hostname, search: '?ref=abc123' }).to, null, `${hostname} stays`);
+  // the home's old links (docs/agents/seo.md)
+  const to = from => visit(oldLinks, from).to;
+  assert.equal(to({}), null, 'a plain visit stays');
+  for (const search of ['?figura=drac-valls', '?perf', '?autoplay&from=40', '?lang=xx', '?lang=constructor']) assert.equal(to({ search }), null, `${search} stays on the launcher`);
+  for (const hash of ['#nom-pop', '#nom-lane-canvi']) assert.equal(to({ hash }), `/tap/${hash}`);
+  assert.equal(to({ hash: '#nom-pop', search: '?lang=es' }), '/tap/?lang=es#nom-pop');
+  assert.equal(to({ search: '?lang=es' }), '/es/');
+  assert.equal(to({ search: '?perf&lang=zh-CN&repte=1-1', hash: '#jocs' }), '/zh/?perf#jocs');
+  assert.equal(to({ search: '?lang=ca&perf' }), '/?perf');
+  assert.equal(to({ hash: '#jocs', installed: true, search: '?perf' }), null);
+  assert.deepEqual(visit(oldLinks, { search: '?repte=94-2' }), { to: null, rewritten: '/' });
+  assert.deepEqual(visit(oldLinks, { search: '?perf&repte=94-2', installed: true }), { to: null, rewritten: '/?perf' });
+  // the app: bare paths get their file; its start goes to the dance only with the old app's plugin; no editions there
+  const app = { Plugins: {} };
+  assert.equal(to({ Capacitor: app, pathname: '/tap', search: '?perf', hash: '#a' }), '/tap/index.html?perf#a');
+  assert.equal(to({ Capacitor: app, pathname: '/pop/' }), '/pop/index.html');
+  assert.equal(to({ Capacitor: app, pathname: '/index.html' }), null);
+  assert.equal(to({ Capacitor: { Plugins: { Mulassa: {} } }, pathname: '/index.html' }), '/tap/index.html');
+  assert.equal(to({ Capacitor: app, search: '?lang=es' }), null);
+  assert.equal(to({ installed: true }), '/tap/', 'the old installed icon');
+  assert.equal(to({ standalone: true }), '/tap/', 'iOS');
+  assert.equal(to({ installed: true, referrer: 'https://mulassa.cat/lane/' }), null, 'the way back from a game stays');
+  for (const pathname of ['/jocs/', '/es/']) assert.equal(to({ pathname, installed: true, search: '?perf' }), null, `${pathname} is never moved`);
   console.log('Canonical host redirect ok');
 } finally {
   await rm(root, { recursive: true, force: true });

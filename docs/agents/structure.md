@@ -8,7 +8,8 @@ by everyone below it as `sheets.board`… (`ui/sheets.js`), so no import cycle i
 
 ## The page and its root
 
-- `index.html` — the DOM: touch pad (GUA | PA), ⚙ `#settings` → "Configuració" sheet, "Com es juga" pill + sheet,
+- `index.html` — Mulassa Games, the site's home (docs/jocs/README.md); also served as `/jocs/`.
+- `tap/index.html` — Tap Tap Dance's DOM: touch pad (GUA | PA), ⚙ `#settings` → "Configuració" sheet, "Com es juga" pill + sheet,
   "Ajusta la sincronia" sheet, pause/confirm sheet, SALTA, the device tips (`#gpu-hint-menu`; free play's `#free-hint-menu`).
   - Its CSS is in `src/styles/*.css`, linked in this order: `base.css`, the boards' `board.css`, `share.css`,
     `feedback.css`, the selector's `select.css`, `select-cards.css`, `select-sizes.css`, `select-pending.css`,
@@ -23,7 +24,7 @@ by everyone below it as `sheets.board`… (`ui/sheets.js`), so no import cycle i
   - On any non-dev host `Q` keeps only `PUBLIC_FLAGS` (`?perf`, `?hide`, `?vp`, `?figura`), so the other debug
     parameters are ignored on mulassa.cat/pages.dev.
   - `strippedRun` marks the `?hide`/`?perf=no3d|nohud` runs that neither publish nor report errors.
-  - The real features `?repte` and `?lang` read their own search in share.js and i18n/locale.js.
+  - The real feature `?lang` reads its own search in i18n/locale.js.
 - `env.js` (flag constants, beat grid, judge window in use, sync offset), `timing.js` (frame pacer, lane clock),
   `anim.js` (clock-driven easing: `pulse`, `hold`), `math.js` (pure angles, clamps and easing curves, no imports).
 - `beat-grid.js` — song seconds ↔ fractional beat on a song's `beats` grid (`timeAtBeat`, `beatAtTime`): linear inside
@@ -55,6 +56,8 @@ autoplay), which orchestrate `hud/`, `scene/` and `ui/`.
 - `records.js` (the device's record per level and version, the previous dance's read-only), `stats.js` (the device's
   statistics, per owner: counters per `figure/version/level` bucket, practice, days played; pure), `score-scale.js`
   (score versions and families: `mulassa-v3`, `drac-v1` and `bou-v1` raw, the older versions readable as history only).
+- `run-detail.js` (how a run went, for analytics: one walk of the judged chart once it is over; pure,
+  `docs/ops/analytics.md`).
 - Catalog thumbnails use native pixel cells and palettes in `figure-portraits.js` (the figures beyond the Camp de
   Tarragona in `figure-portraits-far.js`), rendered through the original `pixelSvg` component.
 - Photo mode: `photo-control.js` (its rig) and `photo-touch.js` (on a touch screen: a floating stick under the left
@@ -84,7 +87,7 @@ autoplay), which orchestrate `hud/`, `scene/` and `ui/`.
   - The music video camera of "Mira el ball": `clip-camera.js`, `clip-shot.js`, with each figure's shots in its
     `<figure>-clip.js`.
 - `index.js` — the traits table (`FIGURE_TRAITS`: short name, drumroll element, article, share file and caption,
-  challenge, play camera, free-play clearance and keys, the PHOTO body it drives, whether M is its own body, splash
+  play camera, free-play clearance and keys, the PHOTO body it drives, whether M is its own body, splash
   host/partner, landing shake). The shared systems read a trait instead of testing an id; a new figure adds its folder
   and one row (tests/figures/common/traits.mjs keeps them in step).
 - `unreleased-bou.js` — what a build gets in place of the Bou's modules while it is unreleased
@@ -160,7 +163,7 @@ autoplay), which orchestrate `hud/`, `scene/` and `ui/`.
     per-owner get_seasons cache).
   - `share-ui.js`, `feedback-ui.js`, `sync-sheet.js`, `install-app.js` (⚙ Configuració's "Instal·la l'app": Chromium's
     install prompt, or the browser's own steps), `device-hint.js` (the device tips: hardware acceleration, iPhone home
-    screen), `lang-rules.js` (the language picker's pure rules: the reload URL, who gets the suggestion).
+    screen), `lang-rules.js` (the language picker's pure rules: when a reload waits; the URL and suggestion rules re-exported from `lang-suggest.js`, a thin re-export of Plassa's).
   - Helpers: `sheet-kit.js` (status line, busy button), `sheet-fade.js`.
 - Badges: `player-badges.js` (the ids a confirmed player can show instead of the check, and their images for the share
   card), `badge-svg.js` (a badge's art by id, without the main game's i18n, so a mini-game's board can draw it),
@@ -201,7 +204,8 @@ autoplay), which orchestrate `hud/`, `scene/` and `ui/`.
   do not).
 - `feedback.js` — client of the `workers/feedback` Cloudflare Worker (`VITE_FEEDBACK_URL`). The Worker checks Turnstile
   and e-mails each message to the `FEEDBACK_TO` secret; nothing is stored. Never put a personal address in the repo.
-- `captcha.js` (Turnstile), `share.js`, `errors.js` + `sentry-load.js`.
+- `captcha.js` (Turnstile), `share.js`, `errors.js` + `sentry-load.js`, `analytics.js` (all Plassa re-exports;
+  `docs/ops/analytics.md`; each game's calls: `games/pop/report.js`, `games/lane/report.js`, `games/memory/report.js`).
 - The home-screen app's update check: `update.js` + `update-rules.js`, over `update-watch.js` (on waking, compare
   `/version.json` with ours and reload on a newer build, only when the page says it is quiet; the mini-games use it too).
 
@@ -244,6 +248,7 @@ autoplay), which orchestrate `hud/`, `scene/` and `ui/`.
   its own copy, which its server replay needs). Lane plays them: `games/lane/music.js` (the player: tempo and voices rise with
   her speed, a level enters on a phrase) through `games/lane/band.js` (the voices); `games/lane/sound.js` `music` binds it to
   the page (one tune a run, the ♪ switch, `?mute`). `tools/music/render_lane_run.mjs` renders a run's music to listen to.
+- `src/jocs/games/alquimia/` — Mulassa Alchemy, at `alchemy/index.html` (mulassa.cat/alchemy): `main.js` (composition root), `game.js` (menu and bench), `rules.js` + `recipes.js` + `other-ways.js` (content, pure), `hints.js`, `lesson.js`, `overlays.js` (discovery and book), `coach.js`, `fx.js`, `icons.js`, `art.js`, `sound.js`, `settings.js` (⚙), `sources.js` (each fact's source), `locales/`.
 - `src/jocs/games/<id>/` — a mini-game, its own page and its own code (docs/jocs/README.md). `pop/` is Mulassa Pop, at
   `pop/index.html` (mulassa.cat/pop):
   - `main.js` (composition root), `rules.js` (no drawing), `board.js` (the 3D board), `board-sparks.js`, `board-blast.js` (the game-over blast: its
@@ -300,7 +305,7 @@ Nothing in it may be imported statically unless it is tiny: the published game d
 ## Generated files and generators
 
 - `src/brand/` (`logo.js`, `mulassa.svg`, `m.svg`, `mulassa-<game>.svg`) — **generated** by `tools/brand/logo.py` (never hand-edit): the
-  MULASSA logo from Baloo's own outlines; it also rewrites the logo in `index.html`, `jocs/index.html`, `pop/index.html`, the apps'
+  MULASSA logo from Baloo's own outlines; it also rewrites the logo in `tap/index.html`, `index.html`, `pop/index.html`, the apps'
   launcher logo (iOS `mulassa_logo.imageset`, Android `drawable/mulassa_logo.xml`) and the README header. Then
   `tools/brand/icons.py` writes every app icon (iOS, Android, `public/jocs-icon-*.png`) and `tools/social/og/build.py` the
   link previews. `tests/ui/title-lettering.mjs` fails when a copy is stale.

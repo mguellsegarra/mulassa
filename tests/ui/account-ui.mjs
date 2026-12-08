@@ -284,7 +284,7 @@ const service = (o = {}) => ({ configured: true, asked: [], async seasons(f) { t
   // the notice asks nobody to confirm an e-mail, a guest included: the offer lives on the publish sheet
   needed = true; mem.set('leaderboard-alias', 'Pep');
   assert.equal(acc.notice(backFn), true);
-  { const html = (await import('node:fs')).readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  { const html = (await import('node:fs')).readFileSync(new URL('../../tap/index.html', import.meta.url), 'utf8');
     assert(!/stats-notice-(confirm|guest)/.test(html) && /id="stats-notice-ok"[^>]*class="btn btn-primary"/.test(html), 'the notice: only «D’acord», no confirmation'); }
   f.$('stats-notice-hall').click(); assert(accepted === 2 && halls.at(-1)[0] === 'mulassa-valls' && halls.at(-1)[1] === backFn && !f.$('stats-notice-menu').open, 'the season button: seen, then the Saló de la fama, back to where the notice would go (never back over it)');
   { needed = true; const late = setupAccount({ focusIn() {}, profile: { refresh() {}, open() {}, forget() {}, isOpen: false }, service: svc, store, doc: f.doc, now: () => SEASON_NOTICE_UNTIL,
@@ -309,7 +309,7 @@ const service = (o = {}) => ({ configured: true, asked: [], async seasons(f) { t
   assert(/<header class="notice-ribbon"><svg[^>]*aria-hidden="true"/.test(notice) && /<h2 id="stats-notice-title"[^>]*>Nova temporada!<\/h2>/.test(notice), 'the title is real text inside the ribbon');
   assert(/<h2 id="stats-notice-title"[^>]*>Nova temporada!<\/h2>[^]*class="pos p1"[^]*class="pos p2"/.test(notice) && /data-privacy-open[^>]*>Privadesa<\/button>[^]*id="stats-notice-ok"[^>]*>D’acord</.test(notice), 'title, the two medals, then Privadesa and D’acord');
   const privacy = html.slice(html.indexOf('<section data-privacy="leaderboards"'), html.indexOf('</section>', html.indexOf('<section data-privacy="leaderboards"')));
-  assert(/sumats entre (tots )?els teus dispositius/.test(privacy) && /Mai no s’hi envia l’hora en què jugues ni cap dada del dispositiu/.test(privacy) && /Tot s’esborra amb el perfil/.test(privacy), 'Privadesa keeps what the notice dropped');
+  assert(/sumats entre (tots )?els teus dispositius/.test(privacy) && /no s’hi inclou l’hora en què jugues ni cap dada del dispositiu/.test(privacy) && /s’esborren amb el perfil/.test(privacy), 'Privadesa keeps what the notice dropped');
   assert(/Crea un perfil per guardar-les i sortir a les classificacions/.test(sheet('account-menu')));
   assert(/<button id="settings-profile" type="button" class="btn btn-secondary" hidden aria-haspopup="dialog"[^>]*>[^]*?Perfil<span class="sub"/.test(html), 'Perfil opens from ⚙ Configuració');
   // layout rules (docs: names never cut; a lone season card not stranded at the top of the fixed-height hall; stat tiles read from the top)

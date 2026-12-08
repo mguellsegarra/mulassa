@@ -16,12 +16,12 @@ selector or a page that skips the base.
 
 1. Read `docs/jocs/README.md` («Shared base») and the base files you will use; `AGENTS.md` rules hold (owner's OK before
    tests, LAN links, `uipolish`, blocking cost on the S10, player-facing words by Codex).
-2. The page (`jocs/<id>/index.html`, Pop's is `pop/index.html`): copy Pop's `<head>` metas, then link
+2. The page (`<id>/index.html` at the repo root, listed in `vite.config.js` and `tools/deploy/page-variants.mjs`): copy Pop's `<head>` metas, then link
    `/packages/plassa/src/base.css`, `/packages/plassa/src/game.css`, then the game's own CSS. Before the module:
    `<script id="boot-watchdog" src="/packages/plassa/src/boot-watchdog.js"></script>` (vite.config.js inlines it). Markup the
    shell expects: `#boot` holding `<div class="art" id="boot-art"><!-- mula-load --></div>` (vite.config.js puts the
    running Mulassa in) and `<p class="boot-line" id="boot-line">`, covers as `<div class="cover" hidden><div class="sheet">`,
-   `#count > b` for the 3, 2, 1, `#rotate`, `a.exit` back to `/jocs/`.
+   `#count > b` for the 3, 2, 1, `#rotate`, `a.exit` back to `/`.
 3. The game's CSS starts with one `:root` of tokens: `--accent`, `--button-gold-bg`, `--button-bg`, `--ink`,
    `--sheet-color`, `--sheet-bg`, `--sheet-radius`, `--page-edge`, `--page-bg`, `--game` (Pop's style.css is the model).
    Then only the game's own screens. Never `button`, `.btn*`, `.sheet*`, `.cover`, `.round-btn`, `.switch-row`,
@@ -60,8 +60,11 @@ selector or a page that skips the base.
 | Device quality guess, pixel ratio | `quality.js`, `render-quality.js` |
 | Phone portrait / tablet landscape cover | `orientation.js` |
 | Words per game (`locales/*.json`) and the saved language | `words.js`, `locale.js` |
+| The first visit's language suggestion: `showLangSuggest({ here })` once the home is whole, never in play | `lang-suggest.js` |
 | A board's row and a player's name with its badge (the badge's tap tip) | `board.js`, `badge-tip.js` |
+| The way back to Mulassa Games (a.exit, its bubble, the app's launcher) | `exit.js` |
 | Best score on this device | `best.js` |
+| Gaming analytics: runs, attempts and each run's detail (contract: `docs/jocs/README.md` «Analytics») | `analytics.js` |
 | A run's 3, 2, 1 | `countdown.js` |
 | Storage, haptics, double-tap zoom guard, shader warmup | `storage.js`, `haptics.js`, `double-tap.js`, `boot.js` |
 | ⚙ Configuració, Perfil, Bústia, idioma, Privadesa (mulassa.cat's sheets and code; Pop's `settings.js` is the model) | `sheets.css`, `scoped-css.js`, `<!-- mulassa-sheets: … -->` |

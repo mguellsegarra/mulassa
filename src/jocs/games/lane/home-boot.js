@@ -1,6 +1,7 @@
 // Finish the first home under Plassa's loading cover, including the first paint of the settings sheets.
 import { hideBoot, yieldBoot } from '#plassa/boot.js';
 import { errors } from '#plassa/errors.js';
+import { showLangSuggest } from '#plassa/lang-suggest.js';
 import { prepareTap } from '#plassa/tap-start.js';
 import { settings } from './account.js';
 import { t } from './i18n.js';
@@ -48,6 +49,7 @@ export async function prepareHome(lines, rankingUI, roadView, isHome) {
     uncovered: () => coverGone,
     onIn() {
       roadView.finish();
+      showLangSuggest({ here: () => isHome() && !document.querySelector('.cover:not([hidden]):not(#boot):not(#menu)') }); // the home only
       sheetsLoad.then(m => { if (isHome()) m?.deviceHint(); });
     },
   });

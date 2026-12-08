@@ -1,75 +1,39 @@
-// Sharing (src/services/share.js + the static page): the ?repte link, the caption per outcome, the platform
-// fallbacks, leaderboard eligibility untouched by a challenge, the Privadesa section and the link-preview tags.
+// Sharing (src/services/share.js + the static page): the link, the caption per outcome, the platform
+// fallbacks, leaderboard eligibility, the Privadesa section and the link-preview tags.
 import assert from 'node:assert/strict';
 import { readPage } from '../ui/page.mjs';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { encodeChallenge, challengeUrl, parseChallenge, stripChallenge, challengeResult, outcomeOf, shareText,
+import { outcomeOf, shareText,
   bragWorthy, shareMode, linkMode, shareLinks, isCancel, SITE, HASHTAGS, MULA } from '../../src/services/share.js';
 import { snapshotResult, EXPECTED_JUDGMENTS } from '../../src/services/leaderboard-rules.js';
-import { setLang } from '../../src/i18n/locale.js';
 
-// --- the challenge link: only "<0-100>-<0|1|2>", clamped, junk ignored
-assert.equal(encodeChallenge(94.4, 2), '94-2');
-assert.equal(encodeChallenge(140, 0), '100-0');
-assert.equal(encodeChallenge(-3, 1), '0-1');
-for (const bad of [[NaN, 1], [50, 3], [50, -1], [50, 1.5], [50, '1']]) assert.equal(encodeChallenge(...bad), null, `no code for ${bad}`);
-assert.equal(challengeUrl(94, 2), `${SITE}?repte=94-2`);
-assert.equal(challengeUrl(94, 7), SITE, 'an impossible level: just the game');
-assert.deepEqual(parseChallenge('?repte=94-2'), { pct: 94, diff: 2, figure: 'mulassa-valls' }, 'no figure: the Mulassa (every link before the Drac\'s)');
-assert.deepEqual(parseChallenge('?repte=94-2-drac'), { pct: 94, diff: 2, figure: 'drac-valls' });
-assert.equal(challengeUrl(94, 2, SITE, 'drac-valls'), `${SITE}?repte=94-2-drac`);
-assert.deepEqual(parseChallenge(new URLSearchParams('mute&repte=100-0')), { pct: 100, diff: 0, figure: 'mulassa-valls' });
-assert.deepEqual(parseChallenge('?repte=250-1'), { pct: 100, diff: 1, figure: 'mulassa-valls' }, 'over 100 is clamped');
-for (const junk of ['', '?repte=', '?repte=abc', '?repte=94', '?repte=94-3', '?repte=-5-1', '?repte=1234-1', '?repte=94-2-1', '?repte=94-2-xyz', '?repte=94-2-Drac', '?repte=94_2', '?other=94-2', '?repte=<script>'])
-  assert.equal(parseChallenge(junk), null, `junk ignored: ${junk}`);
-assert.equal(parseChallenge(null), null);
-// ?repte is a real feature, so it must not go through the debug flags: core/flags.js hides every query param on public
-// hosts, and reading the challenge through Q silently dropped every friend's link on mulassa.cat
-const stateSrc = readFileSync(new URL('../../src/game/state.js', import.meta.url), 'utf8');
-assert(/parseChallenge\(globalThis\.location\?\.search/.test(stateSrc) && !/parseChallenge\(Q\)/.test(stateSrc), 'the challenge reads the real address on every host');
-assert.equal(stripChallenge('https://x.test/?repte=94-2'), '/');
-assert.equal(stripChallenge('http://localhost:5178/?mute&repte=94-2#a'), '/?mute=#a', 'other params stay');
-assert(!/utm_|fbclid|ref=|id=/.test(challengeUrl(94, 2) + shareLinks('x', challengeUrl(94, 2)).x), 'no tracking parameters');
-
-// --- the result against the challenge: same level only; "supera" = more than the target (100 = 100 is enough)
+assert.equal(SITE, 'https://mulassa.cat/tap/', 'the link sent is the dance\'s own address');
 const run = (o = {}) => ({ pct: 90, score: 182972, diff: 2, reason: 'clear', stars: 3, newRecord: false, practice: false, ...o });
-assert.deepEqual(challengeResult({ pct: 89, diff: 2 }, run()), { beaten: true, missing: 0, line: 'REPTE SUPERAT!' });
-assert.deepEqual(challengeResult({ pct: 90, diff: 2 }, run()), { beaten: false, missing: 1, line: 'Gairebé! Et falta un 1%' });
-assert.equal(challengeResult({ pct: 94, diff: 2 }, run()).line, 'Gairebé! Et falta un 5%');
-assert.equal(challengeResult({ pct: 99, diff: 2 }, run({ pct: 40 })).line, 'Et falta un 60%', 'far off: no "Gairebé"');
-assert(challengeResult({ pct: 100, diff: 0 }, run({ pct: 100, diff: 0 })).beaten, 'a perfect run beats a perfect challenge');
-assert.equal(challengeResult({ pct: 50, diff: 1 }, run()), null, 'another level: no verdict');
-assert.equal(challengeResult({ pct: 50, diff: 2 }, run({ practice: true })), null, 'never the practice');
-assert.equal(challengeResult(null, run()), null);
-assert.equal(challengeResult({ pct: 50, diff: 2, figure: 'drac-valls' }, run()), null, 'another figure\'s challenge: no verdict');
-assert(challengeResult({ pct: 50, diff: 2, figure: 'drac-valls' }, run({ figureId: 'drac-valls' })).beaten, 'the Drac\'s challenge, on the Drac');
 
 // --- outcome and caption: one per outcome, hashtags, Catalan apostrophes, no link inside (it goes apart)
-assert.equal(outcomeOf(run({ newRecord: true }), { pct: 80, diff: 2 }), 'challenge');
 assert.equal(outcomeOf(run({ newRecord: true })), 'record');
 assert.equal(outcomeOf(run()), 'clear');
 assert.equal(outcomeOf(run({ reason: 'fail', pct: 60 })), 'fail');
-const texts = [shareText(run(), { pct: 80, diff: 2 }), shareText(run({ newRecord: true })), shareText(run()), shareText(run({ reason: 'fail', pct: 60 }))];
-assert.equal(new Set(texts).size, 4, 'a caption per outcome (a collapse is never shared: share-ui.js hides Comparteix)');
+const texts = [shareText(run({ newRecord: true })), shareText(run()), shareText(run({ reason: 'fail', pct: 60 }))];
+assert.equal(new Set(texts).size, 3, 'a caption per outcome (a collapse is never shared: share-ui.js hides Comparteix)');
 for (const t of texts) {
   assert(t.endsWith(HASHTAGS) && HASHTAGS === '#MulassaTapTap #Valls', t);
   assert(/DIFÍCIL/.test(t) && /\d+%/.test(t) && !/https?:/.test(t) && !/'/.test(t), `level, %, no link, ’ only: ${t}`);
 }
-assert(/Repte superat/.test(texts[0]) && /rècord de punts: 182.972 a DIFÍCIL \(90% d’encerts\)/.test(texts[1]), texts[1]);
+assert(/rècord de punts: 182.972 a DIFÍCIL \(90% d’encerts\)/.test(texts[0]), texts[0]);
 // emojis: the donkey (🫏, the nearest to a mulassa) first, one festive emoji by outcome; X's count stays well under 280
 // (an emoji weighs 2, the link 23), and the intents carry them UTF-8 percent-encoded, back intact when decoded
 const xWeight = t => [...t].reduce((n, c) => n + (c.codePointAt(0) > 0x10ff ? 2 : 1), 0);
 for (const t of texts) {
   assert(t.startsWith(MULA) && MULA === '🫏' && /[💃🎉🔥🏆]/u.test(t), `🫏 + a festive emoji: ${t}`);
   assert(xWeight(t) + 1 + 23 <= 200, `short for X (${xWeight(t) + 24}): ${t}`);
-  const l = shareLinks(t, challengeUrl(95, 0)), text = new URL(l.x).searchParams.get('text');
+  const l = shareLinks(t, SITE), text = new URL(l.x).searchParams.get('text');
   assert(l.x.includes('text=%F0%9F%AB%8F') && l.whatsapp.includes('text=%F0%9F%AB%8F'), 'the donkey percent-encoded as UTF-8');
-  assert(text === t && new URL(l.x).searchParams.get('url') === `${SITE}?repte=95-0` && new URL(l.whatsapp).searchParams.get('text') === `${t} ${SITE}?repte=95-0`, 'decoded back intact');
+  assert(text === t && new URL(l.x).searchParams.get('url') === SITE && new URL(l.whatsapp).searchParams.get('text') === `${t} ${SITE}`, 'decoded back intact');
 }
 
-// --- «Presumeix-ne!»: record, S/A or a beaten challenge; never the practice or a collapse
+// --- «Presumeix-ne!»: record or S/A; never the practice or a collapse
 assert(bragWorthy(run({ stars: 2, newRecord: true })) && bragWorthy(run({ stars: 3 })) && bragWorthy(run({ stars: 3 })));
-assert(bragWorthy(run({ stars: 1, pct: 60 }), { pct: 50, diff: 2 }), 'a beaten challenge');
 assert(!bragWorthy(run({ stars: 2 })) && !bragWorthy(run({ stars: 3, practice: true })) && !bragWorthy(run({ stars: 3, reason: 'collapse' })));
 
 // --- how to share: files through the system sheet when it takes them, else save the image; links and cancel
@@ -88,16 +52,14 @@ assert.equal(linkMode({ share() {} }, linkData), 'share', 'no canShare (older Sa
 assert.equal(linkMode({ share() {}, canShare: () => false }, linkData), 'copy');
 assert.equal(linkMode({}, linkData), 'copy', 'no Web Share (desktop Firefox…): copy the link');
 assert.equal(linkMode({ share() {}, canShare() { throw new Error('x'); } }, linkData), 'copy');
-const links = shareLinks('Hola 90% d’encerts #MulassaTapTap', `${SITE}?repte=90-2`);
-assert(links.x.startsWith('https://x.com/intent/tweet?text=Hola%2090%25') && links.x.includes('&url=https%3A%2F%2Fmulassa.cat%2F%3Frepte%3D90-2'));
-assert(links.whatsapp.startsWith('https://wa.me/?text=') && decodeURIComponent(links.whatsapp.split('text=')[1]).endsWith('?repte=90-2'));
+const links = shareLinks('Hola 90% d’encerts #MulassaTapTap', SITE);
+assert(links.x.startsWith('https://x.com/intent/tweet?text=Hola%2090%25') && links.x.includes('&url=https%3A%2F%2Fmulassa.cat%2F'));
+assert(links.whatsapp.startsWith('https://wa.me/?text=') && decodeURIComponent(links.whatsapp.split('text=')[1]).endsWith(` ${SITE}`));
 assert(isCancel({ name: 'AbortError' }) && !isCancel({ name: 'NotAllowedError' }) && !isCancel(undefined));
 
-// --- a challenge never changes what the leaderboard accepts
+// --- what the leaderboard accepts
 const counts = { perfect: EXPECTED_JUDGMENTS[2], good: 0, miss: 0 };
 const game = { diff: 2, counts, score: 1000, maxCombo: 10, practice: null };
-assert(snapshotResult(game, { reason: 'end', query: new URLSearchParams('repte=94-2') }), 'still eligible with ?repte');
-assert(snapshotResult(game, { reason: 'end', query: new URLSearchParams('mute&repte=junk') }), 'junk repte: eligible too');
 // ?perf is public on mulassa.cat: measuring a device still publishes; a run with part of the drawing skipped does not.
 for (const q of ['perf', 'perf=sync', 'vp', 'figura=drac']) assert(snapshotResult(game, { reason: 'end', query: new URLSearchParams(q) }), `?${q}: eligible`);
 for (const q of ['perf&hide=crowd', 'perf=no3d', 'perf=nohud', 'autoplay', 'from=40']) assert.equal(snapshotResult(game, { reason: 'end', query: new URLSearchParams(q) }), null, `?${q}: not eligible`);
@@ -108,7 +70,7 @@ const privacy = html.slice(html.indexOf('<dialog id="privacy-menu"'), html.index
 const section = privacy.slice(privacy.indexOf('data-privacy="share"'), privacy.indexOf('</section>', privacy.indexOf('data-privacy="share"')));
 assert(section.length > 50, 'Privadesa has a share section');
 assert(/només la imatge/.test(section) && /només el text i l’enllaç/.test(section) && /porta-retalls/.test(section), 'Privadesa says what each way sends: the image alone, or the text + link (copied where there is no sheet)');
-assert(/al teu dispositiu/.test(section) && /no els envia/.test(section) && /seva pròpia privadesa/.test(section) && /percentatge d’encerts i el nivell/.test(section), 'on-device, nothing sent, the app’s own privacy, % and level only');
+assert(/al teu dispositiu/.test(section) && /no els envia/.test(section) && /seva pròpia privadesa/.test(section), 'on-device, nothing sent, the app’s own privacy');
 const share = html.slice(html.indexOf('<dialog id="share-menu"'), html.indexOf('</dialog>', html.indexOf('<dialog id="share-menu"')));
 assert(/data-privacy-open/.test(share) && /Comparteix el teu ball/.test(share), 'the sheet: title, Privadesa');
 // simplified: no challenge tile, no copy link, no notes or Instagram tip; the link rides in the text
@@ -172,9 +134,9 @@ for (let i = 2; i < jpg.length - 8;) { // the frame header (SOF0-2) says its siz
 }
 assert.deepEqual(size, [1200, 630], 'og.jpg is 1200×630');
 assert.equal(meta('property', 'og:image:width'), '1200');
-console.log('share: challenge link, captions, fallbacks, eligibility, privacy and link preview ok');
+console.log('share: captions, fallbacks, eligibility, privacy and link preview ok');
 
-// --- the sheet's ONE primary: «Comparteix» hands the image + caption + challenge link to the phone's own sheet (so any
+// --- the sheet's ONE primary: «Comparteix» hands the image + caption + link to the phone's own sheet (so any
 // app gets the image), or «Desa la imatge» saves it where files can't be shared; while the card is being prepared it
 // waits, disabled. WhatsApp · X carry the same caption + link (their links can't carry an image)
 {
@@ -197,15 +159,15 @@ console.log('share: challenge link, captions, fallbacks, eligibility, privacy an
     const ui = setupShare({ focusIn() {}, doc, nav, store: { get: () => null, set() {} }, fonts: null,
       url: { createObjectURL: () => 'blob:card', revokeObjectURL() {} }, settle: () => Promise.resolve() });
     const r = run({ diff: 0, pct: 95, newRecord: true, t: 1 });
-    ui.results(true, r, null);
+    ui.results(true, r);
     doc.getElementById('results-share').listeners.click();
     const primary = doc.getElementById('share-image');
     assert(primary.disabled && doc.getElementById('share-image-label').textContent === 'Preparant la imatge…', 'waits while the card is prepared');
     for (let i = 0; i < 20 && primary.disabled; i++) await new Promise(r => setTimeout(r, 0));
     assert(!primary.disabled && doc.getElementById('share-image-label').textContent === label, `ready: enabled, «${label}»`);
-    const cap = shareText(r), link = `${SITE}?repte=95-0`;
-    assert.equal(doc.getElementById('share-whatsapp').href, shareLinks(cap, link).whatsapp, 'WhatsApp: the caption + the challenge link');
-    assert.equal(doc.getElementById('share-x').href, shareLinks(cap, link).x, 'X: the caption + the challenge link');
+    const cap = shareText(r), link = SITE;
+    assert.equal(doc.getElementById('share-whatsapp').href, shareLinks(cap, link).whatsapp, 'WhatsApp: the caption + the link');
+    assert.equal(doc.getElementById('share-x').href, shareLinks(cap, link).x, 'X: the caption + the link');
     primary.listeners.click();
     await new Promise(r => setTimeout(r, 0));
     if (nav === phone) {
@@ -226,7 +188,7 @@ console.log('share: challenge link, captions, fallbacks, eligibility, privacy an
       ['sheet', phone, 'Altres', 'Compartit!'],
       ['clipboard', { clipboard: { writeText: t => (copiedText.push(t), Promise.resolve()) } }, 'Copia', 'Text copiat'],
       ['execCommand', { clipboard: { writeText: () => Promise.reject(new Error('blocked')) } }, 'Copia', 'Text copiat', true],
-      ['by hand', {}, 'Copia', `Copia aquest text: ${shareText(run({ diff: 0, pct: 95, newRecord: true, t: 1 }))} ${SITE}?repte=95-0`, false],
+      ['by hand', {}, 'Copia', `Copia aquest text: ${shareText(run({ diff: 0, pct: 95, newRecord: true, t: 1 }))} ${SITE}`, false],
     ];
     const copiedText = [];
     for (const [name, nav, label, said, execOk] of cases) {
@@ -237,16 +199,16 @@ console.log('share: challenge link, captions, fallbacks, eligibility, privacy an
       const ui = setupShare({ focusIn() {}, doc: d, nav, store: { get: () => null, set() {} }, fonts: null,
         url: { createObjectURL: () => 'blob:card', revokeObjectURL() {} }, settle: () => Promise.resolve() });
       const r = run({ diff: 0, pct: 95, newRecord: true, t: 1 });
-      ui.results(true, r, null);
+      ui.results(true, r);
       d.getElementById('results-share').listeners.click();
       const more = d.getElementById('share-more');
       assert.equal(d.getElementById('share-more-label').textContent, label, `${name}: «${label}»`);
       more.listeners.click();
       for (let i = 0; i < 5; i++) await new Promise(r => setTimeout(r, 0));
       assert.equal(d.getElementById('share-status').textContent, said, `${name}: ${said}`);
-      if (name === 'sheet') assert.deepEqual(shared, [{ text: shareText(r), url: `${SITE}?repte=95-0` }], 'Més…: the caption + link, no image');
+      if (name === 'sheet') assert.deepEqual(shared, [{ text: shareText(r), url: SITE }], 'Més…: the caption + link, no image');
     }
-    assert.deepEqual(copiedText, [`${shareText(run({ diff: 0, pct: 95, newRecord: true, t: 1 }))} ${SITE}?repte=95-0`], 'Copia: the caption + the challenge link, as WhatsApp gets it');
+    assert.deepEqual(copiedText, [`${shareText(run({ diff: 0, pct: 95, newRecord: true, t: 1 }))} ${SITE}`], 'Copia: the caption + the link, as WhatsApp gets it');
   }
   console.log('share sheet: Més… / Copia ok');
   const wait = async () => { await new Promise(r => setTimeout(r, 0)); for (let i = 0; i < 20 && doc.getElementById('share-image').disabled; i++) await new Promise(r => setTimeout(r, 0)); };
@@ -432,11 +394,3 @@ console.log('share: challenge link, captions, fallbacks, eligibility, privacy an
   assert.equal(file.name, 'drac-de-valls.jpg');
 }
 console.log('share poster: format, figure identity, scores, rank validation, optional-row centering and fonts ok');
-
-// --- language in the challenge link: never; stripChallenge keeps a visitor's own
-{
-  assert.equal(challengeUrl(94, 2), 'https://mulassa.cat/?repte=94-2', 'ca: no lang, byte-identical');
-  assert.equal(stripChallenge('https://x.test/?lang=es&repte=94-2'), '/?lang=es', 'lang survives stripChallenge');
-  for (const code of ['es', 'en', 'pseudo']) { setLang(code); assert(!challengeUrl(94, 2).includes('lang'), `${code}: the challenge link never carries lang`); }
-  setLang('ca');
-}

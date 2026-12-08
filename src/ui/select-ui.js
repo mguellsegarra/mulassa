@@ -11,7 +11,8 @@ import { setupPodium } from './select-podium.js';
 import { ownerKey } from '../services/leaderboard-identity.js';
 import { entityHtml } from './figure-entities.js';
 import { setupPendingPanel } from './pending-panel.js';
-import { stripScroll } from './strip-scroll.js';
+import { stripScroll, wheelRow } from './strip-scroll.js';
+import { analytics } from '../services/analytics.js';
 import { setupFlip } from './select-flip.js';
 import { pixelSvg, pillHtml, stripHtml, peekGap, paintCardHearts } from './select-strip.js';
 import { escutFallback } from './escuts.js';
@@ -23,12 +24,12 @@ const DEMO_BEST = [48920, 80000, null], DEMO_PCT = [96, 91, null]; // ?demo: mad
 const TROPHY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10V9a5 5 0 0 1-10 0zM7 5.5H3.5V7A3.5 3.5 0 0 0 7 10.5M17 5.5h3.5V7a3.5 3.5 0 0 1-3.5 3.5M12 14v3.5M8 20.5h8M9.5 17.5h5"/></svg>';
 
 // keyboard(): true while the player uses keys (focus rings, focus follows); busy(): a sheet is up; reduced(): reduced motion
-// firstLevel: a friend's challenge's level, preselected the first time only; firstFigure: the figure it opens on (the challenge's, or ?figura in debug). standing(): Promise<{ pos, total } | null>;
+// firstFigure: the figure it opens on (?figura in debug). standing(): Promise<{ pos, total } | null>;
 // ranked: a board is configured (the ranking line shows); onBoard(figure): the line opens Classificacions on that figure;
 // onCard(p): a name on the desktop card opens that player's card (player-card.js)
 
 export function setupSelect({ doc = document, win = globalThis, store, keyboard = () => false, busy = () => false, reduced = () => false,
-  firstLevel = null, firstFigure = null, demo = false, getError = () => null, standing = () => Promise.resolve(null), levelPodium = null, ranked = false, onBoard = () => {}, onCard = () => {}, sfx = () => {}, onPlay, onSelect = () => {}, onHowto, onWrite, hearts, onPanel = () => {} }) {
+  firstFigure = null, demo = false, getError = () => null, standing = () => Promise.resolve(null), levelPodium = null, ranked = false, onBoard = () => {}, onCard = () => {}, sfx = () => {}, onPlay, onSelect = () => {}, onHowto, onWrite, hearts, onPanel = () => {} }) {
   const DEMO = demo && Boolean((import.meta.env ?? {}).DEV); // ?demo: made-up facts on show only, never stored or sent; gone from production builds
   const $ = id => doc.getElementById(id), cardOf = p => onCard({ ...p, from: { ...p.from, figure: figure.id } }), facts = setupStandings({ doc, win, $, onBoard: () => onBoard(figure), onCard: cardOf, busy, levels: () => step === 'level', onSwapped: () => { if (shown) { levelStats(); if (layout.stale()) measure(); } } }); // the new card resized nothing: no second measure // facts: desktops' medals and board card (select-standings.js)
   const podium = setupPodium({ doc, win, $, onBoard: () => { if (!busy()) onBoard(figure); }, onCard: cardOf, load: ranked && levelPodium, refit: () => levelStats() }); // step 2's podium (select-podium.js)
@@ -116,6 +117,7 @@ export function setupSelect({ doc = document, win = globalThis, store, keyboard 
   function nextStep() {
     if (!shown || !playable(figure) || busy()) return;
     sfx('menu'); setStep('level');
+    analytics.pick('figure', figure.id, 'chosen'); analytics.pick('difficulty', level, 'viewed');
     if (keyboard()) levels.children[level].focus({ preventScroll: true });
   }
   // the last answer per figure and owner (memory only): shown again while the board is asked, so a figure change moves and
@@ -159,13 +161,14 @@ export function setupSelect({ doc = document, win = globalThis, store, keyboard 
     if (!two) facts.fit(); // step 1: the medals and the rows
     podium.fit({ on: two && ranked && hasBoard(figure), figure: figure.id, level, owner: ownerKey(store), s: standingNow });
   }
-  function setLevel(l, by = 'tap') { // 'open': the figure's last level (NORMAL at first) or a challenge's, marked without a tap's shake
+  function setLevel(l, by = 'tap') { // 'open': the figure's last level (NORMAL at first), marked without a tap's shake
     if (!playable(figure)) return;
     l = Math.max(0, Math.min(DIFFS.length - 1, l));
     if (l !== level && by !== 'open') { rememberLevel(store, figure.id, l); sfx('menu'); }
     level = l; levels.toggleAttribute('data-quiet', by === 'open'); // only a tap shakes (level-seg.css)
     for (const b of levels.children) b.setAttribute('aria-pressed', String(Number(b.dataset.level) === l));
     levelStats(); // step 2's row (level-stats.js)
+    if (step === 'level') analytics.pick('difficulty', l, 'viewed');
   }
   function mark(id, behavior = smooth()) { // the pill that reads as active: the selected figure's town
     const pill = press(id);
@@ -192,7 +195,7 @@ export function setupSelect({ doc = document, win = globalThis, store, keyboard 
   const figureOf = card => card.dataset.id === INVITE.id ? INVITE : FIGURES.find(f => f.id === card.dataset.id);
   const play = () => {
     if (!shown || step !== 'level' || !playable(figure) || busy()) return;
-    rememberLevel(store, figure.id, level); sfx('menu'); onPlay(level, figure);
+    rememberLevel(store, figure.id, level); sfx('menu'); analytics.pick('difficulty', level, 'chosen'); onPlay(level, figure);
   };
   function pick(card, how) {
     if (!card) return;
@@ -204,6 +207,7 @@ export function setupSelect({ doc = document, win = globalThis, store, keyboard 
       mark(figure.town, how === 'arrow' ? 'instant' : smooth());
       if (playable(figure)) { lastPlayable = figure; api.onSelect(figure); } // pending figures never replace the song/model state
       measure(); levelStats(); layout.settle();
+      if (!figure.invite) analytics.pick('figure', figure.id, 'viewed');
     }
     if (how === 'enter') nextStep();
   }
@@ -223,14 +227,6 @@ export function setupSelect({ doc = document, win = globalThis, store, keyboard 
   $('select-rank-tile').addEventListener('click', () => { if (!busy()) onBoard(figure); });
   $('select-prev').addEventListener('click', () => moveStrip(-1));
   $('select-forward').addEventListener('click', () => moveStrip(1));
-  function wheelRow(row, by) { // a vertical mouse wheel browses a horizontal row
-    row.addEventListener('wheel', e => {
-      if (e.ctrlKey || row.scrollWidth <= row.clientWidth) return;
-      e.preventDefault();
-      const delta = Math.abs(e.deltaX) >= Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      by(delta * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? row.clientWidth : 1));
-    }, { passive: false });
-  }
   wheelRow(strip, scrollBy);
   wheelRow(towns, distance => townScrolling.to(townScrolling.target + distance)); // to() clamps to the row
   let touchTap = false;
@@ -272,7 +268,7 @@ export function setupSelect({ doc = document, win = globalThis, store, keyboard 
     // Every write first, then one read of the layout, then the scrolls: each read after a write recomputed the whole
     // selector's styles, and this runs in the frame that shows it (the splash's ENTRA: ~0.3 s on a slow phone).
     opening = true; info();
-    setLevel(firstLevel ?? rememberedLevel(store, figure.id), 'open'); if (!rehearsal) firstLevel = null; opening = false;
+    setLevel(rememberedLevel(store, figure.id), 'open'); opening = false;
     const i = cards.findIndex(c => c.dataset.id === figure.id);
     roveCard(i);
     const pill = press(figure.town);
@@ -280,6 +276,8 @@ export function setupSelect({ doc = document, win = globalThis, store, keyboard 
     centre(strip, cards[i], 'auto');
     if (pill) centre(towns, pill, 'auto');
     if (rehearsal) return;
+    analytics.visit(); // a new look at the selector: each option counts as viewed once more
+    if (!figure.invite) analytics.pick('figure', figure.id, 'viewed');
     if (playable(figure)) api.onSelect(figure);
     if (keyboard()) cards[i].focus({ preventScroll: true }); else doc.activeElement?.blur?.();
   }

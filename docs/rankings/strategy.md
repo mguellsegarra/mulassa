@@ -196,10 +196,9 @@ Tardor 2026 · queden 23 dies
   classificacions d'aquella figura: la del ball anterior, que es queda tal com estava (i continua rebent els clients
   antics, decisió 3), i la del ball nou, que comença buida. Les altres figures no es toquen.
 
-### Reptes i rècord personal
+### Rècord personal
 
 - El rècord personal no es reinicia per temporada. Es reinicia només amb un ball nou, perquè és una altra cançó.
-- Els reptes per enllaç (`?repte`) no canvien.
 
 ## 5. Versions, famílies i històric
 
@@ -713,7 +712,7 @@ per als assajos amb Supabase local, els tests de concurrència i la integració 
 - "De sempre" i períodes alhora: dues llistes vives confonen. El Saló de la fama fa el paper de "de sempre".
 - Una classificació per nivell (es va treure a `202609280008`): tres llistes mig buides per figura (decisió 13).
 - Premis, nivells de compte o passi de temporada: massa sistema i convida a fer trampes.
-- Llistes d'amics: més relacions i dades personals. El repte per enllaç ja hi és.
+- Llistes d'amics: més relacions i dades personals.
 
 **Versions i històric**
 

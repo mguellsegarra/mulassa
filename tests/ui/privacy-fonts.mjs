@@ -25,11 +25,16 @@ assert(sheet.includes('data-privacy="device"'), 'local storage section');
 assert(!/Supabase/.test(sheet.slice(0, sheet.indexOf('data-privacy="device"'))), 'Cloudflare section does not mix in the rankings');
 assert(/data-privacy-open/.test(html.slice(html.indexOf('<dialog id="settings-menu"'), html.indexOf('<dialog id="privacy-menu"'))), 'reachable from Configuració');
 assert(!/\b(OK|Close|Privacy|Settings)\b/.test(sheet.replace(/<[^>]+>/g, ' ')), 'Catalan copy only');
-// Crash reports (src/services/errors.js): their own section, saying who, where, what and what not.
+// Gaming analytics (packages/plassa/src/analytics.js): its own section, after device and before errors.
+const analyticsSection = sheet.slice(sheet.indexOf('data-privacy="analytics"'), sheet.indexOf('</section>', sheet.indexOf('data-privacy="analytics"')));
+assert(analyticsSection.length > 0, 'gaming analytics section');
+for (const s of ['identificador d’instal·lació', 'identificador de visita', '30 dies', 'anonimitzen', 'Supabase', 'Frankfurt, UE',
+  'no es venen mai', 'publicitat', 'interès legítim']) assert(analyticsSection.includes(s), `analytics section mentions ${s}`);
+// Crash reports (src/services/errors.js): their own section, saying who, where, what (including visit id) and what not.
 const errorsSection = sheet.slice(sheet.indexOf('data-privacy="errors"'), sheet.indexOf('</section>', sheet.indexOf('data-privacy="errors"')));
 assert(errorsSection.length > 0, 'crash reports section');
-for (const s of ['Sentry', 'Functional Software, Inc.', 'Alemanya', 'anònim', 'missatge d’error', 'navegador', 'estat de la partida',
-  'adreça IP', 'galetes', 'sobrenoms', 'grava la pantalla', 'interès legítim']) assert(errorsSection.includes(s), `crash reports section mentions ${s}`);
+for (const s of ['Sentry', 'Functional Software, Inc.', 'Alemanya', 'informe d’error', 'missatge d’error', 'navegador', 'estat de la partida',
+  'identificador de visita', 'adreça IP', 'galetes', 'sobrenoms', 'grava la pantalla', 'interès legítim']) assert(errorsSection.includes(s), `crash reports section mentions ${s}`);
 assert(!/Sentry/.test(sheet.slice(0, sheet.indexOf('data-privacy="errors"'))), 'Sentry stays in its own section');
 assert(!/cap cot|rancúnia|retiri un sobrenom/.test(html), 'a confident tone: no pre-emptive apologies, nicknames not singled out');
 console.log('local fonts, licences and privacy sheet ok');

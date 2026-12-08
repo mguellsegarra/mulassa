@@ -109,6 +109,7 @@ function cheer(n, kind) {
   if (G.practice || AUTOPLAY || G.watch || G.collapseT) return;
   const special = kind !== 'miss' && (n.big || (kind === 'perfect' && (n.balloon || n.tailOf))); // GUAPA pair, MANTINGUT, PAM!
   G.energy = drain(G.energy, G.diff, kind, special);
+  if (G.energy < G.energyMin) G.energyMin = G.energy;
   if (special) G.energyT = clock; // the bar flashes
   if (warnings(G.energy, G.energyWarn).length) G.energyWarnT = clock; // same thresholds, a quiet meter pulse
   if (G.energy <= 0) collapse();
@@ -223,6 +224,7 @@ export function press(dir, e) {
   const hitNote = pressTarget(G.chart, G.next, t, WIN, bp?.n);
   if (hitNote) {
     const { n, kind } = hitNote, detail = kind === 'perfect' ? '' : hitNote.early ? DETAIL.early : DETAIL.late;
+    n.dt = t - n.t; // analytics only (run-detail.js): nothing judges on it
     if (n.big) {
       if (kind === 'miss' || dir === 'P') { // a timing miss or Space: judged right away
         n.detail = detail;

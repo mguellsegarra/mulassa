@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { verifyRun, MAX_BYTES } from './verify.js';
+import { readCapped } from '../_shared/read-capped.ts';
 
 // Mulassa Lane's publication (docs/jocs/lane-ranking.md), as Pop's pop-score: verify the caller with Auth, let the database
 // rate-limit them, play the run again (verify.js) and record the metres this replay reached. Only the service role may record
@@ -11,25 +12,6 @@ const isPlayer = (user: { is_anonymous?: boolean; email_confirmed_at?: string | 
 const KNOWN = ['leaderboard_auth_required', 'lane_profile_required', 'lane_rate_limited', 'lane_seed_used', 'lane_too_soon', 'implausible'];
 const STATUS: Record<string, number> = { leaderboard_auth_required: 401, lane_profile_required: 403, lane_rate_limited: 429, lane_seed_used: 409, lane_too_soon: 429, implausible: 422 };
 const reason = (message = '') => KNOWN.find(k => message.includes(k)) ?? 'unavailable';
-// The body as text, at most MAX_BYTES of it: counted in bytes as they arrive, and the stream cancelled at the cap, since a
-// chunked body has no Content-Length to trust and req.text() would buffer all of it first. null: too large.
-async function readCapped(req: Request): Promise<string | null> {
-  const reader = req.body?.getReader();
-  if (!reader) return '';
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > MAX_BYTES) { await reader.cancel().catch(() => {}); return null; }
-    chunks.push(value);
-  }
-  const all = new Uint8Array(size);
-  let at = 0;
-  for (const c of chunks) { all.set(c, at); at += c.byteLength; }
-  return new TextDecoder().decode(all);
-}
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get('origin');
@@ -54,7 +36,7 @@ Deno.serve(async (req: Request) => {
     // Auth first: a caller with no account never gets its body read or parsed
     const { data, error } = await admin.auth.getUser(bearer);
     if (error || !data.user || !isPlayer(data.user)) return reply(401, { error: 'authentication_required' });
-    const text = await readCapped(req);
+    const text = await readCapped(req, MAX_BYTES);
     if (text === null) return reply(413, { error: 'too_large' });
     let body: unknown;
     try { body = JSON.parse(text); } catch { return reply(400, { error: 'invalid' }); }

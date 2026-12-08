@@ -1,9 +1,10 @@
 /* The boot screen's first funny line, before the first paint, as mulassa.cat's (index.html #loader-first-joke): the page's
-   language by locale.js's rules (?lang= over the saved choice over Catalan), a line not seen yet on this device (boot-lines.js's
+   language by locale.js's rules (?lang= over the path's /<code>/ prefix over the saved choice over Catalan), a line not seen yet on this device (boot-lines.js's
    memory, the same key). vite.config.js inlines it after #boot-line with every language's lines (T, below). */
 (function () {
   var T = __BOOT_LINES__, el = document.getElementById('boot-line'), tags = [], code = 'ca', i, c;
   try { tags.push(new URLSearchParams(location.search).get('lang')); } catch (e) { /* no URL API: the saved choice */ }
+  try { var seg = location.pathname.split('/')[1], s2 = T.aliases[seg]; if (s2 && s2 !== 'ca' && (T.segments[s2] || s2) === seg) tags.push(s2); } catch (e) { /* no path */ }
   try { tags.push(localStorage.getItem('ui-language-v1')); } catch (e) { /* storage blocked */ }
   for (i = 0; i < tags.length; i++) { c = tags[i] && T.aliases[String(tags[i]).trim().toLowerCase().replace(/_/g, '-')]; if (c && T.recovery[c]) { code = c; break; } }
   document.documentElement.lang = code;

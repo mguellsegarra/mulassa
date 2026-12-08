@@ -1,12 +1,14 @@
-// One content, two renderings: /projecte/ (HTML) and /projecte/index.md + /index.md (Markdown for agents), written into dist/
+// One content, two renderings: /about/ (HTML) and /about/index.md + /tap/index.md (Markdown for agents; /index.md is the home's, from the pages' own head words), written into dist/
 // after the build. Edit the text in tools/deploy/seo-content/<lang>.json only; llms.txt, robots.txt and sitemap.xml are plain files in public/.
 import { mkdir, writeFile, readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
+import { PAGES, pageLangs, editionPath, writePageVariants } from './page-variants.mjs';
+import { langSegment } from '../../packages/plassa/src/locale.js';
 
 const SITE = 'https://mulassa.cat';
-// The game's tiled cover pattern (index.html #loader.page::before), so the pages share one background; still here, it drifts only in the game.
-const PATTERN = (await readFile(new URL('../../index.html', import.meta.url), 'utf8')).match(/#loader\.page::before[^}]*?background: (url\("data:image\/svg\+xml,[^"]*"\) 0 0 \/ 180px 180px);/)[1];
+// The game's tiled cover pattern (tap/index.html #loader.page::before), so the pages share one background; still here, it drifts only in the game.
+const PATTERN = (await readFile(new URL('../../tap/index.html', import.meta.url), 'utf8')).match(/#loader\.page::before[^}]*?background: (url\("data:image\/svg\+xml,[^"]*"\) 0 0 \/ 180px 180px);/)[1];
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const slug = h => h.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const html = s => esc(s).replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
@@ -17,8 +19,8 @@ export async function loadContent() {
   const codes = (await readdir(dir)).filter(f => /^[a-z]{2,3}(?:-[A-Za-z]{2,4})?\.json$/.test(f)).map(f => f.slice(0, -5)).sort((a, b) => (b === 'ca') - (a === 'ca') || a.localeCompare(b));
   return Object.fromEntries(await Promise.all(codes.map(async c => [c, JSON.parse(await readFile(new URL(`${c}.json`, dir), 'utf8'))])));
 }
-const base = code => (code === 'ca' ? '' : `/${code}`);
-const projectPath = code => `${base(code)}/projecte/`;
+const base = code => (code === 'ca' ? '' : `/${langSegment(code)}`);
+const projectPath = code => `${base(code)}/about/`;
 
 const toMd = (p, ui) => `# ${p.title}\n\n${p.lead}\n\n${(p.captures ?? []).map(([src, alt]) => `![${alt}](${SITE}${src})`).join('\n\n')}${p.captures ? '\n\n' : ''}${p.sections.map(([h, ps]) => `## ${h}\n\n${ps.join('\n\n').replace('{cor}', '♥').replace(' {campanar}', '').replace(' {uaf}', '')}`).join('\n\n')}${p.videos ? `\n\n## ${ui.videos}\n\n${p.videos.map(([src,, t,,, size]) => `- [${ui.downloadMd.replace('{title}', t).replace('{size}', size)}](${SITE}${src})`).join('\n')}` : ''}\n`;
 
@@ -56,7 +58,7 @@ ${langs.length > 1 ? `${langs.map(l => `<link rel="alternate" hreflang="${l}" hr
 <meta name="twitter:image:alt" content="${esc(ui.ogImageAlt)}">
 <script type="application/ld+json">${JSON.stringify({
   '@context': 'https://schema.org', '@type': 'AboutPage', name: p.title, inLanguage: c.lang, url: `${SITE}${canonical}`,
-  about: { '@type': 'VideoGame', name: 'Mulassa Tap Tap Dance', url: `${SITE}/`, inLanguage: c.lang, genre: ui.genre, applicationCategory: 'GameApplication', operatingSystem: ui.os, isAccessibleForFree: true,
+  about: { '@type': 'VideoGame', name: 'Mulassa Tap Tap Dance', url: `${SITE}/tap/`, inLanguage: c.lang, genre: ui.genre, applicationCategory: 'GameApplication', operatingSystem: ui.os, isAccessibleForFree: true,
     author: { '@type': 'Person', name: 'Marc Güell Segarra', url: 'https://ondori.dev' } },
   ...(p.videos && { video: p.videos.map(([src, poster, t]) => ({ '@type': 'VideoObject', name: t, description: ui.videoDescription, thumbnailUrl: `${SITE}${poster}`, contentUrl: `${SITE}${src}`, uploadDate: '2026-10-01', duration: 'PT34S', inLanguage: c.lang })) }),
 })}</script>
@@ -66,7 +68,7 @@ ${langs.length > 1 ? `${langs.map(l => `<link rel="alternate" hreflang="${l}" hr
   @font-face { font-family: 'Baloo 2'; font-weight: 400 800; font-display: swap; src: url(/fonts/baloo-2-latin.woff2) format('woff2'); }
   main { max-width: 42rem; margin: 0 auto; padding: 32px 20px 64px; }
   h1 { font-size: 2rem; line-height: 1.15; color: #f5c518; font-weight: 800; } h2 { margin: 0 0 .4em; color: #f5c518; font-weight: 800; }
-  /* the game's dark card (index.html .boot-fail), one per section, so the text reads over the pattern */
+  /* the game's dark card (tap/index.html .boot-fail), one per section, so the text reads over the pattern */
   section, header, .shots { margin-top: 20px; padding: 20px 24px 12px; border-radius: 20px; background: #0000008c; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
   section p:last-child { margin-bottom: 0; }
   header { padding-bottom: 24px; } h1 { margin: 0; } b { font-weight: 700; } a { font-weight: 600; }
@@ -85,12 +87,12 @@ ${langs.length > 1 ? `${langs.map(l => `<link rel="alternate" hreflang="${l}" hr
 <header>
 <h1>${esc(p.title)}</h1>
 <p>${html(p.lead)}</p>
-<a class="play" href="/">${esc(ui.play)}</a>
+<a class="play" href="${base(code)}/tap/">${esc(ui.play)}</a>
 </header>
 ${p.captures ? `<div class="shots">${p.captures.map(([src, alt]) => `<figure><img src="${src}" alt="${esc(alt)}" width="540" height="1169" loading="lazy"><figcaption>${esc(alt)}</figcaption></figure>`).join('')}</div>` : ''}
 ${p.sections.map(([h, ps]) => `<section>\n<h2 id="${slug(h)}">${esc(h)}</h2>\n${ps.map(t => `<p>${inline(t)}</p>`).join('\n')}\n</section>`).join('\n')}
 ${p.videos ? `<section>\n<h2>${esc(ui.videos)}</h2>\n<div class="videos">${p.videos.map(([src, poster, t, w, h, size]) => `<figure><video controls preload="none" poster="${poster}" width="${w}" height="${h}" aria-label="${esc(t)}"><source src="${src}" type="video/mp4"></video><figcaption>${esc(t)} · <a href="${src}" download>${esc(ui.download.replace('{size}', size))}</a></figcaption></figure>`).join('')}</div>\n</section>` : ''}
-<footer><a href="/">${esc(ui.footerGame)}</a> · <a href="${canonical}">${esc(ui.footerProject)}</a> · <a href="https://github.com/mguellsegarra/mulassa-tap-tap-dance">${esc(ui.footerCode)}</a> · <a href="https://ondori.dev">ondori.dev</a></footer>
+<footer><a href="${base(code)}/tap/">${esc(ui.footerGame)}</a> · <a href="${canonical}">${esc(ui.footerProject)}</a> · <a href="https://github.com/mguellsegarra/mulassa-tap-tap-dance">${esc(ui.footerCode)}</a> · <a href="https://ondori.dev">ondori.dev</a></footer>
 </main>
 </body>
 </html>
@@ -98,36 +100,39 @@ ${p.videos ? `<section>\n<h2>${esc(ui.videos)}</h2>\n<div class="videos">${p.vid
 
 export const sitemapXml = langs => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>${SITE}/</loc></url>
-  <url><loc>${SITE}/jocs/</loc></url>
-  <url><loc>${SITE}/pop/</loc></url>
-  <url><loc>${SITE}/jocs/lane/</loc></url>
-  <url><loc>${SITE}/jocs/memory/</loc></url>
+${Object.values(PAGES).flatMap(page => pageLangs(page).filter(l => langs.includes(l)).map(l => `  <url><loc>${SITE}${editionPath(l, page.canonical)}</loc></url>`)).join('\n')}
 ${langs.map(l => `  <url><loc>${SITE}${projectPath(l)}</loc></url>`).join('\n')}
 </urlset>
 `;
 
-// public/llms.txt is the Catalan base; each further language adds its project twin right after the Catalan one.
+// public/llms.txt is the Catalan base; each further language adds its project twin (and its home and Tap pages) right after the Catalan one.
 export const llmsTxt = (baseTxt, content) => {
-  const extra = Object.entries(content).filter(([l]) => l !== 'ca').map(([l, c]) => `- [${c.projecte.title}](${SITE}${projectPath(l)}index.md): ${c.projecte.lead}`);
+  const extra = Object.entries(content).filter(([l]) => l !== 'ca').map(([l, c]) => `- [${c.projecte.title}](${SITE}${projectPath(l)}index.md): ${c.projecte.lead}${pageLangs(PAGES.jocs).includes(l) ? ` · [mulassa.cat${base(l)}/](${SITE}${base(l)}/)` : ''}${pageLangs(PAGES.tap).includes(l) ? ` · [mulassa.cat${base(l)}/tap/](${SITE}${base(l)}/tap/)` : ''}`);
   return extra.length ? baseTxt.replace(/^(- \[Sobre el projecte\].*)$/m, `$1\n${extra.join('\n')}`) : baseTxt;
 };
+
+// the home in Markdown: the launcher's words and every game's, no copy of its own
+const homeMd = ({ pages }) => `# ${pages.jocs.title.split(' |')[0]}\n\n${pages.jocs.description}\n\n${['tap', 'pop', 'lane', 'memory', 'alchemy'].map(id => `- [${pages[id].title.split(' |')[0]}](${SITE}${PAGES[id].canonical}): ${pages[id].description}`).join('\n')}\n`;
 
 export async function writeSeoPages(dist, content) {
   content ??= await loadContent();
   const langs = Object.keys(content);
-  await mkdir(resolve(dist, 'projecte'), { recursive: true });
-  await writeFile(resolve(dist, 'index.md'), toMd(content.ca.home, content.ca.ui));
+  await mkdir(resolve(dist, 'about'), { recursive: true });
+  await writeFile(resolve(dist, 'index.md'), homeMd(content.ca));
+  await mkdir(resolve(dist, 'tap'), { recursive: true });
+  await writeFile(resolve(dist, 'tap/index.md'), toMd(content.ca.home, content.ca.ui));
   for (const l of langs) {
-    await mkdir(resolve(dist, base(l).slice(1), 'projecte'), { recursive: true });
-    await writeFile(resolve(dist, base(l).slice(1), 'projecte/index.md'), toMd(content[l].projecte, content[l].ui));
-    await writeFile(resolve(dist, base(l).slice(1), 'projecte/index.html'), toHtml(content[l].projecte, l, content[l], langs));
+    await mkdir(resolve(dist, base(l).slice(1), 'about'), { recursive: true });
+    await writeFile(resolve(dist, base(l).slice(1), 'about/index.md'), toMd(content[l].projecte, content[l].ui));
+    await writeFile(resolve(dist, base(l).slice(1), 'about/index.html'), toHtml(content[l].projecte, l, content[l], langs));
   }
   await writeFile(resolve(dist, 'sitemap.xml'), sitemapXml(langs));
   await writeFile(resolve(dist, 'llms.txt'), llmsTxt(await readFile(new URL('../../public/llms.txt', import.meta.url), 'utf8'), content));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  await writeSeoPages(fileURLToPath(new URL('../../dist', import.meta.url)));
-  console.log('SEO pages written: /projecte/, /projecte/index.md, /index.md (+ /<lang>/projecte/ per tools/deploy/seo-content/*.json)');
+  const dist = fileURLToPath(new URL('../../dist', import.meta.url)), content = await loadContent();
+  await writeSeoPages(dist, content);
+  await writePageVariants(dist, content);
+  console.log('SEO pages written: /about/, /about/index.md, /index.md, /tap/index.md (+ /<lang>/about/ per tools/deploy/seo-content/*.json); game pages per language, with hreflang');
 }

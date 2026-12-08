@@ -4,7 +4,7 @@ import playback from '../../../music/bou-tradicional/playback.json' with { type:
 import { Q } from '../../../src/core/flags.js';
 const audio=document.querySelector('#audio'),phase=document.querySelector('#phase');
 audio.muted=audio.defaultMuted=Q.has('mute');
-if(Q.has('mute'))document.querySelector('header a').href='/?mute';
+if(Q.has('mute'))document.querySelector('header a').href='/tap/?mute';
 audio.src='/music/'+playback.audio+'?v='+playback.audioSha256.slice(0,12);
 const fragment=document.querySelector('#fragment');
 BOU_PHASES.forEach(([time,name])=>{const o=document.createElement('option');o.value=time;o.textContent=name;fragment.append(o);});

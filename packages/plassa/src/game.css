@@ -53,7 +53,7 @@ a.round-btn { box-sizing: border-box; display: inline-flex; align-items: center;
 #count b { font: 800 min(42vw, 32dvh)/1 'Baloo 2', system-ui, sans-serif; color: var(--accent); -webkit-text-stroke: .15em var(--ink); paint-order: stroke fill; animation: count-pop .6s ease-out both; } /* flow.js EACH */
 @keyframes count-pop { 0% { scale: 1.8; opacity: 0; } 18% { scale: .92; opacity: 1; } 30% { scale: 1.04; } 45%, 80% { scale: 1; opacity: 1; } 100% { scale: .85; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #count b { animation: none; } }
-/* The way back to Mulassa Games (/jocs/): the site's games icon, round as the music button, and a bubble that pops in
+/* The way back to Mulassa Games (/): the site's games icon, round as the music button, and a bubble that pops in
    once the home is up and comes back every few seconds (hover holds it). Without the selector behind (main.js: .more)
    the bubble invites, «Més jocs!». */
 /* the corner row's size: 44 px on a phone, up to 72 on a tall screen (2560×1440); a game may raise the floor */
@@ -149,10 +149,10 @@ body.tablet #rotate .r-tablet { display: inline; }
 body.tablet #rotate .r-phone { display: none; }
 body.tablet #rotate .ph { animation-direction: reverse; }
 body.tablet #rotate .arr { transform: scaleX(-1); }
-/* the same rule from the first paint, before orientation.js runs: a sideways phone, or an upright tablet (only a tablet is 600 px wide upright) */
+/* the same rule from the first paint, before orientation.js runs: a sideways phone, or an upright tablet (only a tablet is 600 px wide upright) unless the page lets it stand */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 599px) { body:not(.tablet) #rotate { display: flex; } }
 @media (pointer: coarse) and (orientation: portrait) and (min-width: 600px) {
-  body:not(.tablet) #rotate { display: flex; }
+  body:not(.tablet):not(.tablet-free) #rotate { display: flex; }
   body:not(.tablet) #rotate .r-tablet { display: inline; }
   body:not(.tablet) #rotate .r-phone { display: none; }
   body:not(.tablet) #rotate .ph { animation-direction: reverse; }

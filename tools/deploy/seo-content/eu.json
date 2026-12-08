@@ -28,7 +28,7 @@
       [
         "Més informació",
         [
-          "[Sobre el projecte](https://mulassa.cat/projecte/): què és, d’on surt i qui l’ha fet.",
+          "[Sobre el projecte](https://mulassa.cat/about/): què és, d’on surt i qui l’ha fet.",
           "El [codi és obert a GitHub](https://github.com/mguellsegarra/mulassa-tap-tap-dance): la idea és que s’hi vagin afegint figures del bestiari festiu d’arreu dels Països Catalans.",
           "Per jugar, obre [mulassa.cat](https://mulassa.cat/)."
         ]
@@ -109,5 +109,49 @@
         ]
       ]
     ]
+  },
+  "pages": {
+    "tap": {
+      "title": "Mulassa Tap Tap Dance | Mulassa, Drac eta Bou de Valls",
+      "description": "Dantzarazi Mulassa, Drac eta Bou de Valls musikaren erritmoan. Kataluniako jaietako animalia-irudiak nabigatzailera dakartzan doako erritmo-jokoa.",
+      "ogTitle": "Mulassa Tap Tap Dance · Mulassa, Drac eta Bou",
+      "ogDescription": "Dantzarazi Mulassa, Drac eta Bou de Valls musikaren erritmoan. Kataluniako jaietako animalia-irudiak nabigatzailera dakartzan doako erritmo-jokoa.",
+      "ogImageAlt": "Mulassa, Drac eta Bou de Valls, Mulassa Tap Tap Dance logotipoarekin."
+    },
+    "jocs": {
+      "title": "Mulassa Games | Partida bat jokatuko dugu?",
+      "description": "Tarte bat daukazu? Mulassak ere bai. Sartu Mulassa Games-en, ireki joko bat eta murgildu partidan. Valls-en egina, edonondik jolasteko.",
+      "ogTitle": "Mulassa Games · Tarte bat daukazu?",
+      "ogDescription": "Tarte bat daukazu? Mulassak ere bai. Sartu Mulassa Games-en, ireki joko bat eta murgildu partidan. Valls-en egina, edonondik jolasteko.",
+      "ogImageAlt": "Mulassa logotipoa errenkadan jarritako lau joko-ikonoen gainean: Mulassa, Mulassa Drac-ekin, Bou-ren bi karta eta Mulassa Erraldoien aurrean. Behean, mulassa.cat urrezko bereizgarria."
+    },
+    "pop": {
+      "title": "Mulassa Pop | Probatu zure erreflexuak",
+      "description": "Mulassa gorri bat? Ukitu. Bonba bat? Desaktibatu. Probatu zure erreflexuak Mulassa Pop-en.",
+      "ogTitle": "Mulassa Pop · Ukitzeko prest?",
+      "ogDescription": "Mulassa gorri bat? Ukitu. Bonba bat? Desaktibatu. Probatu zure erreflexuak Mulassa Pop-en.",
+      "ogImageAlt": "Mulassa Pop logotipoa taula baten gainean, Drac-ak, lauki horietako Mulassak eta bonba batekin; ezkerrean Mulassak hegan eta urrezko mulassa.cat bereizgarria."
+    },
+    "lane": {
+      "title": "Mulassa Lane | Korrika Vallsera talkarik gabe",
+      "description": "Mulassa eta Bou Tradicional txandakatzen dira Vallserako lasterketetan. Saihestu Hiriko Nanoak, Erraldoiak eta Erraldoi Txikiak.",
+      "ogTitle": "Mulassa Lane · Korrika Vallsera",
+      "ogDescription": "Mulassa eta Bou Tradicional txandakatzen dira Vallserako lasterketetan. Saihestu Hiriko Nanoak, Erraldoiak eta Erraldoi Txikiak.",
+      "ogImageAlt": "Mulassa Lane logotipoa gaueko errepidearen gainean: ezkerrean Mulassa, erdian Erraldoiak kanpandorrearekin tartean, farola piztuak eta eskuinean Bou. Behean, mulassa.cat urrezko bereizgarria."
+    },
+    "memory": {
+      "title": "Mulassa Memory | Parekatu segizioko irudiak",
+      "description": "Eman buelta kartei eta aurkitu Vallseko segizioko bikoteak. Jokatu zortzi mailak edo aukeratu Ezusteko bat.",
+      "ogTitle": "Mulassa Memory · Parekatu segizioko irudiak",
+      "ogDescription": "Eman buelta kartei eta aurkitu Vallseko segizioko bikoteak. Jokatu zortzi mailak edo aukeratu Ezusteko bat.",
+      "ogImageAlt": "Mulassa Memory logotipoa ahoz gora dauden zortzi kartaren gainean: Arranoa, Bou, Lehoia, Basiliskoa, Hartza, Drac, Zaldikoak eta Erraldoiak. Behean, mulassa.cat urrezko bereizgarria."
+    },
+    "alchemy": {
+      "title": "Mulassa Alchemy | Elkartu elementuak, sortu berriak",
+      "description": "Elkartu sua, lurra, ura eta haizea elementu berriak aurkitzeko. Bilatu castellak, calçotak, segizioko irudiak eta Vallseko elementu guztiak.",
+      "ogTitle": "Mulassa Alchemy · Elkartu elementuak, sortu berriak",
+      "ogDescription": "Elkartu sua, lurra, ura eta haizea elementu berriak aurkitzeko. Bilatu castellak, calçotak, segizioko irudiak eta Vallseko elementu guztiak.",
+      "ogImageAlt": "Mulassa Alchemy logotipoa su gaineko pertz baten ondoan; bertatik gar bat, ur tanta bat, calçot bat eta castell bat ateratzen dira, Mulassa begira dagoela. Behean, mulassa.cat urrezko bereizgarria."
+    }
   }
 }

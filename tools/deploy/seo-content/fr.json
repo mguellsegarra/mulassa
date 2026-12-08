@@ -28,7 +28,7 @@
       [
         "Més informació",
         [
-          "[Sobre el projecte](https://mulassa.cat/projecte/): què és, d’on surt i qui l’ha fet.",
+          "[Sobre el projecte](https://mulassa.cat/about/): què és, d’on surt i qui l’ha fet.",
           "El [codi és obert a GitHub](https://github.com/mguellsegarra/mulassa-tap-tap-dance): la idea és que s’hi vagin afegint figures del bestiari festiu d’arreu dels Països Catalans.",
           "Per jugar, obre [mulassa.cat](https://mulassa.cat/)."
         ]
@@ -109,5 +109,49 @@
         ]
       ]
     ]
+  },
+  "pages": {
+    "tap": {
+      "title": "Mulassa Tap Tap Dance | La Mulassa, le Drac et le Bou de Valls",
+      "description": "Fais danser la Mulassa, le Drac et le Bou de Valls en musique. Un jeu de rythme gratuit qui porte le bestiaire festif catalan dans ton navigateur.",
+      "ogTitle": "Mulassa Tap Tap Dance · Mulassa, Drac et Bou",
+      "ogDescription": "Fais danser la Mulassa, le Drac et le Bou de Valls en musique. Un jeu de rythme gratuit qui porte le bestiaire festif catalan dans ton navigateur.",
+      "ogImageAlt": "La Mulassa, le Drac et le Bou de Valls avec le logo de Mulassa Tap Tap Dance."
+    },
+    "jocs": {
+      "title": "Mulassa Games | On se fait une partie ?",
+      "description": "Tu as un moment ? La Mulassa aussi. Entre dans Mulassa Games, lance un jeu et laisse-toi prendre par la partie. Fait à Valls, jouable partout.",
+      "ogTitle": "Mulassa Games · Tu as un moment ?",
+      "ogDescription": "Tu as un moment ? La Mulassa aussi. Entre dans Mulassa Games, lance un jeu et laisse-toi prendre par la partie. Fait à Valls, jouable partout.",
+      "ogImageAlt": "Logo de Mulassa au-dessus des quatre icônes de jeux alignées : la Mulassa, la Mulassa avec le Drac, deux cartes du Bou et la Mulassa devant les Géants. En bas, un badge doré mulassa.cat."
+    },
+    "pop": {
+      "title": "Mulassa Pop | Mets tes réflexes à l'épreuve",
+      "description": "Une Mulassa rouge ? Touche-la. Une bombe ? Désamorce-la. Mets tes réflexes à l'épreuve dans Mulassa Pop.",
+      "ogTitle": "Mulassa Pop · Prêt à taper ?",
+      "ogDescription": "Une Mulassa rouge ? Touche-la. Une bombe ? Désamorce-la. Mets tes réflexes à l'épreuve dans Mulassa Pop.",
+      "ogImageAlt": "Logo de Mulassa Pop sur un plateau avec des Dracs, des Mulassas sur des cases jaunes et une bombe ; des Mulassas volantes à gauche et un badge doré mulassa.cat."
+    },
+    "lane": {
+      "title": "Mulassa Lane | Cours vers Valls sans te cogner",
+      "description": "La Mulassa et le Bou Tradicional se relaient dans les courses vers Valls. Évite les Nains de la Ville, les Géants et les Petits Géants.",
+      "ogTitle": "Mulassa Lane · Cours vers Valls",
+      "ogDescription": "La Mulassa et le Bou Tradicional se relaient dans les courses vers Valls. Évite les Nains de la Ville, les Géants et les Petits Géants.",
+      "ogImageAlt": "Logo de Mulassa Lane au-dessus de la route de nuit, avec la Mulassa à gauche, les Géants au centre encadrant le clocher, des lampadaires allumés et le Bou à droite. En bas, un badge doré mulassa.cat."
+    },
+    "memory": {
+      "title": "Mulassa Memory | Forme les paires du cortège",
+      "description": "Retourne les cartes et trouve les paires du cortège de Valls. Joue les huit niveaux ou choisis une Surprise.",
+      "ogTitle": "Mulassa Memory · Forme les paires du cortège",
+      "ogDescription": "Retourne les cartes et trouve les paires du cortège de Valls. Joue les huit niveaux ou choisis une Surprise.",
+      "ogImageAlt": "Logo de Mulassa Memory sur huit cartes visibles avec l'Aigle, le Bou, le Lion, le Basilic, l'Ours, le Drac, les Chevaux-jupons et les Géants. En bas, un badge doré mulassa.cat."
+    },
+    "alchemy": {
+      "title": "Mulassa Alchemy | Combine des éléments pour en créer",
+      "description": "Combine le feu, la terre, l'eau et le vent pour découvrir de nouveaux éléments. Trouve des castells, des calçots, des figures du cortège et tous les éléments de Valls.",
+      "ogTitle": "Mulassa Alchemy · Combine des éléments pour en créer",
+      "ogDescription": "Combine le feu, la terre, l'eau et le vent pour découvrir de nouveaux éléments. Trouve des castells, des calçots, des figures du cortège et tous les éléments de Valls.",
+      "ogImageAlt": "Logo de Mulassa Alchemy à côté d'un chaudron sur le feu, d'où sortent une flamme, une goutte d'eau, un calçot et un castell, sous le regard de la Mulassa. En bas, un badge doré mulassa.cat."
+    }
   }
 }

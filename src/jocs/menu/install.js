@@ -2,9 +2,11 @@
 // round button by the speaker. A chunk of its own: it brings mulassa.cat's catalogue, which the menu's first paint never waits for.
 import { mountMainSheets } from '../main-sheets.js';
 import { setupGameInstall } from '../install.js';
+import { setupSheetKeys } from '#plassa/sheet-keys.js';
 
 mountMainSheets();
 setupGameInstall('games-install');
+setupSheetKeys({ top: () => (steps.open && !steps.inert ? steps : null) }); // its arrows, as every game's sheets (not while drawn unseen below)
 
 // The page has drawn no sheet before: their first opening compiled its paints under the player's eyes (S10: a 151-167 ms
 // frame). Drawn once where this browser can show the steps, under the opaque #games-menu (z-index -1), then shut.

@@ -88,5 +88,49 @@
         ]
       ]
     ]
+  },
+  "pages": {
+    "tap": {
+      "title": "Mulassa Tap Tap Dance | Era Mulassa, eth Drac e eth Bou de Valls",
+      "description": "Hè balhar era Mulassa, eth Drac e eth Bou de Valls ath compàs dera musica. Un jòc de ritme gratuït que pòrte eth bestiari festiu catalan ath navegador.",
+      "ogTitle": "Mulassa Tap Tap Dance · Mulassa, Drac e Bou",
+      "ogDescription": "Hè balhar era Mulassa, eth Drac e eth Bou de Valls ath compàs dera musica. Un jòc de ritme gratuït que pòrte eth bestiari festiu catalan ath navegador.",
+      "ogImageAlt": "Era Mulassa, eth Drac e eth Bou de Valls damb eth logotip de Mulassa Tap Tap Dance."
+    },
+    "jocs": {
+      "title": "Mulassa Games | Hèm ua partida?",
+      "description": "As ua estona? Era Mulassa tanben. Entra en Mulassa Games, daurís un jòc e dèisha't portar pera partida. Hèt a Valls, entà jogar des d'a on sigues.",
+      "ogTitle": "Mulassa Games · As ua estona?",
+      "ogDescription": "As ua estona? Era Mulassa tanben. Entra en Mulassa Games, daurís un jòc e dèisha't portar pera partida. Hèt a Valls, entà jogar des d'a on sigues.",
+      "ogImageAlt": "Logotip de Mulassa sus es quate icònes des jòcs en fila: era Mulassa, era Mulassa damb eth Drac, dues cartes deth Bou e era Mulassa deuant des Gigants. Jos, un distintiu daurat de mulassa.cat."
+    },
+    "pop": {
+      "title": "Mulassa Pop | Pòs a pròva es reflèxes",
+      "description": "Ua Mulassa ròja? Tòca-la. Ua bomba? Desactiva-la. Pòs a pròva es reflèxes en Mulassa Pop.",
+      "ogTitle": "Mulassa Pop · Prèst entà tocar?",
+      "ogDescription": "Ua Mulassa ròja? Tòca-la. Ua bomba? Desactiva-la. Pòs a pròva es reflèxes en Mulassa Pop.",
+      "ogImageAlt": "Logotip de Mulassa Pop sus un tablèu damb Dracs, Mulasses en caselhes amarielhes e ua bomba; Mulasses en tot volar ara esquèrra e un distintiu daurat de mulassa.cat."
+    },
+    "lane": {
+      "title": "Mulassa Lane | Cor entà Valls sense trucar",
+      "description": "Era Mulassa e eth Bou Tradicional s'altèrnen enes curses entà Valls. Esquiva es Nans dera Ciutat, es Gigants e es Petits Gigants.",
+      "ogTitle": "Mulassa Lane · Cor entà Valls",
+      "ogDescription": "Era Mulassa e eth Bou Tradicional s'altèrnen enes curses entà Valls. Esquiva es Nans dera Ciutat, es Gigants e es Petits Gigants.",
+      "ogImageAlt": "Logotip de Mulassa Lane sus era carretèra de net, damb era Mulassa ara esquèrra, es Gigants ath miei damb eth campanau entremiei, fanals alugats e eth Bou ara dreta. Jos, un distintiu daurat de mulassa.cat."
+    },
+    "memory": {
+      "title": "Mulassa Memory | Tròba es parelhs deth seguici",
+      "description": "Vira es cartes e tròba es parelhs deth seguici de Valls. Jòga es ueit nivèus o escuelh ua Suspresa.",
+      "ogTitle": "Mulassa Memory · Tròba es parelhs deth seguici",
+      "ogDescription": "Vira es cartes e tròba es parelhs deth seguici de Valls. Jòga es ueit nivèus o escuelh ua Suspresa.",
+      "ogImageAlt": "Logotip de Mulassa Memory sus ueit cartes de cara damb era Àguila, eth Bou, eth Leon, eth Basilisc, er Os, eth Drac, es Cavalets e es Gigants. Jos, un distintiu daurat de mulassa.cat."
+    },
+    "alchemy": {
+      "title": "Mulassa Alchemy | Combina elements e crea-ne de naus",
+      "description": "Combina huec, tèrra, aigua e vent entà descobrir elements naus. Tròba castells, calçots, figures deth seguici e toti es elements de Valls.",
+      "ogTitle": "Mulassa Alchemy · Combina elements e crea-ne de naus",
+      "ogDescription": "Combina huec, tèrra, aigua e vent entà descobrir elements naus. Tròba castells, calçots, figures deth seguici e toti es elements de Valls.",
+      "ogImageAlt": "Logotip de Mulassa Alchemy ath costat d'un caudèr ath huec, d'on sòrten ua flama, ua gota d'aigua, un calçot e un castell, damb era Mulassa en tot guardar-ac. Jos, un distintiu daurat de mulassa.cat."
+    }
   }
 }

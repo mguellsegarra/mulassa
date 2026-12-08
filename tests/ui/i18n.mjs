@@ -62,7 +62,7 @@ await assert.rejects(loadLocale('xx'), /unknown language/);
 
 // (e) index.html's static DOM: every data-i18n / data-i18n-attr text is the catalogue's text, and the catalogue holds nothing unused
 {
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8').replace(/<script[\s\S]*?<\/script>/g, m => ' '.repeat(m.length));
+  const html = readFileSync(new URL('../../tap/index.html', import.meta.url), 'utf8').replace(/<script[\s\S]*?<\/script>/g, m => ' '.repeat(m.length));
   const ent = s => s.replace(/&#x([0-9a-f]+);/gi, (_, x) => String.fromCodePoint(parseInt(x, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
     .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
   const VOID = /^(meta|link|br|hr|img|input|source|path|circle|rect|ellipse|line|polyline|polygon|use)$/i;
@@ -165,6 +165,9 @@ await assert.rejects(loadLocale('xx'), /unknown language/);
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: k => saved[k] ?? null, setItem: (...a) => writes.push(a), removeItem: (...a) => writes.push(a) } });
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { languages: ['fr-FR', 'de'], language: 'fr-FR' } });
   assert.equal(initLang({ search: '?lang=es', hostname: 'mulassa.cat' }), 'es');
+  assert.equal(initLang({ search: '', pathname: '/fr/lane/', hostname: 'mulassa.cat' }), 'fr', 'the path prefix over the saved choice');
+  assert.equal(initLang({ search: '?lang=es', pathname: '/fr/', hostname: 'mulassa.cat' }), 'es', '?lang= over the prefix');
+  assert.equal(initLang({ search: '', pathname: '/jocs/', hostname: 'mulassa.cat' }), 'en', 'a bare path keeps the saved choice');
   assert.equal(initLang({ search: '', hostname: 'mulassa.cat' }), 'en', 'the saved choice');
   assert.equal(initLang({ search: '?lang=pseudo', hostname: 'mulassa.cat' }), 'en', 'pseudo off dev hosts');
   assert.equal(initLang({ search: '?lang=pseudo', hostname: 'localhost' }), 'pseudo');
@@ -183,6 +186,15 @@ await assert.rejects(loadLocale('xx'), /unknown language/);
   setLang('en'); applyDocumentLang(doc); assert.deepEqual([doc.documentElement.lang, doc.documentElement.dir], ['en', 'ltr']);
   setLang('pseudo'); applyDocumentLang(doc); assert.equal(doc.documentElement.lang, 'ca-x-pseudo'); assert.equal(localeMeta().intl, 'ca');
   setLang('ca'); applyDocumentLang({});
+  const { localHref } = await import('../../packages/plassa/src/locale.js');
+  assert.equal(localHref('/tap/#nom-pop', '/es/pop/'), '/es/tap/#nom-pop', 'in-site links keep the prefix');
+  assert.equal(localHref('/', '/es/memory/'), '/es/');
+  assert.equal(localHref('/about/#autoria-i-credits', '/es/tap/'), '/es/about/#autoria-i-credits', 'Crèdits keeps the language');
+  assert.equal(localHref('/pop/', '/zh/'), '/zh/pop/', 'Simplified Chinese lives at /zh/');
+  const { pathLang, langPath } = await import('../../packages/plassa/src/locale.js');
+  assert.deepEqual(['/zh/pop/', '/zh-Hans/pop/', '/ca/', '/ES/'].map(pathLang), ['zh-Hans', null, null, null]);
+  assert.equal(langPath('/zh/tap/', 'es'), '/es/tap/');
+  for (const [href, from] of [['/tap/', '/pop/'], ['/es/tap/', '/es/'], ['/jocs/index.html', '/index.html']]) assert.equal(localHref(href, from), href);
 }
 
 // (g) pseudo-localisation: bracketed, accented, ~40% longer; {markers}, tags and the untranslatable words survive
@@ -237,17 +249,21 @@ await assert.rejects(loadLocale('xx'), /unknown language/);
 // (i) the generated boot block (index.html) and its inline language picker, run against a made-up second language
 {
   const others = { es: { jokes: ['a…', 'b…', 'c…'], title: 'T', text: 'X', retry: 'R' } };
-  const html = renderBoot(readFileSync(new URL('../../index.html', import.meta.url), 'utf8'), ca, others);
+  const html = renderBoot(readFileSync(new URL('../../tap/index.html', import.meta.url), 'utf8'), ca, others);
   const script = html.match(/<script id="boot-lang">([\s\S]*?)<\/script>/)[1];
-  const run = (search, saved, blocked) => {
+  const run = (search, saved, blocked, pathname = '/') => {
     const el = {}, win = {};
-    vm.runInNewContext(script, { document: { documentElement: el }, window: win, location: { search }, URLSearchParams, Object,
+    vm.runInNewContext(script, { document: { documentElement: el }, window: win, location: { search, pathname }, URLSearchParams, Object,
       get localStorage() { if (blocked) throw new Error('blocked'); return { getItem: () => saved ?? null }; } });
     return JSON.parse(JSON.stringify([el.lang, win.__mulassaBoot])); // plain objects: the vm has its own realm
   };
   assert.deepEqual(run('?lang=es', null), ['es', others.es]);
   assert.deepEqual(run('?lang=es-MX', 'en'), ['es', others.es], 'URL over saved, aliases included');
   assert.deepEqual(run('', 'es'), ['es', others.es], 'the saved choice');
+  assert.deepEqual(run('', 'en', false, '/es/tap/'), ['es', others.es], 'the path prefix over the saved choice');
+  assert.deepEqual(run('?lang=en', null, false, '/es/'), ['en', null], '?lang= over the prefix');
+  assert.deepEqual(run('', 'es', false, '/tap/'), ['es', others.es], 'a bare path keeps the saved choice');
+  assert.deepEqual(['/ca/', '/ES/', '/es-MX/', '/constructor/'].map(p => run('', null, false, p)[0]), ['ca', 'ca', 'ca', 'ca'], 'only an exact released prefix');
   assert.deepEqual(run('?lang=en', null), ['en', null], 'a released language without boot strings keeps the Catalan ones');
   assert.deepEqual(run('?lang=xx', null), ['ca', null]);
   assert.deepEqual(run('?lang=constructor', '__proto__'), ['ca', null], 'no prototype lookups');

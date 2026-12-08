@@ -1,4 +1,5 @@
 // Memory's home art, covers and sheet transitions. Keeps UI cover state and focus handling out of main.js.
+import { showLangSuggest } from '#plassa/lang-suggest.js';
 import { LEVELS, pictureOf } from './figures.js';
 import { renderLevels, doneCount } from './levels.js';
 import { escutImg, escutFallback } from '../../../ui/escuts.js';
@@ -115,5 +116,6 @@ export function createSheets({ onBare, onPlayLevel }) {
     get doneAt() { return doneAt; },
     hideCovers, setPlayInert, syncHome, toHome, showFreePick, showLevels,
     leaveTo, levelSheet, freeSheet, openQuit, closeQuit, isHomeQuiet, warm,
+    suggestLang: () => showLangSuggest({ here: isHomeQuiet }), // the first visit's language card, the home only
   };
 }

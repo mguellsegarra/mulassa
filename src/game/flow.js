@@ -6,15 +6,17 @@ import { recordKey, readFigureRecord, saveFigureRecord, markSeen } from './figur
 import { comparableScore } from './score-scale.js';
 import { beatsRecord } from './records.js';
 import { song, selectedFigure, countInAt, startCueAt, BEATS, beatAt, FINALE_T } from './figure-song.js';
+import { traitsOf } from '../figures/index.js';
 import { store } from '../platform/storage.js';
 import { errors } from '../services/errors.js';
+import { analytics } from '../services/analytics.js';
 import { WINDOWS, quality, starsFor } from './progress.js';
 import { restTimeline } from './bubble-rules.js';
 import { stepAt, buildStep, stepBeats, stepDone, stepPassed, STEPS, practiceSeen } from './practice.js';
 import { pick } from '../scene/models.js';
-import { challengeResult } from '../services/share.js';
 import { fabricateRun, FINAL } from '../dev/final-test.js';
-import { chip, audioEngine, G, clock, songTime, CHALLENGE, setChip, setBigPending, startMenuAudio, setWIN } from './state.js';
+import { chip, audioEngine, G, clock, songTime, setChip, setBigPending, startMenuAudio, setWIN, offsetMs } from './state.js';
+import { runDetail } from './run-detail.js';
 import { audioFailureTags } from '../platform/audio-load.js';
 import { closePauseMenu } from '../ui/pause.js';
 import { pageActive, playFrom, LEAD, CLICKS, AUTOPLAY, FROM, Q, STARS } from '../core/env.js';
@@ -38,12 +40,19 @@ export function unlock() {
   toTitle();
 }
 function leaveRun(kind) { // every way a run ends calls this; stats.js counts the first one only, then the upload may go (after the song)
+  let counted; // closeRun builds it only for a run that counts
   if (closeRun(() => {
     const practice = !!G.practice, value = quality(G.counts), done = kind === 'end' || kind === 'collapse';
-    return { kind: practice ? 'practice' : kind, figureId: G.figureId, version: G.figureVersion, level: G.diff, date: localDate(),
+    return counted = { kind: practice ? 'practice' : kind, figureId: G.figureId, version: G.figureVersion, level: G.diff, date: localDate(),
       seconds: practice ? Math.max(0, clock - G.practice.t0) : Math.max(0, Math.min(G.collapseT ? G.playedSec : songTime(), song.end)), counts: done ? G.counts : null, errors: done ? G.errors : null,
       ...(done && !practice ? chartTallies(G.chart) : {}), maxCombo: G.maxCombo, stars: starsFor(value), score: comparableScore(G.score, G.diff, G.figureVersion), quality: value };
-  }, !debugUsed)) statsSync.afterRun();
+  }, !debugUsed)) { statsSync.afterRun(); reportRun(kind, counted); }
+}
+function reportRun(kind, run) { // analytics' run_end, the level as the stats' bucket key
+  analytics.runEnd({ level: run.kind === 'practice' ? 'practice' : `${run.figureId}/${run.version}/${run.level}`,
+    result: kind !== 'end' ? kind : run.quality >= 70 ? 'clear' : 'fail', score: run.score, ms: run.seconds * 1000,
+    p: { stars: run.stars, quality: Math.round(run.quality), max_combo: run.maxCombo, ...run.counts },
+    d: run.kind === 'practice' ? undefined : runDetail(G, offsetMs, (chip.clock?.latency() ?? 0) * 1000) });
 }
 export function toTitle() {
   leaveRun('quit');
@@ -101,11 +110,15 @@ export function startWatch() {
   startGame(1);
   G.watch = true;
   armRun(false); // a demo is nobody's game
+  analytics.runStart(null);
+  reportWatch('start');
 }
+function reportWatch(result) { analytics.track('watch', { game: 'tap', level: `${G.figureId}/${G.figureVersion}/${G.diff}`, result }); }
 function watched() { // the plaça cheers the dance; ui/watch-ui.js then offers to play it
+  reportWatch('end');
   chip.stop();
   markSeen(store, selectedFigure); // the whole ball watched ends the new figure's shine, as a record does
-  Object.assign(G, { state: 'results', resT: clock, reason: 'clear', challenge: null, shareRun: null });
+  Object.assign(G, { state: 'results', resT: clock, reason: 'clear', shareRun: null });
   burst(M.pos.x, M.pos.y);
   chip.sfx('ovation');
 }
@@ -121,7 +134,7 @@ function beginRun(diff, chart) { // shared by the song and the practice: a clean
   chip.sfx('start');
   setWIN(WINDOWS[diff]);
   G.paused = false; G.resuming = null;
-  G.chart = chart.map(n => ({ ...n, hit: null, count: 0 }));
+  G.chart = chart.map(n => ({ ...n, hit: null, count: 0, dt: NaN })); // dt: the press's signed error (judge.js)
   G.balloons = G.chart.filter(n => n.balloon);
   setRests(restTimeline(G.chart));
   G.go = G.chart[0]?.t ?? playFrom; // everyone waits for the first note
@@ -130,7 +143,7 @@ function beginRun(diff, chart) { // shared by the song and the practice: a clean
   setBigPending(null);
   G.hold = null;
   releaseAll();
-  Object.assign(G, { watch: false, praise: null, ring: null, finale: false, doublePoints: false, eeeh: false, state: 'play', next: 0, score: 0, combo: 0, maxCombo: 0, streak: 0, guapo: 0, shown: 0, phraseCounts: { perfect: 0, good: 0, miss: 0 }, activePhrase: null, judge: null, chantT: -99, collapseT: 0, sec: null, flash: -9, energy: 1, shownE: 1, energyWarn: [true, true], energyT: -9, energyWarnT: -9 });
+  Object.assign(G, { watch: false, praise: null, ring: null, finale: false, doublePoints: false, eeeh: false, gotDouble: false, energyMin: 1, state: 'play', next: 0, score: 0, combo: 0, maxCombo: 0, streak: 0, guapo: 0, shown: 0, phraseCounts: { perfect: 0, good: 0, miss: 0 }, activePhrase: null, judge: null, chantT: -99, collapseT: 0, sec: null, flash: -9, energy: 1, shownE: 1, energyWarn: [true, true], energyT: -9, energyWarnT: -9 });
   G.counts = { perfect: 0, good: 0, miss: 0 };
   G.errors = { early: 0, late: 0, move: 0, silent: 0, both: 0, hold: 0 };
   G.hold = null;
@@ -141,6 +154,7 @@ function beginRun(diff, chart) { // shared by the song and the practice: a clean
   sweepConfetti();
   G.audioError = null;
   armRun(!AUTOPLAY && !FROM && STARS < 0 && !FINAL && !debugUsed);
+  analytics.runStart({ game: 'tap', level: `${G.figureId}/${G.figureVersion}/${diff}`, p: { song: traitsOf(G.figureId).key } }); // run_end carries it too
 }
 // ------------------------------------------------------------------ practice (first game)
 // Five short steps (practice.js) on the real lane with the real judge and FX, over a click track on the song's
@@ -156,14 +170,14 @@ export function startPractice(then = null) { // then: the difficulty to start af
   beginRun(1, []); // NORMAL rules (GUAPA wants both buttons, holds) ...
   setWIN(WINDOWS[0]); // ... with FÀCIL's forgiving timing
   document.activeElement?.blur();
-  G.practice = { then, t0: clock, step: 0, tries: 0, clickK: 0, wait: null, doneT: null };
+  G.practice = { then, t0: clock, step: 0, tries: 0, fails: 0, clickK: 0, wait: null, doneT: null };
   chip.startClock(0.3, BEATS[0] - 0.3);
   practiceStep(4, BEATS[0] - 0.3); // four clicks to find the pulse
 }
 function practiceStep(k0, t) { // t: song time now; the step's first note starts beyond the lane's right edge and scrolls in whole, never pops in
   const P = G.practice, step = P && stepAt(P.step);
   if (!step) return P && practiceDone(P); // past the last step (skipped fast, bumped in debug): wrap up, never read past STEPS
-  const build = () => (G.chart = buildStep(step, BEATS, k0, P.step).map(n => ({ ...n, hit: null, count: 0 })));
+  const build = () => (G.chart = buildStep(step, BEATS, k0, P.step).map(n => ({ ...n, hit: null, count: 0, dt: NaN })));
   build(); // lane() sizes the scroll speed from the chart, so the lead-in is measured on the new one
   const { hx, s, speed } = lane(), lead = ((W - hx) / s + 20) / speed;
   while (BEATS[k0] < t + lead) k0++;
@@ -200,6 +214,7 @@ export function practiceTick(t) {
   }
   if (t < P.endT || G.hold || !stepDone(G.chart)) return;
   const ok = stepPassed(stepAt(P.step), G.chart);
+  if (!ok) P.fails++;
   if (ok || ++P.tries >= 3) { P.step++; P.tries = 0; } // three tries and we move on anyway: nobody gets stuck
   if (!stepAt(P.step)) return practiceDone(P);
   P.wait = clock + 1.2;
@@ -216,6 +231,7 @@ function practiceDone(P) { // past the last step, however it got there: A BALLAR
 export function endPractice() { // finished or skipped (SALTA): either way it won't come back by itself
   if (!G.practice) return; // already ended (SALTA and the timer in the same frame, a second tap)
   leaveRun('practice');
+  analytics.track('practice_done', { game: 'tap', result: G.practice.doneT == null ? 'skipped' : 'done', p: { step: G.practice.step, fails: G.practice.fails } });
   const then = G.practice.then;
   store.set(TUTORIAL, 'done');
   seenNotices.mark(statsSync.owner, TUTORIAL); // no profile yet: practiceSeen sends it once there is one
@@ -241,14 +257,13 @@ export function finish(reason) {
   if (G.newRecord && !FINAL) saveFigureRecord(store, selectedFigure, G.diff, value, G.score, G.maxCombo);
   G.state = 'results';
   G.resT = clock;
-  const run = { figureId: selectedFigure.id, score: recordScore, pct: Math.round(value), diff: G.diff, reason: G.reason, stars: G.stars, newRecord: G.newRecord, maxCombo: G.maxCombo, t: G.resT, practice: false };
-  G.challenge = challengeResult(CHALLENGE, run); // null unless it was the challenge's level
+  const run = { figureId: selectedFigure.id, version: G.figureVersion, score: recordScore, pct: Math.round(value), diff: G.diff, reason: G.reason, stars: G.stars, newRecord: G.newRecord, maxCombo: G.maxCombo, t: G.resT, practice: false };
   G.shareRun = run; // what «Comparteix» shows (share-ui.js); the leaderboard's snapshot above is untouched
   if (G.reason === 'clear') { G.chantT = clock; burst(M.pos.x, M.pos.y); chip.sfx('ovation'); }
   else chip.sfx(G.diff === 2 ? 'laugh' : 'menu');
 }
 // ?final: the results screen of a consistent made-up run (src/dev/final-test.js) through the real finish(): the snapshot,
-// the publish prompt, Comparteix, a friend's ?repte. 'record' has no earlier record to beat; 'clear' a better one;
+// the publish prompt, Comparteix. 'record' has no earlier record to beat; 'clear' a better one;
 // 'collapse' ends fallen. No record is saved. The audio engine waits, suspended, for the first tap.
 export function startFinal() {
   setChip(audioEngine());

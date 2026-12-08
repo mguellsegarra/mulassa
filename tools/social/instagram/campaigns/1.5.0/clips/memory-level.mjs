@@ -6,7 +6,7 @@
 //   MEMORY_PAD='<#page padding>' (where the board sits in the 1080×1920 frame; the titles go in the room left)
 //   node tools/qa/record-clip.mjs tools/social/instagram/campaigns/1.5.0/clips/memory-level.mjs --out=output/instagram/1.5.0/clips
 const env = process.env, LEVEL = Number(env.MEMORY_LEVEL ?? 1), PACE = Number(env.MEMORY_PACE ?? 1);
-export const url = `http://localhost:${env.PORT ?? 5178}/jocs/memory/?mute`;
+export const url = `http://localhost:${env.PORT ?? 5178}/memory/?mute`;
 export const seconds = Number(env.MEMORY_SECONDS ?? 16);
 export const css = '#hud, .cover { visibility: hidden !important; } #rotate { display: none !important; }';
 export const crf = 16;

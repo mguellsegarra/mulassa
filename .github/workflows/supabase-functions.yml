@@ -39,3 +39,4 @@ jobs:
           supabase functions deploy delete-player --project-ref "$PROJECT_REF" --use-api --yes
           supabase functions deploy pop-score --project-ref "$PROJECT_REF" --use-api --yes
           supabase functions deploy lane-score --project-ref "$PROJECT_REF" --use-api --yes
+          supabase functions deploy track --project-ref "$PROJECT_REF" --use-api --yes

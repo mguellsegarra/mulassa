@@ -28,7 +28,7 @@
       [
         "Més informació",
         [
-          "[Sobre el projecte](https://mulassa.cat/projecte/): què és, d’on surt i qui l’ha fet.",
+          "[Sobre el projecte](https://mulassa.cat/about/): què és, d’on surt i qui l’ha fet.",
           "El [codi és obert a GitHub](https://github.com/mguellsegarra/mulassa-tap-tap-dance): la idea és que s’hi vagin afegint figures del bestiari festiu d’arreu dels Països Catalans.",
           "Per jugar, obre [mulassa.cat](https://mulassa.cat/)."
         ]
@@ -109,5 +109,49 @@
         ]
       ]
     ]
+  },
+  "pages": {
+    "tap": {
+      "title": "Mulassa Tap Tap Dance | Mulassa、Drac与Bou de Valls",
+      "description": "让Mulassa、Drac和Bou de Valls随着音乐起舞。这款免费节奏游戏将加泰罗尼亚节庆兽偶带到你的浏览器中。",
+      "ogTitle": "Mulassa Tap Tap Dance · Mulassa、Drac与Bou",
+      "ogDescription": "让Mulassa、Drac和Bou de Valls随着音乐起舞。这款免费节奏游戏将加泰罗尼亚节庆兽偶带到你的浏览器中。",
+      "ogImageAlt": "Mulassa、Drac和Bou de Valls，以及Mulassa Tap Tap Dance标志。"
+    },
+    "jocs": {
+      "title": "Mulassa Games | 来玩一局吗？",
+      "description": "有空吗？Mulassa也有。打开Mulassa Games，挑一款游戏马上开玩。源自Valls，随时随地畅玩。",
+      "ogTitle": "Mulassa Games · 有空吗？",
+      "ogDescription": "有空吗？Mulassa也有。打开Mulassa Games，挑一款游戏马上开玩。源自Valls，随时随地畅玩。",
+      "ogImageAlt": "Mulassa标志位于排成一行的四个游戏图标上方：Mulassa、Mulassa与Drac、两张Bou卡牌，以及巨人前的Mulassa。下方为金色mulassa.cat徽章。"
+    },
+    "pop": {
+      "title": "Mulassa Pop | 考验你的反应力",
+      "description": "看到红色Mulassa？点它。看到炸弹？拆掉它。来Mulassa Pop考验你的反应力。",
+      "ogTitle": "Mulassa Pop · 准备好点击了吗？",
+      "ogDescription": "看到红色Mulassa？点它。看到炸弹？拆掉它。来Mulassa Pop考验你的反应力。",
+      "ogImageAlt": "Mulassa Pop标志位于棋盘上方，棋盘上有Drac、黄色格子里的Mulassa和一枚炸弹；左侧有飞舞的Mulassa和金色mulassa.cat徽章。"
+    },
+    "lane": {
+      "title": "Mulassa Lane | 跑向Valls，别撞上",
+      "description": "Mulassa与Bou Tradicional轮流向Valls奔跑。躲开城市小矮人、巨人和小巨人。",
+      "ogTitle": "Mulassa Lane · 跑向Valls",
+      "ogDescription": "Mulassa与Bou Tradicional轮流向Valls奔跑。躲开城市小矮人、巨人和小巨人。",
+      "ogImageAlt": "Mulassa Lane标志位于夜色公路上方，左侧是Mulassa，中间是簇拥着钟楼的巨人，亮着路灯，右侧是Bou。下方为金色mulassa.cat徽章。"
+    },
+    "memory": {
+      "title": "Mulassa Memory | 给游行队伍里的偶人配对",
+      "description": "翻开卡牌，找出Valls节庆巡游中的成对偶人。挑战全部八个关卡，或选一局惊喜。",
+      "ogTitle": "Mulassa Memory · 给游行偶人配对",
+      "ogDescription": "翻开卡牌，找出Valls节庆巡游中的成对偶人。挑战全部八个关卡，或选一局惊喜。",
+      "ogImageAlt": "Mulassa Memory标志位于八张正面朝上的卡牌上方，分别是鹰、Bou、狮子、蛇怪、熊、Drac、竹马和巨人。下方为金色mulassa.cat徽章。"
+    },
+    "alchemy": {
+      "title": "Mulassa Alchemy | 组合元素，创造新事物",
+      "description": "组合火、土、水和风，发现各种新元素。找出叠人塔、烤葱、节庆巡游偶人以及所有Valls元素。",
+      "ogTitle": "Mulassa Alchemy · 组合元素，创造新事物",
+      "ogDescription": "组合火、土、水和风，发现各种新元素。找出叠人塔、烤葱、节庆巡游偶人以及所有Valls元素。",
+      "ogImageAlt": "Mulassa Alchemy标志位于火上大锅旁，锅中升起火焰、水滴、烤葱和叠人塔，Mulassa在一旁注视着。下方为金色mulassa.cat徽章。"
+    }
   }
 }

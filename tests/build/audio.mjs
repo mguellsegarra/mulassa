@@ -187,8 +187,8 @@ console.log('splash autoplay contract ok');
     await slow.ready;
     slow.menu(true);
     await new Promise(r => setTimeout(r, 5));
-    assert.deepEqual(log.filter(u => u !== 'sfx/applause.mp3'), ['song', 'menu'], 'a 3G / Save-Data connection still downloads the menu loop');
-    assert.deepEqual(log.filter(u => u === 'sfx/applause.mp3'), ['sfx/applause.mp3'], 'the applause once, after the song (never before the music)');
+    assert.deepEqual(log.filter(u => u !== '/sfx/applause.mp3'), ['song', 'menu'], 'a 3G / Save-Data connection still downloads the menu loop');
+    assert.deepEqual(log.filter(u => u === '/sfx/applause.mp3'), ['/sfx/applause.mp3'], 'the applause once, after the song (never before the music)');
     assert.deepEqual(menuStarts, [normal, slow], 'and starts it');
     slow.menu(false);
     if (navDesc) Object.defineProperty(globalThis, 'navigator', navDesc); else delete globalThis.navigator;
@@ -202,14 +202,14 @@ console.log('splash autoplay contract ok');
     await quiet.ready;
     quiet.menu(true);
     await new Promise(r => setTimeout(r, 5));
-    assert.deepEqual(log.filter(u => u !== 'sfx/applause.mp3'), ['song'], 'menu music off: the loop is never downloaded');
+    assert.deepEqual(log.filter(u => u !== '/sfx/applause.mp3'), ['song'], 'menu music off: the loop is never downloaded');
     assert.equal(menuStarts.length, 0, 'nor started');
     const ramps = [];
     quiet.ctx.createGain = () => ({ connect: t => t, disconnect() {}, gain: { setValueAtTime() {}, linearRampToValueAtTime: (v, t) => ramps.push(t), setTargetAtTime(v) { ramps.push(`to ${v}`); } } });
     quiet.ctx.createBufferSource = () => ({ connect: t => t, start() { menuStarts.push(quiet); }, stop() { ramps.push('stop'); } });
     quiet.setMenuMusic(true);
     await new Promise(r => setTimeout(r, 5));
-    assert.deepEqual(log.filter(u => u !== 'sfx/applause.mp3'), ['song', 'menu'], 'switched on: fetched now');
+    assert.deepEqual(log.filter(u => u !== '/sfx/applause.mp3'), ['song', 'menu'], 'switched on: fetched now');
     assert(menuStarts.at(-1) === quiet && Math.abs(ramps[0] - 0.32) < 1e-9, 'and faded in within 0.2 s (after the 0.12 s lead)');
     quiet.setMenuMusic(false);
     assert.deepEqual(ramps.slice(1), ['to 0', 'stop'], 'off: a short fade out');
@@ -270,6 +270,18 @@ console.log('splash autoplay contract ok');
   }
 }
 console.log('audio download order ok');
+
+// The songs name their files from the site's root and the page may be at /tap/ or /es/tap/: every fetch asks from the root, hash kept.
+{
+  const { atRoot } = await import('../../src/platform/audio-load.js');
+  assert.equal(atRoot('music/a.mp3?v=1f'), '/music/a.mp3?v=1f');
+  assert.equal(atRoot('sfx/applause.mp3'), '/sfx/applause.mp3');
+  assert.equal(atRoot('/music/a.mp3'), '/music/a.mp3');
+  for (const name of ['audio.js', 'audio-radio.js', 'audio-voices.js']) {
+    const src = readFileSync(new URL(`../../src/platform/${name}`, import.meta.url), 'utf8');
+    for (const [call] of src.matchAll(/fetch\([^;]*/g)) assert(/^fetch\((atRoot\(|'\/)/.test(call), `${name}: ${call.slice(0, 60)}`);
+  }
+}
 
 // A real entrance plays once; the steady groove repeats without slowing the title's beat.
 {
@@ -474,7 +486,7 @@ console.log('leaving a run silences everything it queued ok');
   const file = readFileSync(new URL('../../public/sfx/applause.mp3', import.meta.url));
   assert(file.length > 20_000 && file.length < 150_000, `the applause file is small (${file.length} bytes)`);
   const src = ['audio.js', 'audio-voices.js'].map(f => readFileSync(new URL(`../../src/platform/${f}`, import.meta.url), 'utf8')).join('\n');
-  assert(/fetch\('sfx\/applause\.mp3'\)[^]*decodeAudioData/.test(src) && !/applause\.js/.test(src), 'the engine decodes the file, it synthesises nothing');
+  assert(/fetch\('\/sfx\/applause\.mp3'\)[^]*decodeAudioData/.test(src) && !/applause\.js/.test(src), 'the engine decodes the file, it synthesises nothing');
   const early = Object.assign(Object.create(Chip.prototype), { applause: null, ctx: { createBufferSource() { throw new Error('played'); } } });
   let asked = 0; early.loadApplause = () => { asked++; };
   early.clap(0.5, 3); early.clapBurst(0.05);

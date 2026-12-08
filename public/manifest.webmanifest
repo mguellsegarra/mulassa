@@ -1,7 +1,9 @@
 {
   "name": "mulassa.cat",
   "short_name": "Mulassa",
-  "start_url": "/",
+  "id": "/",
+  "scope": "/",
+  "start_url": "/tap/",
   "display": "fullscreen",
   "orientation": "any",
   "background_color": "#140c07",

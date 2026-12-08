@@ -28,7 +28,7 @@
       [
         "Més informació",
         [
-          "[Sobre el projecte](https://mulassa.cat/projecte/): què és, d’on surt i qui l’ha fet.",
+          "[Sobre el projecte](https://mulassa.cat/about/): què és, d’on surt i qui l’ha fet.",
           "El [codi és obert a GitHub](https://github.com/mguellsegarra/mulassa-tap-tap-dance): la idea és que s’hi vagin afegint figures del bestiari festiu d’arreu dels Països Catalans.",
           "Per jugar, obre [mulassa.cat](https://mulassa.cat/)."
         ]
@@ -109,5 +109,49 @@
         ]
       ]
     ]
+  },
+  "pages": {
+    "tap": {
+      "title": "Mulassa Tap Tap Dance | Mulassa, Drac и Bou de Valls",
+      "description": "Пусть Mulassa, Drac и Bou de Valls танцуют в такт музыке. Бесплатная ритм-игра, в которой фигуры зверей с каталонских праздников оживают в браузере.",
+      "ogTitle": "Mulassa Tap Tap Dance · Mulassa, Drac и Bou",
+      "ogDescription": "Пусть Mulassa, Drac и Bou de Valls танцуют в такт музыке. Бесплатная ритм-игра, в которой фигуры зверей с каталонских праздников оживают в браузере.",
+      "ogImageAlt": "Mulassa, Drac и Bou de Valls с логотипом Mulassa Tap Tap Dance."
+    },
+    "jocs": {
+      "title": "Mulassa Games | Сыграем партию?",
+      "description": "Есть свободная минутка? У Mulassa тоже. Заходи в Mulassa Games, открывай игру и вливайся. Сделано в Valls — играй откуда угодно.",
+      "ogTitle": "Mulassa Games · Есть минутка?",
+      "ogDescription": "Есть свободная минутка? У Mulassa тоже. Заходи в Mulassa Games, открывай игру и вливайся. Сделано в Valls — играй откуда угодно.",
+      "ogImageAlt": "Логотип Mulassa над четырьмя значками игр в ряд: Mulassa, Mulassa с Drac, две карты с Bou и Mulassa перед Великанами. Внизу — золотой значок mulassa.cat."
+    },
+    "pop": {
+      "title": "Mulassa Pop | Проверь свою реакцию",
+      "description": "Красная Mulassa? Нажми на неё. Бомба? Обезвредь её. Проверь свою реакцию в Mulassa Pop.",
+      "ogTitle": "Mulassa Pop · Готов нажимать?",
+      "ogDescription": "Красная Mulassa? Нажми на неё. Бомба? Обезвредь её. Проверь свою реакцию в Mulassa Pop.",
+      "ogImageAlt": "Логотип Mulassa Pop над полем с Drac, Mulassa на жёлтых клетках и бомбой; слева летящие Mulassa и золотой значок mulassa.cat."
+    },
+    "lane": {
+      "title": "Mulassa Lane | Беги в Valls и не врезайся",
+      "description": "Mulassa и Bou Tradicional по очереди бегут к Valls. Уворачивайся от Городских Карликов, Великанов и Маленьких Великанов.",
+      "ogTitle": "Mulassa Lane · Беги в Valls",
+      "ogDescription": "Mulassa и Bou Tradicional по очереди бегут к Valls. Уворачивайся от Городских Карликов, Великанов и Маленьких Великанов.",
+      "ogImageAlt": "Логотип Mulassa Lane над ночной дорогой: слева Mulassa, в центре Великаны с колокольней между ними, горящие фонари и справа Bou. Внизу — золотой значок mulassa.cat."
+    },
+    "memory": {
+      "title": "Mulassa Memory | Найди пары фигур из шествия",
+      "description": "Открывай карты и находи пары фигур с праздничного шествия в Valls. Пройди все восемь уровней или выбери Сюрприз.",
+      "ogTitle": "Mulassa Memory · Найди пары из шествия",
+      "ogDescription": "Открывай карты и находи пары фигур с праздничного шествия в Valls. Пройди все восемь уровней или выбери Сюрприз.",
+      "ogImageAlt": "Логотип Mulassa Memory над восемью открытыми картами: Орёл, Bou, Лев, Василиск, Медведь, Drac, Коньки и Великаны. Внизу — золотой значок mulassa.cat."
+    },
+    "alchemy": {
+      "title": "Mulassa Alchemy | Соединяй элементы и создавай новые",
+      "description": "Соединяй огонь, землю, воду и ветер, чтобы открывать новые элементы. Найди кастельс, кальсотс, фигуры из шествия и все элементы Valls.",
+      "ogTitle": "Mulassa Alchemy · Соединяй элементы и создавай новые",
+      "ogDescription": "Соединяй огонь, землю, воду и ветер, чтобы открывать новые элементы. Найди кастельс, кальсотс, фигуры из шествия и все элементы Valls.",
+      "ogImageAlt": "Логотип Mulassa Alchemy рядом с котлом на огне, из которого поднимаются пламя, капля воды, кальсот и кастель, а Mulassa наблюдает за этим. Внизу золотой значок mulassa.cat."
+    }
   }
 }

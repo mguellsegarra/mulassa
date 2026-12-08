@@ -59,7 +59,7 @@ Llegenda de l'estat:
 | Temporades, podis, Saló de la fama, avís de final de temporada | `ui/seasons-ui.js`, `season-end-ui.js`, `select-podium.js` | mulassa.cat |
 | Publicar un resultat; si encara no tens nom, es guarda fins que en tinguis | `ui/publish-ui.js`, `publish-land.js`; Pop (`pop-pending`) | mulassa.cat, Pop |
 | El servidor valida el resultat: contra la partitura a mulassa.cat, tornant a jugar la partida a Pop | taules i funcions per joc (`pop-score`) | per joc, amb una porta d'entrada comuna |
-| Compartir un resultat: enllaç de repte i imatge | `services/share.js`, `ui/share-ui.js` | mulassa.cat |
+| Compartir un resultat: enllaç i imatge | `services/share.js`, `ui/share-ui.js` | mulassa.cat |
 | Cors a les figures | `ui/figure-hearts.js` | mulassa.cat (propi del seu joc) |
 | Bústia de la plaça (missatges a l'equip) | `ui/feedback-ui.js`, worker `feedback` | mulassa.cat |
 

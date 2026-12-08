@@ -116,7 +116,7 @@ console.log('classificacions integration contracts ok');
 // the sheet opens from its button, swallows the game keys while open and closes; the card makes room for the row.
 {
   const row = nodes.get('results-actions'), menu = nodes.get('share-menu');
-  run(`G.state = 'results'; G.resT = clock - 0.5; G.reason = 'clear'; G.stars = 3; G.newRecord = true; G.challenge = null;
+  run(`G.state = 'results'; G.resT = clock - 0.5; G.reason = 'clear'; G.stars = 3; G.newRecord = true;
     G.shareRun = { pct: 96, score: 190000, diff: 2, reason: 'clear', stars: 3, newRecord: true, maxCombo: 80, t: G.resT, practice: false }; updateControls();`);
   assert(row.hidden !== false, 'no row during the first second (TOCA PER TORNAR waits too)');
   run('G.resT = clock - 2; G.shareRun.t = G.resT; updateControls();');
@@ -138,11 +138,8 @@ console.log('classificacions integration contracts ok');
     G.shareRun = { score: 100000, pct: 55, diff: 1, reason: 'fail', stars: 1, newRecord: false, maxCombo: 9, t: G.resT, practice: false }; updateControls();`);
   assert(row.hidden === false && nodes.get('results-share-tag').hidden === true, 'no «Presumeix-ne!» for an ordinary run');
   drawnText.length = 0;
-  run(`G.challenge = challengeResult({ pct: 50, diff: 1 }, G.shareRun); G.counts = { perfect: 40, good: 20, miss: 30 }; drawHud(0);`);
-  assert(drawnText.includes('REPTE SUPERAT!') && drawnText.includes(shareLogic.SITE_LABEL), 'the card says the challenge is beaten and where to play');
-  drawnText.length = 0;
-  run(`G.challenge = challengeResult({ pct: 58, diff: 1 }, G.shareRun); drawHud(0);`);
-  assert(drawnText.includes('Gairebé! Et falta un 4%'), 'or how close it was');
+  run(`G.counts = { perfect: 40, good: 20, miss: 30 }; drawHud(0);`);
+  assert(drawnText.includes(shareLogic.SITE_LABEL), 'the card says where to play');
   assert.equal(run('resultsReserve()'), 48, 'one row of buttons: 48 px');
   // the row sits right under the card (drawResults writes its top), not pinned to the bottom edge
   const rowTop = parseFloat(row.style.top);
@@ -168,7 +165,7 @@ console.log('classificacions integration contracts ok');
     nodes.get('results-retry').listeners.click();
     assert(run(`G.state === 'play' && G.figureId === '${figure}' && G.diff === ${diff} && !G.practice && G.score === 0 && G.energy === 1`), `${figure}/${reason}/${diff}: restart the same figure and level with a fresh run`);
   }
-  run(`G.challenge = null; G.state = 'select'; setSelectedFigure('mulassa-valls'); updateControls();`);
+  run(`G.state = 'select'; setSelectedFigure('mulassa-valls'); updateControls();`);
 }
 // Comparteix asks for the place on the board of the figure that was played (sheets-setup.js composes share and board), and a
 // publication refreshes the cached name (the check) before the card is drawn again

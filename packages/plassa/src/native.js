@@ -35,7 +35,11 @@ export function onAppInactive(fn) {
 export const leaveApp = () => capPlugins?.App?.minimizeApp().catch(() => {}); // the games menu's back: Android's home, the app kept
 // The app's native launcher (ios/App/App/Launcher): a game's way out closes it there. The website, and an app without
 // the launcher, go to the page given, as before.
-export const exitGame = path => (capPlugins?.Mulassa ? capPlugins.Mulassa.exitToLauncher() : location.replace(path));
+export const exitGame = path => {
+  if (!capPlugins?.Mulassa) return location.replace(path);
+  dispatchEvent(new Event('mulassa-exit')); // analytics.js sends its queue: the web view may go with no pagehide
+  return capPlugins.Mulassa.exitToLauncher();
+};
 // Live updates (Capgo updater, manual mode): the app runs the web it carries; update-watch.js downloads the site's newer
 // build and switches to it, both only when the page is quiet. Never queued with next(): the plugin applies a queued bundle
 // whenever the app goes to the background, mid-run too. A bundle that never says it is ready is rolled back (appReadyTimeout).

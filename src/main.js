@@ -3,6 +3,9 @@
 import './platform/polyfills.js';
 import { PHOTO } from './game/photo-control.js';
 import { errors, errorName } from './services/errors.js';
+import { analytics } from './services/analytics.js';
+import { sessionToken } from './services/supabase-client.js';
+import { loadStats } from './game/stats.js';
 import './services/update.js';
 import { song, selectedFigure, beatAt, BEAT } from './game/figure-song.js';
 import { adaptiveQuality } from './platform/adaptive-quality.js';
@@ -67,6 +70,12 @@ let glName; // crash reports' context, read only when one is sent
 errors.context(() => ({ state: G.state, diff: G.diff, practice: !!G.practice, paused: G.paused, quality: renderProfile.name, softwareGl,
   gl: glName ??= GPU.renderer ? GPU.renderer.slice(0, 120) : (() => { try { const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info');
     return String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)).slice(0, 120); } catch { return 'unknown'; } })() }));
+
+// analytics' context, read when a batch is sent; the stats' device id only once they have been saved
+function tapIdentity() {
+  const stats = loadStats();
+  return { token: sessionToken(), deviceId: stats.since ? stats.deviceId : undefined, gl: GPU.renderer, quality: renderProfile.name };
+}
 
 // ------------------------------------------------------------------ loop
 let last = performance.now(), qualityCost = NaN;
@@ -162,6 +171,7 @@ function advanceFrameCover(now, frameS) {
     fontsReady.then(() => { fontsIn = true; });
     loadMark('first frame');
     errors.start(); // crash reports: the SDK loads when the browser is idle (nothing at all without a DSN)
+    analytics.start({ page: 'tap', context: tapIdentity });
     if (FINAL?.board === 'me') sheets.board.openBoard();
     else if (FINAL) startFinal();
   }
