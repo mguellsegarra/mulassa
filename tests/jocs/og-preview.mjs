@@ -30,7 +30,7 @@ for (const [page, path] of [['index.html', ''], ['pop/index.html', 'pop/'], ['la
   // indexed (no noindex), its own canonical and sitemap line, and a square twin in its JSON-LD for Google's thumbnail
   assert(!/name="robots" content="[^"]*noindex/.test(html), `${page}: indexed`);
   assert(html.includes(`<link rel="canonical" href="https://mulassa.cat/${path}">`), `${page}: canonical`);
-  assert(sitemap.includes(`<loc>https://mulassa.cat/${path}</loc>`), `${page}: in the sitemap`);
+  assert.equal(sitemap.includes(`<loc>https://mulassa.cat/${path}</loc>`), path !== 'alchemy/', `${page}: in the sitemap (Alchemy unlisted until it ships, 1.6.x)`);
   const found = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]*)<\/script>/)[1]);
   const ld = found['@graph']?.find(n => n['@type'] === 'CollectionPage') ?? found;
   const square = file.replace('.jpg', '-1x1.jpg');

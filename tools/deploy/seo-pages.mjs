@@ -100,7 +100,7 @@ ${p.videos ? `<section>\n<h2>${esc(ui.videos)}</h2>\n<div class="videos">${p.vid
 
 export const sitemapXml = langs => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${Object.values(PAGES).flatMap(page => pageLangs(page).filter(l => langs.includes(l)).map(l => `  <url><loc>${SITE}${editionPath(l, page.canonical)}</loc></url>`)).join('\n')}
+${Object.values(PAGES).filter(page => !page.unlisted).flatMap(page => pageLangs(page).filter(l => langs.includes(l)).map(l => `  <url><loc>${SITE}${editionPath(l, page.canonical)}</loc></url>`)).join('\n')}
 ${langs.map(l => `  <url><loc>${SITE}${projectPath(l)}</loc></url>`).join('\n')}
 </urlset>
 `;
@@ -112,7 +112,7 @@ export const llmsTxt = (baseTxt, content) => {
 };
 
 // the home in Markdown: the launcher's words and every game's, no copy of its own
-const homeMd = ({ pages }) => `# ${pages.jocs.title.split(' |')[0]}\n\n${pages.jocs.description}\n\n${['tap', 'pop', 'lane', 'memory', 'alchemy'].map(id => `- [${pages[id].title.split(' |')[0]}](${SITE}${PAGES[id].canonical}): ${pages[id].description}`).join('\n')}\n`;
+const homeMd = ({ pages }) => `# ${pages.jocs.title.split(' |')[0]}\n\n${pages.jocs.description}\n\n${['tap', 'pop', 'lane', 'memory', 'alchemy'].filter(id => !PAGES[id].unlisted).map(id => `- [${pages[id].title.split(' |')[0]}](${SITE}${PAGES[id].canonical}): ${pages[id].description}`).join('\n')}\n`;
 
 export async function writeSeoPages(dist, content) {
   content ??= await loadContent();
