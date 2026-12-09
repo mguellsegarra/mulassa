@@ -14,7 +14,8 @@ export const PAGES = {
   pop: { src: 'pop/index.html', paths: ['/pop/'], canonical: '/pop/', words: l => `src/jocs/games/pop/locales/${l}.json` },
   lane: { src: 'lane/index.html', paths: ['/lane/'], canonical: '/lane/', words: l => `src/jocs/games/lane/locales/${l}.json` },
   memory: { src: 'memory/index.html', paths: ['/memory/'], canonical: '/memory/', words: l => `src/jocs/games/memory/locales/${l}.json` },
-  alchemy: { src: 'alchemy/index.html', paths: ['/alchemy/'], canonical: '/alchemy/', words: l => `src/jocs/games/alquimia/locales/${l}.json` },
+  alchemy: { src: 'alchemy/index.html', paths: ['/alchemy/'], canonical: '/alchemy/', unlisted: true, // out of 1.6.0: no sitemap or llms.txt entry until it ships
+    words: l => `src/jocs/games/alquimia/locales/${l}.json` },
 };
 export const pageLangs = page => LANGS.filter(l => existsSync(new URL(`../../${page.words(l)}`, import.meta.url)));
 export const editionPath = (code, path) => (code === DEFAULT_LANG ? path : `/${langSegment(code)}${path}`);

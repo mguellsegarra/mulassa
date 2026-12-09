@@ -12,7 +12,7 @@ export const NEWS = [
     { id: 'lane', name: 'Mulassa Lane', desc: 'ui.news.laneDesc' },
     { id: 'memory', name: 'Mulassa Memory', desc: 'ui.news.memoryDesc' },
   ] },
-  { id: '1.6.0', title: 'ui.news.newGame', games: [{ id: 'alchemy', name: 'Mulassa Alchemy', desc: 'ui.news.alchemyDesc' }] },
+  // Mulassa Alchemy's entry ({ id: '1.6.x', title: 'ui.news.newGame', games: [{ id: 'alchemy', name: 'Mulassa Alchemy', desc: 'ui.news.alchemyDesc' }] }) comes back with its release
 ];
 
 function newsGameCard(template, game) {
