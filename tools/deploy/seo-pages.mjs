@@ -63,7 +63,7 @@ ${langs.length > 1 ? `${langs.map(l => `<link rel="alternate" hreflang="${l}" hr
   '@context': 'https://schema.org', '@type': 'AboutPage', name: p.title, inLanguage: c.lang, url: `${SITE}${canonical}`,
   about: { '@type': 'VideoGame', name: 'Mulassa Tap Tap Dance', url: `${SITE}${base(code)}/tap/`, inLanguage: c.lang, genre: ui.genre, applicationCategory: 'GameApplication', operatingSystem: ui.os, isAccessibleForFree: true,
     author: { '@type': 'Person', name: 'Marc Güell Segarra', url: 'https://ondori.dev' } },
-  ...(p.videos && { video: p.videos.map(([src, poster, t]) => ({ '@type': 'VideoObject', name: t, description: ui.videoDescription, thumbnailUrl: `${SITE}${poster}`, contentUrl: `${SITE}${src}`, uploadDate: '2026-10-01', duration: 'PT34S', inLanguage: c.lang })) }),
+  ...(p.videos && { video: p.videos.map(([src, poster, t]) => ({ '@type': 'VideoObject', name: t, description: ui.videoDescription, thumbnailUrl: `${SITE}${poster}`, contentUrl: `${SITE}${src}`, uploadDate: '2026-10-01T00:00:00+02:00', duration: 'PT34S', inLanguage: c.lang })) }),
 })}</script>
 <style>
   body { margin: 0; background: #140c07; color: #fff3d6; font: 400 18px/1.6 'Baloo 2', system-ui, sans-serif; }
