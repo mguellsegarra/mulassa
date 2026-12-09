@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fire Devils — Fable vs Carbon (Propostes #1 a #35)</title>
+<style>
+  :root {
+    --bg: #f6f3ee;
+    --surface: #ffffff;
+    --soft: #efeae2;
+    --ink: #1e1b18;
+    --muted: #645c54;
+    --line: #e2dad0;
+    --a: #b83b1d;
+    --a-soft: #fbeae5;
+    --b: #1e5b8c;
+    --b-soft: #e6f1fa;
+    --ok: #1f7a4c;
+    --amber: #b4690e;
+    --amber-soft: #fdf3e1;
+    --radius: 14px;
+    --radius-sm: 9px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    padding-bottom: 96px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 16px; }
+  header {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 22px;
+  }
+  header h1 { margin: 0 0 8px; font-size: clamp(1.35rem, 2.6vw, 1.9rem); letter-spacing: -0.02em; }
+  header p { margin: 0; color: var(--muted); max-width: 76ch; }
+  .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .nav-pills a {
+    text-decoration: none; color: var(--ink); background: var(--soft);
+    padding: 7px 13px; border-radius: 999px; font-size: 0.88rem; font-weight: 500;
+  }
+  .nav-pills a:hover { background: var(--line); }
+
+  section { margin-top: 28px; }
+  h2 { margin: 0 0 8px; font-size: 1.22rem; letter-spacing: -0.01em; }
+  .sub { margin: 0 0 16px; color: var(--muted); font-size: 0.93rem; }
+
+  /* Two-column comparison */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 16px;
+  }
+  .prop-card {
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .prop-card.is-a { border-top: 5px solid var(--a); }
+  .prop-card.is-b { border-top: 5px solid var(--b); }
+  .badge {
+    display: inline-block; font-size: 0.76rem; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.03em;
+  }
+  .badge-a { background: var(--a-soft); color: var(--a); }
+  .badge-b { background: var(--b-soft); color: var(--b); }
+  .prop-card h3 { margin: 4px 0 0; font-size: 1.1rem; }
+  .prop-list { margin: 0; padding-left: 18px; font-size: 0.9rem; color: var(--muted); }
+  .prop-list li { margin-bottom: 5px; }
+  .prop-list strong { color: var(--ink); }
+
+  .acts-mini {
+    display: grid;
+    gap: 6px;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+    font-size: 0.84rem;
+  }
+  .acts-mini div {
+    background: var(--soft);
+    padding: 7px 10px;
+    border-radius: 8px;
+  }
+
+  /* Base preference selector */
+  .base-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .base-btn {
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 13px 15px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .base-btn strong { display: block; font-size: 0.95rem; margin-bottom: 3px; }
+  .base-btn span { font-size: 0.83rem; color: var(--muted); }
+  .base-btn.selected { border-color: var(--a); background: #fffaf8; }
+
+  /* Nintendo Dialogues */
+  .dialog-box {
+    background: #1f1a1c;
+    color: #f8f4ee;
+    border-radius: var(--radius);
+    padding: 20px;
+    border: 2px solid #3c3034;
+  }
+  .dialog-head {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .dialog-tabs { display: flex; flex-wrap: wrap; gap: 7px; }
+  .dialog-tabs button {
+    border: 1px solid #4a3c41; background: #2b2326; color: #e6ddd5;
+    padding: 6px 11px; border-radius: 999px; cursor: pointer; font-size: 0.82rem;
+  }
+  .dialog-tabs button.active { background: var(--a); border-color: var(--a); color: #fff; }
+  .dialog-tabs button.active.tab-b { background: var(--b); border-color: var(--b); }
+  .dialog-stage { display: flex; gap: 16px; align-items: flex-start; }
+  .avatar {
+    width: 60px; height: 60px; border-radius: 12px; flex: 0 0 60px;
+    display: grid; place-items: center; font-weight: 800; font-size: 1.2rem; color: #fff;
+  }
+  .av-ll { background: #9b1c1c; border: 2px solid #f59e0b; }
+  .av-di { background: #c83e1d; border: 2px solid #fde047; }
+  .av-sm { background: #1e5b8c; border: 2px solid #93c5fd; }
+  .dialog-speaker {
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.04em; color: #f6b26b; margin-bottom: 4px;
+  }
+  .dialog-text { font-size: 1rem; white-space: pre-line; min-height: 3.4em; }
+  .dialog-controls {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid #352b2e;
+    font-size: 0.83rem; color: #b7aaa2;
+  }
+  .btn-next {
+    background: #f8f4ee; color: #1f1a1c; border: none;
+    padding: 7px 14px; border-radius: 8px; font-weight: 600; cursor: pointer;
+  }
+
+  /* Open questions */
+  .q-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 15px;
+  }
+  .q-card h4 { margin: 0 0 6px; font-size: 0.95rem; }
+  .q-card p { margin: 0 0 10px; font-size: 0.84rem; color: var(--muted); }
+  .q-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .q-opt {
+    border: 1px solid var(--line); background: var(--soft); color: var(--ink);
+    padding: 5px 10px; border-radius: 7px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+  }
+  .q-opt.selected { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* Filters */
+  .filters { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+  .filter-btn {
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    padding: 7px 12px; border-radius: 999px; font-size: 0.84rem; cursor: pointer;
+  }
+  .filter-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* Level comparison cards */
+  .levels-list { display: flex; flex-direction: column; gap: 12px; }
+  .lv-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .lv-card.pick-a { border-color: var(--a); box-shadow: inset 0 0 0 1px var(--a); }
+  .lv-card.pick-b { border-color: var(--b); box-shadow: inset 0 0 0 1px var(--b); }
+  .lv-card.pick-other { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
+
+  .lv-left { display: flex; flex-direction: column; gap: 6px; }
+  .lv-thumb {
+    width: 112px; height: 112px; border-radius: var(--radius-sm);
+    background: #1a181c; image-rendering: pixelated; border: 1px solid var(--line);
+  }
+  .lv-specs { font-size: 0.76rem; color: var(--muted); line-height: 1.35; }
+  .lv-specs strong { color: var(--ink); }
+
+  .lv-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .lv-mechs { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .chip {
+    font-size: 0.73rem; padding: 2px 7px; border-radius: 6px;
+    font-weight: 600; background: var(--soft); color: var(--ink);
+  }
+  .chip.mech { background: #ede9fe; color: #5b21b6; }
+  .chip.hard { background: #fee2e2; color: #991b1b; }
+
+  .ab-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .ab-box {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    background: #fcfbfa;
+    font-size: 0.85rem;
+  }
+  .ab-box.box-a { border-left: 3px solid var(--a); }
+  .ab-box.box-b { border-left: 3px solid var(--b); }
+  .ab-head {
+    display: flex; justify-content: space-between; gap: 6px; align-items: baseline;
+    margin-bottom: 4px;
+  }
+  .ab-title { font-weight: 700; font-size: 0.92rem; color: var(--ink); }
+  .ab-tag { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+  .ab-why { color: var(--muted); margin: 0 0 5px; font-size: 0.82rem; }
+  .ab-text { font-size: 0.76rem; font-weight: 600; color: var(--amber); }
+
+  .lv-actions {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    padding-top: 8px; border-top: 1px solid var(--line);
+  }
+  .pick-btn {
+    border: 1px solid var(--line); background: var(--soft); color: var(--ink);
+    padding: 6px 11px; border-radius: 7px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+  }
+  .pick-btn.active-a { background: var(--a); color: #fff; border-color: var(--a); }
+  .pick-btn.active-b { background: var(--b); color: #fff; border-color: var(--b); }
+  .pick-btn.active-other { background: var(--amber); color: #fff; border-color: var(--amber); }
+  .note-input {
+    flex: 1; min-width: 180px;
+    border: 1px solid var(--line); border-radius: 7px; padding: 6px 9px;
+    font-size: 0.82rem; font-family: inherit; background: #fcfbfa; color: var(--ink);
+  }
+
+  /* Sticky bar */
+  .sticky-bar {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: rgba(30, 27, 24, 0.96); color: #fff;
+    padding: 12px 16px; border-top: 1px solid #3a332e; z-index: 20;
+  }
+  .sticky-inner {
+    max-width: 1180px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .stats { font-size: 0.86rem; color: #d8cfc7; }
+  .stats strong { color: #fff; }
+  .bar-btns { display: flex; gap: 8px; }
+  .btn-copy {
+    background: var(--a); color: #fff; border: none;
+    padding: 9px 15px; border-radius: 9px; font-weight: 600; font-size: 0.86rem; cursor: pointer;
+  }
+  .btn-reset {
+    background: transparent; color: #d8cfc7; border: 1px solid #594f47;
+    padding: 9px 12px; border-radius: 9px; font-size: 0.82rem; cursor: pointer;
+  }
+
+  @media (max-width: 760px) {
+    .lv-card { grid-template-columns: 1fr; }
+    .lv-left { flex-direction: row; align-items: center; gap: 12px; }
+    .lv-thumb { width: 82px; height: 82px; }
+    .ab-cols { grid-template-columns: 1fr; }
+    .dialog-stage { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Fire Devils — Proposta A (Fable) vs Proposta B (Carbon)</h1>
+    <p>Dues propostes dissenyades des de zero a partir de la corba mecànica de Pixel Flow (#1–#35) i l'univers d'Alchemy, sense cap símil visual forçat. Compara l'enfocament general, els diàlegs estil Nintendo i cada un dels 35 nivells, i exporta les teves decisions al final.</p>
+    <div class="nav-pills">
+      <a href="#comparativa">1. Enfocament i Actes</a>
+      <a href="#dialegs">2. Mostres de diàleg</a>
+      <a href="#decisions">3. Decisions clau</a>
+      <a href="#inventari">4. Els 35 nivells cara a cara</a>
+    </div>
+  </header>
+
+  <section id="comparativa">
+    <h2>1. Comparativa d'enfocament i 5 fases</h2>
+    <p class="sub">Totes dues estructuren els 35 primers nivells en 5 actes dins d'una sola nit, però amb un punt de vista diferent.</p>
+
+    <div class="compare-grid">
+      <div class="prop-card is-a">
+        <div>
+          <span class="badge badge-a">Proposta A · Fable</span>
+          <h3>Una sola nit: només Foc o Versot</h3>
+        </div>
+        <ul class="prop-list">
+          <li><strong>Criteri:</strong> cada tauler és o bé <strong>foc</strong> (peces reals del muntatge: porta, timbal, roda, túnel, traca, font) o bé <strong>versot</strong> (allò que la colla rosteix de nit: el veí, el cotxe mal aparcat, el mòbil, els municipals, el tren). Zero menjar ni postals.</li>
+          <li><strong>Sant Miquel:</strong> funcionari correcte i una mica cansat ("Bona nit. Vinc a guanyar. Són deu minuts.").</li>
+          <li><strong>Volum de text:</strong> 8 escenes, 8 versots, 11 frases, 8 sense res (~110 línies curtes).</li>
+        </ul>
+        <div class="acts-mini">
+          <div><strong>I. El bateig (#1–7):</strong> tarda al local, aprens l'ofici i reps el vestit (#6).</div>
+          <div><strong>II. El fum (#8–13):</strong> es fa fosc, Diable de fum (#8), primers versots i Drac (#13).</div>
+          <div><strong>III. La corda (#14–23):</strong> cercavila lligada (#14), municipals, alcalde, obres i estampa de Sant Miquel.</div>
+          <div><strong>IV. La plaça (#24–29):</strong> Ajuntament, tren, Diablessa i clímax contra Sant Miquel (#29).</div>
+          <div><strong>V. L'endemà (#30–35):</strong> font de la plaça (Blocs grans), foto de colla, Llucifer, surt el sol i carta d'una altra colla.</div>
+        </div>
+      </div>
+
+      <div class="prop-card is-b">
+        <div>
+          <span class="badge badge-b">Proposta B · Carbon</span>
+          <h3>El Novell del Civader: Ofici, Seguici i Versot</h3>
+        </div>
+        <ul class="prop-list">
+          <li><strong>Traducció física:</strong> el vell Civader es crema les celles amb un petard mullat; tu portes la <strong>Roda de Foc</strong> (cinta) i el <strong>Banc del Civader</strong> (5 ranures; si s'omplen, peta el sac!).</li>
+          <li><strong>3 potes temàtiques:</strong> Ofici de civader (geomètrics), <strong>Rivalitat de Seguici</strong> (Àliga, Mulassa entravessada, Nan, Drac) i Versots satírics.</li>
+          <li><strong>Sant Miquel:</strong> inspector d'ordenances obsessionat amb el "foc fred homologat" (explica els <em>Blocs Blindats</em> al #30 i els cadenats al #40).</li>
+          <li><strong>Volum de text:</strong> 5 escenes grosses (#1, #8, #14, #29, #30), 18 frases d'una línia, 12 sense text.</li>
+        </ul>
+        <div class="acts-mini">
+          <div><strong>1. El Pati del Local (#1–7):</strong> assaig fins a cremar el Petard Mullat (#6).</div>
+          <div><strong>2. Els Carrerons del Fum (#8–13):</strong> Diables Encaputxats (#8), veí de la galleda, mina de vorera i tabal.</div>
+          <div><strong>3. El Seguici Picat (#14–20):</strong> Parelles de Foc (#14), Àliga, Mulassa entravessada (#17) i plaça plena.</div>
+          <div><strong>4. El Cadafal dels Versots (#21–29):</strong> guiri gamba, Drac, Campanar, tren avariat i Gran Carretillada (#29).</div>
+          <div><strong>5. El Decret de Sant Miquel (#30–35):</strong> tanques ignífugues (#30), ceptrot forjat, vitrina blindada i Caganer sota el faristol (#35).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="base-row" id="basePicker">
+      <button class="base-btn" data-v="Fable">
+        <strong>Prefereixo la base A (Fable)</strong>
+        <span>Més seca i realista de correfoc (només foc i versots de nit).</span>
+      </button>
+      <button class="base-btn" data-v="Carbon">
+        <strong>Prefereixo la base B (Carbon)</strong>
+        <span>Amb la metàfora del Civader, el Seguici picat i Sant Miquel inspector.</span>
+      </button>
+      <button class="base-btn" data-v="Hibrid">
+        <strong>Vull un híbrid (barrejar el millor)</strong>
+        <span>Marca a sota què agafes d'A i què agafes de B.</span>
+      </button>
+    </div>
+  </section>
+
+  <section id="dialegs">
+    <h2>2. Mostres de to estil Nintendo (provisional, text final per Codex)</h2>
+    <p class="sub">Compara com sonen els personatges en cada proposta clicant les pestanyes.</p>
+
+    <div class="dialog-box">
+      <div class="dialog-head">
+        <strong id="dTitle">A · Fable — Tutorial i Fum</strong>
+        <div class="dialog-tabs" id="dTabs">
+          <button class="active" data-s="fa_intro">A · Tutorial (#1)</button>
+          <button data-s="fa_fum">A · Fum (#8)</button>
+          <button data-s="fa_miquel">A · Sant Miquel (#29)</button>
+          <button class="tab-b" data-s="cb_intro">B · Civader (#1–2)</button>
+          <button class="tab-b" data-s="cb_versot">B · Versot (#29)</button>
+          <button class="tab-b" data-s="cb_miquel">B · Inspector (#30 i #35)</button>
+        </div>
+      </div>
+      <div class="dialog-stage">
+        <div class="avatar av-ll" id="dAvatar">LL</div>
+        <div>
+          <div class="dialog-speaker" id="dSpeaker">Llucifer</div>
+          <div class="dialog-text" id="dText"></div>
+        </div>
+      </div>
+      <div class="dialog-controls">
+        <span id="dStep">1 / 3</span>
+        <button class="btn-next" id="dNext">Següent &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="decisions">
+    <h2>3. Tres decisions ràpides de to</h2>
+    <p class="sub">Defineixen el límits i el caràcter abans de dibuixar cap tauler.</p>
+    <div class="q-grid">
+      <div class="q-card" data-q="miquel">
+        <h4>Com ha de ser Sant Miquel?</h4>
+        <p>Totes dues propostes el fan còmic, però amb registres diferents.</p>
+        <div class="q-opts">
+          <button class="q-opt" data-v="Funcionari cansat (Fable)">Funcionari cansat (A)</button>
+          <button class="q-opt" data-v="Inspector d'ordenances (Carbon)">Inspector d'ordenances (B)</button>
+          <button class="q-opt" data-v="Més clàssic/solemne">Més clàssic</button>
+        </div>
+      </div>
+      <div class="q-card" data-q="satira">
+        <h4>Alcalde i municipals als versots?</h4>
+        <p>Genèrics (sense noms reals), com a qualsevol ball parlat de plaça.</p>
+        <div class="q-opts">
+          <button class="q-opt" data-v="Sí, genèrics">Sí, genèrics</button>
+          <button class="q-opt" data-v="Només costums/infraestructures">Només costums/trens</button>
+        </div>
+      </div>
+      <div class="q-card" data-q="seguici">
+        <h4>Rivalitat amb el Seguici (Mulassa, Drac, Àliga)?</h4>
+        <p>Fable només hi posa el Drac (#13); Carbon hi fa tot un acte de pique.</p>
+        <div class="q-opts">
+          <button class="q-opt" data-v="Sí, acte de Seguici (Carbon)">Sí, tot un acte (B)</button>
+          <button class="q-opt" data-v="Només un cameo puntual (Fable)">Només cameo (A)</button>
+          <button class="q-opt" data-v="Només món diables">Només diables</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="inventari">
+    <h2>4. Els 35 nivells cara a cara (referència + A + B)</h2>
+    <p class="sub">La imatge de l'esquerra és el tauler real de Pixel Flow (només per veure la geometria, els buits i els colors que conservem). A la dreta pots triar A, B o apuntar una idea pròpia.</p>
+
+    <div class="filters" id="filters">
+      <button class="filter-btn active" data-f="all">Tots (35)</button>
+      <button class="filter-btn" data-f="1">Tram 1–7</button>
+      <button class="filter-btn" data-f="2">Tram 8–13</button>
+      <button class="filter-btn" data-f="3">Tram 14–23</button>
+      <button class="filter-btn" data-f="4">Tram 24–29</button>
+      <button class="filter-btn" data-f="5">Tram 30–35</button>
+      <button class="filter-btn" data-f="mech">Amb mecànica nova</button>
+      <button class="filter-btn" data-f="hard">Medium / Hard / Very Hard</button>
+    </div>
+
+    <div class="levels-list" id="levelsList"></div>
+  </section>
+</div>
+
+<div class="sticky-bar">
+  <div class="sticky-inner">
+    <div class="stats" id="statsBar">Base: <strong>Híbrid</strong> · Triats: <strong>0 / 35</strong></div>
+    <div class="bar-btns">
+      <button class="btn-reset" id="btnReset">Neteja</button>
+      <button class="btn-copy" id="btnCopy">Copia el resum per enganxar al xat</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ITEMS = [{"n": 1, "w": 16, "h": 15, "diff": "Easy", "colors": 2, "hid": 0, "shooters": 6, "mechs": [], "thumb": "thumbs/n1.png", "fable": {"act": 1, "kind": "Foc", "title": "La porta de l'infern", "why": "Dues fulles i forat fosc al mig; per on surt el ball.", "text": "Escena (tutorial)"}, "carbon": {"act": 1, "kind": "Ofici", "title": "Boca de Fornal", "why": "Dos blocs brasa i sofre al voltant d'un buit fosc; impossible encallar-se.", "text": "Escena 1 (3 bafarades)"}}, {"n": 2, "w": 20, "h": 20, "diff": "Easy", "colors": 2, "hid": 1, "shooters": 12, "mechs": [], "thumb": "thumbs/n2.png", "fable": {"act": 1, "kind": "Foc", "title": "El timbal vist de dalt", "why": "Marc concèntric de 2 colors; aprèn el ritme de la cinta.", "text": "Frase"}, "carbon": {"act": 1, "kind": "Ofici", "title": "Metxa en Espiral", "why": "Cordó de pólvora que força el 1r aparcament al Banc del Civader.", "text": "Avís en viu (banc)"}}, {"n": 3, "w": 20, "h": 20, "diff": "Easy", "colors": 3, "hid": 1, "shooters": 12, "mechs": [], "thumb": "thumbs/n3.png", "fable": {"act": 1, "kind": "Foc", "title": "La roda de foc", "why": "Quatre braços simètrics i molt d'aire; entra el 3r color.", "text": "Frase (ranures)"}, "carbon": {"act": 1, "kind": "Ofici", "title": "Passadís de Pólvora", "why": "4 cantons i 2 nuclis amb corredors oberts; mostra línies de tir.", "text": "Res"}}, {"n": 4, "w": 20, "h": 20, "diff": "Easy", "colors": 3, "hid": 1, "shooters": 11, "mechs": [], "thumb": "thumbs/n4.png", "fable": {"act": 1, "kind": "Foc", "title": "La rotllana", "why": "Públic, diables i foc al mig; s'aprèn a obrir de fora cap endins.", "text": "Res"}, "carbon": {"act": 1, "kind": "Ofici", "title": "Pedaços d'Arpillera", "why": "Anells quarterats com una casaca; 1a decisió real d'obertura.", "text": "Res"}}, {"n": 5, "w": 22, "h": 25, "diff": "Easy", "colors": 3, "hid": 1, "shooters": 17, "mechs": [], "thumb": "thumbs/n5.png", "fable": {"act": 1, "kind": "Foc", "title": "El túnel de foc", "why": "Carrer sota arcs d'espurnes; primer tauler gran concèntric.", "text": "Res"}, "carbon": {"act": 1, "kind": "Ofici", "title": "Portó del Civader", "why": "Marc vertical de 3 capes (550 cel·les) abans de sortir del local.", "text": "Res"}}, {"n": 6, "w": 20, "h": 20, "diff": "Easy", "colors": 3, "hid": 1, "shooters": 12, "mechs": [], "thumb": "thumbs/n6.png", "fable": {"act": 1, "kind": "Figura", "title": "La caputxa amb banyes", "why": "El teu vestit de diable; primera figura i premi del tutorial.", "text": "Escena curta"}, "carbon": {"act": 1, "kind": "Versot", "title": "El Petard Mullat", "why": "Petard pansit dins bassal; remata l'acudit del vell Civader.", "text": "Frase 1 línia"}}, {"n": 7, "w": 20, "h": 20, "diff": "Easy", "colors": 3, "hid": 1, "shooters": 16, "mechs": [], "thumb": "thumbs/n7.png", "fable": {"act": 1, "kind": "Foc", "title": "El vestit apedaçat", "why": "Pedaços de sac sobre forats de cremada; examen de l'acte.", "text": "Frase"}, "carbon": {"act": 1, "kind": "Ofici", "title": "Rodet de Quatre Aspes", "why": "Molinet pirotècnic simètric que tanca l'assaig al pati.", "text": "Res"}}, {"n": 8, "w": 20, "h": 20, "diff": "Easy", "colors": 5, "hid": 1, "shooters": 15, "mechs": ["Tirador sorpresa"], "thumb": "thumbs/n8.png", "fable": {"act": 2, "kind": "Figura", "title": "El del mocador", "why": "Barret de palla i mocador fins als ulls; presenta Diable de fum.", "text": "Escena"}, "carbon": {"act": 2, "kind": "Versot", "title": "La Carretilla Esbojarrada", "why": "Coet sobre fons obert; estrena Diables Encaputxats (Surprise).", "text": "Escena 2 + Versot"}}, {"n": 9, "w": 20, "h": 20, "diff": "Easy", "colors": 5, "hid": 0, "shooters": 24, "mechs": ["Tirador sorpresa"], "thumb": "thumbs/n9.png", "fable": {"act": 2, "kind": "Versot", "title": "El veí del balcó", "why": "Façana fosca, balcó encès i galleda; primer versot.", "text": "Versot"}, "carbon": {"act": 2, "kind": "Figura", "title": "La Careta de Banyes", "why": "Màscara clàssica de front; tots 5 colors a vora amb 13 encaputxats.", "text": "Frase 1 línia"}}, {"n": 10, "w": 20, "h": 20, "diff": "Easy", "colors": 6, "hid": 2, "shooters": 17, "mechs": ["Tirador sorpresa"], "thumb": "thumbs/n10.png", "fable": {"act": 2, "kind": "Versot", "title": "El cotxe al mig del recorregut", "why": "Amb l'avís al parabrisa sobre buit fosc.", "text": "Versot"}, "carbon": {"act": 2, "kind": "Versot", "title": "El Veí de la Galleda", "why": "Sota marc de balcó lateral a punt de tirar aigua; clàssic de correfoc.", "text": "Frase 1 línia"}}, {"n": 11, "w": 20, "h": 20, "diff": "Easy", "colors": 6, "hid": 1, "shooters": 23, "mechs": ["Tirador sorpresa"], "thumb": "thumbs/n11.png", "fable": {"act": 2, "kind": "Versot", "title": "El mòbil gravant", "why": "Una mà que grava el foc en lloc de ballar-lo; 4a cua.", "text": "Versot"}, "carbon": {"act": 2, "kind": "Versot", "title": "La Mina de Vorera (Caca)", "why": "Panot exterior i 'regal' fumejant al centre (4 cues, d'Alchemy).", "text": "Frase 1 línia"}}, {"n": 12, "w": 25, "h": 28, "diff": "Easy", "colors": 3, "hid": 2, "shooters": 20, "mechs": [], "thumb": "thumbs/n12.png", "fable": {"act": 2, "kind": "Figura", "title": "L'escut de la colla", "why": "Banyes i forca a 3 colors; respir i cerimònia.", "text": "Frase"}, "carbon": {"act": 2, "kind": "Figura", "title": "Estendard Maça i Banyes", "why": "Escut a 3 tintes amb doble sanefa; 1r 25x28 de respir.", "text": "Res"}}, {"n": 13, "w": 25, "h": 28, "diff": "Easy", "colors": 3, "hid": 1, "shooters": 22, "mechs": [], "thumb": "thumbs/n13.png", "fable": {"act": 2, "kind": "Figura", "title": "El Drac obre pas", "why": "Cap de perfil a 3 colors; enllaça amb Mulassa i obre cercavila.", "text": "Res"}, "carbon": {"act": 2, "kind": "Figura", "title": "El Tabal de Mitjanit", "why": "Gran timbal amb cordes en ziga-zaga; marca el pas sonor.", "text": "Frase 1 línia"}}, {"n": 14, "w": 16, "h": 15, "diff": "Easy", "colors": 6, "hid": 2, "shooters": 10, "mechs": ["Tiradors connectats"], "thumb": "thumbs/n14.png", "fable": {"act": 3, "kind": "Foc", "title": "Les banderoles", "why": "Garlanda entre dos pals; tauler petit per presentar la corda.", "text": "Escena"}, "carbon": {"act": 3, "kind": "Ofici", "title": "Bastidor de Metxes Bessones", "why": "Format petit 16x15 per estrenar Parelles de Foc (Connected).", "text": "Escena 3"}}, {"n": 15, "w": 20, "h": 20, "diff": "Easy", "colors": 6, "hid": 1, "shooters": 19, "mechs": ["Tiradors connectats"], "thumb": "thumbs/n15.png", "fable": {"act": 3, "kind": "Figura", "title": "El porró que passa", "why": "Objecte que passa de mà en mà a la colla.", "text": "Frase"}, "carbon": {"act": 3, "kind": "Versot", "title": "El Porró Traïdor", "why": "Porró de vidre amb vi negre interior; 1r figuratiu amb parelles.", "text": "Frase 1 línia"}}, {"n": 16, "w": 20, "h": 20, "diff": "Easy", "colors": 6, "hid": 0, "shooters": 28, "mechs": ["Tiradors connectats"], "thumb": "thumbs/n16.png", "fable": {"act": 3, "kind": "Versot", "title": "Els municipals", "why": "Sempre van de dos en dos; 7 parelles lligades.", "text": "Versot"}, "carbon": {"act": 3, "kind": "Seguici", "title": "L'Àliga Mudada al Balcó", "why": "Pique directe amb el protocol senyorial (7 parelles, 4 cues).", "text": "Frase 1 línia"}}, {"n": 17, "w": 20, "h": 20, "diff": "Medium", "colors": 5, "hid": 3, "shooters": 23, "mechs": [], "thumb": "thumbs/n17.png", "fable": {"act": 3, "kind": "Versot", "title": "L'alcalde genèric", "why": "Vara i banda, cap persona real; 1r nivell Mitjà a pèl.", "text": "Versot"}, "carbon": {"act": 3, "kind": "Seguici", "title": "La Mulassa Entravessada", "why": "Encallada entre parets estretes (1r Medium, 3 de 5 colors tapats).", "text": "Frase 1 línia"}}, {"n": 18, "w": 25, "h": 28, "diff": "Easy", "colors": 4, "hid": 0, "shooters": 24, "mechs": ["Tirador sorpresa"], "thumb": "thumbs/n18.png", "fable": {"act": 3, "kind": "Foc", "title": "La cascada d'espurnes", "why": "El degradat puntejat ja és pluja de foc.", "text": "Res"}, "carbon": {"act": 3, "kind": "Ofici", "title": "Faixes Esteses", "why": "Quatre bandes verticals puntejadetes; respir Easy de 700 cel·les.", "text": "Res"}}, {"n": 19, "w": 20, "h": 20, "diff": "Medium", "colors": 7, "hid": 6, "shooters": 19, "mechs": ["Tirador sorpresa", "Tiradors connectats"], "thumb": "thumbs/n19.png", "fable": {"act": 3, "kind": "Figura", "title": "L'estampa de Sant Miquel", "why": "Retrat emmarcat; 1a combinació fum + corda, anuncia qui ve.", "text": "Escena curta"}, "carbon": {"act": 3, "kind": "Seguici", "title": "El Nan de les Perles", "why": "Capgròs dins cordó oficial (1a combo Surprise + Connected, 6/7 tapats).", "text": "Frase 1 línia"}}, {"n": 20, "w": 30, "h": 35, "diff": "Easy", "colors": 8, "hid": 0, "shooters": 36, "mechs": ["Tiradors connectats"], "thumb": "thumbs/n20.png", "fable": {"act": 3, "kind": "Foc (patró)", "title": "La plaça plena", "why": "Tessel·la de barrets i mocadors repetits; gran i fàcil.", "text": "Frase"}, "carbon": {"act": 3, "kind": "Seguici", "title": "Pinya i Mocadors a Plaça", "why": "Mar diagonal de 8 colors (30x35); entrada a la plaça plena.", "text": "Frase 1 línia"}}, {"n": 21, "w": 25, "h": 28, "diff": "Easy", "colors": 4, "hid": 0, "shooters": 24, "mechs": [], "thumb": "thumbs/n21.png", "fable": {"act": 3, "kind": "Foc", "title": "La traca", "why": "Ziga-zagues en quatre quadrants; respir sense mecànica.", "text": "Res"}, "carbon": {"act": 4, "kind": "Ofici", "title": "Tendals de Firagost", "why": "Quatre quadrants òptics a 4 colors; velocitat abans dels 9 colors.", "text": "Res"}}, {"n": 22, "w": 20, "h": 24, "diff": "Medium", "colors": 9, "hid": 1, "shooters": 25, "mechs": ["Tiradors connectats"], "thumb": "thumbs/n22.png", "fable": {"act": 3, "kind": "Versot", "title": "El carrer en obres", "why": "Tanca, rasa i cartell (9 colors); la cercavila ha de fer volta.", "text": "Versot"}, "carbon": {"act": 4, "kind": "Versot", "title": "El Guiri Gamba i la Refineria", "why": "Franges horitzontals a 9 colors (rècord) amb parelles lligades.", "text": "Frase 1 línia"}}, {"n": 23, "w": 25, "h": 28, "diff": "Easy", "colors": 4, "hid": 0, "shooters": 26, "mechs": [], "thumb": "thumbs/n23.png", "fable": {"act": 3, "kind": "Foc", "title": "El sol (roda fixa)", "why": "Marc concèntric amb creu al centre; s'arriba a plaça.", "text": "Frase"}, "carbon": {"act": 4, "kind": "Ofici", "title": "Rajola del Quilòmetre Zero", "why": "Anells dentats amb creu al centre (Plaça del Blat); calma pre-Hard.", "text": "Res"}}, {"n": 24, "w": 31, "h": 31, "diff": "Hard", "colors": 7, "hid": 2, "shooters": 34, "mechs": [], "thumb": "thumbs/n24.png", "fable": {"act": 4, "kind": "Figura", "title": "L'Ajuntament", "why": "Façana de pedra clara, balcó i banderes; 1r Difícil.", "text": "Escena"}, "carbon": {"act": 4, "kind": "Seguici", "title": "El Drac de Dos Caps", "why": "Duel de fons a plaça (1r Hard, 31x31, sense mecàniques extra).", "text": "Frase 1 línia"}}, {"n": 25, "w": 35, "h": 40, "diff": "Easy", "colors": 4, "hid": 0, "shooters": 37, "mechs": [], "thumb": "thumbs/n25.png", "fable": {"act": 4, "kind": "Foc (patró)", "title": "El nucli antic de nit", "why": "Mapa del recorregut vist de dalt (35x40); llarg i fàcil.", "text": "Frase"}, "carbon": {"act": 4, "kind": "Figura", "title": "El Campanar amb Lluminàries", "why": "Proporció vertical 35x40 (1.400 cel·les) a 4 colors; catarsi.", "text": "Frase 1 línia"}}, {"n": 26, "w": 32, "h": 32, "diff": "Medium", "colors": 7, "hid": 1, "shooters": 32, "mechs": ["Tirador sorpresa", "Tiradors connectats"], "thumb": "thumbs/n26.png", "fable": {"act": 4, "kind": "Versot", "title": "El tren que no arriba", "why": "Panell fosc amb RETARD (negre i blanc dominants).", "text": "Versot"}, "carbon": {"act": 4, "kind": "Versot", "title": "El Calçotaire Socarrimat", "why": "Pitet tacat i dits de sutge sobre 32x32 obert (combo actiu).", "text": "Frase 1 línia"}}, {"n": 27, "w": 31, "h": 35, "diff": "Easy", "colors": 4, "hid": 0, "shooters": 30, "mechs": [], "thumb": "thumbs/n27.png", "fable": {"act": 4, "kind": "Foc (patró)", "title": "La trobada de colles", "why": "Quatre colles barrejades encaixant; respir abans del final.", "text": "Frase"}, "carbon": {"act": 4, "kind": "Ofici", "title": "Trencadís Socarrimat", "why": "Peces ceràmiques a 4 colors; últim respir gran (1.080 cel·les).", "text": "Res"}}, {"n": 28, "w": 26, "h": 30, "diff": "Hard", "colors": 6, "hid": 2, "shooters": 38, "mechs": ["Tirador sorpresa", "Tiradors connectats"], "thumb": "thumbs/n28.png", "fable": {"act": 4, "kind": "Figura", "title": "La Diablessa (retrat)", "why": "Personatge principal en un Difícil de 5 cues.", "text": "Frase d'ella"}, "carbon": {"act": 4, "kind": "Versot", "title": "El Tren Eternament Avariat", "why": "Únic nivell de 5 cues (Hard + combo): andana col·lapsada.", "text": "Frase 1 línia"}}, {"n": 29, "w": 30, "h": 35, "diff": "Very Hard", "colors": 6, "hid": 1, "shooters": 39, "mechs": ["Tirador sorpresa", "Tiradors connectats"], "thumb": "thumbs/n29.png", "fable": {"act": 4, "kind": "Figura", "title": "Sant Miquel", "why": "Ales daurades, espasa i escut; clímax Very Hard (8 cordes).", "text": "Escena abans i després"}, "carbon": {"act": 4, "kind": "Figura", "title": "La Gran Carretillada", "why": "Ceptrot alçat sota sostre de foc (Very Hard); provoca Sant Miquel.", "text": "Escena 4 + Versot"}}, {"n": 30, "w": 20, "h": 20, "diff": "Easy", "colors": 4, "hid": 2, "shooters": 18, "mechs": ["Blocs durs", "Blocs grans"], "thumb": "thumbs/n30.png", "fable": {"act": 5, "kind": "Foc", "title": "La font de la plaça", "why": "Medalló amb aigua al centre; presenta blocs de pedra (BigPixels).", "text": "Escena"}, "carbon": {"act": 5, "kind": "Ofici", "title": "Tanques Homologades", "why": "4 segells ignífugs 3x3 de Sant Miquel; estrena Blocs Blindats.", "text": "Escena 5 (Sant Miquel)"}}, {"n": 31, "w": 31, "h": 31, "diff": "Easy", "colors": 6, "hid": 1, "shooters": 23, "mechs": ["Blocs durs", "Blocs grans"], "thumb": "thumbs/n31.png", "fable": {"act": 5, "kind": "Foc", "title": "La carretillada final", "why": "Palmera de foc sobre cel negre; blocs grans sobre buit.", "text": "Res"}, "carbon": {"act": 5, "kind": "Figura", "title": "El Ceptrot Forjat Roent", "why": "Gran forca diagonal de 61 peces massisses; resposta a les tanques.", "text": "Frase 1 línia"}}, {"n": 32, "w": 25, "h": 28, "diff": "Easy", "colors": 8, "hid": 0, "shooters": 25, "mechs": ["Tirador sorpresa", "Tiradors connectats", "Blocs durs", "Blocs grans"], "thumb": "thumbs/n32.png", "fable": {"act": 5, "kind": "Figura", "title": "La foto de colla", "why": "Quatre diables, un per color; ajunta les 3 mecàniques.", "text": "Frase"}, "carbon": {"act": 5, "kind": "Versot", "title": "Les Quatre Plagues d'Estiu", "why": "4 cantons: mosquit, panerola, aixeta seca i gralla; triple combo.", "text": "Frase 1 línia"}}, {"n": 33, "w": 20, "h": 20, "diff": "Hard", "colors": 8, "hid": 4, "shooters": 26, "mechs": ["Blocs durs", "Blocs grans"], "thumb": "thumbs/n33.png", "fable": {"act": 5, "kind": "Figura", "title": "Llucifer (retrat)", "why": "Banyes i ceptrot de bloc gran; l'últim Difícil és el cap.", "text": "Frase d'ell"}, "carbon": {"act": 5, "kind": "Versot", "title": "La Vitrina Ignífuga", "why": "22 barres dures tanquen el casc de Sant Miquel (Hard, 4/8 tapats).", "text": "Frase 1 línia"}}, {"n": 34, "w": 25, "h": 28, "diff": "Easy", "colors": 4, "hid": 0, "shooters": 27, "mechs": [], "thumb": "thumbs/n34.png", "fable": {"act": 5, "kind": "Figura", "title": "Surt el sol", "why": "Sobre les teulades (groc dominant); epíleg fàcil.", "text": "Res"}, "carbon": {"act": 5, "kind": "Ofici", "title": "Catifa de Flors Socarrimada", "why": "Tapís simètric a 4 colors; descompressió després del blindatge.", "text": "Res"}}, {"n": 35, "w": 20, "h": 20, "diff": "Easy", "colors": 5, "hid": 0, "shooters": 24, "mechs": [], "thumb": "thumbs/n35.png", "fable": {"act": 5, "kind": "Figura", "title": "La carta", "why": "Sobre blanc amb segell de lacre; invitació d'una altra colla.", "text": "Escena final"}, "carbon": {"act": 5, "kind": "Versot", "title": "El Caganer sota el Faristol", "why": "Gamberrada final que fa que Sant Miquel torni amb cadenats (#40).", "text": "Micro-epíleg"}}];
+
+const SCENES = {
+  fa_intro: {
+    title: "A · Fable — Tutorial (#1, després del primer toc)",
+    lines: [
+      { who: "Llucifer", cls: "av-ll", init: "LL", text: "Has enviat un diable a la cinta. Ara observa amb respecte com..." },
+      { who: "La Diablessa", cls: "av-di", init: "DI", text: "Crema el seu color. Prou." },
+      { who: "Llucifer", cls: "av-ll", init: "LL", text: "...Això anava a dir." }
+    ]
+  },
+  fa_fum: {
+    title: "A · Fable — Diable de fum (#8) i versot del cotxe (#10)",
+    lines: [
+      { who: "La Diablessa", cls: "av-di", init: "DI", text: "Amb tant de fum no veus de quin color ve la següent." },
+      { who: "Llucifer", cls: "av-ll", init: "LL", text: "Jo sí! És la vermella.
+(el fum marxa: és blava)
+Ha canviat pel camí." },
+      { who: "Versot (#10)", cls: "av-di", init: "V", text: "Quinze dies penjat l'avís
+i el cotxe, al mig del carrer.
+No pateixis per la pintura:
+de nit no es veu gaire bé" }
+    ]
+  },
+  fa_miquel: {
+    title: "A · Fable — Sant Miquel cansat (#29)",
+    lines: [
+      { who: "Sant Miquel", cls: "av-sm", init: "SM", text: "Bona nit. Vinc a guanyar. Són deu minuts." },
+      { who: "Llucifer", cls: "av-ll", init: "LL", text: "Enguany no! Enguany tenim la nova!" },
+      { who: "Sant Miquel", cls: "av-sm", init: "SM", text: "Cada any en teniu una de nova." },
+      { who: "La Diablessa", cls: "av-di", init: "DI", text: "Deixa'l guanyar. La carretillada de després és nostra." }
+    ]
+  },
+  cb_intro: {
+    title: "B · Carbon — El Novell del Civader (#1 i avís al #2)",
+    lines: [
+      { who: "Llucifer", cls: "av-ll", init: "LL", text: "Mitja hora per sortir a plaça i el Civader es crema les celles amb un trist misto!" },
+      { who: "La Diablessa", cls: "av-di", init: "DI", text: "Deixa de plorar, banyut. Ei, novell: posa't a la taula i vés donant roda, que aquests cremen sols." },
+      { who: "La Diablessa (#2 en viu)", cls: "av-di", init: "DI", text: "Alerta el banc! Si s'hi asseuen cinc amb foc a la forca, ens peta el civader als morros" }
+    ]
+  },
+  cb_versot: {
+    title: "B · Carbon — Encaputxats (#8) i Versot de clímax (#29)",
+    lines: [
+      { who: "Llucifer (#8)", cls: "av-ll", init: "LL", text: "Qui ha abaixat les caputxes abans d'entrar al carrer Major?! No veig qui porta què!" },
+      { who: "La Diablessa (#8)", cls: "av-di", init: "DI", text: "Amb la fumera que fa, fins que no treguin el nas a primera fila serà una rifa. Vés obrint lloc!" },
+      { who: "Versot (#29)", cls: "av-di", init: "V", text: "Ja som al mig de la plaça,
+prepareu bé els paraigües:
+que aquí crema des del bisbe
+fins al tren que mai no arriba!" }
+    ]
+  },
+  cb_miquel: {
+    title: "B · Carbon — Sant Miquel inspector (#30) i epíleg (#35)",
+    lines: [
+      { who: "Sant Miquel (#30)", cls: "av-sm", init: "SM", text: "Prou! En nom del Cel i de l'Ordenança de Sorolls 42-Bis, declaro aquest correfoc precintat!" },
+      { who: "Sant Miquel (#30)", cls: "av-sm", init: "SM", text: "He plantat blocs ignífugs homologats. Amb una espurneta no els fareu ni pessigolles!" },
+      { who: "La Diablessa (#35)", cls: "av-di", init: "DI", text: "Mira quin record més polit li hem deixat sota el faristol" },
+      { who: "Sant Miquel (#35)", cls: "av-sm", init: "SM", text: "Un caganer?! Això és desacato celestial! Tornaré amb cadenats per a tota la fila!" }
+    ]
+  }
+};
+
+const KEY = "fire_devils_ab_v2";
+let state = JSON.parse(localStorage.getItem(KEY) || '{"base":"Hibrid","qs":{},"picks":{},"notes":{}}');
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); updateStats(); }
+
+// Base picker
+function renderBase() {
+  document.querySelectorAll("#basePicker .base-btn").forEach(b => {
+    b.classList.toggle("selected", b.dataset.v === state.base);
+    b.onclick = () => { state.base = b.dataset.v; save(); renderBase(); };
+  });
+}
+
+// Questions
+function renderQs() {
+  document.querySelectorAll(".q-card").forEach(card => {
+    const q = card.dataset.q;
+    card.querySelectorAll(".q-opt").forEach(btn => {
+      btn.classList.toggle("selected", state.qs[q] === btn.dataset.v);
+      btn.onclick = () => { state.qs[q] = btn.dataset.v; save(); renderQs(); };
+    });
+  });
+}
+
+// Dialogues
+let curScene = "fa_intro", curIdx = 0;
+function renderDialog() {
+  const sc = SCENES[curScene];
+  const s = sc.lines[curIdx];
+  document.getElementById("dTitle").textContent = sc.title;
+  const av = document.getElementById("dAvatar");
+  av.className = "avatar " + s.cls;
+  av.textContent = s.init;
+  document.getElementById("dSpeaker").textContent = s.who;
+  document.getElementById("dText").textContent = s.text;
+  document.getElementById("dStep").textContent = `${curIdx + 1} / ${sc.lines.length}`;
+  document.getElementById("dNext").textContent = curIdx + 1 < sc.lines.length ? "Següent →" : "Torna a començar ↺";
+}
+document.querySelectorAll("#dTabs button").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll("#dTabs button").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    curScene = b.dataset.s; curIdx = 0; renderDialog();
+  };
+});
+document.getElementById("dNext").onclick = () => {
+  curIdx = (curIdx + 1) % SCENES[curScene].lines.length; renderDialog();
+};
+
+// Levels
+let curFilter = "all";
+function matches(it) {
+  if (curFilter === "all") return true;
+  if (curFilter === "1") return it.n <= 7;
+  if (curFilter === "2") return it.n >= 8 && it.n <= 13;
+  if (curFilter === "3") return it.n >= 14 && it.n <= 23;
+  if (curFilter === "4") return it.n >= 24 && it.n <= 29;
+  if (curFilter === "5") return it.n >= 30;
+  if (curFilter === "mech") return [8, 14, 19, 30, 32].includes(it.n);
+  if (curFilter === "hard") return it.diff !== "Easy";
+  return true;
+}
+
+function renderLevels() {
+  const list = document.getElementById("levelsList");
+  list.innerHTML = "";
+  ITEMS.filter(matches).forEach(it => {
+    const pk = state.picks[it.n] || "";
+    const nt = state.notes[it.n] || "";
+    const card = document.createElement("div");
+    card.className = "lv-card" + (pk ? " pick-" + pk : "");
+    const mechHtml = it.mechs.map(m => `<span class="chip mech">${m}</span>`).join("");
+    const diffChip = it.diff !== "Easy" ? `<span class="chip hard">${it.diff}</span>` : `<span class="chip">${it.diff}</span>`;
+
+    card.innerHTML = `
+      <div class="lv-left">
+        <img class="lv-thumb" src="${it.thumb}" alt="Nivell ${it.n}" loading="lazy">
+        <div class="lv-specs">
+          <strong>#${it.n}</strong> · ${it.w}×${it.h}<br>
+          ${it.colors} col. (${it.hid} tapats)<br>
+          ${it.shooters} diables
+        </div>
+      </div>
+      <div class="lv-main">
+        <div class="lv-mechs">
+          ${diffChip}
+          ${mechHtml}
+        </div>
+        <div class="ab-cols">
+          <div class="ab-box box-a">
+            <div class="ab-head">
+              <span class="ab-title">A · ${it.fable.title}</span>
+              <span class="ab-tag">Acte ${it.fable.act} · ${it.fable.kind}</span>
+            </div>
+            <p class="ab-why">${it.fable.why}</p>
+            <div class="ab-text">Text: ${it.fable.text}</div>
+          </div>
+          <div class="ab-box box-b">
+            <div class="ab-head">
+              <span class="ab-title">B · ${it.carbon.title}</span>
+              <span class="ab-tag">Fase ${it.carbon.act} · ${it.carbon.kind}</span>
+            </div>
+            <p class="ab-why">${it.carbon.why}</p>
+            <div class="ab-text">Text: ${it.carbon.text}</div>
+          </div>
+        </div>
+        <div class="lv-actions">
+          <button class="pick-btn ${pk === 'a' ? 'active-a' : ''}" data-p="a">Tria A (Fable)</button>
+          <button class="pick-btn ${pk === 'b' ? 'active-b' : ''}" data-p="b">Tria B (Carbon)</button>
+          <button class="pick-btn ${pk === 'other' ? 'active-other' : ''}" data-p="other">Altra idea</button>
+          <input class="note-input" type="text" placeholder="Nota o alternativa..." value="${nt.replace(/"/g, '&quot;')}">
+        </div>
+      </div>
+    `;
+
+    card.querySelectorAll(".pick-btn").forEach(btn => {
+      btn.onclick = () => {
+        const v = btn.dataset.p;
+        if (state.picks[it.n] === v) delete state.picks[it.n];
+        else state.picks[it.n] = v;
+        save(); renderLevels();
+      };
+    });
+    const inp = card.querySelector(".note-input");
+    inp.oninput = () => {
+      if (inp.value.trim()) state.notes[it.n] = inp.value;
+      else delete state.notes[it.n];
+      save();
+    };
+    list.appendChild(card);
+  });
+}
+
+document.querySelectorAll("#filters .filter-btn").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll("#filters .filter-btn").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    curFilter = b.dataset.f;
+    renderLevels();
+  };
+});
+
+function updateStats() {
+  const a = Object.values(state.picks).filter(v => v === "a").length;
+  const b = Object.values(state.picks).filter(v => v === "b").length;
+  const o = Object.values(state.picks).filter(v => v === "other").length;
+  document.getElementById("statsBar").innerHTML =
+    `Base: <strong>${state.base}</strong> · Triats: <strong>${a + b + o} / 35</strong> (A: ${a} · B: ${b} · Altra: ${o})`;
+}
+
+document.getElementById("btnCopy").onclick = async () => {
+  const lines = [`# Decisions Fire Devils (Fable vs Carbon)`, `Base preferida: ${state.base}`];
+  Object.entries(state.qs).forEach(([k, v]) => lines.push(`- Decisió ${k}: ${v}`));
+  lines.push("");
+  ITEMS.forEach(it => {
+    const pk = state.picks[it.n];
+    const nt = state.notes[it.n];
+    if (pk || nt) {
+      const label = pk === "a" ? `A (${it.fable.title})` : pk === "b" ? `B (${it.carbon.title})` : "ALTRA";
+      lines.push(`- #${it.n}: ${label}${nt ? " — " + nt : ""}`);
+    }
+  });
+  const text = lines.join("\n");
+  try {
+    await navigator.clipboard.writeText(text);
+    const btn = document.getElementById("btnCopy");
+    btn.textContent = "Copiat! Enganxa-ho al xat";
+    setTimeout(() => btn.textContent = "Copia el resum per enganxar al xat", 2200);
+  } catch {
+    prompt("Copia aquest resum:", text);
+  }
+};
+
+document.getElementById("btnReset").onclick = () => {
+  state = { base: "Hibrid", qs: {}, picks: {}, notes: {} };
+  save(); renderBase(); renderQs(); renderLevels();
+};
+
+renderBase();
+renderQs();
+renderDialog();
+renderLevels();
+updateStats();
+</script>
+</body>
+</html>
