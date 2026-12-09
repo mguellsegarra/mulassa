@@ -41,6 +41,13 @@ $('games-grid').addEventListener('click', e => {
   if ('soon' in card.dataset) analytics.track('soon_tap', { p: { card: card.dataset.game } });
   if (carousel.take(card, e)) open(card, 'card');
 });
+// a mouse's double click on a card plays it (owner, 9 Dec 2026); a finger's double tap still only chooses, touch laptops too
+let cardPointer = '';
+$('games-grid').addEventListener('pointerdown', e => { cardPointer = e.pointerType; });
+$('games-grid').addEventListener('dblclick', e => {
+  const card = e.target.closest?.('[data-game]');
+  if (card && cardPointer === 'mouse' && plain(e)) open(card, 'dblclick');
+});
 // its own way in: a touch on a card only chooses
 $('games-hero-play').addEventListener('click', e => { if (plain(e)) { e.preventDefault(); open(carousel.chosen(), 'hero'); } });
 // Space presses them as it did when they were buttons

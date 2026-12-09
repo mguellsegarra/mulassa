@@ -124,7 +124,7 @@ A public id is on the boards for anyone to read, so nothing the client says name
 ## Server
 
 `supabase/functions/ev` (origin allowlist `ALLOWED_ORIGINS` plus the app's two origins, 32 KB, always 204) calls
-`public.analytics_ingest` (with the verified user id, if any), service role only. Migration `202612080001_analytics.sql`.
+`public.analytics_ingest` (with the verified user id, if any), service role only. Migration `202612080001_analytics.sql`; `202612090001_analytics_global_cap.sql` lowers the global cap.
 
 | Table (`analytics`) | One row per | Kept |
 | --- | --- | --- |
@@ -140,7 +140,7 @@ A new game's page must be in `analytics.games` (seeded with the planned ids; `id
 refused.
 
 Limits: 150 batches per 10 minutes per install, 400 new installs and 20,000 batches a day per address (mobile carriers share
-addresses), and events a day: 10,000 per address, 1,000 per install, 50,000 in all. The per-address and per-install event
+addresses), and events a day: 10,000 per address, 1,000 per install, 15,000 in all (a full month of it stays near 160 MB of the free plan's 500). The per-address and per-install event
 caps are checked before the insert (one batch may overshoot), and a retried batch spends nothing. Players behind one
 carrier or venue address share the 10,000. A visit makes about one request for the page, two per run and one per hide.
 
