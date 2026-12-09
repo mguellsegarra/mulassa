@@ -124,7 +124,7 @@ A public id is on the boards for anyone to read, so nothing the client says name
 ## Server
 
 `supabase/functions/ev` (origin allowlist `ALLOWED_ORIGINS` plus the app's two origins, 32 KB, always 204) calls
-`public.analytics_ingest` (with the verified user id, if any), service role only. Migration `202612080001_analytics.sql`; `202612090001_analytics_global_cap.sql` lowers the global cap.
+`public.analytics_ingest` (with the verified user id, if any), service role only. Migration `202612080001_analytics.sql`; `202612090001_analytics_global_cap.sql` lowers the global cap; `202612090002_analytics_accounts.sql` adds `v_accounts` (every profile, registered or guest, by day of creation).
 
 | Table (`analytics`) | One row per | Kept |
 | --- | --- | --- |
