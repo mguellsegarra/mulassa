@@ -15,23 +15,32 @@ function face(v, n) {
     const y = HY + .58;
     if (n.wink && s > 0) v.box(s * .22, y + .05, F, .2, .05, .04, EYE, 0);
     else v.box(s * .22, y, F, .2, .18, .04, WHITE, 0).box(s * .2, y + .02, F, .1, .12, .08, EYE, 0); // the pupil a plane in front
-    v.box(s * .22, y + .24, F, .24, .06, .04, n.brow ?? n.hair, 0);
-    v.box(s * .34, HY + .3, F, .14, .1, .03, CHEEK, 0);
+    if (n.frown) v.box(s * .29, y + .27, F, .14, .08, .04, n.brow, 0).box(s * .16, y + .21, F, .14, .08, .04, n.brow, 0); // knitted: inner ends down
+    else v.box(s * .22, y + .24, F, .24, .06, .04, n.brow ?? n.hair, 0);
+    v.box(s * .34, HY + (n.curled ? .44 : .3), F, .14, .1, .03, CHEEK, 0);
     if (n.glasses) v.box(s * .22, y - .04, F, .28, .03, .12, '#1a1a1a', 0).box(s * .22, y + .17, F, .28, .03, .12, '#1a1a1a', 0) // the rims
       .box(s * .36, y - .01, F, .03, .18, .12, '#1a1a1a', 0).box(s * .08, y - .01, F, .03, .18, .12, '#1a1a1a', 0);
   }
   v.box(0, HY + .32, F, n.nose ?? .2, .26, .14, NOSE, 0); // the nose sticks out, a shade darker than the face
-  v.box(0, HY + .16, F, .38, .08, .04, MOUTH, 0); // the smile, its corners up (beside it, not over it)
-  for (const s of [-1, 1]) v.box(s * .22, HY + .2, F, .06, .08, .04, MOUTH, 0);
-  if (n.moustache) v.box(0, HY + .26, F, .42, .1, .1, n.moustache, 0);
+  v.box(0, HY + .16, F, .38, .08, .04, MOUTH, 0); // the smile, its corners up (a frown: down), beside it, not over it
+  for (const s of [-1, 1]) v.box(s * .22, HY + (n.frown ? .1 : .2), F, .06, .08, .04, MOUTH, 0);
+  if (n.curled) { // wide handlebar moustache: dips past the mouth, sweeps out and curls back inward (abutting, no overlap)
+    v.box(0, HY + .27, F, .14, .09, .1, n.moustache, 0);
+    for (const s of [-1, 1]) v.box(s * .15, HY + .23, F, .16, .11, .1, n.moustache, 0)
+      .box(s * .29, HY + .25, F, .12, .09, .1, n.moustache, 0)
+      .box(s * .39, HY + .29, F, .08, .13, .1, n.moustache, 0)
+      .box(s * .315, HY + .37, F, .07, .05, .1, n.moustache, 0);
+  } else if (n.moustache) v.box(0, HY + .26, F, .42, .1, .1, n.moustache, 0);
 }
 
 // the hair: the back and sides always; the top unless the style is bald on top
 function hair(v, n) {
   const c = n.hair, top = HY + HH;
-  if (n.style !== 'bald' && !n.hat) v.box(0, top, 0, HW + .04, .14, HD + .04, c, 0); // under a hat, the hat is the top
+  if (n.style === 'receding') v.box(0, top, -.16, HW + .04, .14, HD * .68, c, 0); // high bare forehead, hair across the crown and back
+  else if (n.style !== 'bald' && !n.hat) v.box(0, top, 0, HW + .04, .14, HD + .04, c, 0); // under a hat, the hat is the top
   v.box(0, HY + .3, -F - .04, HW + .04, HH - .2, .1, c, 0);
-  for (const s of [-1, 1]) v.box(s * (HW / 2 + .03), HY + .4, -.1, .08, HH - .3, HD * .7, c, 0);
+  const sideZ = n.style === 'receding' ? -.13 : -.1, sideD = HD * (n.style === 'receding' ? .76 : .7);
+  for (const s of [-1, 1]) v.box(s * (HW / 2 + .03), HY + .4, sideZ, .08, HH - .3, sideD, c, 0);
   if (n.style === 'curls') for (const s of [-1, 1]) for (const y of [HY + .3, HY + .55]) v.box(s * (HW / 2 + .08), y, .05, .14, .2, .3, c, .03);
   if (n.style === 'bun') v.box(0, top - .1, -F - .14, .4, .36, .2, c, .03); // the Jaia's, gathered at the back, a parting on top
   if (n.style === 'bun') v.box(0, top + .14, .1, .04, .02, .6, '#7a7a7a', 0);
@@ -68,6 +77,7 @@ function body(v, n) {
   else for (const s of [-1, 1]) v.box(s * .17, .12, 0, .26, .74, .3, legs, 0);
   for (const s of [-1, 1]) v.box(s * .17, 0, .04, .28, .12, .38, SHOE, 0);
   v.box(0, .82, 0, .82, .72, .52, coat, .02); // the torso
+  if (n.tunic) v.box(0, .48, 0, .84, .36, .54, coat, .02); // a long blusa hanging past the waist over the trousers
   if (n.checks) for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2) v.box(-.3 + i * .2, .84 + j * .2, .265, .2, .2, .01, n.checks, 0);
   if (n.open) v.box(0, .84, .265, .24, .68, .02, shirt, 0); // an open coat over the shirt
   if (n.tie) v.box(0, .96, .28, .1, .52, .02, n.tie, 0);
@@ -85,6 +95,11 @@ function body(v, n) {
   // the collar under the big head
   if (n.collar === 'jabot') v.box(0, 1.1, .28, .3, .42, .08, WHITE, .02).box(0, 1.3, .32, .24, .2, .06, WHITE, .02);
   if (n.collar === 'round') v.box(0, 1.4, .1, .78, .12, .5, WHITE, .03);
+  if (n.collar === 'kerchief') { // wrapped all round the neck, knotted under the chin, its two ends down the chest
+    v.box(0, 1.4, 0, .82, .12, .56, WHITE, .03);
+    v.box(0, 1.22, .3, .24, .18, .08, WHITE, .02);
+    for (const s of [-1, 1]) v.box(s * .07, .7, .29, .12, .54, .03, WHITE, 0);
+  }
   if (n.collar === 'ruff') { // side by side, every other one standing out
     for (let i = 0; i < 6; i++) v.box(-.4 + i * .16, 1.44, .14, .16, .14, .48 + (i % 2) * .04, ['#d8342f', '#f2c230', '#2f9a4a'][i % 3], 0);
   }
@@ -97,7 +112,7 @@ export const NANS = {
   arlequi: { hair: '#c8642f', hat: 'jester', coat: '#cfe0f0', checks: '#6f9fd6', collar: 'ruff', legs: '#6f9fd6' },
   armats: { hair: '#4a3020', hat: 'helmet', coat: '#f2eee6', cape: '#c0283c', sash: '#d9a93a', legs: '#f2eee6' },
   'barret-verd': { hair: '#3a2618', hat: 'trilby', coat: '#7a4a2b', open: true, tie: '#c0283c' },
-  catala: { hair: '#3a2c22', style: 'bald', coat: '#f2eee6', vest: '#6e7076', nose: .28, brow: '#2a2018', legs: '#5a5c62' },
+  catala: { hair: '#4a3022', style: 'receding', coat: '#243463', tunic: true, legs: '#686b72', collar: 'kerchief', nose: .28, brow: '#3a2418', frown: true, moustache: '#3a2418', curled: true },
   'dona-ullet': { hair: '#22201e', style: 'bob', coat: '#7d93bd', dress: '#7d93bd', collar: 'round', wink: true },
   jaia: { hair: '#9a9a98', style: 'bun', coat: '#8c8c8e', dress: '#8c8c8e', dots: true, collar: 'bow', vest: '#2a2a2c' },
   'noia-maca': { hair: '#7a4a2a', style: 'wavy', coat: '#4aa64a', dress: '#4aa64a', flowers: '#f6f2ea', shawl: '#f07a28' },
