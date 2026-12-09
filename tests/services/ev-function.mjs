@@ -1,4 +1,4 @@
-// The track Edge Function: a token in the body is checked with Auth and goes no further; the caller's address is the last
+// The ev Edge Function (analytics' way in): a token in the body is checked with Auth and goes no further; the caller's address is the last
 // X-Forwarded-For hop and no header the client sets alone.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -16,7 +16,7 @@ assert.equal(ip({ 'x-forwarded-for': '::ffff:203.0.113.7' }), '203.0.113.7');
 for (const a of ['2001:db8:0:1::5', '2001:0DB8:0000:0001:ffff:ffff:ffff:ffff']) assert.equal(ip({ 'x-forwarded-for': a }), '2001:db8:0:1::/64', 'one /64, one bucket');
 assert.equal(ip({ 'x-forwarded-for': '2001:db8::1' }), '2001:db8:0:0::/64');
 
-const source = readFileSync(new URL('../../supabase/functions/track/index.ts', import.meta.url), 'utf8').replace(/^import .*;\n/gm, '');
+const source = readFileSync(new URL('../../supabase/functions/ev/index.ts', import.meta.url), 'utf8').replace(/^import .*;\n/gm, '');
 let handler, calls = [], asked = [], logged = [];
 const env = { TRACK_ENABLED: 'true', ALLOWED_ORIGINS: 'https://mulassa.cat', SUPABASE_URL: 'https://test.invalid', SUPABASE_SERVICE_ROLE_KEY: 'test-only' };
 vm.runInNewContext(stripTypeScriptTypes(source), {
@@ -29,7 +29,7 @@ vm.runInNewContext(stripTypeScriptTypes(source), {
   }),
 });
 const post = async (body, headers = {}) => {
-  const res = await handler(new Request('https://test.invalid/functions/v1/track', { method: 'POST', headers: { origin: 'https://mulassa.cat', ...headers }, body: JSON.stringify(body) }));
+  const res = await handler(new Request('https://test.invalid/functions/v1/ev', { method: 'POST', headers: { origin: 'https://mulassa.cat', ...headers }, body: JSON.stringify(body) }));
   assert.equal(res.status, 204);
   return calls.at(-1);
 };
@@ -45,4 +45,4 @@ const before = calls.length;
 delete env.TRACK_ENABLED;
 await post({ v: 1 });
 assert.equal(calls.length, before, 'no TRACK_ENABLED=true: the public endpoint writes nothing');
-console.log('track: verified identity, token not passed on, platform address ok');
+console.log('ev: verified identity, token not passed on, platform address ok');

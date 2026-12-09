@@ -36,7 +36,7 @@ Deno.serve(async (req: Request) => {
     // the account is Auth's word, never the body's; a refused token leaves the batch unverified
     const uid = typeof token === 'string' ? (await admin.auth.getUser(token)).data?.user?.id ?? null : null;
     const { error } = await admin.rpc('analytics_ingest', { p_batch: batch, p_ip_hash: hash, p_country: req.headers.get('cf-ipcountry'), p_uid: uid });
-    if (error) console.error('track: ingest failed', error.code);
+    if (error) console.error('ev: ingest failed', error.code);
   } catch { /* not JSON, or the database is away: the batch is lost */ }
   return done();
 });
