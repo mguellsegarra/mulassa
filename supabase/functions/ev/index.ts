@@ -2,7 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { readCapped } from '../_shared/read-capped.ts';
 import { clientIp } from '../_shared/client-ip.js';
 
-// Gaming analytics' way in (docs/ops/analytics.md): a sendBeacon from a page, so no key and no headers; a page with a session
+// Gaming analytics' way in (docs/ops/analytics.md): a keepalive fetch from a page, text/plain with no key and no headers; a page with a session
 // puts its access token in the body. It checks the origin, caps the body, verifies the token with Auth and hands the rest to
 // analytics_ingest (validation and rate limits live there). It answers 204 whatever happened:
 // the page can act on none of it. Off unless the secret TRACK_ENABLED=true: the endpoint is public, the client's switch does not close it.

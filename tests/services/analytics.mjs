@@ -16,12 +16,15 @@ assert.equal(visitChannel({ hostname: 'beta.mulassa.cat' }), 'beta');
 
 const kvOf = (m = new Map()) => ({ m, get: k => m.get(k) ?? null, set: (k, v) => m.set(k, String(v)), remove: k => m.delete(k) });
 let time = 1e9, ids = 0;
+const settle = () => new Promise(r => setTimeout(r)); // a refused send is kept once its promise rejects
 function page({ kv, tab = kvOf(), search = '', beacon = () => true, online = true }) {
   const h = {}, sent = [], timers = [], listen = (t, f) => { h[t] = f; };
   const document = { visibilityState: 'visible', referrer: '', addEventListener: listen };
   const win = { document, location: { search, origin: 'https://mulassa.cat' }, addEventListener: listen, setTimeout: f => timers.push(f),
     crypto: { randomUUID: () => `id-${++ids}` }, sessionStorage: { getItem: tab.get, setItem: tab.set },
-    navigator: { onLine: online, userAgent: 'UA', sendBeacon: (url, body) => { const ok = beacon(); if (ok) sent.push(JSON.parse(body)); return ok; } } };
+    navigator: { onLine: online, userAgent: 'UA' },
+    // keepalive fetch, never a beacon (blockers drop third-party beacons by type); a refusal arrives as a rejection
+    fetch: (url, init) => { assert.equal(init.keepalive, true); const ok = beacon(); if (!ok) return Promise.reject(new TypeError('blocked')); sent.push(JSON.parse(init.body)); return Promise.resolve({ status: 204 }); } };
   const api = createAnalytics({ on: true, win, url: 'u', build: 'b', kv, language: () => 'ca', now: () => time });
   return { api, win, sent, kv, tab,
     idle() { while (timers.length) timers.shift()(); },
@@ -157,7 +160,7 @@ function page({ kv, tab = kvOf(), search = '', beacon = () => true, online = tru
 { // refused or offline: kept for the next page, oldest dropped past the cap
   const kv = kvOf(), down = page({ kv, beacon: () => false });
   down.api.start({ page: 'lane' });
-  for (let k = 0; k < 8; k++) { for (let i = 0; i < 60; i++) down.api.track('soon_tap'); down.api.flush(); }
+  for (let k = 0; k < 8; k++) { for (let i = 0; i < 60; i++) down.api.track('soon_tap'); down.api.flush(); await settle(); }
   const waiting = JSON.parse(kv.get('analytics-queue'));
   const count = waiting.reduce((n, b) => n + b.events.length, 0);
   assert(count > 0 && count <= 200 && kv.get('analytics-queue').length <= 32 * 1024, `capped (${count})`);
@@ -178,7 +181,7 @@ function page({ kv, tab = kvOf(), search = '', beacon = () => true, online = tru
   const p = page({ kv, beacon: () => up });
   p.api.start({ page: 'tap', context: () => ({ token, pid: 'forged' }) });
   p.api.track('game_pick', {}, true);
-  p.api.flush(); // refused: kept
+  p.api.flush(); await settle(); // refused: kept
   assert(kv.get('analytics-queue') && !JSON.stringify([...kv.m, ...p.tab.m]).includes('secret'), 'the token is never persisted');
   up = true; token = 'secret.jwt.two'; p.hide();
   assert(p.sent.length && p.sent.every(b => b.token === token && !b.signed_out && !('pid' in b)), 'the current token, on the waiting batch too');
