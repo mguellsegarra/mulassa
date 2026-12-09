@@ -9,46 +9,35 @@
     "footerGame": "Spiel",
     "footerProject": "Über das Projekt",
     "footerCode": "Code",
-    "ogImageAlt": "Die Mulassa, der Drac und der Bou de Valls mit dem Logo von Mulassa Tap Tap Dance.",
+    "ogImageAlt": "Die Mulassa, der Drac und der Bou Tradicional de Valls mit dem Logo von Mulassa Tap Tap Dance.",
     "videoDescription": "Werbevideo für Mulassa Tap Tap Dance.",
     "genre": "Rhythmusspiel",
-    "os": "Jeder Browser"
-  },
-  "home": {
-    "title": "Mulassa Tap Tap Dance",
-    "lead": "Joc de ritme en català: fes ballar la Mulassa, el Drac i el Bou de Valls al compàs de la música tocant dos botons.",
-    "sections": [
-      [
-        "Com es juga",
-        [
-          "Toca **GUA** (esquerra) i **PA** (dreta) quan les notes arribin al cercle. Si en surt una de dues colors, toca els dos botons alhora: és una **GUAPA!** i puntua el doble. Mantén premut a les notes llargues (**MANTÉN**) i pica sense parar als redobles (**GLOBUS**). Cada error desanima la plaça, i si es buida la Mulassa cau i el Drac s’apaga.",
-          "Hi ha tres nivells (fàcil, normal i difícil), una pràctica inicial, classificacions i targetes per compartir el resultat. Es juga des del navegador, al mòbil, a la tauleta o a l’ordinador."
-        ]
-      ],
-      [
-        "Més informació",
-        [
-          "[Sobre el projecte](https://mulassa.cat/about/): què és, d’on surt i qui l’ha fet.",
-          "El [codi és obert a GitHub](https://github.com/mguellsegarra/mulassa-tap-tap-dance): la idea és que s’hi vagin afegint figures del bestiari festiu d’arreu dels Països Catalans.",
-          "Per jugar, obre [mulassa.cat](https://mulassa.cat/)."
-        ]
-      ]
-    ]
+    "os": "Jeder Browser",
+    "notFound": {
+      "title": "Seite nicht gefunden",
+      "text": "Diese Seite existiert nicht oder wurde verschoben",
+      "home": "Zurück zu Mulassa Games"
+    }
   },
   "projecte": {
-    "title": "Über Mulassa Tap Tap Dance",
+    "title": "Über Mulassa Games",
+    "description": "Entdecke Mulassa Games: kostenlose Browser-Videospiele zur katalanischen Volkskultur, offen für alle. Offener Code, Anleitung, Videos und Mitwirkende.",
     "captures": [
       [
-        "/captures/titol.jpg",
-        "Startansicht: Die Mulassa de Valls auf dem Platz, mit dem Logo von Mulassa Tap Tap Dance"
-      ],
-      [
         "/captures/joc.jpg",
-        "Im Spiel: Noten auf der Bahn, die Knöpfe GUA und PA und die Mulassa beim Tanz vor dem Publikum"
+        "Mulassa Tap Tap Dance im Spiel: Noten auf der Bahn, die Knöpfe GUA und PA und die Mulassa beim Tanz vor dem Publikum"
       ],
       [
-        "/captures/resultats.jpg",
-        "Ergebnisbild zum Teilen: drei Sterne und 92 % Treffer"
+        "/captures/pop.jpg",
+        "Mulassa Pop im Spiel: ein Spielfeld mit roten Mulassas, Dracs und einer Bombe"
+      ],
+      [
+        "/captures/lane.jpg",
+        "Mulassa Lane im Spiel: die Mulassa oder der Bou Tradicional auf der Straße Richtung Valls, beim Ausweichen vor Nans de la Ciutat und Gegants"
+      ],
+      [
+        "/captures/memory.jpg",
+        "Mulassa Memory im Spiel: verdeckte und aufgedeckte Karten mit Figuren des Festzugs"
       ]
     ],
     "videos": [
@@ -69,17 +58,26 @@
         "17 MB"
       ]
     ],
-    "lead": "Lass die Mulassa, den Drac und den Bou de Valls im Takt der Musik tanzen. Ein kostenloses Rhythmusspiel, das die traditionellen Tierfiguren katalanischer Feste in deinen Browser bringt.",
+    "lead": "Kostenlose Browser-Videospiele zur katalanischen Volkskultur, offen für alle, die sie spielerisch entdecken wollen. Spielbar auf Handy, Tablet oder Computer, in 16 Sprachen und ohne Installation.",
     "sections": [
       [
         "Was ist das?",
         [
-          "Ein Rhythmusspiel. Die Noten laufen über eine Bahn, und du triffst sie im Takt mit zwei Knöpfen, während die Figur mitten auf einem vollen Platz tanzt. Gespielt wird im Browser, auf Handy, Tablet oder Computer, ohne Installation und ohne Anmeldung. Das Spiel gibt es in 16 Sprachen, Katalanisch eingeschlossen.",
-          "Ich habe mir die Freiheit genommen, die Figuren etwas verrückter zu machen und ihre Melodien in die Welt der Videospiele zu holen, lockerer, mit Klötzchen-Optik und einer versteckten Überraschung in jedem Tanz."
+          "Mulassa Games ist eine Sammlung kostenloser Videospiele zur katalanischen Volkskultur, gemacht für alle, die sie spielerisch entdecken wollen. Im Mittelpunkt stehen die Mulassa, der Drac, der Bou Tradicional und weitere Festfiguren. Gespielt wird im Browser auf Handy, Tablet oder Computer, ohne Installation und ohne Anmeldung, in 16 Sprachen.",
+          "Das Projekt begann in Valls mit Mulassa Tap Tap Dance zur Fira de Santa Úrsula und wächst um neue Spiele, um die katalanische Volkskultur überallhin zu bringen. Ich habe mir die Freiheit genommen, die Figuren etwas verrückter zu machen und ihre Melodien in die Welt der Videospiele zu holen, locker, mit Klötzchen-Optik und einer versteckten Überraschung in jedem Tanz."
         ]
       ],
       [
-        "So geht’s",
+        "Die Spiele",
+        [
+          "[Mulassa Tap Tap Dance](/tap/): Lass die Mulassa, den Drac und den Bou Tradicional mit zwei Knöpfen im Takt der Musik tanzen. Mit angeleiteter Übung, drei Schwierigkeitsgraden, Ranglisten und Ergebnisbildern zum Teilen.",
+          "[Mulassa Pop](/pop/): Ein Reaktionsspiel, in dem du rote Mulassas antippst, bevor sie verschwinden, Bomben entschärfst und Dracs sowie verkleidete Figuren meidest. Mit einem einzigen Leben, drei Stufen und Ranglisten.",
+          "[Mulassa Lane](/lane/): Ein Lauf, bei dem sich Mulassa und Bou Tradicional abwechseln, um den Nans de la Ciutat, den Gegants und den Gegantons auszuweichen und auf dem Weg nach Valls so weit wie möglich zu kommen.",
+          "[Mulassa Memory](/memory/): Deck die Karten auf und finde alle Paare aus dem Festzug in acht Leveln oder in einer Überraschungsrunde."
+        ]
+      ],
+      [
+        "So geht Mulassa Tap Tap Dance",
         [
           "**GUA** und **PA**: Tippe den linken oder rechten Knopf, sobald die Note am Kreis ist (am Keyboard: ← und → oder D und K). Jede Figur hat ihre eigenen Wörter: Beim Drac sind es **CRE** und **MA**.",
           "**GUAPA!** Beide Knöpfe zugleich (**CREMA!** beim Drac). Doppelte Punkte; nur einer zählt als Fehler.",
@@ -112,46 +110,52 @@
   },
   "pages": {
     "tap": {
-      "title": "Mulassa Tap Tap Dance | Mulassa, Drac und Bou de Valls",
-      "description": "Lass Mulassa, Drac und Bou de Valls im Takt tanzen. Ein kostenloses Rhythmusspiel, das katalanische Festfiguren in deinen Browser bringt.",
+      "title": "Mulassa Tap Tap Dance | Mulassa, Drac und Bou Tradicional de Valls",
+      "description": "Lass Mulassa, Drac und Bou Tradicional de Valls im Takt tanzen. Ein kostenloses Rhythmusspiel, das katalanische Festfiguren in deinen Browser bringt.",
       "ogTitle": "Mulassa Tap Tap Dance · Mulassa, Drac & Bou",
-      "ogDescription": "Lass Mulassa, Drac und Bou de Valls im Takt tanzen. Ein kostenloses Rhythmusspiel, das katalanische Festfiguren in deinen Browser bringt.",
-      "ogImageAlt": "Die Mulassa, der Drac und der Bou de Valls mit dem Logo von Mulassa Tap Tap Dance."
+      "ogDescription": "Lass Mulassa, Drac und Bou Tradicional de Valls im Takt tanzen. Ein kostenloses Rhythmusspiel, das katalanische Festfiguren in deinen Browser bringt.",
+      "ogImageAlt": "Die Mulassa, der Drac und der Bou Tradicional de Valls mit dem Logo von Mulassa Tap Tap Dance.",
+      "summary": "Mulassa Tap Tap Dance ist ein kostenloses Rhythmus-Videospiel zur katalanischen Volkskultur mit der Mulassa, dem Drac und dem Bou Tradicional. Tippe die beiden Knöpfe GUA und PA (oder CRE und MA beim Drac), sobald die Noten den Kreis erreichen, drücke beide zugleich bei Doppelnoten GUAPA! und meistere lange Noten und Wirbel in drei Schwierigkeitsgraden. Du spielst direkt im Browser auf Handy, Tablet oder Computer, ohne Installation und ohne Anmeldung, in 16 Sprachen."
     },
     "jocs": {
-      "title": "Mulassa Games | Lust auf eine Runde?",
-      "description": "Kurz Zeit? Die Mulassa auch. Öffne Mulassa Games, wähl ein Spiel und leg direkt los. Gemacht in Valls, spielbar überall.",
-      "ogTitle": "Mulassa Games · Kurz Zeit?",
-      "ogDescription": "Kurz Zeit? Die Mulassa auch. Öffne Mulassa Games, wähl ein Spiel und leg direkt los. Gemacht in Valls, spielbar überall.",
-      "ogImageAlt": "Mulassa-Logo über vier Spielsymbolen in einer Reihe: die Mulassa, die Mulassa mit dem Drac, zwei Bou-Karten und die Mulassa vor den Riesen. Unten ein goldenes mulassa.cat-Abzeichen."
+      "title": "Mulassa Games | Videospiele zur katalanischen Volkskultur",
+      "description": "Kurz Zeit? Die Mulassa auch. Entdecke die katalanische Volkskultur spielerisch in Mulassa Games: kostenlose Videospiele im Browser, von überall aus.",
+      "ogTitle": "Mulassa Games · Videospiele zur katalanischen Volkskultur",
+      "ogDescription": "Kurz Zeit? Die Mulassa auch. Entdecke die katalanische Volkskultur spielerisch in Mulassa Games: kostenlose Videospiele im Browser, von überall aus.",
+      "ogImageAlt": "Mulassa-Logo über vier Spielsymbolen in einer Reihe: die Mulassa, die Mulassa mit dem Drac, zwei Bou-Karten und die Mulassa vor den Riesen. Unten ein goldenes mulassa.cat-Abzeichen.",
+      "summary": "Mulassa Games ist eine Sammlung kostenloser Videospiele zur katalanischen Volkskultur, offen für alle, die sie spielerisch entdecken wollen. Wähl ein Spiel und starte sofort: tanze im Takt bei Mulassa Tap Tap Dance, teste deine Reflexe in Mulassa Pop, weiche Hindernissen aus in Mulassa Lane oder finde Figurenpaare in Mulassa Memory. Du spielst direkt im Browser auf Handy, Tablet oder Computer, ohne Installation und ohne Anmeldung, in 16 Sprachen."
     },
     "pop": {
       "title": "Mulassa Pop | Teste deine Reflexe",
       "description": "Eine rote Mulassa? Tipp sie an. Eine Bombe? Entschärf sie. Teste deine Reflexe in Mulassa Pop.",
       "ogTitle": "Mulassa Pop · Bereit zum Tippen?",
       "ogDescription": "Eine rote Mulassa? Tipp sie an. Eine Bombe? Entschärf sie. Teste deine Reflexe in Mulassa Pop.",
-      "ogImageAlt": "Logo von Mulassa Pop über einem Spielfeld mit Dracs, Mulassas auf gelben Feldern und einer Bombe; fliegende Mulassas links und ein goldenes mulassa.cat-Abzeichen."
+      "ogImageAlt": "Logo von Mulassa Pop über einem Spielfeld mit Dracs, Mulassas auf gelben Feldern und einer Bombe; fliegende Mulassas links und ein goldenes mulassa.cat-Abzeichen.",
+      "summary": "Mulassa Pop ist ein kostenloses Reaktions-Videospiel, inspiriert von der katalanischen Volkskultur und ihren Festfiguren. Tipp rote Mulassas an, bevor sie verschwinden, und entschärfe Bomben, während du Dracs und verkleidete Figuren meidest, mit einem einzigen Leben und drei Schwierigkeitsgraden. Du spielst direkt im Browser auf Handy, Tablet oder Computer, ohne Installation und ohne Anmeldung, in 16 Sprachen."
     },
     "lane": {
       "title": "Mulassa Lane | Renn nach Valls ohne Crash",
       "description": "Die Mulassa und der Bou Tradicional wechseln sich beim Rennen nach Valls ab. Weich den Zwergen, Riesen und Kleinen Riesen aus.",
       "ogTitle": "Mulassa Lane · Renn nach Valls",
       "ogDescription": "Die Mulassa und der Bou Tradicional wechseln sich beim Rennen nach Valls ab. Weich den Zwergen, Riesen und Kleinen Riesen aus.",
-      "ogImageAlt": "Logo von Mulassa Lane über einer nächtlichen Straße, links die Mulassa, in der Mitte die Riesen mit dem Glockenturm dazwischen, leuchtende Laternen und rechts der Bou. Unten ein goldenes mulassa.cat-Abzeichen."
+      "ogImageAlt": "Logo von Mulassa Lane über einer nächtlichen Straße, links die Mulassa, in der Mitte die Riesen mit dem Glockenturm dazwischen, leuchtende Laternen und rechts der Bou. Unten ein goldenes mulassa.cat-Abzeichen.",
+      "summary": "Mulassa Lane ist ein kostenloses Lauf-Videospiel zur katalanischen Volkskultur mit der Mulassa und dem Bou Tradicional. Tipp auf eine Bildschirmseite, wische oder nutze die Pfeiltasten, um den Nans de la Ciutat, den Gegants und den Gegantons auszuweichen und auf dem Weg nach Valls so weit wie möglich zu kommen. Du spielst direkt im Browser auf Handy, Tablet oder Computer, ohne Installation und ohne Anmeldung, in 16 Sprachen."
     },
     "memory": {
       "title": "Mulassa Memory | Finde die Paare im Festzug",
       "description": "Deck die Karten auf und finde die Paare aus dem Festzug von Valls. Spiel alle acht Level oder wähl eine Überraschung.",
       "ogTitle": "Mulassa Memory · Finde die Paare im Festzug",
       "ogDescription": "Deck die Karten auf und finde die Paare aus dem Festzug von Valls. Spiel alle acht Level oder wähl eine Überraschung.",
-      "ogImageAlt": "Logo von Mulassa Memory über acht offenen Karten mit Adler, Bou, Löwe, Basilisk, Bär, Drac, Steckenpferden und Riesen. Unten ein goldenes mulassa.cat-Abzeichen."
+      "ogImageAlt": "Logo von Mulassa Memory über acht offenen Karten mit Adler, Bou, Löwe, Basilisk, Bär, Drac, Steckenpferden und Riesen. Unten ein goldenes mulassa.cat-Abzeichen.",
+      "summary": "Mulassa Memory ist ein kostenloses Gedächtnis-Videospiel, um Figuren der katalanischen Volkskultur spielerisch zu entdecken. Deck jeweils zwei Karten auf, um alle Paare aus dem Festzug in acht Leveln oder in einer Überraschungsrunde mit jedes Mal neuen Figuren zu finden. Du spielst direkt im Browser auf Handy, Tablet oder Computer, ohne Installation und ohne Anmeldung, in 16 Sprachen."
     },
     "alchemy": {
       "title": "Mulassa Alchemy | Kombiniere Elemente zu neuen",
       "description": "Kombiniere Feuer, Erde, Wasser und Wind, um neue Elemente zu entdecken. Finde Castells, Calçots, Figuren des Festzugs und alle Valls-Elemente.",
       "ogTitle": "Mulassa Alchemy · Kombiniere Elemente zu neuen",
       "ogDescription": "Kombiniere Feuer, Erde, Wasser und Wind, um neue Elemente zu entdecken. Finde Castells, Calçots, Figuren des Festzugs und alle Valls-Elemente.",
-      "ogImageAlt": "Logo von Mulassa Alchemy neben einem Kessel über dem Feuer, aus dem eine Flamme, ein Wassertropfen, ein Calçot und ein Castell aufsteigen, während die Mulassa zuschaut. Unten ein goldenes mulassa.cat-Abzeichen."
+      "ogImageAlt": "Logo von Mulassa Alchemy neben einem Kessel über dem Feuer, aus dem eine Flamme, ein Wassertropfen, ein Calçot und ein Castell aufsteigen, während die Mulassa zuschaut. Unten ein goldenes mulassa.cat-Abzeichen.",
+      "summary": "Mulassa Alchemy ist ein kostenloses Kombinations-Videospiel, inspiriert von der katalanischen Volkskultur. Mische Elementpaare ausgehend von Feuer, Erde, Wasser und Wind, um neue zu entdecken, darunter Castells, Calçots, Festfiguren und weitere Traditionen. Du spielst direkt im Browser auf Handy, Tablet oder Computer, ohne Installation und ohne Anmeldung, in 16 Sprachen."
     }
   }
 }

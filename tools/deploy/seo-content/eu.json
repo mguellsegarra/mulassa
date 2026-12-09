@@ -9,46 +9,35 @@
     "footerGame": "Jokoa",
     "footerProject": "Proiektuari buruz",
     "footerCode": "Kodea",
-    "ogImageAlt": "Mulassa, Drac eta Bou de Valls, Mulassa Tap Tap Dance logotipoarekin.",
+    "ogImageAlt": "Mulassa, Drac eta Bou Tradicional de Valls, Mulassa Tap Tap Dance logotipoarekin.",
     "videoDescription": "Mulassa Tap Tap Dance sustatzeko bideoa.",
     "genre": "Erritmo-jokoa",
-    "os": "Edozein nabigatzaile"
-  },
-  "home": {
-    "title": "Mulassa Tap Tap Dance",
-    "lead": "Joc de ritme en català: fes ballar la Mulassa, el Drac i el Bou de Valls al compàs de la música tocant dos botons.",
-    "sections": [
-      [
-        "Com es juga",
-        [
-          "Toca **GUA** (esquerra) i **PA** (dreta) quan les notes arribin al cercle. Si en surt una de dues colors, toca els dos botons alhora: és una **GUAPA!** i puntua el doble. Mantén premut a les notes llargues (**MANTÉN**) i pica sense parar als redobles (**GLOBUS**). Cada error desanima la plaça, i si es buida la Mulassa cau i el Drac s’apaga.",
-          "Hi ha tres nivells (fàcil, normal i difícil), una pràctica inicial, classificacions i targetes per compartir el resultat. Es juga des del navegador, al mòbil, a la tauleta o a l’ordinador."
-        ]
-      ],
-      [
-        "Més informació",
-        [
-          "[Sobre el projecte](https://mulassa.cat/about/): què és, d’on surt i qui l’ha fet.",
-          "El [codi és obert a GitHub](https://github.com/mguellsegarra/mulassa-tap-tap-dance): la idea és que s’hi vagin afegint figures del bestiari festiu d’arreu dels Països Catalans.",
-          "Per jugar, obre [mulassa.cat](https://mulassa.cat/)."
-        ]
-      ]
-    ]
+    "os": "Edozein nabigatzaile",
+    "notFound": {
+      "title": "Orria ez da aurkitu",
+      "text": "Orri hau ez da existitzen edo lekuz aldatu da",
+      "home": "Itzuli Mulassa Games-era"
+    }
   },
   "projecte": {
-    "title": "Mulassa Tap Tap Dance proiektuari buruz",
+    "title": "Mulassa Games proiektuari buruz",
+    "description": "Ezagutu Mulassa Games: Kataluniako herri-kulturako doako bideojokoak nabigatzailean jolasteko. Kode irekia, nola jokatu, irudiak, bideoak eta kredituak.",
     "captures": [
       [
-        "/captures/titol.jpg",
-        "Hasierako pantaila: Mulassa de Valls plazan, Mulassa Tap Tap Dance logotipoarekin"
-      ],
-      [
         "/captures/joc.jpg",
-        "Partidan: erreiko notak, GUA eta PA botoiak, eta Mulassa jendearen aurrean dantzan"
+        "Mulassa Tap Tap Dance partidan: erreiko notak, GUA eta PA botoiak, eta Mulassa jendearen aurrean dantzan"
       ],
       [
-        "/captures/resultats.jpg",
-        "Partekatzeko emaitza-txartela: hiru izar eta % 92 asmatze"
+        "/captures/pop.jpg",
+        "Mulassa Pop partidan: lauki-taula bat Mulassa gorriekin, Drac-ekin eta bonba batekin"
+      ],
+      [
+        "/captures/lane.jpg",
+        "Mulassa Lane partidan: Mulassa edo Bou Tradicional Vallserako errepidean korrika, Nans de la Ciutat eta Gegants saihesten"
+      ],
+      [
+        "/captures/memory.jpg",
+        "Mulassa Memory partidan: ahoz behera eta buelta emandako kartak, jaietako segizioko figurekin"
       ]
     ],
     "videos": [
@@ -69,17 +58,26 @@
         "17 MB"
       ]
     ],
-    "lead": "Dantzarazi Mulassa, Drac eta Bou de Valls musikaren erritmoan. Kataluniako jaietako animalia-irudiak nabigatzailera dakartzan doako erritmo-jokoa.",
+    "lead": "Kataluniako herri-kulturako doako bideojokoak, jolastuz ezagutu nahi duen edonorentzat irekiak. Nabigatzailean jokatzen dira mugikorrean, tabletan edo ordenagailuan, 16 hizkuntzatan eta ezer instalatu gabe.",
     "sections": [
       [
         "Zer da",
         [
-          "Erritmo-joko bat. Notak bidean aurrera doaz, eta bi botoirekin garaiz jo behar dituzu, figura jendez betetako plaza baten erdian dantzan ari den bitartean. Nabigatzailean jokatzen da, mugikorrean, tabletan edo ordenagailuan, ezer instalatu edo erregistratu gabe. 16 hizkuntzatan joka dezakezu, katalana barne.",
-          "Figurak eroago samar egiteko eta haien doinuak bideojokoen lurraldera eramateko askatasuna hartu dut, aire arinago batekin, bloke-estetikarekin eta dantza bakoitzean ezkutatutako ezusteko batekin."
+          "Mulassa Games Kataluniako herri-kulturako doako bideojokoen bilduma bat da, edonork jolastuz ezagutzeko pentsatua. Mulassa, Drac, Bou Tradicional eta jaietako bestiarioko zein segizioko beste figura batzuk dira protagonistak, eta nabigatzailean bertan jokatzen da, mugikorrean, tabletan edo ordenagailuan, ezer instalatu edo erregistratu gabe eta 16 hizkuntzatan.",
+          "Proiektua Vallsen jaio zen Fira de Santa Úrsula ospakizunerako Mulassa Tap Tap Dance jokoarekin, eta joko berriekin hazten joan da herri-kultura edonora hurbiltzeko. Figurak eroago samar egiteko eta haien doinuak bideojokoen lurraldera eramateko askatasuna hartu dut, aire arin batekin, bloke-estetikarekin eta dantza bakoitzean ezkutatutako ezusteko batekin."
         ]
       ],
       [
-        "Nola jokatu",
+        "Jokoak",
+        [
+          "[Mulassa Tap Tap Dance](/tap/): dantzarazi Mulassa, Drac eta Bou Tradicional musikaren erritmoan bi botoi ukituz. Praktika gidatua, hiru zailtasun-maila, sailkapenak eta emaitza partekatzeko txartelak ditu.",
+          "[Mulassa Pop](/pop/): erreflexu-jokoa; Mulassa gorriak desagertu aurretik ukitu, bonbak desaktibatu eta Drac-ak zein figura mozorrotuak saihestu behar dituzu. Bizitza bakarra, hiru maila eta sailkapenak ditu.",
+          "[Mulassa Lane](/lane/): lasterketa, non Mulassa eta Bou Tradicional txandakatzen diren Nans de la Ciutat, Gegants eta Gegantons saihestu eta Vallserako bidean ahalik eta urrunen iristeko.",
+          "[Mulassa Memory](/memory/): eman buelta kartei eta aurkitu jaietako segizioko figuren bikote guztiak zortzi mailatan edo ezusteko partida batean."
+        ]
+      ],
+      [
+        "Nola jokatu Mulassa Tap Tap Dance-n",
         [
           "**GUA** eta **PA**: ukitu ezker edo eskuin botoia nota zirkulura iristean (teklatuan, ← eta → edo D eta K). Figura bakoitzak bere hitzak ditu: Drac-ekin **CRE** eta **MA** dira.",
           "**GUAPA!** Bi botoiak batera (**CREMA!** Drac-ekin). Puntu bikoitzak; bakarra jotzea hutsa da.",
@@ -112,46 +110,52 @@
   },
   "pages": {
     "tap": {
-      "title": "Mulassa Tap Tap Dance | Mulassa, Drac eta Bou de Valls",
-      "description": "Dantzarazi Mulassa, Drac eta Bou de Valls musikaren erritmoan. Kataluniako jaietako animalia-irudiak nabigatzailera dakartzan doako erritmo-jokoa.",
+      "title": "Mulassa Tap Tap Dance | Mulassa, Drac eta Bou Tradicional de Valls",
+      "description": "Dantzarazi Mulassa, Drac eta Bou Tradicional de Valls musikaren erritmoan. Kataluniako jaietako animalia-irudiak nabigatzailera dakartzan doako erritmo-jokoa.",
       "ogTitle": "Mulassa Tap Tap Dance · Mulassa, Drac eta Bou",
-      "ogDescription": "Dantzarazi Mulassa, Drac eta Bou de Valls musikaren erritmoan. Kataluniako jaietako animalia-irudiak nabigatzailera dakartzan doako erritmo-jokoa.",
-      "ogImageAlt": "Mulassa, Drac eta Bou de Valls, Mulassa Tap Tap Dance logotipoarekin."
+      "ogDescription": "Dantzarazi Mulassa, Drac eta Bou Tradicional de Valls musikaren erritmoan. Kataluniako jaietako animalia-irudiak nabigatzailera dakartzan doako erritmo-jokoa.",
+      "ogImageAlt": "Mulassa, Drac eta Bou Tradicional de Valls, Mulassa Tap Tap Dance logotipoarekin.",
+      "summary": "Mulassa Tap Tap Dance Kataluniako herri-kulturako doako erritmo-bideojokoa da, Mulassa, Drac eta Bou Tradicional protagonistatzat dituena. Ukitu bi botoiak, GUA eta PA (edo CRE eta MA Drac-ekin), notak zirkulura iristean, sakatu biak batera GUAPA! nota bikoitzetan eta gainditu nota luzeak zein arranbladak hiru zailtasun-mailatan. Nabigatzailean bertan jokatzen da mugikorrean, tabletan edo ordenagailuan, ezer instalatu edo erregistratu gabe, eta 16 hizkuntzatan dago eskuragarri."
     },
     "jocs": {
-      "title": "Mulassa Games | Partida bat jokatuko dugu?",
-      "description": "Tarte bat daukazu? Mulassak ere bai. Sartu Mulassa Games-en, ireki joko bat eta murgildu partidan. Valls-en egina, edonondik jolasteko.",
-      "ogTitle": "Mulassa Games · Tarte bat daukazu?",
-      "ogDescription": "Tarte bat daukazu? Mulassak ere bai. Sartu Mulassa Games-en, ireki joko bat eta murgildu partidan. Valls-en egina, edonondik jolasteko.",
-      "ogImageAlt": "Mulassa logotipoa errenkadan jarritako lau joko-ikonoen gainean: Mulassa, Mulassa Drac-ekin, Bou-ren bi karta eta Mulassa Erraldoien aurrean. Behean, mulassa.cat urrezko bereizgarria."
+      "title": "Mulassa Games | Kataluniako herri-kulturako bideojokoak",
+      "description": "Tarte bat daukazu? Mulassak ere bai. Ezagutu Kataluniako herri-kultura Mulassa Games-en jolastuz: doako bideojokoak nabigatzailean, edonondik.",
+      "ogTitle": "Mulassa Games · Kataluniako herri-kulturako bideojokoak",
+      "ogDescription": "Tarte bat daukazu? Mulassak ere bai. Ezagutu Kataluniako herri-kultura Mulassa Games-en jolastuz: doako bideojokoak nabigatzailean, edonondik.",
+      "ogImageAlt": "Mulassa logotipoa errenkadan jarritako lau joko-ikonoen gainean: Mulassa, Mulassa Drac-ekin, Bou-ren bi karta eta Mulassa Erraldoien aurrean. Behean, mulassa.cat urrezko bereizgarria.",
+      "summary": "Mulassa Games Kataluniako herri-kulturako doako bideojokoen bilduma da, edonork jolastuz ezagutu ahal izateko. Aukeratu joko bat eta hasi berehala: dantzatu musikaren erritmoan Mulassa Tap Tap Dance-n, probatu erreflexuak Mulassa Pop-en, saihestu oztopoak Mulassa Lane-n edo elkartu figuren bikoteak Mulassa Memory-n. Nabigatzailean bertan jokatzen da mugikorrean, tabletan edo ordenagailuan, ezer instalatu edo erregistratu gabe, eta 16 hizkuntzatan dago eskuragarri."
     },
     "pop": {
       "title": "Mulassa Pop | Probatu zure erreflexuak",
       "description": "Mulassa gorri bat? Ukitu. Bonba bat? Desaktibatu. Probatu zure erreflexuak Mulassa Pop-en.",
       "ogTitle": "Mulassa Pop · Ukitzeko prest?",
       "ogDescription": "Mulassa gorri bat? Ukitu. Bonba bat? Desaktibatu. Probatu zure erreflexuak Mulassa Pop-en.",
-      "ogImageAlt": "Mulassa Pop logotipoa taula baten gainean, Drac-ak, lauki horietako Mulassak eta bonba batekin; ezkerrean Mulassak hegan eta urrezko mulassa.cat bereizgarria."
+      "ogImageAlt": "Mulassa Pop logotipoa taula baten gainean, Drac-ak, lauki horietako Mulassak eta bonba batekin; ezkerrean Mulassak hegan eta urrezko mulassa.cat bereizgarria.",
+      "summary": "Mulassa Pop Kataluniako herri-kulturan eta bere jaietako bestiarioan oinarritutako doako erreflexu-bideojokoa da. Ukitu Mulassa gorriak alde egin aurretik eta desaktibatu bonbak, Drac-ak eta figura mozorrotuak saihesten dituzun bitartean, bizitza bakarrarekin eta hiru zailtasun-mailatan. Nabigatzailean bertan jokatzen da mugikorrean, tabletan edo ordenagailuan, ezer instalatu edo erregistratu gabe, eta 16 hizkuntzatan dago eskuragarri."
     },
     "lane": {
       "title": "Mulassa Lane | Korrika Vallsera talkarik gabe",
       "description": "Mulassa eta Bou Tradicional txandakatzen dira Vallserako lasterketetan. Saihestu Hiriko Nanoak, Erraldoiak eta Erraldoi Txikiak.",
       "ogTitle": "Mulassa Lane · Korrika Vallsera",
       "ogDescription": "Mulassa eta Bou Tradicional txandakatzen dira Vallserako lasterketetan. Saihestu Hiriko Nanoak, Erraldoiak eta Erraldoi Txikiak.",
-      "ogImageAlt": "Mulassa Lane logotipoa gaueko errepidearen gainean: ezkerrean Mulassa, erdian Erraldoiak kanpandorrearekin tartean, farola piztuak eta eskuinean Bou. Behean, mulassa.cat urrezko bereizgarria."
+      "ogImageAlt": "Mulassa Lane logotipoa gaueko errepidearen gainean: ezkerrean Mulassa, erdian Erraldoiak kanpandorrearekin tartean, farola piztuak eta eskuinean Bou. Behean, mulassa.cat urrezko bereizgarria.",
+      "summary": "Mulassa Lane Kataluniako herri-kulturako doako lasterketa-bideojokoa da, Mulassa eta Bou Tradicional protagonistatzat dituena. Ukitu pantailaren alde bat, irristatu edo erabili teklatuko geziak Nans de la Ciutat, Gegants eta Gegantons saihestu eta Vallserako bidean ahalik eta urrunen iristeko. Nabigatzailean bertan jokatzen da mugikorrean, tabletan edo ordenagailuan, ezer instalatu edo erregistratu gabe, eta 16 hizkuntzatan dago eskuragarri."
     },
     "memory": {
       "title": "Mulassa Memory | Parekatu segizioko irudiak",
       "description": "Eman buelta kartei eta aurkitu Vallseko segizioko bikoteak. Jokatu zortzi mailak edo aukeratu Ezusteko bat.",
       "ogTitle": "Mulassa Memory · Parekatu segizioko irudiak",
       "ogDescription": "Eman buelta kartei eta aurkitu Vallseko segizioko bikoteak. Jokatu zortzi mailak edo aukeratu Ezusteko bat.",
-      "ogImageAlt": "Mulassa Memory logotipoa ahoz gora dauden zortzi kartaren gainean: Arranoa, Bou, Lehoia, Basiliskoa, Hartza, Drac, Zaldikoak eta Erraldoiak. Behean, mulassa.cat urrezko bereizgarria."
+      "ogImageAlt": "Mulassa Memory logotipoa ahoz gora dauden zortzi kartaren gainean: Arranoa, Bou, Lehoia, Basiliskoa, Hartza, Drac, Zaldikoak eta Erraldoiak. Behean, mulassa.cat urrezko bereizgarria.",
+      "summary": "Mulassa Memory Kataluniako herri-kulturako figurak jolastuz ezagutzeko doako memoria-bideojokoa da. Eman buelta kartei binaka bestiarioko eta jaietako segizioko bikote guztiak aurkitzeko, zortzi mailatan edo aldi bakoitzean figura berriak dakartzan ezusteko partida batean. Nabigatzailean bertan jokatzen da mugikorrean, tabletan edo ordenagailuan, ezer instalatu edo erregistratu gabe, eta 16 hizkuntzatan dago eskuragarri."
     },
     "alchemy": {
       "title": "Mulassa Alchemy | Elkartu elementuak, sortu berriak",
       "description": "Elkartu sua, lurra, ura eta haizea elementu berriak aurkitzeko. Bilatu castellak, calçotak, segizioko irudiak eta Vallseko elementu guztiak.",
       "ogTitle": "Mulassa Alchemy · Elkartu elementuak, sortu berriak",
       "ogDescription": "Elkartu sua, lurra, ura eta haizea elementu berriak aurkitzeko. Bilatu castellak, calçotak, segizioko irudiak eta Vallseko elementu guztiak.",
-      "ogImageAlt": "Mulassa Alchemy logotipoa su gaineko pertz baten ondoan; bertatik gar bat, ur tanta bat, calçot bat eta castell bat ateratzen dira, Mulassa begira dagoela. Behean, mulassa.cat urrezko bereizgarria."
+      "ogImageAlt": "Mulassa Alchemy logotipoa su gaineko pertz baten ondoan; bertatik gar bat, ur tanta bat, calçot bat eta castell bat ateratzen dira, Mulassa begira dagoela. Behean, mulassa.cat urrezko bereizgarria.",
+      "summary": "Mulassa Alchemy Kataluniako herri-kulturan oinarritutako elementuak elkartzeko doako bideojokoa da. Nahastu bikoteak su, lur, ur eta haizetik abiatuta elementu berriak aurkitzeko, hala nola castellak, calçotak, jaietako figurak eta beste tradizio batzuk. Nabigatzailean bertan jokatzen da mugikorrean, tabletan edo ordenagailuan, ezer instalatu edo erregistratu gabe, eta 16 hizkuntzatan dago eskuragarri."
     }
   }
 }

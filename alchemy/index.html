@@ -16,6 +16,7 @@
   addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = e; });</script>
   <title>Mulassa Alchemy | Combina elements i crea’n de nous</title><!-- the page sets its own words' title once they load (words.js) -->
   <meta name="description" content="Combina foc, terra, aigua i vent per descobrir nous elements. Troba castells, calçots, figures del Seguici i tots els elements de Valls.">
+  <meta name="robots" content="max-image-preview:large">
   <!-- shortcut: Mulassa Games' link preview until Alchemy has its own (tools/social/og/build.py) -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="mulassa.cat">
@@ -49,6 +50,7 @@
   <link rel="stylesheet" href="/src/jocs/games/alquimia/style.css">
 </head>
 <body class="tablet-free">
+<div class="sr-only" id="seo-summary"></div><!-- crawler summary and links, written per language by tools/deploy/page-variants.mjs -->
   <!-- The start menu (game.js start): the painting, the logo, «Juga»; the way back to Mulassa Games and ⚙ in its corners. -->
   <div id="menu" class="alq alq-menu">
     <a id="back" class="exit" href="/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.6" y="2.8" width="7.5" height="7.5" rx="1.6" transform="rotate(14 17.35 6.55)"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="1.6"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.6"/></svg><span class="exit-tip" data-t="back">Torna als jocs</span><i class="exit-dot" aria-hidden="true"></i></a>

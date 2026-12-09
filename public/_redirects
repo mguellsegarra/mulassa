@@ -15,6 +15,20 @@
 /projecte/index.html /about/ 301
 /projecte/index.md /about/index.md 301
 /zh-Hans /zh/ 301
+# zh-Hans in one hop (the splat below would go through /zh/projecte/ or /zh/jocs/… first)
+/zh-Hans/projecte /zh/about/ 301
+/zh-Hans/projecte/ /zh/about/ 301
+/zh-Hans/projecte/index.html /zh/about/ 301
+/zh-Hans/projecte/index.md /zh/about/index.md 301
+/zh-Hans/jocs/lane /zh/lane/ 301
+/zh-Hans/jocs/lane/ /zh/lane/ 301
+/zh-Hans/jocs/lane/index.html /zh/lane/ 301
+/zh-Hans/jocs/memory /zh/memory/ 301
+/zh-Hans/jocs/memory/ /zh/memory/ 301
+/zh-Hans/jocs/memory/index.html /zh/memory/ 301
+/zh-Hans/jocs/alchemy /zh/alchemy/ 301
+/zh-Hans/jocs/alchemy/ /zh/alchemy/ 301
+/zh-Hans/jocs/alchemy/index.html /zh/alchemy/ 301
 # placeholders and splats last (Pages matches the static rules first)
 /:lang/jocs/lane /:lang/lane/ 301
 /:lang/jocs/lane/ /:lang/lane/ 301

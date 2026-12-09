@@ -10,6 +10,9 @@
 # the beta channel is for testers, not search engines (the page's canonical already points at mulassa.cat)
 https://beta.mulassa.cat/*
   X-Robots-Tag: noindex
+# so is the Pages address, which serves the same site
+https://mulassa-tap-tap-dance.pages.dev/*
+  X-Robots-Tag: noindex
 
 # Content-hashed, never change in place: Vite's /assets/*-<hash>.js|css, and the music (song-mulassa.json asks for ?v=<hash>,
 # tools/prepare-pages.mjs refuses unversioned audio URLs). A new build or mix gets a new URL.
@@ -56,6 +59,10 @@ https://beta.mulassa.cat/*
   Cache-Control: no-cache
 /:lang/alchemy/index.html
   Cache-Control: no-cache
+/:lang/about/
+  Cache-Control: no-cache
+/:lang/about/index.html
+  Cache-Control: no-cache
 /version.json
   Cache-Control: no-cache
 
@@ -66,6 +73,8 @@ https://beta.mulassa.cat/*
 /about/index.md
   Content-Type: text/markdown; charset=utf-8
 /*/about/index.md
+  Content-Type: text/markdown; charset=utf-8
+/*/index.md
   Content-Type: text/markdown; charset=utf-8
 /llms.txt
   Content-Type: text/plain; charset=utf-8

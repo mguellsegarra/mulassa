@@ -85,3 +85,6 @@ p .btn-link::after { display: none; } /* a link inside a sentence: its slop woul
 .game-play { animation: game-play-hop 2.4s ease-in-out infinite; }
 .game-play:hover, .game-play:focus-visible { animation-play-state: paused; }
 @keyframes game-play-hop { 0%, 60%, 100% { translate: 0 0; } 70% { translate: 0 -8px; } 80% { translate: 0 0; } 87% { translate: 0 -3px; } 94% { translate: 0 0; } }
+
+/* text for crawlers and screen readers only (the pages' #seo-summary and the launcher's; Tap has its own in board.css) */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

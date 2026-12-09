@@ -9,46 +9,35 @@
     "footerGame": "Гра",
     "footerProject": "Про проєкт",
     "footerCode": "Код",
-    "ogImageAlt": "Mulassa, Drac та Bou de Valls із логотипом Mulassa Tap Tap Dance.",
+    "ogImageAlt": "Mulassa, Drac та Bou Tradicional de Valls із логотипом Mulassa Tap Tap Dance.",
     "videoDescription": "Промовідео Mulassa Tap Tap Dance.",
     "genre": "Ритмічна гра",
-    "os": "Будь-який браузер"
-  },
-  "home": {
-    "title": "Mulassa Tap Tap Dance",
-    "lead": "Joc de ritme en català: fes ballar la Mulassa, el Drac i el Bou de Valls al compàs de la música tocant dos botons.",
-    "sections": [
-      [
-        "Com es juga",
-        [
-          "Toca **GUA** (esquerra) i **PA** (dreta) quan les notes arribin al cercle. Si en surt una de dues colors, toca els dos botons alhora: és una **GUAPA!** i puntua el doble. Mantén premut a les notes llargues (**MANTÉN**) i pica sense parar als redobles (**GLOBUS**). Cada error desanima la plaça, i si es buida la Mulassa cau i el Drac s’apaga.",
-          "Hi ha tres nivells (fàcil, normal i difícil), una pràctica inicial, classificacions i targetes per compartir el resultat. Es juga des del navegador, al mòbil, a la tauleta o a l’ordinador."
-        ]
-      ],
-      [
-        "Més informació",
-        [
-          "[Sobre el projecte](https://mulassa.cat/about/): què és, d’on surt i qui l’ha fet.",
-          "El [codi és obert a GitHub](https://github.com/mguellsegarra/mulassa-tap-tap-dance): la idea és que s’hi vagin afegint figures del bestiari festiu d’arreu dels Països Catalans.",
-          "Per jugar, obre [mulassa.cat](https://mulassa.cat/)."
-        ]
-      ]
-    ]
+    "os": "Будь-який браузер",
+    "notFound": {
+      "title": "Сторінку не знайдено",
+      "text": "Цієї сторінки не існує або її перенесено",
+      "home": "Назад до Mulassa Games"
+    }
   },
   "projecte": {
-    "title": "Про Mulassa Tap Tap Dance",
+    "title": "Про Mulassa Games",
+    "description": "Дізнайся про Mulassa Games: безкоштовні браузерні відеоігри про каталонську народну культуру для всіх. Відкритий код, правила, знімки, відео й подяки.",
     "captures": [
       [
-        "/captures/titol.jpg",
-        "Титульний екран: Mulassa de Valls на площі з логотипом Mulassa Tap Tap Dance"
-      ],
-      [
         "/captures/joc.jpg",
-        "Під час гри: ноти на доріжці, кнопки GUA й PA та Mulassa, що танцює перед глядачами"
+        "Mulassa Tap Tap Dance у грі: ноти на доріжці, кнопки GUA й PA та Mulassa, що танцює перед глядачами"
       ],
       [
-        "/captures/resultats.jpg",
-        "Картка результатів для поширення: три зірки й 92 % влучань"
+        "/captures/pop.jpg",
+        "Mulassa Pop у грі: ігрове поле з червоними Mulassa, Drac і бомбою"
+      ],
+      [
+        "/captures/lane.jpg",
+        "Mulassa Lane у грі: Mulassa або Bou Tradicional біжать дорогою до Valls, оминаючи Nans de la Ciutat і Gegants"
+      ],
+      [
+        "/captures/memory.jpg",
+        "Mulassa Memory у грі: закриті й перевернуті картки з фігурами святкової ходи"
       ]
     ],
     "videos": [
@@ -69,17 +58,26 @@
         "17 MB"
       ]
     ],
-    "lead": "Нехай Mulassa, Drac і Bou de Valls танцюють у такт музиці. Безкоштовна ритмічна гра, у якій фігури звірів із каталонських свят оживають у браузері.",
+    "lead": "Безкоштовні браузерні відеоігри про каталонську народну культуру, відкриті для всіх, хто хоче пізнавати її в грі. Працюють на телефоні, планшеті й комп’ютері, 16 мовами та без встановлення.",
     "sections": [
       [
         "Що це",
         [
-          "Ритмічна гра. Ноти рухаються доріжкою, а ти маєш вчасно натискати дві кнопки, поки фігура танцює посеред людної площі. Грати можна в браузері на телефоні, планшеті чи комп’ютері, без встановлення чи реєстрації. Гра доступна 16 мовами, зокрема каталонською.",
-          "Я дозволив собі зробити фігури трохи шаленішими й перенести їхні мелодії у світ відеоігор: з безтурботнішим настроєм, блоковою графікою та сюрпризом, захованим у кожному танці."
+          "Mulassa Games — це збірка безкоштовних відеоігор про каталонську народну культуру, створена так, щоб кожен міг відкрити її для себе через гру. Головні герої — Mulassa, Drac, Bou Tradicional та інші фігури святкового бестіарію й ходи; грати можна в браузері на телефоні, планшеті чи комп’ютері, без встановлення й реєстрації, 16 мовами.",
+          "Проєкт почався у Valls із Mulassa Tap Tap Dance до свята Fira de Santa Úrsula й виріс у добірку ігор, щоб знайомити з каталонською народною культурою всюди. Я дозволив собі зробити фігури трохи шаленішими й перенести їхні мелодії у світ відеоігор: із безтурботним настроєм, блоковою графікою та сюрпризом, захованим у кожному танці."
         ]
       ],
       [
-        "Як грати",
+        "Ігри",
+        [
+          "[Mulassa Tap Tap Dance](/tap/): змусь Mulassa, Drac і Bou Tradicional танцювати в такт музиці за допомогою двох кнопок. Є практика з підказками, три рівні складності, рейтинги й картки результатів для поширення.",
+          "[Mulassa Pop](/pop/): гра на реакцію, де треба встигати натискати на червоних Mulassa, знешкоджувати бомби та уникати Drac і замаскованих фігур. Одне життя, три рівні й рейтинги.",
+          "[Mulassa Lane](/lane/): забіг, у якому Mulassa і Bou Tradicional по черзі оминають Nans de la Ciutat, Gegants і Gegantons, щоб пробігти якомога далі дорогою до Valls.",
+          "[Mulassa Memory](/memory/): перевертай картки й знаходь усі пари фігур святкової ходи у восьми рівнях або в партії-сюрпризі."
+        ]
+      ],
+      [
+        "Як грати в Mulassa Tap Tap Dance",
         [
           "**GUA** і **PA**: торкайся лівої або правої кнопки, коли нота сягне кола (на клавіатурі ← і → або D і K). Кожна фігура має свої слова: у Drac це **CRE** і **MA**.",
           "**GUAPA!** Обидві кнопки разом (**CREMA!** у Drac). Подвійні очки; одна кнопка — помилка.",
@@ -112,46 +110,52 @@
   },
   "pages": {
     "tap": {
-      "title": "Mulassa Tap Tap Dance | Mulassa, Drac і Bou de Valls",
-      "description": "Нехай Mulassa, Drac і Bou de Valls танцюють у такт музиці. Безкоштовна ритмічна гра, у якій фігури звірів із каталонських свят оживають у браузері.",
+      "title": "Mulassa Tap Tap Dance | Mulassa, Drac і Bou Tradicional de Valls",
+      "description": "Нехай Mulassa, Drac і Bou Tradicional de Valls танцюють у такт музиці. Безкоштовна ритмічна гра, у якій фігури звірів із каталонських свят оживають у браузері.",
       "ogTitle": "Mulassa Tap Tap Dance · Mulassa, Drac і Bou",
-      "ogDescription": "Нехай Mulassa, Drac і Bou de Valls танцюють у такт музиці. Безкоштовна ритмічна гра, у якій фігури звірів із каталонських свят оживають у браузері.",
-      "ogImageAlt": "Mulassa, Drac та Bou de Valls із логотипом Mulassa Tap Tap Dance."
+      "ogDescription": "Нехай Mulassa, Drac і Bou Tradicional de Valls танцюють у такт музиці. Безкоштовна ритмічна гра, у якій фігури звірів із каталонських свят оживають у браузері.",
+      "ogImageAlt": "Mulassa, Drac та Bou Tradicional de Valls із логотипом Mulassa Tap Tap Dance.",
+      "summary": "Mulassa Tap Tap Dance — це безкоштовна ритмічна відеогра про каталонську народну культуру з Mulassa, Drac і Bou Tradicional. Торкайся двох кнопок, GUA і PA (або CRE і MA з Drac), коли ноти сягають кола, натискай обидві разом на подвійних нотах GUAPA! та долай довгі ноти й барабанні дроби на трьох рівнях складності. Гра працює просто в браузері на телефоні, планшеті чи комп’ютері, без встановлення й реєстрації, та доступна 16 мовами."
     },
     "jocs": {
-      "title": "Mulassa Games | Зіграємо партію?",
-      "description": "Маєш вільну хвилинку? Mulassa теж. Заходь у Mulassa Games, відкривай гру й поринай у партію. Створено у Valls — грай звідки завгодно.",
-      "ogTitle": "Mulassa Games · Маєш хвилинку?",
-      "ogDescription": "Маєш вільну хвилинку? Mulassa теж. Заходь у Mulassa Games, відкривай гру й поринай у партію. Створено у Valls — грай звідки завгодно.",
-      "ogImageAlt": "Логотип Mulassa над чотирма іконками ігор у ряд: Mulassa, Mulassa з Drac, дві картки з Bou та Mulassa перед Велетнями. Унизу — золотий значок mulassa.cat."
+      "title": "Mulassa Games | Відеоігри про каталонську народну культуру",
+      "description": "Маєш вільну хвилинку? Mulassa теж. Відкрий каталонську народну культуру, граючи в Mulassa Games: безкоштовні відеоігри в браузері, звідки завгодно.",
+      "ogTitle": "Mulassa Games · Відеоігри про каталонську народну культуру",
+      "ogDescription": "Маєш вільну хвилинку? Mulassa теж. Відкрий каталонську народну культуру, граючи в Mulassa Games: безкоштовні відеоігри в браузері, звідки завгодно.",
+      "ogImageAlt": "Логотип Mulassa над чотирма іконками ігор у ряд: Mulassa, Mulassa з Drac, дві картки з Bou та Mulassa перед Велетнями. Унизу — золотий значок mulassa.cat.",
+      "summary": "Mulassa Games — це збірка безкоштовних відеоігор про каталонську народну культуру, щоб кожен міг відкрити її для себе в грі. Обирай гру й починай одразу: танцюй у ритмі музики в Mulassa Tap Tap Dance, перевір реакцію в Mulassa Pop, оминай перешкоди в Mulassa Lane або шукай пари фігур у Mulassa Memory. Усе працює просто в браузері на телефоні, планшеті чи комп’ютері, без встановлення й реєстрації, та доступне 16 мовами."
     },
     "pop": {
       "title": "Mulassa Pop | Перевір свою реакцію",
       "description": "Червона Mulassa? Торкнися її. Бомба? Знешкодь її. Перевір свою реакцію в Mulassa Pop.",
       "ogTitle": "Mulassa Pop · Готовий тиснути?",
       "ogDescription": "Червона Mulassa? Торкнися її. Бомба? Знешкодь її. Перевір свою реакцію в Mulassa Pop.",
-      "ogImageAlt": "Логотип Mulassa Pop над полем із Drac, Mulassa на жовтих клітинках і бомбою; ліворуч летючі Mulassa та золотий значок mulassa.cat."
+      "ogImageAlt": "Логотип Mulassa Pop над полем із Drac, Mulassa на жовтих клітинках і бомбою; ліворуч летючі Mulassa та золотий значок mulassa.cat.",
+      "summary": "Mulassa Pop — це безкоштовна відеогра на реакцію, натхненна каталонською народною культурою та її святковим бестіарієм. Торкайся червоних Mulassa, доки вони не зникли, і знешкоджуй бомби, оминаючи Drac і замасковані фігури, з одним життям і трьома рівнями складності. Гра працює просто в браузері на телефоні, планшеті чи комп’ютері, без встановлення й реєстрації, та доступна 16 мовами."
     },
     "lane": {
       "title": "Mulassa Lane | Біжи до Valls без зіткнень",
       "description": "Mulassa і Bou Tradicional по черзі біжать до Valls. Оминай Міських Карликів, Велетнів і Малих Велетнів.",
       "ogTitle": "Mulassa Lane · Біжи до Valls",
       "ogDescription": "Mulassa і Bou Tradicional по черзі біжать до Valls. Оминай Міських Карликів, Велетнів і Малих Велетнів.",
-      "ogImageAlt": "Логотип Mulassa Lane над нічною дорогою: ліворуч Mulassa, посередині Велетні з дзвіницею між ними, запалені ліхтарі та праворуч Bou. Унизу — золотий значок mulassa.cat."
+      "ogImageAlt": "Логотип Mulassa Lane над нічною дорогою: ліворуч Mulassa, посередині Велетні з дзвіницею між ними, запалені ліхтарі та праворуч Bou. Унизу — золотий значок mulassa.cat.",
+      "summary": "Mulassa Lane — це безкоштовна відеогра-забіг про каталонську народну культуру з Mulassa і Bou Tradicional. Торкайся лівого чи правого боку екрана, змахуй або користуйся стрілками на клавіатурі, щоб оминати Nans de la Ciutat, Gegants і Gegantons та пробігти якомога далі дорогою до Valls. Гра працює просто в браузері на телефоні, планшеті чи комп’ютері, без встановлення й реєстрації, та доступна 16 мовами."
     },
     "memory": {
       "title": "Mulassa Memory | Знайди пари фігур із ходи",
       "description": "Перевертай картки й знаходь пари зі святкової ходи у Valls. Пройди всі вісім рівнів або обери Сюрприз.",
       "ogTitle": "Mulassa Memory · Знайди пари фігур із ходи",
       "ogDescription": "Перевертай картки й знаходь пари зі святкової ходи у Valls. Пройди всі вісім рівнів або обери Сюрприз.",
-      "ogImageAlt": "Логотип Mulassa Memory над вісьмома відкритими картками: Орел, Bou, Лев, Василіск, Ведмідь, Drac, Коники й Велетні. Унизу — золотий значок mulassa.cat."
+      "ogImageAlt": "Логотип Mulassa Memory над вісьмома відкритими картками: Орел, Bou, Лев, Василіск, Ведмідь, Drac, Коники й Велетні. Унизу — золотий значок mulassa.cat.",
+      "summary": "Mulassa Memory — це безкоштовна відеогра на пам’ять, щоб у грі знайомитися з фігурами каталонської народної культури. Перевертай по дві картки за раз, щоб знайти всі пари зі святкового бестіарію й ходи у восьми рівнях або в партії-сюрпризі з новими фігурами щоразу. Гра працює просто в браузері на телефоні, планшеті чи комп’ютері, без встановлення й реєстрації, та доступна 16 мовами."
     },
     "alchemy": {
       "title": "Mulassa Alchemy | Поєднуй елементи й створюй нові",
       "description": "Поєднуй вогонь, землю, воду й вітер, щоб відкривати нові елементи. Знайди кастельс, кальсотс, фігури зі святкової ходи та всі елементи Valls.",
       "ogTitle": "Mulassa Alchemy · Поєднуй елементи й створюй нові",
       "ogDescription": "Поєднуй вогонь, землю, воду й вітер, щоб відкривати нові елементи. Знайди кастельс, кальсотс, фігури зі святкової ходи та всі елементи Valls.",
-      "ogImageAlt": "Логотип Mulassa Alchemy поруч із казаном на вогні, з якого піднімаються полум’я, крапля води, кальсот і кастель, а Mulassa спостерігає за цим. Унизу золотий значок mulassa.cat."
+      "ogImageAlt": "Логотип Mulassa Alchemy поруч із казаном на вогні, з якого піднімаються полум’я, крапля води, кальсот і кастель, а Mulassa спостерігає за цим. Унизу золотий значок mulassa.cat.",
+      "summary": "Mulassa Alchemy — це безкоштовна відеогра на поєднання елементів, натхненна каталонською народною культурою. Змішуй пари, починаючи з вогню, землі, води й вітру, щоб відкривати нові елементи — зокрема кастельс, кальсотс, святкові фігури та інші традиції. Гра працює просто в браузері на телефоні, планшеті чи комп’ютері, без встановлення й реєстрації, та доступна 16 мовами."
     }
   }
 }

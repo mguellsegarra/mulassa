@@ -41,14 +41,14 @@
   <link rel="apple-touch-icon" href="/jocs-icon-180.png">
   <script id="install-early">/* Chromium's install prompt can come before the bundle: kept for src/ui/install-app.js (as tap/index.html's) */
   addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = e; });</script>
-  <title>Mulassa Games | Fem una partideta?</title><!-- for search; the page sets its own words' title once they load (words.js) -->
-  <meta name="description" content="Tens una estona? La Mulassa també. Entra a Mulassa Games, obre un joc i deixa&#39;t endur per la partida. Fet a Valls, per jugar des d&#39;on siguis.">
+  <title>Mulassa Games | Videojocs de cultura popular catalana</title><!-- for search; the page sets its own words' title once they load (words.js) -->
+  <meta name="description" content="Tens una estona? La Mulassa també. Descobreix la cultura popular catalana jugant a Mulassa Games: videojocs gratuïts al navegador, des d&#39;on siguis.">
   <!-- Link previews (static, absolute URLs): public/og-jocs.jpg, 1200×630, from tools/social/og/build.py -->
   <meta name="robots" content="max-image-preview:large">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="mulassa.cat">
-  <meta property="og:title" content="Mulassa Games · Tens una estona?">
-  <meta property="og:description" content="Tens una estona? La Mulassa també. Entra a Mulassa Games, obre un joc i deixa&#39;t endur per la partida. Fet a Valls, per jugar des d&#39;on siguis.">
+  <meta property="og:title" content="Mulassa Games · Videojocs de cultura popular catalana">
+  <meta property="og:description" content="Tens una estona? La Mulassa també. Descobreix la cultura popular catalana jugant a Mulassa Games: videojocs gratuïts al navegador, des d&#39;on siguis.">
   <meta property="og:url" content="https://mulassa.cat/">
   <meta property="og:image" content="https://mulassa.cat/og-jocs.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -57,14 +57,14 @@
   <meta property="og:image:alt" content="Logotip de Mulassa sobre les quatre icones dels jocs en fila: la Mulassa, la Mulassa amb el Drac, dues cartes del Bou i la Mulassa davant els Gegants. A baix, un distintiu daurat de mulassa.cat.">
   <meta property="og:locale" content="ca_ES">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Mulassa Games · Tens una estona?">
-  <meta name="twitter:description" content="Tens una estona? La Mulassa també. Entra a Mulassa Games, obre un joc i deixa&#39;t endur per la partida. Fet a Valls, per jugar des d&#39;on siguis.">
+  <meta name="twitter:title" content="Mulassa Games · Videojocs de cultura popular catalana">
+  <meta name="twitter:description" content="Tens una estona? La Mulassa també. Descobreix la cultura popular catalana jugant a Mulassa Games: videojocs gratuïts al navegador, des d&#39;on siguis.">
   <meta name="twitter:image" content="https://mulassa.cat/og-jocs.jpg">
   <meta name="twitter:image:alt" content="Logotip de Mulassa sobre les quatre icones dels jocs en fila: la Mulassa, la Mulassa amb el Drac, dues cartes del Bou i la Mulassa davant els Gegants. A baix, un distintiu daurat de mulassa.cat.">
   <style>html { background: #120b07; }</style><!-- before the stylesheets arrive: Safari showed a white page meanwhile -->
   <link rel="canonical" href="https://mulassa.cat/">
   <link rel="alternate" type="text/markdown" href="/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://mulassa.cat/#site","name":"Mulassa Games","url":"https://mulassa.cat/","inLanguage":"ca","publisher":{"@type":"Person","name":"Marc Güell Segarra","url":"https://ondori.dev"}},{"@type":"CollectionPage","name":"Mulassa Games","description":"Tens una estona? La Mulassa també. Entra a Mulassa Games, obre un joc i deixa't endur per la partida. Fet a Valls, per jugar des d'on siguis.","url":"https://mulassa.cat/","inLanguage":"ca","image":["https://mulassa.cat/og-jocs-1x1.jpg","https://mulassa.cat/og-jocs.jpg"],"isPartOf":{"@id":"https://mulassa.cat/#site"}}]}</script><!-- both ratios: Google's result thumbnail is square (docs/agents/seo.md) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://mulassa.cat/#site","name":"Mulassa Games","url":"https://mulassa.cat/","inLanguage":"ca","publisher":{"@type":"Person","name":"Marc Güell Segarra","url":"https://ondori.dev"}},{"@type":"CollectionPage","name":"Mulassa Games","description":"Tens una estona? La Mulassa també. Descobreix la cultura popular catalana jugant a Mulassa Games: videojocs gratuïts al navegador, des d'on siguis.","url":"https://mulassa.cat/","inLanguage":"ca","image":["https://mulassa.cat/og-jocs-1x1.jpg","https://mulassa.cat/og-jocs.jpg"],"isPartOf":{"@id":"https://mulassa.cat/#site"}}]}</script><!-- both ratios: Google's result thumbnail is square (docs/agents/seo.md) -->
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/baloo-2-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jersey-10-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -75,6 +75,7 @@
   <link rel="stylesheet" href="/src/jocs/menu/style.css">
 </head>
 <body>
+<div class="sr-only" id="seo-summary"></div><!-- crawler summary and links, written per language by tools/deploy/page-variants.mjs -->
   <main id="games-menu" tabindex="-1" aria-labelledby="games-title">
     <!-- the title's MULASSA lettering (as mulassa.cat's .sel-logo) with its glint sweeping across, alone (no GAMES under it, the owner 1 Dec 2026):
          «Mulassa Games», the page's name for screen readers, is a name, not translated -->

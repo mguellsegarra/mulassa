@@ -9,46 +9,35 @@
     "footerGame": "게임",
     "footerProject": "프로젝트 소개",
     "footerCode": "코드",
-    "ogImageAlt": "Mulassa Tap Tap Dance 로고와 Mulassa, Drac, Bou de Valls.",
+    "ogImageAlt": "Mulassa Tap Tap Dance 로고와 Mulassa, Drac, Bou Tradicional de Valls.",
     "videoDescription": "Mulassa Tap Tap Dance 홍보 영상.",
     "genre": "리듬 게임",
-    "os": "모든 브라우저"
-  },
-  "home": {
-    "title": "Mulassa Tap Tap Dance",
-    "lead": "Joc de ritme en català: fes ballar la Mulassa, el Drac i el Bou de Valls al compàs de la música tocant dos botons.",
-    "sections": [
-      [
-        "Com es juga",
-        [
-          "Toca **GUA** (esquerra) i **PA** (dreta) quan les notes arribin al cercle. Si en surt una de dues colors, toca els dos botons alhora: és una **GUAPA!** i puntua el doble. Mantén premut a les notes llargues (**MANTÉN**) i pica sense parar als redobles (**GLOBUS**). Cada error desanima la plaça, i si es buida la Mulassa cau i el Drac s’apaga.",
-          "Hi ha tres nivells (fàcil, normal i difícil), una pràctica inicial, classificacions i targetes per compartir el resultat. Es juga des del navegador, al mòbil, a la tauleta o a l’ordinador."
-        ]
-      ],
-      [
-        "Més informació",
-        [
-          "[Sobre el projecte](https://mulassa.cat/about/): què és, d’on surt i qui l’ha fet.",
-          "El [codi és obert a GitHub](https://github.com/mguellsegarra/mulassa-tap-tap-dance): la idea és que s’hi vagin afegint figures del bestiari festiu d’arreu dels Països Catalans.",
-          "Per jugar, obre [mulassa.cat](https://mulassa.cat/)."
-        ]
-      ]
-    ]
+    "os": "모든 브라우저",
+    "notFound": {
+      "title": "페이지를 찾을 수 없어요",
+      "text": "없는 페이지이거나 주소가 바뀌었어요",
+      "home": "Mulassa Games로 돌아가기"
+    }
   },
   "projecte": {
-    "title": "Mulassa Tap Tap Dance 소개",
+    "title": "Mulassa Games 소개",
+    "description": "누구나 놀며 즐기는 카탈루냐 전통 대중문화 무료 브라우저 비디오 게임 모음, Mulassa Games를 소개해요. 오픈 소스, 게임 방법, 스크린샷, 영상과 크레딧을 볼 수 있어요.",
     "captures": [
       [
-        "/captures/titol.jpg",
-        "타이틀 화면: Mulassa Tap Tap Dance 로고와 광장의 Mulassa de Valls"
-      ],
-      [
         "/captures/joc.jpg",
-        "플레이 화면: 노트 레인, GUA와 PA 버튼, 사람들 앞에서 춤추는 Mulassa"
+        "Mulassa Tap Tap Dance 플레이 화면: 노트 레인, GUA와 PA 버튼, 사람들 앞에서 춤추는 Mulassa"
       ],
       [
-        "/captures/resultats.jpg",
-        "공유용 결과 카드: 별 세 개와 정확도 92 %"
+        "/captures/pop.jpg",
+        "Mulassa Pop 플레이 화면: 빨간 Mulassa, Drac, 폭탄이 놓인 칸 보드"
+      ],
+      [
+        "/captures/lane.jpg",
+        "Mulassa Lane 플레이 화면: Nans de la Ciutat와 Gegants를 피해 Valls로 향하는 도로를 달리는 Mulassa 또는 Bou Tradicional"
+      ],
+      [
+        "/captures/memory.jpg",
+        "Mulassa Memory 플레이 화면: 뒤집어 둔 카드와 축제 행렬 조형물이 그려진 열린 카드"
       ]
     ],
     "videos": [
@@ -69,17 +58,26 @@
         "17 MB"
       ]
     ],
-    "lead": "음악에 맞춰 Mulassa, Drac, Bou de Valls를 춤추게 해요. 카탈루냐 축제의 동물 조형물을 브라우저에서 만나는 무료 리듬 게임이에요.",
+    "lead": "누구나 놀면서 카탈루냐 대중문화를 만날 수 있는 무료 브라우저 비디오 게임 모음이에요. 휴대폰, 태블릿, 컴퓨터에서 설치 없이 16개 언어로 즐길 수 있어요.",
     "sections": [
       [
-        "어떤 게임인가요",
+        "어떤 프로젝트인가요",
         [
-          "리듬 게임이에요. 레인을 따라 오는 노트에 맞춰 두 버튼을 누르면, 사람들로 가득한 광장 한가운데서 조형물이 춤춰요. 휴대폰, 태블릿, 컴퓨터의 브라우저에서 설치나 가입 없이 즐겨요. 카탈루냐어를 포함해 16개 언어로 즐길 수 있어요.",
-          "조형물을 조금 더 엉뚱하게 만들고, 멜로디도 더 가볍고 게임답게 바꿨어요. 블록 스타일에, 춤마다 깜짝 장면을 숨겨뒀어요."
+          "Mulassa Games는 누구나 놀면서 카탈루냐의 전통 대중문화를 발견할 수 있도록 만든 무료 비디오 게임 모음이에요. Mulassa, Drac, Bou Tradicional을 비롯한 축제 동물과 행렬 조형물이 주인공이며, 휴대폰, 태블릿, 컴퓨터의 브라우저에서 설치나 가입 없이 16개 언어로 즐길 수 있어요.",
+          "Valls에서 Fira de Santa Úrsula에 맞춰 만든 Mulassa Tap Tap Dance로 시작해, 카탈루냐 대중문화를 어디에나 전하려 새 게임들을 하나씩 더해 왔어요. 조형물을 조금 더 엉뚱하게 만들고, 멜로디도 가볍고 게임답게 바꿨어요. 블록 스타일에, 춤마다 깜짝 장면을 숨겨뒀어요."
         ]
       ],
       [
-        "게임 방법",
+        "게임 목록",
+        [
+          "[Mulassa Tap Tap Dance](/tap/): 두 버튼으로 음악에 맞춰 Mulassa, Drac, Bou Tradicional을 춤추게 하는 리듬 게임이에요. 안내 연습, 세 가지 난이도, 순위표와 공유용 결과 카드가 있어요.",
+          "[Mulassa Pop](/pop/): 빨간 Mulassa가 사라지기 전에 누르고 폭탄을 해체하며 Drac과 변장한 조형물을 피하는 순발력 게임이에요. 목숨은 하나, 세 가지 난이도와 순위표가 있어요.",
+          "[Mulassa Lane](/lane/): Mulassa와 Bou Tradicional이 번갈아 Nans de la Ciutat, Gegants, Gegantons를 피해 Valls로 향하는 길에서 최대한 멀리 달리는 게임이에요.",
+          "[Mulassa Memory](/memory/): 카드를 뒤집어 축제 행렬 조형물의 짝을 모두 찾는 게임이에요. 여덟 개 레벨과 매번 새로운 조형물이 나오는 깜짝 모드가 있어요."
+        ]
+      ],
+      [
+        "Mulassa Tap Tap Dance 게임 방법",
         [
           "**GUA**와 **PA**: 노트가 원에 오면 왼쪽 또는 오른쪽 버튼을 터치해요(키보드는 ←와 → 또는 D와 K). 조형물마다 고유한 단어가 있어서, Drac에서는 **CRE**와 **MA**예요.",
           "**GUAPA!** 두 버튼을 동시에 눌러요(Drac에서는 **CREMA!**). 점수가 두 배예요. 하나만 누르면 실수예요.",
@@ -112,46 +110,52 @@
   },
   "pages": {
     "tap": {
-      "title": "Mulassa Tap Tap Dance | Mulassa, Drac, Bou de Valls",
-      "description": "음악에 맞춰 Mulassa, Drac, Bou de Valls를 춤추게 해요. 카탈루냐 축제의 동물 조형물을 브라우저에서 만나는 무료 리듬 게임이에요.",
+      "title": "Mulassa Tap Tap Dance | Mulassa, Drac, Bou Tradicional de Valls",
+      "description": "음악에 맞춰 Mulassa, Drac, Bou Tradicional de Valls를 춤추게 해요. 카탈루냐 축제의 동물 조형물을 브라우저에서 만나는 무료 리듬 게임이에요.",
       "ogTitle": "Mulassa Tap Tap Dance · Mulassa, Drac, Bou",
-      "ogDescription": "음악에 맞춰 Mulassa, Drac, Bou de Valls를 춤추게 해요. 카탈루냐 축제의 동물 조형물을 브라우저에서 만나는 무료 리듬 게임이에요.",
-      "ogImageAlt": "Mulassa Tap Tap Dance 로고와 Mulassa, Drac, Bou de Valls."
+      "ogDescription": "음악에 맞춰 Mulassa, Drac, Bou Tradicional de Valls를 춤추게 해요. 카탈루냐 축제의 동물 조형물을 브라우저에서 만나는 무료 리듬 게임이에요.",
+      "ogImageAlt": "Mulassa Tap Tap Dance 로고와 Mulassa, Drac, Bou Tradicional de Valls.",
+      "summary": "Mulassa Tap Tap Dance는 Mulassa, Drac, Bou Tradicional이 등장하는 카탈루냐 대중문화의 무료 리듬 비디오 게임이에요. 노트가 원에 올 때 GUA와 PA 두 버튼(Drac에서는 CRE와 MA)을 누르고, 이중 노트 GUAPA!는 함께 누르며, 세 가지 난이도에서 긴 노트와 연타 구간을 넘겨요. 휴대폰, 태블릿, 컴퓨터의 브라우저에서 설치나 가입 없이 16개 언어로 바로 즐길 수 있어요."
     },
     "jocs": {
-      "title": "Mulassa Games | 가볍게 한 판 할까요?",
-      "description": "잠깐 시간 있나요? Mulassa도 있어요. Mulassa Games에서 게임을 골라 바로 즐겨 보세요. Valls에서 만든 게임, 어디서나 플레이할 수 있어요.",
-      "ogTitle": "Mulassa Games · 잠깐 시간 있나요?",
-      "ogDescription": "잠깐 시간 있나요? Mulassa도 있어요. Mulassa Games에서 게임을 골라 바로 즐겨 보세요. Valls에서 만든 게임, 어디서나 플레이할 수 있어요.",
-      "ogImageAlt": "나란히 놓인 게임 아이콘 네 개(Mulassa, Drac과 함께한 Mulassa, Bou 카드 두 장, 거인들 앞의 Mulassa) 위의 Mulassa 로고. 아래에 금색 mulassa.cat 배지."
+      "title": "Mulassa Games | 카탈루냐 전통 대중문화 비디오 게임",
+      "description": "잠깐 시간 있나요? Mulassa도 있어요. Mulassa Games에서 놀면서 카탈루냐 전통 대중문화를 만나 보세요. 브라우저에서 무료로, 어디서나 즐길 수 있어요.",
+      "ogTitle": "Mulassa Games · 카탈루냐 전통 대중문화 비디오 게임",
+      "ogDescription": "잠깐 시간 있나요? Mulassa도 있어요. Mulassa Games에서 놀면서 카탈루냐 전통 대중문화를 만나 보세요. 브라우저에서 무료로, 어디서나 즐길 수 있어요.",
+      "ogImageAlt": "나란히 놓인 게임 아이콘 네 개(Mulassa, Drac과 함께한 Mulassa, Bou 카드 두 장, 거인들 앞의 Mulassa) 위의 Mulassa 로고. 아래에 금색 mulassa.cat 배지.",
+      "summary": "Mulassa Games는 누구나 놀면서 카탈루냐의 전통 대중문화를 발견할 수 있는 무료 비디오 게임 모음이에요. 원하는 게임을 골라 바로 시작해 보세요: Mulassa Tap Tap Dance에서 음악에 맞춰 춤추고, Mulassa Pop에서 순발력을 시험하고, Mulassa Lane에서 장애물을 피해 달리고, Mulassa Memory에서 조형물 짝을 맞춰요. 휴대폰, 태블릿, 컴퓨터의 브라우저에서 설치나 가입 없이 16개 언어로 바로 즐길 수 있어요."
     },
     "pop": {
       "title": "Mulassa Pop | 순발력을 시험해 보세요",
       "description": "빨간 Mulassa가 나오면 터치. 폭탄이 나오면 해체. Mulassa Pop에서 순발력을 시험해 보세요.",
       "ogTitle": "Mulassa Pop · 터치할 준비됐나요?",
       "ogDescription": "빨간 Mulassa가 나오면 터치. 폭탄이 나오면 해체. Mulassa Pop에서 순발력을 시험해 보세요.",
-      "ogImageAlt": "Drac, 노란 칸의 Mulassa, 폭탄이 놓인 보드 위의 Mulassa Pop 로고. 왼쪽에 날아오르는 Mulassa들과 금색 mulassa.cat 배지."
+      "ogImageAlt": "Drac, 노란 칸의 Mulassa, 폭탄이 놓인 보드 위의 Mulassa Pop 로고. 왼쪽에 날아오르는 Mulassa들과 금색 mulassa.cat 배지.",
+      "summary": "Mulassa Pop은 카탈루냐 대중문화와 축제 동물 조형물에서 영감을 받은 무료 순발력 비디오 게임이에요. 빨간 Mulassa가 사라지기 전에 터치하고 폭탄을 해체하면서 Drac과 변장한 조형물을 피하며, 목숨 하나와 세 가지 난이도에 도전해요. 휴대폰, 태블릿, 컴퓨터의 브라우저에서 설치나 가입 없이 16개 언어로 바로 즐길 수 있어요."
     },
     "lane": {
       "title": "Mulassa Lane | 부딪히지 말고 Valls로 달려요",
       "description": "Mulassa와 Bou Tradicional이 번갈아 Valls로 달려요. 도시의 난쟁이들, 거인들, 작은 거인들을 피해 보세요.",
       "ogTitle": "Mulassa Lane · Valls로 달려요",
       "ogDescription": "Mulassa와 Bou Tradicional이 번갈아 Valls로 달려요. 도시의 난쟁이들, 거인들, 작은 거인들을 피해 보세요.",
-      "ogImageAlt": "밤길 위의 Mulassa Lane 로고. 왼쪽에 Mulassa, 가운데 종탑을 사이에 둔 거인들, 켜진 가로등, 오른쪽에 Bou. 아래에 금색 mulassa.cat 배지."
+      "ogImageAlt": "밤길 위의 Mulassa Lane 로고. 왼쪽에 Mulassa, 가운데 종탑을 사이에 둔 거인들, 켜진 가로등, 오른쪽에 Bou. 아래에 금색 mulassa.cat 배지.",
+      "summary": "Mulassa Lane은 Mulassa와 Bou Tradicional이 등장하는 카탈루냐 대중문화의 무료 달리기 비디오 게임이에요. 화면 양쪽을 터치하거나 밀거나 키보드 화살표로 움직여 Nans de la Ciutat, Gegants, Gegantons를 피해 Valls로 최대한 멀리 달려요. 휴대폰, 태블릿, 컴퓨터의 브라우저에서 설치나 가입 없이 16개 언어로 바로 즐길 수 있어요."
     },
     "memory": {
       "title": "Mulassa Memory | 축제 인형의 짝을 찾아요",
       "description": "카드를 뒤집어 Valls 축제 행렬의 짝을 찾아보세요. 8개 레벨을 모두 즐기거나 깜짝 놀이를 고를 수 있어요.",
       "ogTitle": "Mulassa Memory · 축제 인형의 짝을 찾아요",
       "ogDescription": "카드를 뒤집어 Valls 축제 행렬의 짝을 찾아보세요. 8개 레벨을 모두 즐기거나 깜짝 놀이를 고를 수 있어요.",
-      "ogImageAlt": "독수리, Bou, 사자, 바실리스크, 곰, Drac, 목마, 거인들이 앞면으로 놓인 카드 여덟 장 위의 Mulassa Memory 로고. 아래에 금색 mulassa.cat 배지."
+      "ogImageAlt": "독수리, Bou, 사자, 바실리스크, 곰, Drac, 목마, 거인들이 앞면으로 놓인 카드 여덟 장 위의 Mulassa Memory 로고. 아래에 금색 mulassa.cat 배지.",
+      "summary": "Mulassa Memory는 놀면서 카탈루냐 대중문화의 조형물을 만나는 무료 기억력 비디오 게임이에요. 카드를 두 장씩 뒤집어 여덟 개 레벨이나 매번 새 조형물이 나오는 깜짝 모드에서 축제 동물과 행렬 조형물의 모든 짝을 찾아보세요. 휴대폰, 태블릿, 컴퓨터의 브라우저에서 설치나 가입 없이 16개 언어로 바로 즐길 수 있어요."
     },
     "alchemy": {
       "title": "Mulassa Alchemy | 원소를 합쳐 새로운 걸 만들어요",
       "description": "불, 땅, 물, 바람을 합쳐 새로운 원소를 발견해 보세요. 인간 탑과 칼솟, 축제 행렬의 인형, 그리고 Valls의 모든 원소를 찾아봐요.",
       "ogTitle": "Mulassa Alchemy · 원소를 합쳐 새로운 걸 만들어요",
       "ogDescription": "불, 땅, 물, 바람을 합쳐 새로운 원소를 발견해 보세요. 인간 탑과 칼솟, 축제 행렬의 인형, 그리고 Valls의 모든 원소를 찾아봐요.",
-      "ogImageAlt": "불 위의 가마솥 옆에 놓인 Mulassa Alchemy 로고. 가마솥에서 불꽃, 물방울, 칼솟, 인간 탑이 떠오르고 이를 바라보는 Mulassa. 아래에 금색 mulassa.cat 배지."
+      "ogImageAlt": "불 위의 가마솥 옆에 놓인 Mulassa Alchemy 로고. 가마솥에서 불꽃, 물방울, 칼솟, 인간 탑이 떠오르고 이를 바라보는 Mulassa. 아래에 금색 mulassa.cat 배지.",
+      "summary": "Mulassa Alchemy는 카탈루냐 대중문화에서 영감을 받은 무료 원소 조합 비디오 게임이에요. 불, 땅, 물, 바람에서 시작해 두 원소를 섞어 인간 탑, 칼솟, 축제 조형물 등 다양한 전통 요소를 발견해 보세요. 휴대폰, 태블릿, 컴퓨터의 브라우저에서 설치나 가입 없이 16개 언어로 바로 즐길 수 있어요."
     }
   }
 }

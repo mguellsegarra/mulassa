@@ -18,6 +18,7 @@ const REQUIRED = ['index.html', 'tap/index.html', 'jocs/index.html', 'pop/index.
 
 // /<lang>/, /<lang>/tap/, /<lang>/pop/…: each language's copy of a public page (tools/deploy/page-variants.mjs)
 const EDITION = new RegExp(`^(?:${LANGS.map(langSegment).join('|')})/(?:(?:tap|pop|jocs|lane|memory|alchemy)/)?index\\.html$`);
+const EDITION_FILES = new RegExp(`^(?:${LANGS.map(langSegment).join('|')})/(?:index\\.md|404\\.html)$`);
 
 // Reject unexpected public files rather than accidentally publishing sources or server code.
 export async function preparePages(directory, song) {
@@ -64,6 +65,7 @@ export async function preparePages(directory, song) {
       || /^photo-icons\/[\w-]+\.webp$/.test(name) // free play's drawn move buttons (src/ui/photo-icons.js)
       || /^escuts\/[\w-]+\.[0-9a-f]{8}\.\d+\.png$/.test(name) // the selector pills' arms (src/ui/escuts.js, tools/ui/build-escuts.mjs)
       || EDITION.test(name)
+      || EDITION_FILES.test(name) // /<lang>/index.md and /<lang>/404.html (tools/deploy/seo-pages.mjs)
       || /^jocs\/[\w-]+\/(cards|hero)\/[\w-]+\.(jpg|svg|png|webp)$/.test(name) // a mini-game's own pictures; the games menu's cards and wide heroes
       || /^jocs\/menu\/video\/[\w-]+\.(mp4|jpg)$/.test(name) // the games menu's hero clips and their first frames (src/jocs/menu/hero-video.js)
       || name === 'campanar-valls.svg' // Configuració «Sobre el joc»
