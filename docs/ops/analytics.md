@@ -5,7 +5,8 @@ repository; nothing here draws charts.
 
 ## What is sent
 
-`packages/plassa/src/analytics.js` queues events in memory and sends whatever is queued with `sendBeacon`: right after
+`packages/plassa/src/analytics.js` queues events in memory and sends whatever is queued with a `keepalive` fetch (not `sendBeacon`: content blockers drop every third-party beacon by
+type, whatever the URL; seen on beta, 9 Dec 2026): right after
 `page_open` (once the device facts are read), when a run starts, when it ends, and when the page hides. Run sends wait for
 an idle moment, never the frame loop; offline, everything waits for the page to hide. There is no heartbeat.
 
@@ -44,7 +45,7 @@ an idle moment, never the frame loop; offline, everything waits for the page to 
 - The public id and nick are the profile's own, looked up by the server; the client sends neither.
 - `?internal=1` marks a browser as the owner's own (views leave it out); `?internal=0` unmarks it.
 - What cannot be sent waits in `localStorage` (`analytics-queue`, 200 events or 32 KB, oldest dropped).
-- A batch holds at most 50 events or 12 KB of them (the function drops a body over 32 KB after the beacon said yes).
+- A batch holds at most 50 events or 12 KB of them (the function drops a body over 32 KB once it has arrived).
 - A run's `ms` without one of its own is the time since it started with the hidden time taken out.
 - Crash reports carry the session id as the Sentry tag `sid` (search `sid:<id>`).
 
@@ -112,9 +113,8 @@ their own: one per element would take much of the day's caps.
 A public id is on the boards for anyone to read, so nothing the client says names a player.
 
 - Tap, Pop, Lane and Alchemy read the access token from the stored Supabase session (`sessionToken`,
-  `src/services/supabase-client.js`; no SDK load) and add it as `token` to each batch as it leaves. It is in the body of
-  `sendBeacon` because a beacon takes no header, and `fetch` with `Authorization` needs a CORS preflight that a closing
-  page may not finish. The token is never queued in `localStorage`; the function checks it with `auth.getUser`, drops it
+  `src/services/supabase-client.js`; no SDK load) and add it as `token` to each batch as it leaves. It is in the body, not a
+  header: `fetch` with `Authorization` needs a CORS preflight that a closing page may not finish. The token is never queued in `localStorage`; the function checks it with `auth.getUser`, drops it
   and never logs it or hands it to the database.
 - Verified: the account's profile (public id, nick, status) is joined and remembered on `installs`.
 - Not verified (launcher, Memory, an expired or refused token): the install keeps its last verified profile.

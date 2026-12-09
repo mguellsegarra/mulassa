@@ -1,7 +1,8 @@
 // Gaming analytics (docs/ops/analytics.md): no SDK, nothing per frame. track() only pushes to an array; what is queued goes
-// with sendBeacon (text/plain: no preflight, no header) after page_open, at a run's start and end (the panel's «playing now»)
-// and when the page hides. A page with a Supabase session adds its access token as a batch leaves (a beacon takes no header,
-// and a fetch with one needs a preflight a closing page may not get to). Only production and beta real visits, and only with
+// with a keepalive fetch (text/plain: no preflight, no header) after page_open, at a run's start and end (the panel's «playing
+// now») and when the page hides. Not sendBeacon: content blockers drop every third-party beacon by its type (EasyPrivacy's
+// $ping rules), whatever the URL. A page with a Supabase session adds its access token as a batch leaves (in the body: a
+// header would need a preflight a closing page may not get to). Only production and beta real visits, and only with
 // VITE_ANALYTICS_ENABLED=true. What cannot be sent waits in localStorage for the next flush.
 import { APP_BUILD } from '../../../src/core/version.js';
 import { visitChannel } from './errors.js';
@@ -12,7 +13,7 @@ import { store } from './storage.js';
 const INSTALL_KEY = 'analytics-install', SESSION_KEY = 'analytics-session', QUEUE_KEY = 'analytics-queue', INTERNAL_KEY = 'analytics-internal';
 const TRIES_KEY = 'analytics-tries';
 const IDLE_MS = 30 * 60e3, PER_BATCH = 50, MAX_EVENTS = 200, MAX_CHARS = 32 * 1024;
-// The function drops a body over 32 KB after the beacon has said yes: a batch's events stop well short of it (they are
+// The function drops a body over 32 KB after the request has gone: a batch's events stop well short of it (they are
 // ASCII ids and numbers, so chars are bytes), and one run's detail is capped under the server's 2 KB.
 const BATCH_CHARS = 12 * 1024, DETAIL_CHARS = 1500;
 const newId = c => c?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)); // iOS < 15.4
@@ -75,8 +76,10 @@ export function createAnalytics({ on, win, url, build, kv, platform = 'web', lan
   // token: added here only, so the queue written to localStorage never holds it. null: no session in this browser;
   // undefined: this page cannot say (JSON drops the key)
   function send(batch, token) {
-    const body = token === null ? { ...batch, signed_out: true } : { ...batch, token };
-    try { return nav.onLine !== false && nav.sendBeacon(url, JSON.stringify(body)); } catch { return false; }
+    const body = JSON.stringify(token === null ? { ...batch, signed_out: true } : { ...batch, token });
+    if (nav.onLine === false) return false;
+    // refused (a blocker, the network): the batch, without its token, waits for the next flush
+    try { win.fetch(url, { method: 'POST', body, keepalive: true, credentials: 'omit' }).catch(() => keep([batch])); return true; } catch { return false; }
   }
   function flush() {
     if (!page) return;
