@@ -120,7 +120,7 @@ try {
   for (let i = 0; i < 10; i++) assert.equal(await ingest(hundred({ install: busy }), `ip-g${i % 2}`), 'ok');
   assert.equal(await ingest(hundred({ install: busy }), 'ip-h'), 'rate', 'an install past 1000 events, from any address');
   assert.equal(await spent(busy), 1000);
-  await root(`update analytics.ip_day set events = 50000 where ip_hash = '*'`); await service();
+  await root(`update analytics.ip_day set events = 15000 where ip_hash = '*'`); await service();
   assert.equal(await ingest(batch([ev(1)]), 'ip-d'), 'full');
 
   // playing now: a recent last event that is no page_hide; in a run until a run_end or another page

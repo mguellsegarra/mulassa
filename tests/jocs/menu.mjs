@@ -36,6 +36,9 @@ assert(/<video id="games-hero-video"[^>]*\bdisablepictureinpicture\b[^>]*\bdisab
 // «Juga» answers at once: the page fades (opacity, no layer change from visibility/display) before the next page starts loading
 assert(/classList\.add\('leaving'\);[\s\S]{0,120}location\.replace\(/.test(menuMain), 'the fade is asked before the navigation');
 assert(/html\.leaving body \{ opacity: 0; transition: opacity [^;]+; pointer-events: none; \}/.test(readFileSync('src/jocs/menu/style.css', 'utf8')), 'it fades and takes no second tap');
+// a mouse's double click plays the card; a finger's double tap (a touch laptop's too) only chooses
+assert(/addEventListener\('dblclick'[\s\S]{0,120}cardPointer === 'mouse' && plain\(e\)\) open\(card, 'dblclick'\)/.test(menuMain)
+  && /addEventListener\('pointerdown', e => \{ cardPointer = e\.pointerType; \}\)/.test(menuMain), 'only a mouse double click opens the game');
 assert(menuMain.includes('window.__gameBootWords') && /word\('fail\.title'\)/.test(menuMain), 'the error card speaks the player\'s language once the words are in');
 assert(menuMain.indexOf("classList.add('ready')") > menuMain.indexOf('applyWords()'), 'ready only once the words and the carousel are in');
 assert(!html.includes('data-keys-first') && !html.includes('class="games-grid"'), 'no attribute or class nobody reads');
