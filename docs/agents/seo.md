@@ -18,7 +18,14 @@
   to that language's address; every other query and `#jocs` stay; `?repte` (challenges are gone) is stripped. In the app
   (`window.Capacitor`) it first sends a bare path to its `index.html`. `public/_redirects` sends `/jocs/lane/`, `/jocs/memory/`,
   `/projecte/` (and `/<segment>/…`) and `/zh-Hans/` to the new paths. Manifest `id`s never change; `start_url` follows the page.
-- **Markdown.** `/index.md` is the launcher's (built from `pages` words), `/tap/index.md` is Tap's (`seo-content` `home`).
+- **Markdown.** `/index.md` and `/<lang>/index.md` are the launcher's (built from each language's `pages` words), `/tap/index.md` is Tap's (`seo-content` `home`, Catalan only: Tap's editions keep pointing at it).
+  `public/llms.txt` follows llmstxt.org (`## Jocs`, `## Projecte`, `## Optional`, one link per bullet); the build appends every other language's home and /about/ Markdown to `## Optional`.
+- **Crawler text.** Every game page has a hidden `.sr-only` block (Tap's own; `#seo-summary` on the others) that `page-variants.mjs` fills per edition, Catalan included, from `pages.<id>.summary` plus the links to /about/
+  (Tap adds its credits and contact). The visible words of the page (`data-t`) are still Catalan until the script runs: not pre-rendered. The page's own `<title>` stays: `words.js` only sets the catalogue title when
+  the language shown is not the one the page was served in (the app, a saved language at `/`).
+- **Robots.** A page with `unlisted: true` in `PAGES` gets `<meta name="robots" content="noindex">` in every edition (the flag drives it); the others carry `max-image-preview:large`. `public/_headers` sends
+  `X-Robots-Tag: noindex` on beta and on `mulassa-tap-tap-dance.pages.dev`.
+- **404.** `public/404.html` is the Catalan page; the build writes `/<segment>/404.html` per language from `ui.notFound` (Pages serves the closest `404.html` up the path) and replaces `/404.html` once Catalan has it.
 - `tools/deploy/prepare-pages.mjs` allowlists every public file; a new kind of file needs a line there. `public/_headers` sets the `charset` of the `.md`/`llms.txt`.
 - The game's own page carries only an `sr-only` H1/summary, JSON-LD and `rel="alternate"` for crawlers: no visible SEO text in the game. Catalan is the source language, with translated pages per released language.
   Always use "Marc Güell Segarra" (both surnames), and no jargon (no engine or genre names). `tests/build/seo.mjs` checks the output.

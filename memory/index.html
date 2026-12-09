@@ -16,6 +16,7 @@
   addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = e; });</script>
   <title>Mulassa Memory | Fes parelles amb el Seguici</title><!-- the page sets its own words' title once they load (words.js) -->
   <meta name="description" content="Gira les cartes i troba les parelles del Seguici de Valls. Juga els vuit nivells o tria una Sorpresa.">
+  <meta name="robots" content="max-image-preview:large">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="mulassa.cat">
   <meta property="og:title" content="Mulassa Memory · Fes parelles amb el Seguici">
@@ -43,6 +44,7 @@
   <link rel="stylesheet" href="/src/jocs/games/memory/style.css">
 </head>
 <body>
+<div class="sr-only" id="seo-summary"></div><!-- crawler summary and links, written per language by tools/deploy/page-variants.mjs -->
   <canvas id="scene" aria-hidden="true"></canvas>
   <!-- the board's room (#area) under the HUD; the cards are real buttons laid over the 3D ones (main.js) -->
   <main id="page">

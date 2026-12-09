@@ -9,46 +9,35 @@
     "footerGame": "游戏",
     "footerProject": "关于项目",
     "footerCode": "代码",
-    "ogImageAlt": "Mulassa、Drac和Bou de Valls，以及Mulassa Tap Tap Dance标志。",
+    "ogImageAlt": "Mulassa、Drac和Bou Tradicional de Valls，以及Mulassa Tap Tap Dance标志。",
     "videoDescription": "Mulassa Tap Tap Dance宣传视频。",
     "genre": "节奏游戏",
-    "os": "任何浏览器"
-  },
-  "home": {
-    "title": "Mulassa Tap Tap Dance",
-    "lead": "Joc de ritme en català: fes ballar la Mulassa, el Drac i el Bou de Valls al compàs de la música tocant dos botons.",
-    "sections": [
-      [
-        "Com es juga",
-        [
-          "Toca **GUA** (esquerra) i **PA** (dreta) quan les notes arribin al cercle. Si en surt una de dues colors, toca els dos botons alhora: és una **GUAPA!** i puntua el doble. Mantén premut a les notes llargues (**MANTÉN**) i pica sense parar als redobles (**GLOBUS**). Cada error desanima la plaça, i si es buida la Mulassa cau i el Drac s’apaga.",
-          "Hi ha tres nivells (fàcil, normal i difícil), una pràctica inicial, classificacions i targetes per compartir el resultat. Es juga des del navegador, al mòbil, a la tauleta o a l’ordinador."
-        ]
-      ],
-      [
-        "Més informació",
-        [
-          "[Sobre el projecte](https://mulassa.cat/about/): què és, d’on surt i qui l’ha fet.",
-          "El [codi és obert a GitHub](https://github.com/mguellsegarra/mulassa-tap-tap-dance): la idea és que s’hi vagin afegint figures del bestiari festiu d’arreu dels Països Catalans.",
-          "Per jugar, obre [mulassa.cat](https://mulassa.cat/)."
-        ]
-      ]
-    ]
+    "os": "任何浏览器",
+    "notFound": {
+      "title": "找不到页面",
+      "text": "这个页面不存在或已移动",
+      "home": "返回Mulassa Games"
+    }
   },
   "projecte": {
-    "title": "关于Mulassa Tap Tap Dance",
+    "title": "关于Mulassa Games",
+    "description": "了解Mulassa Games：人人都能轻松体验的加泰罗尼亚民俗文化免费网页游戏合集。开源项目，含玩法介绍、游戏截图、视频与制作名单。",
     "captures": [
       [
-        "/captures/titol.jpg",
-        "标题界面：广场上的Mulassa de Valls，以及Mulassa Tap Tap Dance标志"
-      ],
-      [
         "/captures/joc.jpg",
-        "游戏中：轨道上的音符、GUA和PA按钮，以及在人群前跳舞的Mulassa"
+        "Mulassa Tap Tap Dance游戏中：轨道上的音符、GUA和PA按钮，以及在人群前跳舞的Mulassa"
       ],
       [
-        "/captures/resultats.jpg",
-        "可分享的成绩卡：三颗星，命中率92%"
+        "/captures/pop.jpg",
+        "Mulassa Pop游戏中：摆着红色Mulassa、Drac和炸弹的格子棋盘"
+      ],
+      [
+        "/captures/lane.jpg",
+        "Mulassa Lane游戏中：Mulassa或Bou Tradicional奔跑在通往Valls的路上，躲避Nans de la Ciutat和Gegants"
+      ],
+      [
+        "/captures/memory.jpg",
+        "Mulassa Memory游戏中：背面朝上和翻开的卡牌，印有节庆巡游的偶人"
       ]
     ],
     "videos": [
@@ -69,17 +58,26 @@
         "17 MB"
       ]
     ],
-    "lead": "让Mulassa、Drac和Bou de Valls随着音乐起舞。这款免费节奏游戏将加泰罗尼亚节庆兽偶带到你的浏览器中。",
+    "lead": "一套关于加泰罗尼亚民俗文化的免费网页游戏合集，让每个人都能在游玩中了解这份文化。支持手机、平板和电脑，提供16种语言，无需安装即可开玩。",
     "sections": [
       [
-        "这是什么游戏",
+        "这是什么项目",
         [
-          "一款节奏游戏。音符沿轨道前进，你要用两个按钮准确击打，同时兽偶在热闹的广场中央跳舞。用手机、平板或电脑的浏览器就能玩，不用安装，也不用注册。游戏支持包括加泰罗尼亚语在内的16种语言。",
-          "我让兽偶们更疯一点，也把它们的旋律带进了电子游戏的世界，风格更轻松：方块风格的画面，每支舞里都藏着一个惊喜。"
+          "Mulassa Games是一套关于加泰罗尼亚民俗文化的免费电子游戏合集，让任何人都能通过游玩走近这份文化。游戏主角是Mulassa、Drac、Bou Tradicional和其他节庆兽偶与巡游偶人，用手机、平板或电脑的浏览器就能玩，不用安装，也不用注册，支持16种语言。",
+          "项目从在Valls为Fira de Santa Úrsula制作的Mulassa Tap Tap Dance起步，并陆续加入了更多游戏，把加泰罗尼亚民俗文化带到世界各地。我让这些兽偶更疯一点，也把它们的旋律带进了电子游戏的世界，风格更轻松：方块风格的画面，每支舞里都藏着一个惊喜。"
         ]
       ],
       [
-        "怎么玩",
+        "游戏列表",
+        [
+          "[Mulassa Tap Tap Dance](/tap/)：用两个按钮让Mulassa、Drac和Bou Tradicional随着音乐起舞。含引导练习、三个难度、排行榜和可分享的成绩卡。",
+          "[Mulassa Pop](/pop/)：反应力小游戏，在红色Mulassa消失前点击它们，拆掉炸弹，避开Drac和伪装偶人。只有一条命，含三个难度和排行榜。",
+          "[Mulassa Lane](/lane/)：Mulassa和Bou Tradicional轮流上场的奔跑躲避游戏，躲开Nans de la Ciutat、Gegants和Gegantons，在通往Valls的路上跑得越远越好。",
+          "[Mulassa Memory](/memory/)：翻开卡牌，找出节庆巡游中的所有偶人配对，可挑战八个关卡或开启一局惊喜模式。"
+        ]
+      ],
+      [
+        "Mulassa Tap Tap Dance怎么玩",
         [
           "**GUA**和**PA**：音符到达圆环时，轻触左侧或右侧按钮（键盘用←和→，或D和K）。每个兽偶都有自己的词：Drac是**CRE**和**MA**。",
           "**GUAPA!**同时按两个按钮（Drac是**CREMA!**），得分翻倍；只按一个算失误。",
@@ -112,46 +110,52 @@
   },
   "pages": {
     "tap": {
-      "title": "Mulassa Tap Tap Dance | Mulassa、Drac与Bou de Valls",
-      "description": "让Mulassa、Drac和Bou de Valls随着音乐起舞。这款免费节奏游戏将加泰罗尼亚节庆兽偶带到你的浏览器中。",
+      "title": "Mulassa Tap Tap Dance | Mulassa、Drac与Bou Tradicional de Valls",
+      "description": "让Mulassa、Drac和Bou Tradicional de Valls随着音乐起舞。这款免费节奏游戏将加泰罗尼亚节庆兽偶带到你的浏览器中。",
       "ogTitle": "Mulassa Tap Tap Dance · Mulassa、Drac与Bou",
-      "ogDescription": "让Mulassa、Drac和Bou de Valls随着音乐起舞。这款免费节奏游戏将加泰罗尼亚节庆兽偶带到你的浏览器中。",
-      "ogImageAlt": "Mulassa、Drac和Bou de Valls，以及Mulassa Tap Tap Dance标志。"
+      "ogDescription": "让Mulassa、Drac和Bou Tradicional de Valls随着音乐起舞。这款免费节奏游戏将加泰罗尼亚节庆兽偶带到你的浏览器中。",
+      "ogImageAlt": "Mulassa、Drac和Bou Tradicional de Valls，以及Mulassa Tap Tap Dance标志。",
+      "summary": "Mulassa Tap Tap Dance是一款关于加泰罗尼亚民俗文化的免费节奏电子游戏，由Mulassa、Drac和Bou Tradicional领衔登场。音符到达圆环时点击GUA和PA两个按钮（Drac为CRE和MA），遇到双音符GUAPA!时同时按下，并在三个难度中挑战长音与连击鼓点。用手机、平板或电脑的浏览器就能直接免费游玩，无需安装或注册，支持16种语言。"
     },
     "jocs": {
-      "title": "Mulassa Games | 来玩一局吗？",
-      "description": "有空吗？Mulassa也有。打开Mulassa Games，挑一款游戏马上开玩。源自Valls，随时随地畅玩。",
-      "ogTitle": "Mulassa Games · 有空吗？",
-      "ogDescription": "有空吗？Mulassa也有。打开Mulassa Games，挑一款游戏马上开玩。源自Valls，随时随地畅玩。",
-      "ogImageAlt": "Mulassa标志位于排成一行的四个游戏图标上方：Mulassa、Mulassa与Drac、两张Bou卡牌，以及巨人前的Mulassa。下方为金色mulassa.cat徽章。"
+      "title": "Mulassa Games | 加泰罗尼亚民俗文化电子游戏",
+      "description": "有空吗？Mulassa也有。在Mulassa Games边玩边探索加泰罗尼亚民俗文化：浏览器免费畅玩，随时随地开局。",
+      "ogTitle": "Mulassa Games · 加泰罗尼亚民俗文化电子游戏",
+      "ogDescription": "有空吗？Mulassa也有。在Mulassa Games边玩边探索加泰罗尼亚民俗文化：浏览器免费畅玩，随时随地开局。",
+      "ogImageAlt": "Mulassa标志位于排成一行的四个游戏图标上方：Mulassa、Mulassa与Drac、两张Bou卡牌，以及巨人前的Mulassa。下方为金色mulassa.cat徽章。",
+      "summary": "Mulassa Games是一套关于加泰罗尼亚民俗文化的免费电子游戏合集，让每个人都能在游玩中了解这份文化。挑选一款马上开玩：在Mulassa Tap Tap Dance中随节奏起舞，在Mulassa Pop里考验反应，在Mulassa Lane中躲避障碍，或在Mulassa Memory里配对偶人卡牌。用手机、平板或电脑的浏览器就能直接免费游玩，无需安装或注册，支持16种语言。"
     },
     "pop": {
       "title": "Mulassa Pop | 考验你的反应力",
       "description": "看到红色Mulassa？点它。看到炸弹？拆掉它。来Mulassa Pop考验你的反应力。",
       "ogTitle": "Mulassa Pop · 准备好点击了吗？",
       "ogDescription": "看到红色Mulassa？点它。看到炸弹？拆掉它。来Mulassa Pop考验你的反应力。",
-      "ogImageAlt": "Mulassa Pop标志位于棋盘上方，棋盘上有Drac、黄色格子里的Mulassa和一枚炸弹；左侧有飞舞的Mulassa和金色mulassa.cat徽章。"
+      "ogImageAlt": "Mulassa Pop标志位于棋盘上方，棋盘上有Drac、黄色格子里的Mulassa和一枚炸弹；左侧有飞舞的Mulassa和金色mulassa.cat徽章。",
+      "summary": "Mulassa Pop是一款灵感来自加泰罗尼亚民俗文化与节庆兽偶的免费反应力电子游戏。在红色Mulassa消失前点击它们并拆除炸弹，同时避开Drac和伪装偶人，一命挑战三个难度。用手机、平板或电脑的浏览器就能直接免费游玩，无需安装或注册，支持16种语言。"
     },
     "lane": {
       "title": "Mulassa Lane | 跑向Valls，别撞上",
       "description": "Mulassa与Bou Tradicional轮流向Valls奔跑。躲开城市小矮人、巨人和小巨人。",
       "ogTitle": "Mulassa Lane · 跑向Valls",
       "ogDescription": "Mulassa与Bou Tradicional轮流向Valls奔跑。躲开城市小矮人、巨人和小巨人。",
-      "ogImageAlt": "Mulassa Lane标志位于夜色公路上方，左侧是Mulassa，中间是簇拥着钟楼的巨人，亮着路灯，右侧是Bou。下方为金色mulassa.cat徽章。"
+      "ogImageAlt": "Mulassa Lane标志位于夜色公路上方，左侧是Mulassa，中间是簇拥着钟楼的巨人，亮着路灯，右侧是Bou。下方为金色mulassa.cat徽章。",
+      "summary": "Mulassa Lane是一款关于加泰罗尼亚民俗文化的免费奔跑电子游戏，主角是Mulassa和Bou Tradicional。轻触屏幕一侧、滑动或按键盘方向键，躲开Nans de la Ciutat、Gegants和Gegantons，在通往Valls的路上跑得越远越好。用手机、平板或电脑的浏览器就能直接免费游玩，无需安装或注册，支持16种语言。"
     },
     "memory": {
       "title": "Mulassa Memory | 给游行队伍里的偶人配对",
       "description": "翻开卡牌，找出Valls节庆巡游中的成对偶人。挑战全部八个关卡，或选一局惊喜。",
       "ogTitle": "Mulassa Memory · 给游行偶人配对",
       "ogDescription": "翻开卡牌，找出Valls节庆巡游中的成对偶人。挑战全部八个关卡，或选一局惊喜。",
-      "ogImageAlt": "Mulassa Memory标志位于八张正面朝上的卡牌上方，分别是鹰、Bou、狮子、蛇怪、熊、Drac、竹马和巨人。下方为金色mulassa.cat徽章。"
+      "ogImageAlt": "Mulassa Memory标志位于八张正面朝上的卡牌上方，分别是鹰、Bou、狮子、蛇怪、熊、Drac、竹马和巨人。下方为金色mulassa.cat徽章。",
+      "summary": "Mulassa Memory是一款在游玩中认识加泰罗尼亚民俗文化偶人的免费记忆电子游戏。每次翻开两张卡牌找出节庆兽偶与巡游偶人的全部配对，可通关八个关卡，或开启每次偶人都不同的惊喜模式。用手机、平板或电脑的浏览器就能直接免费游玩，无需安装或注册，支持16种语言。"
     },
     "alchemy": {
       "title": "Mulassa Alchemy | 组合元素，创造新事物",
       "description": "组合火、土、水和风，发现各种新元素。找出叠人塔、烤葱、节庆巡游偶人以及所有Valls元素。",
       "ogTitle": "Mulassa Alchemy · 组合元素，创造新事物",
       "ogDescription": "组合火、土、水和风，发现各种新元素。找出叠人塔、烤葱、节庆巡游偶人以及所有Valls元素。",
-      "ogImageAlt": "Mulassa Alchemy标志位于火上大锅旁，锅中升起火焰、水滴、烤葱和叠人塔，Mulassa在一旁注视着。下方为金色mulassa.cat徽章。"
+      "ogImageAlt": "Mulassa Alchemy标志位于火上大锅旁，锅中升起火焰、水滴、烤葱和叠人塔，Mulassa在一旁注视着。下方为金色mulassa.cat徽章。",
+      "summary": "Mulassa Alchemy是一款灵感来自加泰罗尼亚民俗文化的免费元素组合电子游戏。从火、土、水和风出发，将两两元素混合以发现新事物，包括叠人塔、烤葱、节庆偶人和其他传统元素。用手机、平板或电脑的浏览器就能直接免费游玩，无需安装或注册，支持16种语言。"
     }
   }
 }

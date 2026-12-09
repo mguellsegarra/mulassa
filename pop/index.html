@@ -16,6 +16,7 @@
   addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = e; });</script>
   <title>Mulassa Pop | Posa a prova els reflexos</title><!-- for search; the page sets its own words' title once they load (words.js) -->
   <meta name="description" content="Una Mulassa vermella? Toca-la. Una bomba? Desactiva-la. Posa a prova els reflexos a Mulassa Pop.">
+  <meta name="robots" content="max-image-preview:large">
   <!-- Link previews (static, absolute URLs): public/og-pop.jpg, 1200×630, from tools/social/og/build.py -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="mulassa.cat">
@@ -48,6 +49,7 @@
   <link rel="stylesheet" href="/src/jocs/games/pop/style.css">
 </head>
 <body>
+<div class="sr-only" id="seo-summary"></div><!-- crawler summary and links, written per language by tools/deploy/page-variants.mjs -->
   <canvas id="game" data-t-aria="board" aria-label="Tauler de Mulassa Pop"></canvas>
 
   <!-- The run's 3, 2, 1 (flow.js): over the board, never in the way of a tap (nothing to tap yet). -->

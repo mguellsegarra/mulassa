@@ -1,6 +1,6 @@
 // Every released language's own address for the game pages (/es/, /es/tap/, /es/pop/…; Catalan stays at the root and is x-default):
 // the built page copied, its <head> translated and its in-site links kept in the language, with reciprocal hreflang on every copy. Run after `vite build` (seo-pages.mjs).
-// Head words: tools/deploy/seo-content/<code>.json `pages.<id>`; a missing key keeps the Catalan one. Never a redirect by browser language.
+// Crawler text: the `.sr-only` block (`#seo-summary`; Tap's own) takes `pages.<id>.summary`. Head words: tools/deploy/seo-content/<code>.json `pages.<id>`; a missing key keeps the Catalan one. Never a redirect by browser language.
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
@@ -20,12 +20,26 @@ export const PAGES = {
 export const pageLangs = page => LANGS.filter(l => existsSync(new URL(`../../${page.words(l)}`, import.meta.url)));
 export const editionPath = (code, path) => (code === DEFAULT_LANG ? path : `/${langSegment(code)}${path}`);
 
+export const slug = h => h.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const pageId = page => Object.keys(PAGES).find(id => PAGES[id] === page);
 const attr = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // which tags carry each head word
 const TAGS = {
   title: [], description: ['name="description"'], ogTitle: ['property="og:title"', 'name="twitter:title"'],
   ogDescription: ['property="og:description"', 'name="twitter:description"'], ogImageAlt: ['property="og:image:alt"', 'name="twitter:image:alt"'],
 };
+
+// The crawler's text inside the page, in the edition's language: the summary (`pages.<id>.summary`, Catalan while a language lacks it), the links to /about/
+// and, on Tap, its credits (the Catalan heading's slug, as /about/'s ids) and contact. Root paths: the body's link pass keeps them in the language.
+function crawlerBlock(id, code, content) {
+  const c = content[code], ca = content.ca, text = c.pages?.[id]?.summary ?? ca.pages?.[id]?.summary;
+  if (!text) return null;
+  const { ui } = c, about = `<a href="/about/" tabindex="-1">${attr(ui.footerProject)}</a>`;
+  if (id !== 'tap') return `<p>${attr(text)}</p><p>${about}</p>`;
+  const i = ca.projecte.sections.findIndex(([h]) => slug(h) === 'autoria-i-credits'); // the id the game's Settings link also asks for
+  const credits = `<a tabindex="-1" href="/about/#autoria-i-credits">${attr(c.projecte.sections[i][0])}</a>`;
+  return `<h1>Mulassa Tap Tap Dance</h1><p>${attr(text)} ${about} · Marc Güell Segarra, <a tabindex="-1" href="https://ondori.dev">ondori.dev</a> · ${credits} · <a tabindex="-1" href="mailto:holi@mulassa.cat">holi@mulassa.cat</a></p>`;
+}
 
 export function editionHtml(html, page, code, content) {
   const cut = html.indexOf('</head>');
@@ -36,22 +50,29 @@ export function editionHtml(html, page, code, content) {
   const links = [...pageLangs(page).map(l => [l, l]), ['x-default', DEFAULT_LANG]]
     .map(([hreflang, l]) => `<link rel="alternate" hreflang="${hreflang}" href="${SITE}${editionPath(l, page.canonical)}">\n`).join('');
   put(/()(<link rel="canonical")/, links);
+  // an unlisted page (not out yet) is kept out of search in every edition, by its flag
+  if (page.unlisted) { head = head.replace(/<meta name="robots" content="[^"]*">\n/, ''); put(/()(<link rel="canonical")/, '<meta name="robots" content="noindex">\n'); }
   if (code !== DEFAULT_LANG) {
-    const url = `${SITE}${editionPath(code, page.canonical)}`, words = content[code]?.pages?.[Object.keys(PAGES).find(id => PAGES[id] === page)] ?? {};
+    const url = `${SITE}${editionPath(code, page.canonical)}`, words = content[code]?.pages?.[pageId(page)] ?? {};
     put(/(<html lang=")ca(")/, code);
     put(/(<link rel="canonical" href=")[^"]*(")/, url);
     put(/(<meta property="og:url" content=")[^"]*(")/, url);
     put(/(<meta property="og:locale" content=")[^"]*(")/, content[code].ogLocale);
+    head = head.replace('href="/index.md"', `href="/${langSegment(code)}/index.md"`); // the launcher's Markdown twin in the language
     if (words.title) put(/(<title>)[^<]*(<\/title>)/, attr(words.title));
     for (const [key, tags] of Object.entries(TAGS)) if (words[key]) for (const tag of tags) put(new RegExp(`(<meta ${tag} content=")[^"]*(")`), attr(words[key]));
     // JSON-LD: the language everywhere, and the address and description of the node that is this page (the WebSite node keeps its own)
     head = head.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/, (_, open, json, close) => open + JSON.stringify(JSON.parse(json, (key, value) => {
       if (key === 'inLanguage') return code;
+      if (key === 'operatingSystem' && value === content.ca.ui.os) return content[code].ui.os;
+      if (key === 'genre' && value === content.ca.ui.genre) return content[code].ui.genre;
       if (value?.url === `${SITE}${page.canonical}` && value['@type'] !== 'WebSite') return { ...value, url, ...(words.description && { description: words.description }) };
       return value;
     })).replace(/</g, '\\u003c') + close);
   }
-  const body = html.slice(cut); // static links too, for a crawler or a new tab
+  let body = html.slice(cut); // static links too, for a crawler or a new tab
+  const block = crawlerBlock(pageId(page), code, content);
+  if (block) body = body.replace(/(<div class="sr-only"[^>]*>)[\s\S]*?(<\/div>)/, (_, a, b) => a + block + b);
   return head + (code === DEFAULT_LANG ? body : body.replace(/(<a\s[^>]*?href=")(\/[^"]*)(")/g, (_, a, href, b) => a + localHref(href, `/${langSegment(code)}/`) + b));
 }
 

@@ -1,13 +1,22 @@
 # Mulassa Games
 
-> Recull de jocs gratuïts per jugar al navegador amb la Mulassa de Valls i altres figures del bestiari i el seguici festiu, com el Drac, el Bou Tradicional, els Nans de la Ciutat, els Gegants i els Gegantons. Disponible en 16 llengües, amb el català com a llengua principal, sense instal·lar res ni registrar-se. Projecte de codi obert de Marc Güell Segarra, estrenat per la Fira de Santa Úrsula de Valls amb la col·laboració de la Unió Anelles de la Flama. Tothom hi pot col·laborar i portar-hi figures del seu poble, amb la seva música, el seu ball i la seva festa.
+> Mulassa Games és un recull de videojocs gratuïts de cultura popular catalana per jugar al navegador, protagonitzats per la Mulassa de Valls i altres figures del bestiari i el seguici festiu, com el Drac, el Bou Tradicional, els Nans de la Ciutat, els Gegants i els Gegantons. Disponible en 16 llengües, amb el català com a llengua principal, sense instal·lar res ni registrar-se. Projecte de codi obert de Marc Güell Segarra, nascut per la Fira de Santa Úrsula de Valls amb la col·laboració de la Unió Anelles de la Flama. Tothom hi pot col·laborar i portar-hi figures del seu poble, amb la seva música, el seu ball i la seva festa.
 
-- [Mulassa Games](https://mulassa.cat/) ([Markdown](https://mulassa.cat/index.md)): selecció de tots els jocs gratuïts de la Mulassa de Valls.
-- [Mulassa Tap Tap Dance](https://mulassa.cat/tap/) ([Markdown](https://mulassa.cat/tap/index.md)): fes ballar la Mulassa, el Drac i el Bou Tradicional de Valls al compàs de la música tocant dos botons.
+## Jocs
+
+- [Mulassa Games](https://mulassa.cat/index.md): selecció de tots els jocs gratuïts de la Mulassa de Valls.
+- [Mulassa Tap Tap Dance](https://mulassa.cat/tap/index.md): fes ballar la Mulassa, el Drac i el Bou Tradicional de Valls al compàs de la música tocant dos botons.
 - [Mulassa Pop](https://mulassa.cat/pop/): toca les Mulasses vermelles, evita els Dracs i desactiva les bombes per posar a prova els reflexos.
 - [Mulassa Lane](https://mulassa.cat/lane/): cursa cap a Valls alternant la Mulassa i el Bou Tradicional mentre esquives els Nans de la Ciutat, els Gegants i els Gegantons.
 - [Mulassa Memory](https://mulassa.cat/memory/): gira les cartes i troba les parelles del Seguici de Valls en vuit nivells o en una partida sorpresa.
+
+## Projecte
+
 - [Sobre el projecte](https://mulassa.cat/about/index.md): què és, instruccions, imatges, vídeos i crèdits.
 - [Codi a GitHub](https://github.com/mguellsegarra/mulassa-tap-tap-dance): codi obert, obert a col·laboracions.
-- [Vídeo horitzontal](https://mulassa.cat/videos/promo-16x9.mp4) · [Vídeo vertical](https://mulassa.cat/videos/promo-9x16.mp4): material promocional de Mulassa Tap Tap Dance, MP4 1080p.
 - [Autor](https://ondori.dev): Marc Güell Segarra · Ondori.
+
+## Optional
+
+- [Vídeo horitzontal](https://mulassa.cat/videos/promo-16x9.mp4): material promocional de Mulassa Tap Tap Dance, MP4 1080p.
+- [Vídeo vertical](https://mulassa.cat/videos/promo-9x16.mp4): material promocional de Mulassa Tap Tap Dance, MP4 1080p.

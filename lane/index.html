@@ -16,6 +16,7 @@
   <!-- Catalan metadata for search and sharing -->
   <title>Mulassa Lane | Corre cap a Valls sense xocar</title><!-- for search; the page sets its own words' title once they load (words.js) -->
   <meta name="description" content="La Mulassa i el Bou Tradicional s'alternen en les curses cap a Valls. Esquiva els Nans de la Ciutat, els Gegants i els Gegantons.">
+  <meta name="robots" content="max-image-preview:large">
   <!-- Link previews (static, absolute URLs): public/og-lane.jpg, 1200×630, from tools/social/og/build.py -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="mulassa.cat">
@@ -46,6 +47,7 @@
   <link rel="stylesheet" href="/src/jocs/games/lane/style.css">
 </head>
 <body>
+<div class="sr-only" id="seo-summary"></div><!-- crawler summary and links, written per language by tools/deploy/page-variants.mjs -->
   <canvas id="game" data-t-aria="canvas" aria-label="El camí cap a Valls"></canvas>
   <div id="flash" aria-hidden="true" hidden></div><!-- soft cream fade on hit under prefers-reduced-motion (crash-fx.js) -->
   <!-- the run's distance at the top (main.js) -->

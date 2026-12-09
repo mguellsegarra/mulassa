@@ -4,6 +4,7 @@ import { initLang, lang, setLang, applyDocumentLang, DEFAULT_LANG } from './loca
 
 export async function gameWords(ca, chunks) {
   initLang();
+  const served = globalThis.document?.documentElement.lang; // the language the page was served in: its head already carries that edition's title
   const load = chunks[`./locales/${lang()}.json`];
   const words = load ? await load().then(m => m.default, () => (setLang(DEFAULT_LANG), ca)) : ca; // a failed chunk falls back to Catalan
   applyDocumentLang(); // the language shown, so a fallback is not read out as the one asked for
@@ -16,7 +17,7 @@ export async function gameWords(ca, chunks) {
   const t = (key, params = {}) => form(words[key] ?? ca[key] ?? key, params.count).replace(/\{(\w+)\}/g, (_, name) => params[name]);
   // the page keeps its Catalan inline; data-t is the text (ours, so it may hold <b>), data-t-aria the label
   function applyWords() {
-    document.title = t('title');
+    if (served !== lang()) document.title = t('title'); // the head's title (words + hook) beats the bare catalogue name
     for (const el of document.querySelectorAll('[data-t]')) el.innerHTML = t(el.dataset.t);
     for (const el of document.querySelectorAll('[data-t-aria]')) el.setAttribute('aria-label', t(el.dataset.tAria));
   }
