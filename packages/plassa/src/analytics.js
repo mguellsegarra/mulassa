@@ -222,7 +222,7 @@ const standalone = () => w.navigator.standalone === true || !!w.matchMedia?.('(d
 export const analytics = createAnalytics({
   on: env.VITE_ANALYTICS_ENABLED === 'true' && !!env.VITE_SUPABASE_URL && (channel === 'production' || channel === 'beta'),
   win: w, kv: store, build: APP_BUILD, language: lang,
-  url: `${env.VITE_SUPABASE_URL}/functions/v1/track`,
+  url: `${env.VITE_SUPABASE_URL}/functions/v1/ev`, // not «track»: content blockers drop URLs with that word
   platform: !w ? 'web' : CAP_APP ? `${globalThis.Capacitor.getPlatform()}-app` : standalone() ? 'pwa' : 'web',
 });
 if (analytics.on) onAppInactive(analytics.flush);

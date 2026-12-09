@@ -123,7 +123,7 @@ A public id is on the boards for anyone to read, so nothing the client says name
 
 ## Server
 
-`supabase/functions/track` (origin allowlist `ALLOWED_ORIGINS` plus the app's two origins, 32 KB, always 204) calls
+`supabase/functions/ev` (origin allowlist `ALLOWED_ORIGINS` plus the app's two origins, 32 KB, always 204) calls
 `public.analytics_ingest` (with the verified user id, if any), service role only. Migration `202612080001_analytics.sql`.
 
 | Table (`analytics`) | One row per | Kept |
@@ -209,7 +209,7 @@ The database backup (`docs/ops/db-backup.md`) does not include the `analytics` s
 
 Per channel, beta first. The privacy notice must say what is collected before production is switched on.
 
-1. Merge: migrations and the `track` function deploy with the chain (`docs/ops/deploys.md`).
+1. Merge: migrations and the `ev` function deploy with the chain (`docs/ops/deploys.md`).
 2. Check the function's `ALLOWED_ORIGINS` secret in that project holds the site's origin.
 3. Set the function secret `TRACK_ENABLED=true` in that project: without it the function drops every batch (the endpoint is
    public, so the client's switch alone does not keep writes out).
@@ -231,5 +231,5 @@ first. `v_players` holds e-mail addresses, so this password is access to persona
 
 ## Beta and production
 
-The endpoint is `${VITE_SUPABASE_URL}/functions/v1/track`, so beta builds write to the test project and production to the
+The endpoint is `${VITE_SUPABASE_URL}/functions/v1/ev` (not `track`: content blockers drop URLs with that word), so beta builds write to the test project and production to the
 real one. Each project has its own tables, secrets and reader password. Preview deployments send nothing.
