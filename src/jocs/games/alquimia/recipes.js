@@ -8,7 +8,8 @@ export const VALLS = new Set(['valls', 'vella', 'joves', 'bou', 'bouvalls', 'pri
   'lluminaries', 'lledo', 'roser', 'oller', 'huguet', 'figaflawas', 'calcofest', 'gegantcalcot', 'museucasteller', 'francoli',
   'caramel', 'firagost', 'placablat',
   'festacalcotada', 'pati', 'pujadamiramar',
-  'drac', 'nans', 'mulassa', 'gegants', 'os', 'basilisc', 'aliga', 'aligons']); // the Seguici's figures: Valls' own
+  'drac', 'nans', 'mulassa', 'gegants', 'os', 'basilisc', 'aliga', 'aligons', // the Seguici's figures: Valls' own
+  'galeres', 'pastorets', 'cavallets', 'gitanes', 'cercolets', 'bastons', 'moixiganga']); // the Seguici's dances
 
 // [ingredient, ingredient, result]
 export const RECIPES = [
