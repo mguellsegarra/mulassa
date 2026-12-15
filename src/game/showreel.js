@@ -107,10 +107,7 @@ function reelOf(id) {
 }
 
 // Live state (owned here; main.js runs tickReel each frame). acc: menu beats counted since the page began (unwrapped).
-export const REEL = { on: false, id: null, beat: 0, cut: false, fresh: false, shot: { az: 0, el: 0.5, fill: 0.75, part: null, eye: null, fixed: false }, acc: 0, prev: null, alone: false, still: 0, err: 0, locked: false, anchor: 0, idx: -1, song: false, idle: false, may: false };
-// may: the selector could show it (a playable figure, no photo mode); it plays only once its UI has faded (REEL.idle)
-// idle: the selector's UI faded out (ui/reel-idle.js, through main.js); the Drac's night and fire play only then (drac-show.js)
-export const setReelIdle = on => { REEL.idle = on; };
+export const REEL = { on: false, id: null, beat: 0, cut: false, fresh: false, shot: { az: 0, el: 0.5, fill: 0.75, part: null, eye: null, fixed: false }, acc: 0, prev: null, alone: false, still: 0, err: 0, locked: false, anchor: 0, idx: -1, song: false, may: false };
 
 // Counts the menu loop's beats across its wraps. Silent, or standing still while the page runs (its context suspended: a tab
 // or app switch, iOS waiting for a tap), the dance carries on alone at the loop's tempo, never frozen. Back to the music, or
@@ -168,7 +165,7 @@ export function tickReel(on, id, menuBeat, dt, calm = false, songBeat = null) {
   REEL.on = true;
   REEL.beat = song ? Math.max(0, songBeat) : reelMod(reel.start + REEL.acc - REEL.anchor, reel.loop);
   const i = shotAt(reel, REEL.beat, REEL.shot, calm);
-  REEL.cut = i !== REEL.idx && !(reel.film === 'song' ? song : (song || REEL.idle) && reel.film); REEL.fresh = REEL.idx === -1; REEL.idx = i; // fresh: a new selection's first shot (no dissolve: the old shot is gone)
+  REEL.cut = i !== REEL.idx && !(song && reel.film); REEL.fresh = REEL.idx === -1; REEL.idx = i; // fresh: a new selection's first shot (no dissolve: the old shot is gone)
   return REEL;
 }
 

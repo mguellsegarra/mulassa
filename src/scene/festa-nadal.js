@@ -15,8 +15,6 @@ import { beatAtTime } from '../core/beat-grid.js';
 import { smooth01 } from '../core/math.js';
 import { G } from '../game/state.js';
 import { CALM } from '../core/env.js';
-import { REEL } from '../game/showreel.js';
-import { PHOTO } from '../game/photo-control.js';
 
 const NADAL_NIGHT = nightLook('#19171e', '#0b0a10', '#58515a', '#574538', 0.86);
 // Christmas-tree LEDs: small, saturated, mixed colours (no warm-yellow-only string)
@@ -118,8 +116,7 @@ const nadalSnow = buildNadalSnow();
 let nadalN = 0, nadalBeat = 0, nadalSnowFall = 0, nadalSnowTime = 0;
 export function nadalFrame(dt, now) {
   const isNadal = song.stage === 'nadal';
-  const reel = REEL.on && REEL.idle && G.state === 'select' && !PHOTO.on;
-  const active = isNadal && (((G.state === 'play' || G.state === 'results') && !G.practice) || reel);
+  const active = isNadal && (G.state === 'play' || G.state === 'results') && !G.practice;
   const was = nadalN;
   nadalN = active ? Math.min(1, was + (1 - was) * (1 - Math.exp(-Math.max(0, dt) / 0.25))) : 0;
   if (!nadalN && !was) return;

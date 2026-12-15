@@ -68,9 +68,6 @@ try {
     const still = y === window.__nextY; window.__nextY = y;
     return !b.disabled && still && r.bottom <= innerHeight;
   }, null, { timeout: 10000, polling: 100 });
-  // a slow machine can spend the selector's 10 s untouched in the waits above: its idle screen (reel-idle.js) then takes the tap
-  await page.mouse.move(5, 5);
-  await page.waitForFunction(() => !document.body.classList.contains('reel-idle'), null, { timeout: 5000 });
   await page.click('#hs-pri');
   await page.waitForFunction(() => document.getElementById('select')?.dataset.step === 'level', null, { timeout: 2000 })
     .catch(() => assert.fail('one tap on the primary button did not open the level step'));

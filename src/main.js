@@ -143,11 +143,11 @@ function frame(now) {
   }
   if (G.resuming != null) t = vt = setDrawT(G.resuming); // the 3, 2, 1 after a pause: the scene holds still at the pause point (the song clock is running back up to it)
   const pendingSel = sheets.select?.pending ?? sheets.select?.figure?.status === 'aviat';
-  const reelWide = frameShowreel(now, dt, heard, beat, pendingSel);
+  frameShowreel(now, dt, heard, beat, pendingSel);
   beat = tickGame(t, vt, beat, dt);
   animateFrameScene(dt, beat, vt, live, pendingSel);
 
-  frameCamera(dt, now, reelWide);
+  frameCamera(dt, now);
   const p0 = PERF && performance.now();
   if (PERF?.mode !== 'no3d') { reelFadeLive(renderReelFade, renderer.domElement); renderScreen(); } // (a dissolve: the outgoing shot first, live)
   if (PERF?.mode === 'sync') renderer.getContext().readPixels(0, 0, 1, 1, 6408, 5121, PERF.px ??= new Uint8Array(4)); // RGBA, UNSIGNED_BYTE
