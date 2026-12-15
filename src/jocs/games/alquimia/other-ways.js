@@ -54,4 +54,5 @@ export const OTHER_WAYS = [
   ['calcot', 'salsa', 'calcotada'],
   ['torrent', 'valls', 'francoli'],
   ['animal', 'mar', 'peix'],
+  ['escarola', 'salsa', 'xato'],
 ];
