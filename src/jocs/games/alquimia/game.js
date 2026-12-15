@@ -7,6 +7,7 @@ import { rulesFor } from './rules.js';
 import { orbHtml as orb, ESCUT } from './icons.js';
 import { createAlchemyOverlays } from './overlays.js';
 import { startFx, fade } from './fx.js';
+import { centreIn, revealHinted } from './shelf.js';
 import { BACK, CAULDRON, logo, menuCauldron } from './art.js';
 import { coach } from './coach.js';
 import { LESSON, lessonStart, acceptsPick, acceptsHint, afterHint, afterDiscovery, coachTarget } from './lesson.js';
@@ -117,6 +118,7 @@ function play(root, leave, hooks = {}) {
       b.classList.toggle('hint', pulse.includes(id));
       b.classList.toggle('twice', pulse[0] === id && pulse[1] === id); // one pulse can't say "use it twice"
     });
+    revealHinted(grid, hints.pair, picked, reduced);
     const aim = coachTarget(lesson, { locked, picked: picked.length, pair: hints.pair });
     hand.point(aim === 'hint' ? hintButton : aim === 'book' ? $('.alq-book') : aim && grid.querySelector(`[data-id="${aim}"] .orb`), tipText());
     const got = rules.progress(found), chip = $('.alq-valls');
@@ -249,8 +251,7 @@ function play(root, leave, hooks = {}) {
     [523, 659, 784].forEach((n, i) => setTimeout(() => blip(n, 140), i * 90));
     haptic('hit'); // as Memory's pair; an iPhone ticks only inside a touch, so there this is Android's
     renderGrid();
-    const fresh = grid.querySelector(`[data-id="${result}"]`); // centred in the shelf; scrollIntoView can also shift the fixed page on iOS
-    grid.scrollTop += fresh.getBoundingClientRect().top - grid.getBoundingClientRect().top - (grid.clientHeight - fresh.offsetHeight) / 2;
+    centreIn(grid, grid.querySelector(`[data-id="${result}"]`));
     later(() => { locked = false; showFound(result, pair); }, REVEAL_MS);
   }
 
