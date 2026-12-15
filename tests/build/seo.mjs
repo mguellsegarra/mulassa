@@ -23,7 +23,7 @@ try {
   }
   assert.match(page, /rel="icon"[^>]*favicon-32\.png/, 'the page has the game\'s favicon');
   assert.match(page, /rel="alternate" type="text\/markdown" href="\/about\/index\.md"/);
-  assert.match(page, /og:image:width" content="1200"[\s\S]*og:image:height" content="630"[\s\S]*og:image:alt" content="Logotip de Mulassa sobre les quatre icones/); // the launcher's card: /about/ is about Mulassa Games
+  assert.match(page, /og:image:width" content="1200"[\s\S]*og:image:height" content="630"[\s\S]*og:image:alt" content="Logotip de Mulassa sobre les cinc icones/); // the launcher's card: /about/ is about Mulassa Games
   assert(page.includes('<meta property="og:image" content="https://mulassa.cat/og-jocs.jpg">') && page.includes('content="max-image-preview:large"'), 'the launcher\'s preview and large images');
   assert(page.includes('<a href="/pop/">Mulassa Pop</a>') && page.includes('<a href="/">Mulassa Games</a>'), '/about/ links the home and the games');
   assert.match(page, /mailto:holi@mulassa\.cat/, 'the contact address is a link');
