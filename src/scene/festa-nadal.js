@@ -1,6 +1,6 @@
 // «Nit de plaça i llumets»: the Christmas stage requested by any song with `"stage": "nadal"` (never a song- or figure-id
-// check). Winter-indigo night via plazaNight(), one row of small multicolour LEDs along the façades at the second
-// floor, lit confetti, and GPU-cheap falling snow from the start (stronger in the last carol and finale). Built once,
+// check). Neutral night with warm ground light via plazaNight(), one row of multicolour LEDs along the façades,
+// lit confetti, and GPU-cheap falling snow from the start (stronger in the last carol and finale). Built once,
 // hidden when inactive so precompile() and warmDraw() cover it under the boot cover.
 import * as THREE from 'three';
 import { scene, plaza, qualityLevel, glc, sun, hemi, LIGHT } from './stage.js';
@@ -18,7 +18,7 @@ import { CALM } from '../core/env.js';
 import { REEL } from '../game/showreel.js';
 import { PHOTO } from '../game/photo-control.js';
 
-const NADAL_NIGHT = nightLook('#111c3b', '#080f29', '#394e85', '#343958', 0.86);
+const NADAL_NIGHT = nightLook('#19171e', '#0b0a10', '#58515a', '#574538', 0.86);
 // Christmas-tree LEDs: small, saturated, mixed colours (no warm-yellow-only string)
 const NADAL_LED_COLS = ['#ff2a3c', '#2cff6a', '#3a7bff', '#ffc21a', '#ff3fd2', '#dff4ff'].map(c => new THREE.Color(c));
 const nadalTmpCol = new THREE.Color(), nadalTmpM4 = new THREE.Matrix4();
@@ -36,9 +36,9 @@ function buildNadalBulbs() {
       pushBulb(ax + (bx - ax) * t, y, az + (bz - az) * t, i * 0.73);
     }
   };
-  // One row per façade, at the second floor: the ground and first floors already carry pennants and hanging flags
+  // Between floors: a full floor lower puts the lights behind the note lane on phones.
   const E = plaza.inner - 0.15;
-  for (const [ax, az, bx, bz] of [[-E, -E, E, -E], [E, -E, E, E], [E, E, -E, E], [-E, E, -E, -E]]) spanGarland(ax, az, bx, bz, 7.2, 0.4, 0.42, 4.4);
+  for (const [ax, az, bx, bz] of [[-E, -E, E, -E], [E, -E, E, E], [E, E, -E, E], [-E, E, -E, -E]]) spanGarland(ax, az, bx, bz, 5.8, 0.4, 0.42, 4.4);
   // The square LED and its soft edge share one camera-facing quad. No light spills onto the balconies.
   const led = 0.117, size = 4 * led;
   const material = new THREE.ShaderMaterial({
