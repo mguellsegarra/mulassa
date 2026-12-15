@@ -1,6 +1,9 @@
 // Composition root: the page on Plassa (packages/plassa/src/), the game itself is game.js.
 import { Q } from '../../../core/flags.js';
 import { start, stored } from './game.js';
+import { createProgressLog } from './progress-log.js';
+import { setupAccount, settings } from './account.js';
+import { setupCredits } from './credits.js';
 import { rulesFor } from './rules.js';
 import { warmIcons } from './icons.js';
 import { newPlayer } from './lesson.js';
@@ -11,7 +14,6 @@ import { stopDoubleTapZoom } from '#plassa/double-tap.js';
 import { setupOrientation } from '#plassa/orientation.js';
 import { onNativeBack, exitGame } from '#plassa/native.js';
 import { setupExit } from '#plassa/exit.js';
-import { settingsChunk } from '../../settings-chunk.js';
 import { showLangSuggest } from '#plassa/lang-suggest.js';
 import { errors } from '#plassa/errors.js';
 import { watchUpdates } from '#plassa/update-watch.js';
@@ -19,6 +21,7 @@ import { onEveryGesture } from '#plassa/gesture.js';
 import { setUiSound, soundOnPress } from '#plassa/ui-sound.js';
 import { setupSheetKeys } from '#plassa/sheet-keys.js';
 import { closeOnBackdrop } from '#plassa/backdrop.js';
+import { scrollHints } from '#plassa/scroll-hint.js';
 import { bootLines } from '#plassa/boot-lines.js';
 import { waitForTap } from '#plassa/tap-start.js';
 import { onPageLeave } from '#plassa/page-leave.js';
@@ -53,26 +56,47 @@ const beforePlay = async () => {
   document.documentElement.classList.add('ready');
   setTimeout(() => { if (document.documentElement.classList.contains('ready')) hideBoot(); }, 400);
 };
-const game = start($('menu'), $('app'), beforePlay);
+const log = createProgressLog(localStorage);
+log.syncFound(stored());
+
+let game = null;
+const applyMerged = mergedFound => {
+  localStorage.setItem('minijocs.alquimia.found', JSON.stringify(mergedFound));
+  game?.refresh();
+};
+const ranking = setupAccount({ t, log, getFound: stored, applyMerged });
+game = start($('menu'), $('app'), beforePlay, {
+  onResume: () => log.resume(),
+  onTick: () => log.tick(),
+  onTap: () => log.tick(),
+  onDiscovery: (a, b, r) => { log.recordDiscovery(a, b, r); ranking.scheduleSync(); },
+  onLeave: () => { log.pause(); ranking.flushSync(); },
+  onReset: () => log.reset(),
+});
+const credits = setupCredits();
+const boardOpen = () => !$('board-menu').hidden || !$('card-menu').hidden || !$('credits-menu').hidden;
+const topCover = () => (!$('card-menu').hidden ? $('card-menu') : !$('board-menu').hidden ? $('board-menu') : !$('credits-menu').hidden ? $('credits-menu') : null);
+const goBack = () => credits.close() || ranking.escape() || game.back();
 errors.context(() => ({ game: 'alchemy', state: game.mode }));
-// a newer deploy reloads the page, but only on the menu
-watchUpdates(() => game.mode === 'menu');
+// a newer deploy reloads the page, but only on the menu with no board open
+watchUpdates(() => game.mode === 'menu' && !boardOpen());
 
 setupExit($('back'), { more: t('more'), row: document.querySelector('#menu .corner-row') });
 bindMusicButton($('menu-music'));
-// ⚙ Configuració (settings.js, mulassa.cat's sheets and code), loaded under the boot screen, opened by a tap; closed, the focus is back on ⚙
-const settings = settingsChunk('alchemy', () => import('./settings.js'));
-$('settings').addEventListener('click', () => settings().then(m => m.openSettings(() => $('settings').focus({ focusVisible: false })), () => {}));
-addEventListener('keydown', e => { if (e.key === 'Escape') game.back(); });
-// Android's back button in the app: an open card closes, the bench goes to the menu, the menu to the games
-onNativeBack(() => { if (!game.back()) exitGame('/jocs/index.html'); });
-closeOnBackdrop(() => game.back());
+addEventListener('keydown', e => { if (e.key === 'Escape') goBack(); });
+// Android's back button in the app: board/card first, then bench to menu, then menu to games
+onNativeBack(() => { if (!goBack()) exitGame('/jocs/index.html'); });
+closeOnBackdrop(goBack);
+scrollHints([$('board-list')]);
 stopDoubleTapZoom();
 onEveryGesture(unlock);
 setUiSound(uiBlip);
 soundOnPress();
-setupSheetKeys({ top: () => [...document.querySelectorAll('dialog[open]')].pop() ?? game.top() });
-onPageLeave(() => {}); // nothing runs against the clock: the bench just waits (page-audio.js fades the sound)
+setupSheetKeys({ top: () => [...document.querySelectorAll('dialog[open]')].pop() ?? topCover() ?? game.top() });
+onPageLeave(() => { if (game.mode === 'play') { log.pause(); ranking.flushSync(); } });
+const resumeClock = () => { if (game.mode === 'play' && document.visibilityState === 'visible') log.resume(); };
+document.addEventListener('visibilitychange', resumeClock);
+window.addEventListener('focus', resumeClock);
 setupOrientation(() => {});
 const frame = now => { watchAudio(now); requestAnimationFrame(frame); };
 requestAnimationFrame(frame);
@@ -102,6 +126,7 @@ requestAnimationFrame(() => {
     into: document.querySelector('.alq-menu-actions'),
     title: document.querySelector('.alq-title-logo'),
     onIn: () => {
+      ranking.flushSync();
       sheetsLoad.then(m => { if (game.mode === 'menu') m?.deviceHint(); }); // an app's own browser: its tip, over the menu
       showLangSuggest({ here: () => game.mode === 'menu' }); // a first visit in another language
     },

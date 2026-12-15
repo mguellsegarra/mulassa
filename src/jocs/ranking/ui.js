@@ -16,7 +16,11 @@ const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? 
 // game: its board's name (pop, lane); service(): its calls, loaded; body(run): what a finished run sends; raiseBest(n): this
 // device's best when the board's is higher; sub(row): what goes under a row's name; runLine(body): that run as the name step
 // shows it. askName(run nodes): the name step opening by itself after a nameless run (src/jocs/settings.js promptName)
-export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: underName = () => [], runLine: lineOf = () => [], t, focusBack, askName = () => {}, onAccount = null }) {
+export function setupRankingUI({
+  game, service, body: bodyOf, raiseBest = () => {}, sub: underName = () => [],
+  cells: cellsOf = null, cardStats = null, onBoardMe = null, syncCustom = null,
+  runLine: lineOf = () => [], t, focusBack, askName = () => {}, onAccount = null,
+}) {
   const $ = id => document.getElementById(id);
   // the server's no to the run itself (<game>-score): sent again it can never pass, so it is not kept to retry
   const REFUSED = new Set(['version', 'mismatch', 'invalid', 'too_large', `${game}_seed_used`, 'implausible']);
@@ -80,6 +84,7 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
         syncAgain = false;
         const m = await service().catch(() => null); // offline with the chunk not yet loaded: the place waits for the next visit
         if (!m) return;
+        if (syncCustom) { await syncCustom(m); continue; }
         const kept = m.pending();
         if (kept) try { await m.publish(kept); forgetSent(m, kept); } catch (e) { if (REFUSED.has(e.code)) forgetSent(m, kept); }
         const { place } = await m.me().catch(() => ({}));
@@ -97,7 +102,7 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
       if (!document.querySelector('dialog[open]')) named();
       return;
     }
-    sync();
+    sync().then(() => { if (!$('board-menu').hidden) openBoard(); });
   }
   onAccount?.(accountChanged);
 
@@ -105,6 +110,7 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
   const lookOf = ({ badgeArtOf, CHECK_SVG }) => ({ checkSvg: CHECK_SVG, badgeOf: id => { const art = badgeArtOf(id); return art && { art, name: badgeName(id, k => t(`badge.${k}`)) }; } });
   // a row's points on the right (mulassa.cat's, src/ui/board-list.js); one number ranks
   const scoreOf = r => el('b', 'score', r.score);
+  const rowCells = r => (cellsOf ? cellsOf(r) : [scoreOf(r)]);
 
   // the home's Top 3 (a tall phone's, style.css .c-top): the board's first three rows, a tap on one opens its card, the head
   // opens the board; none yet (an empty board, offline) and it stays hidden
@@ -116,7 +122,7 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
     const look = lookOf(art);
     const total = Number(rows[0].total); // every row carries the board's size (get_<game>_board)
     if (total) $('menu-top-count').textContent = t('rank.players', { count: total, n: total.toLocaleString(document.documentElement.lang) });
-    $('menu-top-list').replaceChildren(...rows.slice(0, 3).map(r => boardRow(r, { look, onOpen: () => openCard(r.public_id), cells: [scoreOf(r)], sub: underName(r) })));
+    $('menu-top-list').replaceChildren(...rows.slice(0, 3).map(r => boardRow(r, { look, onOpen: () => openCard(r.public_id), cells: rowCells(r), sub: underName(r) })));
     $('menu-top').hidden = false;
     $('menu-top').closest('.c-hero')?.classList.add('has-top'); // Pop's figures make room (its style.css); Lane's home has no such column
   }
@@ -134,10 +140,11 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
     note.hidden = false; note.textContent = t('rank.loading');
     $('board-menu').hidden = false;
     $('board-close').focus({ focusVisible: false });
-    service().then(m => Promise.all([m, m.me().catch(() => ({})), marks()])).then(async ([m, { place }, art]) => {
+    service().then(m => Promise.all([m, m.me().catch(() => ({})), marks()])).then(async ([m, meState, art]) => {
+      const { place } = meState;
       const s = await openPages(m.board, place);
       if (req !== boardReq) return;
-      const look = lookOf(art), li = r => boardRow(r, { look, onOpen: () => openCard(r.public_id), cells: [scoreOf(r)], sub: underName(r) });
+      const look = lookOf(art), li = r => boardRow(r, { look, onOpen: () => openCard(r.public_id), cells: rowCells(r), sub: underName(r) });
       // the top's end: «Carregant-ne més…», a retry, the cap's note; the gap: «…» and its button
       const more = el('li', 'more'), gap = el('li', 'gap'), gapBtn = el('button', 'btn-link');
       gapBtn.type = 'button'; gapBtn.addEventListener('click', loadMore);
@@ -158,6 +165,7 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
       list.scrollTop = meTop() ?? 0;
       jump.classList.toggle('none', !list.querySelector('.me')); // not on the board: no row to go back to, no link (nor its room)
       jumpLabel();
+      onBoardMe?.(meState, { refresh: openBoard });
     }).catch(() => { if (req === boardReq) note.textContent = t('rank.error'); });
   }
   function status() {
@@ -245,7 +253,7 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
       title.replaceChildren();
       playerName(title, p, lookOf(art));
       const stat = (key, value) => { const box = el('div'); box.append(el('dt', '', t(key)), el('dd', '', value)); return box; };
-      stats.append(stat('rank.cardBest', p.best), stat('rank.cardPlace', `#${p.position}`), stat('rank.cardRuns', p.runs), stat('rank.cardAverage', p.average));
+      stats.append(...(cardStats ? cardStats(p, stat) : [stat('rank.cardBest', p.best), stat('rank.cardPlace', `#${p.position}`), stat('rank.cardRuns', p.runs), stat('rank.cardAverage', p.average)]));
     }, () => { if (req === cardReq) title.replaceChildren(t('rank.error')); });
   }
   // the card comes from a board row or the home's Top 3 (its sheet is not open then): never focus what is hidden

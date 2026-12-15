@@ -30,11 +30,11 @@ const center = el => { const r = el.getBoundingClientRect(); return { x: r.left 
 
 // The start menu: the page's #menu (index.html: the way back and ⚙ in its corners), the game drawn into root.
 // beforePlay: what the board needs first (the player's icons); the menu waits for it after the tap.
-export function start(menu, root, beforePlay = () => {}) {
+export function start(menu, root, beforePlay = () => {}, hooks = {}) {
   let game = null, stopMenu = null;
   const play$ = menu.querySelector('.alq-play');
   const showMenu = () => {
-    game?.stop();
+    if (game) { game.stop(); hooks.onLeave?.(); }
     game = null;
     setPlaying(false);
     root.replaceChildren();
@@ -47,7 +47,7 @@ export function start(menu, root, beforePlay = () => {}) {
     setPlaying(true); // inside the tap: iOS wakes the sound only in a gesture
     await beforePlay();
     play$.disabled = false;
-    stopMenu(); menu.hidden = true; game = play(root, showMenu);
+    stopMenu(); menu.hidden = true; game = play(root, showMenu, hooks);
   };
   showMenu();
   return {
@@ -55,10 +55,11 @@ export function start(menu, root, beforePlay = () => {}) {
     // Escape or Android's back: an open card closes, the bench goes back to the menu; false on the menu (the page leaves)
     back() { if (!game) return false; if (!game.escape()) showMenu(); return true; },
     top: () => game?.top() ?? menu,
+    refresh: () => game?.refresh(),
   };
 }
 
-function play(root, leave) {
+function play(root, leave, hooks = {}) {
   const rules = rulesFor(), { all: ALL, hint, mix } = rules;
   const stillNew = pair => !!pair && mix(found, pair[0], pair[1]).isNew; // a hint is done once its result is found
   const load = () => rules.restore(stored());
@@ -157,6 +158,7 @@ function play(root, leave) {
   let hintsEnded = false; // the free start just ended: say so once the discovery is closed
   function askHint() {
     if (locked || !acceptsHint(lesson)) return;
+    hooks.onTap?.();
     const r = requestHint(hints, hint(found), Date.now(), found.length);
     hints = r.state;
     saveHints();
@@ -182,6 +184,7 @@ function play(root, leave) {
 
   function pick(id, el) {
     if (locked || !acceptsPick(lesson, id, picked.length, hints.pair)) return;
+    hooks.onTap?.();
     if (picked.length === 2) clearMix();
     report.begin(found.length); // again after the page was hidden
     const slot = slots[picked.length];
@@ -243,6 +246,7 @@ function play(root, leave) {
     const pair = picked.slice();
     found.push(result);
     localStorage.setItem(KEY, JSON.stringify(found));
+    hooks.onDiscovery?.(pair[0], pair[1], result);
     hintsEnded = endsFreeStart(hints, found.length);
     hints = seen(hints, found.length);
     saveHints();
@@ -257,9 +261,10 @@ function play(root, leave) {
 
   hintButton.onclick = askHint;
   // Hints come back while the game is open, or in the background.
-  const tick = () => { hints = refreshHints(hints, Date.now()); saveHints(); renderHintButton(); };
-  const ticker = setInterval(tick, 30e3);
+  const tick = () => { hints = refreshHints(hints, Date.now()); saveHints(); renderHintButton(); if (document.visibilityState === 'visible') hooks.onTick?.(); };
+  const ticker = setInterval(tick, 15e3);
   document.addEventListener('visibilitychange', tick);
+  if (document.visibilityState === 'visible') hooks.onResume?.();
   grid.onclick = e => { const b = e.target.closest('[data-id]'); if (b) pick(b.dataset.id, b); };
   slots.forEach(s => { s.onclick = () => { if (!locked) clearMix(); }; });
   const unbindMusic = bindMusicButton($('.alq-music'));
@@ -273,6 +278,7 @@ function play(root, leave) {
     if (act === 'reset') {
       localStorage.removeItem(KEY);
       localStorage.removeItem(OLD_CATALANA_KEY);
+      hooks.onReset?.();
       found = load(); fails = 0;
       hints = { ...hints, pair: null }; // the store and the end of the free start stay
       saveHints();
@@ -285,6 +291,7 @@ function play(root, leave) {
   const open = () => overlay.style.display !== 'none';
   return {
     stop() { report.end(); unbindMusic(); closeOverlay(); clearTimeout(timer); clearInterval(ticker); document.removeEventListener('visibilitychange', tick); fx.stop(); hand.stop(); },
+    refresh() { found = load(); renderGrid(); },
     // an open card closes as its own way out does: the reset question back to the book, any other card «Continua»
     escape() { if (!open()) return false; (overlay.querySelector('[data-act="book"]') ?? overlay.querySelector('[data-act="go"]'))?.click(); return true; },
     top: () => (open() ? overlay : $('.alq')),

@@ -147,12 +147,18 @@ body.wrong-orient #rotate { display: flex; }
 #rotate .r-tablet { display: none; }
 body.tablet #rotate .r-tablet { display: inline; }
 body.tablet #rotate .r-phone { display: none; }
-body.tablet #rotate .ph { animation-direction: reverse; }
-body.tablet #rotate .arr { transform: scaleX(-1); }
-/* the same rule from the first paint, before orientation.js runs: a sideways phone, or an upright tablet (only a tablet is 600 px wide upright) unless the page lets it stand */
+body.tablet:not(.tablet-upright) #rotate .ph { animation-direction: reverse; }
+body.tablet:not(.tablet-upright) #rotate .arr { transform: scaleX(-1); }
+/* the same rule from the first paint, before orientation.js runs: a sideways phone, or an upright tablet (only a tablet is 600 px wide upright),
+   or a sideways tablet on a page that wants it upright */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 599px) { body:not(.tablet) #rotate { display: flex; } }
+@media (pointer: coarse) and (orientation: landscape) and (min-height: 600px) {
+  body.tablet-upright:not(.tablet) #rotate { display: flex; }
+  body.tablet-upright:not(.tablet) #rotate .r-tablet { display: inline; }
+  body.tablet-upright:not(.tablet) #rotate .r-phone { display: none; }
+}
 @media (pointer: coarse) and (orientation: portrait) and (min-width: 600px) {
-  body:not(.tablet):not(.tablet-free) #rotate { display: flex; }
+  body:not(.tablet):not(.tablet-upright) #rotate { display: flex; }
   body:not(.tablet) #rotate .r-tablet { display: inline; }
   body:not(.tablet) #rotate .r-phone { display: none; }
   body:not(.tablet) #rotate .ph { animation-direction: reverse; }

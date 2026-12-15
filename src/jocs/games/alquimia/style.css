@@ -9,8 +9,8 @@
 .alq { font: 600 16px/1.25 'Baloo 2', system-ui, sans-serif; color: #fff2d5; }
 .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--gap); background: rgba(20, 14, 24, .72); }
 
-/* An alchemist's bench at night: cauldron above, a wooden shelf of medallions below. Centred on wide screens. */
-.alq { --gold: #f5c518; --brass: #e3bf62; --wood: #3a2416; --parch: #efdcb0; --ink: #33210f; position: fixed; inset: 0; display: flex; justify-content: center; overflow: hidden; touch-action: manipulation;
+/* An alchemist's bench at night: cauldron above, a velvet tray of medallions below. Centred on wide screens. */
+.alq { --gold: #f5c518; --brass: #e3bf62; --parch: #efdcb0; --ink: #33210f; position: fixed; inset: 0; display: flex; justify-content: center; overflow: hidden; touch-action: manipulation;
   background: radial-gradient(ellipse 70% 42% at 50% 30%, #6b3a5e 0%, transparent 70%), linear-gradient(#1a1636, #2a1a3a 45%, #1b1420); }
 .alq-col { position: relative; width: min(100%, 480px); height: 100%; display: flex; flex-direction: column; padding-top: max(8px, env(safe-area-inset-top)); }
 .alq-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
@@ -64,15 +64,26 @@
 .alq-pot .b2 { animation-delay: .4s; } .alq-pot .b3 { animation-delay: .9s; }
 .alq-pot.boil { animation: alq-wobble .12s linear infinite alternate; }
 .alq-pot.burp { animation: alq-burp .4s; }
-.alq-result { position: absolute; left: 50%; top: 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; transform: translateX(-50%); pointer-events: none; }
+.alq-result { position: absolute; left: 50%; top: 10px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 6px; transform: translateX(-50%); pointer-events: none; }
+.alq-result b, .alq-recipe { padding: 4px 14px; border-radius: 999px; font-size: 16px; line-height: 1.2; font-weight: 800; color: #fff6e0; background: rgba(21, 10, 18, .92); border: 1.5px solid rgba(212, 169, 77, .82); box-shadow: 0 4px 12px rgba(0, 0, 0, .7); text-shadow: none; }
+.alq-result b { white-space: nowrap; }
 .alq-result .orb.empty, .alq-result b:empty { display: none; }
 .alq-result.up { animation: alq-rise .4s cubic-bezier(.2, 1.5, .5, 1); }
 .alq-result.up .orb { box-shadow: 0 0 0 2px #8a6a2c, 0 0 0 3.5px var(--brass), 0 0 26px 8px rgba(255, 215, 106, .75); }
 
 .alq-msg { margin: 0 12px 8px; min-height: 26px; padding: 2px 12px; border-radius: 13px; text-align: center; font-size: 15px; line-height: 22px; font-weight: 700; color: #fff2d5; background: rgba(18, 13, 24, .55); }
 
-.alq-shelf { flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 18px 18px 0 0; box-shadow: 0 -3px 0 #8a6a2c, 0 -6px 14px #0008; background: repeating-linear-gradient(92deg, rgba(0, 0, 0, .1) 0 3px, transparent 3px 11px), linear-gradient(#4a2e1b, var(--wood)); }
-.alq-grid { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); grid-auto-rows: min-content; align-content: start; gap: 12px 6px; padding: 14px 12px max(16px, env(safe-area-inset-bottom)); scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent, #000 12px); mask-image: linear-gradient(transparent, #000 12px); }
+/* Warm dark plum-burgundy velvet tray in a double brass frame with filigree corners (matches the room's warm wine palette) */
+.alq-shelf { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 18px 18px 0 0; border: 2px solid #c9a24b; border-bottom: 0;
+  box-shadow: 0 -1px 0 rgba(255, 228, 150, .42), 0 -6px 18px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 232, 165, .32), inset 0 12px 24px rgba(10, 4, 8, .7), inset 16px 0 26px rgba(10, 4, 8, .48), inset -16px 0 26px rgba(10, 4, 8, .48);
+  background: radial-gradient(ellipse 84% 62% at 50% 22%, rgba(112, 46, 78, .34) 0%, rgba(68, 26, 48, .18) 48%, transparent 80%),
+    linear-gradient(135deg, rgba(255, 210, 160, .03) 0%, transparent 40%, rgba(0, 0, 0, .18) 76%, rgba(180, 124, 255, .025) 100%),
+    linear-gradient(180deg, #281421 0%, #1d0e18 48%, #150a12 100%); }
+.alq-shelf::before { content: ''; position: absolute; inset: 6px 6px 0; border-radius: 11px 11px 0 0; border: 1px solid rgba(227, 191, 98, .52); border-bottom: 0; pointer-events: none; z-index: 2; }
+.alq-shelf::after { --filigree: 36px; content: ''; position: absolute; inset: 5px 5px auto; height: var(--filigree); pointer-events: none; z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none'%3E%3Cpath d='M5 17C5 9.5 9.5 5 17 5' stroke='%23e3bf62' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M9 13C11 7 18 5 27 5.5C32 5.8 36 8 35 11C34.2 13 31.5 13 31 11C30.7 9.7 31.8 9 32.8 9.4' stroke='%23d9b252' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M13 9C7 11 5 18 5.5 27C5.8 32 8 36 11 35C13 34.2 13 31.5 11 31C9.7 30.7 9 31.8 9.4 32.8' stroke='%23d9b252' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M11 11C15 11 19 10 22 7.5M11 11C11 15 10 19 7.5 22' stroke='%23f0d27a' stroke-width='1.2' stroke-linecap='round'/%3E%3Cpath d='M11 11C14.5 12.5 16.5 15.5 15.5 18C14.7 19.6 12.7 19.3 12.6 17.8M11 11C12.5 14.5 15.5 16.5 18 15.5C19.6 14.7 19.3 12.7 17.8 12.6' stroke='%23c89e40' stroke-width='1.15' stroke-linecap='round'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.7' fill='%23f0d27a'/%3E%3Ccircle cx='38.5' cy='6.5' r='1.2' fill='%23d9b252'/%3E%3Ccircle cx='6.5' cy='38.5' r='1.2' fill='%23d9b252'/%3E%3C/svg%3E") left top / var(--filigree) var(--filigree) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none'%3E%3Cg transform='translate(44 0) scale(-1 1)'%3E%3Cpath d='M5 17C5 9.5 9.5 5 17 5' stroke='%23e3bf62' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M9 13C11 7 18 5 27 5.5C32 5.8 36 8 35 11C34.2 13 31.5 13 31 11C30.7 9.7 31.8 9 32.8 9.4' stroke='%23d9b252' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M13 9C7 11 5 18 5.5 27C5.8 32 8 36 11 35C13 34.2 13 31.5 11 31C9.7 30.7 9 31.8 9.4 32.8' stroke='%23d9b252' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M11 11C15 11 19 10 22 7.5M11 11C11 15 10 19 7.5 22' stroke='%23f0d27a' stroke-width='1.2' stroke-linecap='round'/%3E%3Cpath d='M11 11C14.5 12.5 16.5 15.5 15.5 18C14.7 19.6 12.7 19.3 12.6 17.8M11 11C12.5 14.5 15.5 16.5 18 15.5C19.6 14.7 19.3 12.7 17.8 12.6' stroke='%23c89e40' stroke-width='1.15' stroke-linecap='round'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.7' fill='%23f0d27a'/%3E%3Ccircle cx='38.5' cy='6.5' r='1.2' fill='%23d9b252'/%3E%3Ccircle cx='6.5' cy='38.5' r='1.2' fill='%23d9b252'/%3E%3C/g%3E%3C/svg%3E") right top / var(--filigree) var(--filigree) no-repeat; }
+.alq-grid { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); grid-auto-rows: min-content; align-content: start; gap: 14px 8px; padding: 24px 18px max(20px, env(safe-area-inset-bottom)); scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent, #000 16px); mask-image: linear-gradient(transparent, #000 16px); }
 .alq-grid::-webkit-scrollbar { display: none; }
 .alq-item { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; padding: 3px 0; background: none; border-radius: 12px; }
 .alq-item b { font-size: 13px; line-height: 1.1; font-weight: 700; color: #fff2d5; text-align: center; text-shadow: 0 1px 2px #000; }
@@ -82,7 +93,7 @@
 .alq-item.on .orb { box-shadow: 0 0 0 2px #8a6a2c, 0 0 0 3.5px var(--gold), 0 0 16px 4px rgba(255, 215, 106, .7); }
 .alq-item.hint .orb { animation: alq-pulse 1s ease-in-out infinite; }
 .alq-item.twice::after { content: '×2'; position: absolute; top: -4px; right: calc(50% - var(--orb, 56px) / 2 - 10px); min-width: 30px; padding: 0 6px; border-radius: 12px; font: 800 15px/24px 'Baloo 2', sans-serif; color: #3a2008; background: linear-gradient(#ffe07a, #e9a92c); box-shadow: 0 2px 0 #94610f, 0 3px 6px #0009; pointer-events: none; }
-@media (max-width: 340px) { .alq-grid { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); } .alq-item b { font-size: 12px; } }
+@media (max-width: 340px) { .alq-shelf::after { --filigree: 28px; } .alq-grid { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 12px 6px; padding: 15px 18px max(18px, env(safe-area-inset-bottom)); } .alq-item b { font-size: 12px; } }
 /* The tutorial's coach (coach.js), under the overlays: a glove tapping, a ring where it lands, a parchment bubble */
 .alq-hand, .alq-ring, .alq-tip { position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; }
 .alq-hand span { display: block; width: 48px; margin-left: -17px; filter: drop-shadow(0 4px 5px #000b); transform-origin: 40% 0; animation: alq-tap 1.2s ease-in-out infinite; }
@@ -103,7 +114,7 @@
 .alq-found { position: relative; width: min(100%, 360px); max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; animation: alq-rise .4s cubic-bezier(.2, 1.5, .5, 1); }
 .alq-found h2 { margin: 0; font: 800 clamp(32px, 10vw, 44px)/1.1 'Baloo 2', sans-serif; color: var(--gold); text-shadow: 0 3px 0 #7a4a10, 0 4px 10px #000; }
 .alq-found .orb { --orb: clamp(120px, 26dvh, 168px); box-shadow: 0 0 0 3px #8a6a2c, 0 0 0 5px var(--brass), 0 0 40px 12px rgba(255, 215, 106, .55); }
-.alq-recipe { margin: 4px 0 0; font-size: 16px; font-weight: 700; color: #fff2d5; }
+.alq-recipe { margin: 4px 0 0; max-width: 100%; }
 .alq-parch { width: 100%; padding: 12px 16px; border-radius: 10px; color: var(--ink); background: var(--parch); box-shadow: inset 0 0 18px rgba(122, 74, 16, .35), 0 3px 8px #0009; }
 .alq-parch p { margin: 0; font-size: 16px; line-height: 1.3; }
 .alq-parch p + p { margin-top: 6px; }
@@ -162,18 +173,22 @@
 .alq-title-logo .logo-box, .alq-title-logo .logo { width: 100%; }
 .alq-title-logo .logo-word { font-size: 14cqi; letter-spacing: 1.4cqi; } /* 7 letters: slightly tighter than 4-letter POP/LANE */
 .alq-logo-still .logo-word i { animation: none; }
-.alq-menu-actions { width: min(100%, 360px); display: grid; gap: 8px; }
-.alq-play { min-height: 56px; font-size: 24px; color: #1b0b33; background: var(--button-gold-bg); box-shadow: 0 4px 0 #5b2ba6, 0 6px 10px #0008; }
+/* Side-by-side equal-height buttons: «Juga» and «Rànquing» share one height, radius and baseline (uipolish). */
+.alq-menu-foot { width: min(100%, 380px); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.alq-menu-actions { --menu-btn-h: 54px; width: 100%; display: flex; align-items: stretch; justify-content: center; gap: 10px; }
+.alq-play, .alq-rank-btn { box-sizing: border-box; flex: 1 1 0; min-width: 0; max-width: 210px; height: var(--menu-btn-h); min-height: var(--menu-btn-h); padding: 0 16px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+.alq-play { position: relative; overflow: hidden; font-size: 22px; color: #1b0b33; background: var(--button-gold-bg); box-shadow: 0 4px 0 #5b2ba6, 0 6px 10px #0008; }
 .alq-play:active { box-shadow: 0 1px 0 #5b2ba6; }
-/* Narrow, and a streak of light crosses it every 3 s, like the logo's glint */
-.alq-play { position: relative; overflow: hidden; justify-self: center; width: auto; min-width: 200px; padding: 6px 48px; }
+.alq-rank-btn { gap: 8px; font-size: 19px; box-shadow: 0 4px 0 #160c1f, 0 6px 10px #0008; }
+.alq-rank-btn > svg { margin: 0; width: 20px; height: 20px; }
+.alq-rank-btn[hidden] { display: none; }
 .alq-play::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(105deg, transparent 35%, #fff9 48%, #fff9 52%, transparent 65%) no-repeat -150% 0 / 60% 100%; animation: alq-play-shine 3s ease-in-out infinite; }
 @keyframes alq-play-shine { 0%, 55% { background-position: -150% 0; } 100% { background-position: 250% 0; } }
 @media (prefers-reduced-motion: reduce) { .alq-play::after { animation: none; } }
 /* The home waits for the tap (tap-start.js), as Memory's: logo and tap button over the painting, then corners and «Juga» fade in. */
-.sp-home #menu .alq-play, .sp-home #menu .exit, .sp-home #menu .corner-row { display: none; }
+.sp-home #menu .alq-play, .sp-home #menu .alq-rank-btn, .sp-home #menu .exit, .sp-home #menu .corner-row, .sp-home #menu .alq-credits-open, .sp-home #menu .alq-home-credits { display: none; }
 .sp-home #tap-start { justify-self: center; width: auto; min-width: 200px; padding: 0 36px; }
-.sp-in #menu .alq-play, .sp-in #menu .exit, .sp-in #menu .corner-row { animation: sp-fade .3s ease-out .05s both; }
+.sp-in #menu .alq-play, .sp-in #menu .alq-rank-btn, .sp-in #menu .exit, .sp-in #menu .corner-row, .sp-in #menu .alq-credits-open, .sp-in #menu .alq-home-credits { animation: sp-fade .3s ease-out .05s both; }
 @media (prefers-reduced-motion: reduce) { .sp-in #menu * { animation: none !important; } }
 
 /* The room breathes: the fire flickers and the picked elements float */
@@ -187,16 +202,19 @@
 @media (prefers-reduced-motion: reduce) { .alq-pot svg, .alq-slot .orb:not(.empty) { animation: none; } }
 
 /* Landscape: everything sits on the empty wall, top right. */
-@media (orientation: portrait) and (max-height: 700px) { /* the button must not hide the fire */
-  .alq-menu-actions { gap: 0; }
-  .alq-menu { padding-bottom: 8px; }
-  .alq-play { min-height: 50px; }
+@media (orientation: portrait) and (max-height: 700px) { /* the buttons must not hide the fire */
+  .alq-menu-actions { --menu-btn-h: 48px; gap: 8px; }
+  .alq-menu { padding-bottom: 12px; }
+  .alq-play { font-size: 20px; }
+  .alq-rank-btn { font-size: 17px; padding: 0 12px; }
 }
 @media (orientation: landscape) {
   .alq-menu { background: url(/jocs/alchemy/cards/menu-escriptori.jpg) 85% center / cover, #2e1519; align-items: flex-end; justify-content: flex-start; gap: clamp(8px, 1.4vh, 16px); padding: calc(max(16px, env(safe-area-inset-top)) + var(--round-size, 44px) + clamp(14px, 2vh, 24px)) 3vw 3vh; }
   .alq-menu-title { width: min(30vw, 34vh); }
-  .alq-menu-actions { width: min(30vw, 34vh); }
-  .alq-play { min-height: clamp(46px, 5.5vh, 58px); min-width: 170px; font-size: clamp(19px, 2.5vh, 24px); }
+  .alq-menu-foot { width: min(30vw, 34vh); min-width: 272px; }
+  .alq-menu-actions { --menu-btn-h: clamp(46px, 5.4vh, 56px); width: 100%; }
+  .alq-play { font-size: clamp(18px, 2.2vh, 22px); }
+  .alq-rank-btn { font-size: clamp(16px, 1.9vh, 19px); }
   .alq-col { width: min(100% - 48px, 1040px); padding-top: max(24px, env(safe-area-inset-top)); }
   /* The cauldron stands on the message bar; the slots float level with its belly (~.35 of its width above the foot). */
   .alq-scene { --pot: clamp(150px, 26vh, 260px); --orb: clamp(90px, 14vh, 136px); height: calc(var(--pot) * .77 + var(--orb) * .5 + 24px); /* what comes out rises over the cauldron's mouth, as on phones */ align-items: end; padding-bottom: 14px; }
@@ -206,7 +224,8 @@
   .alq-pot { width: var(--pot); }
   .alq-msg { min-height: 40px; padding: 4px 16px; border-radius: 20px; font-size: 21px; line-height: 32px; }
   .alq-slot b { font-size: 17px; }
-  .alq-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); padding: 16px 20px max(16px, env(safe-area-inset-bottom)); }
+  .alq-shelf::after { --filigree: 40px; }
+  .alq-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 16px 10px; padding: 39px 32px max(24px, env(safe-area-inset-bottom)); }
   .alq-item, .alq-item .orb { --orb: 68px; } /* the item too: its ×2 badge sits on the orb's edge */
   /* The book: wide and low, two columns of entries */
   .alq-sheet { width: min(100%, 860px); max-height: min(100%, 640px); padding: 20px 24px; }
@@ -216,4 +235,29 @@
 }
 @media (orientation: landscape) and (max-aspect-ratio: 3/2) {
   .alq-menu { background-position: 70% center; }
+}
+
+/* Alchemy ranking board details (reuses Plassa's #board-menu / #card-menu shell) */
+.alq-board-sub { margin: -4px 0 4px; text-align: center; font-size: 14px; color: var(--muted); }
+.alq-rank-date { color: #e8d8b8b3; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.alq-board-signin { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid #fff3d61c; text-align: center; }
+.alq-board-signin[hidden] { display: none; }
+.alq-board-signin p { margin: 0; font-size: 14px; line-height: 1.3; }
+.alq-board-signin p[hidden] { display: none; }
+.card-stats div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* Entity credits (credits.js): compact link + sheet on phones (as Lane), inline cream pills on landscape/desktop (as Memory). */
+.alq-credits-open { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(21, 10, 18, .72); border: 1px solid rgba(180, 124, 255, .42); color: #fff2d5; font: 700 13px/1 'Baloo 2', sans-serif; }
+.alq-credits-marks { display: inline-flex; align-items: center; gap: 5px; }
+.alq-credits-marks svg { width: auto; height: 15px; display: block; fill: #e73449; }
+.alq-menu .alq-home-credits { display: none; }
+.alq-home-credits { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.alq-home-credits p { margin: 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+.alq-entity-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.alq-entity { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: #fff3d6; color: #2a1a10; font-size: 11px; font-weight: 700; line-height: 16px; white-space: nowrap; }
+.alq-entity svg, .alq-entity img.escut { flex: none; width: auto; height: 14px; fill: #e73449; }
+@media (orientation: landscape) and (min-width: 720px) {
+  .alq-credits-open { display: none; }
+  .alq-menu .alq-home-credits { display: flex; position: absolute; left: max(20px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); max-width: min(360px, 30vw); align-items: flex-start; text-align: left; padding: 10px 12px; border-radius: 14px; background: rgba(21, 10, 18, .66); }
+  .alq-menu .alq-home-credits p { color: #fff2d5cc; font-size: 12px; }
+  .alq-menu .alq-entity-row { justify-content: flex-start; }
 }
