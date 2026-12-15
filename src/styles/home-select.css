@@ -325,6 +325,7 @@ body[data-home-shown] :is(#free, #music, #settings) { zoom: 1; }
 .hs-rt { display: flex; flex-direction: row; align-items: center; justify-content: flex-end; align-self: center; flex: none; gap: 6px; }
 #select[data-home-v2] .hs-card-btn.hs-walk-btn { flex: none; width: 40px; padding: 0; }
 @media not ((hover: hover) and (pointer: fine)) { #select[data-home-v2] .hs-card-btn.hs-walk-btn { display: none; } } /* desktop only, as before */
+.hs-credit .hs-chip-new { margin-left: 8px; vertical-align: 1px; height: 20px; }
 .hs-chip-new {
   flex: none;
   height: 22px;

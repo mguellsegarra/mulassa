@@ -286,4 +286,5 @@
 @keyframes games-tip { 0% { opacity: 0; translate: 0 -8px; scale: .9; } 3% { opacity: 1; translate: 0 0; scale: 1.08; } 5%, 58% { opacity: 1; translate: 0 0; scale: 1; } 60%, 100% { opacity: 0; translate: 0 0; scale: 1; } }
 @media (prefers-reduced-motion: reduce) { @keyframes games-tip { 0% { opacity: 0; } 3%, 58% { opacity: 1; } 60%, 100% { opacity: 0; } } }
 @media not ((hover: hover) and (pointer: fine)) { .sel-song .sel-walk { display: none; } } /* free play beside «Mira el ball» on a desktop only (a phone's row has no room; touch finds it in the help) */
+.games-tip:not(.games-tip-side) { min-height: 30px; padding-block: 2px; } /* under the button on a phone: slim, to fit above the song list */
 .games-tip-side::before { top: 50%; left: auto; right: -9px; width: 10px; height: 20px; margin: -10px 0 0; background: #c3283e; clip-path: polygon(100% 50%, 0 0, 0 100%); } /* beside the button: the tail points right, at it */

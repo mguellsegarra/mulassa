@@ -118,10 +118,13 @@ export function songRowHtml(entry, { selected, isNew, best, standing, ranked, pl
   const bpm = Math.round(entry.data?.bpm ?? 120);
   const dur = formatDur(entry.data?.end ?? entry.data?.duration ?? 0);
   const composer = entry.composerKey ? tr(entry.composerKey) : entry.composer;
+  const badgeHtml = isNew ? `<span class="hs-chip-new">${HS_TXT.badgeNew}</span>` : '';
+  // closed, the badge sits on the credit line so a long title keeps its width on a phone
+  const badgeLow = !selected && composer;
+  const badge = badgeLow ? '' : badgeHtml;
   const creditHtml = composer
-    ? `<div class="hs-credit">${escapeHtml(composer)}${entry.year ? `<em>· ${escapeHtml(String(entry.year))}</em>` : ''}</div>`
+    ? `<div class="hs-credit">${escapeHtml(composer)}${entry.year ? `<em>· ${escapeHtml(String(entry.year))}</em>` : ''}${badgeLow ? badgeHtml : ''}</div>`
     : '';
-  const badge = isNew ? `<span class="hs-chip-new">${HS_TXT.badgeNew}</span>` : '';
   const listenLbl = playing ? HS_TXT.stop : HS_TXT.listen;
   const listenBtn = `<button type="button" class="hs-card-btn hs-listen-btn${playing ? ' playing' : ''}" data-preview-song="${escapeHtml(entry.id)}"`
     + ` aria-pressed="${playing}" aria-label="${escapeHtml(listenLbl)} · ${escapeHtml(entry.title)}">`
