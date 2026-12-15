@@ -13,6 +13,7 @@ const apps = [
   { page: 'memory/index.html', manifest: 'memory.webmanifest', start: '/memory/', button: 'menu-install' },
   { page: 'pop/index.html', manifest: 'pop.webmanifest', start: '/pop/', button: 'menu-install' },
   { page: 'lane/index.html', manifest: 'lane.webmanifest', start: '/lane/', button: 'menu-install' },
+  { page: 'alchemy/index.html', manifest: 'alchemy.webmanifest', start: '/alchemy/', button: 'menu-install' },
   { page: 'index.html', manifest: 'jocs.webmanifest', start: '/jocs/', button: 'games-install' },
 ];
 const main = JSON.parse(read('public/manifest.webmanifest'));

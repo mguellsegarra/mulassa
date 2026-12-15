@@ -14,7 +14,7 @@ const REQUIRED = ['index.html', 'tap/index.html', 'jocs/index.html', 'pop/index.
   'share/mulassa-valls.jpg', 'share/drac-valls.jpg', // the share card's fixed photos (share-card.js loadPhoto)
   'sfx/applause.mp3', // the crowd's applause (platform/audio.js loadApplause; tools/music/build_applause.mjs)
   'pop.webmanifest', 'pop-icon-180.png', 'pop-icon-512.png', 'jocs.webmanifest', 'jocs-icon-180.png', 'jocs-icon-512.png', 'lane.webmanifest', 'lane-icon-180.png', 'lane-icon-512.png',
-  'memory.webmanifest', 'memory-icon-180.png', 'memory-icon-512.png'];
+  'memory.webmanifest', 'memory-icon-180.png', 'memory-icon-512.png', 'alchemy.webmanifest', 'alchemy-icon-180.png', 'alchemy-icon-512.png'];
 
 // /<lang>/, /<lang>/tap/, /<lang>/pop/…: each language's copy of a public page (tools/deploy/page-variants.mjs)
 const EDITION = new RegExp(`^(?:${LANGS.map(langSegment).join('|')})/(?:(?:tap|pop|jocs|lane|memory|alchemy)/)?index\\.html$`);
