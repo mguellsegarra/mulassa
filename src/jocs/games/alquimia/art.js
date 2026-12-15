@@ -14,14 +14,19 @@ export const CAULDRON = `<svg viewBox="0 0 120 92" aria-hidden="true">
   <path d="M34 80l-6 10M86 80l6 10" stroke="#17131a" stroke-width="7" stroke-linecap="round"/>
 </svg>`;
 
-// The Mulassa logo, as in Tap Tap Dance: MULASSA in pixels on a dark extrusion, and the game's word under it, a piece per beat.
-const SPARKS = [[-6, 22], [72, 96], [104, 18]]; // the word under MULASSA, still, with a few soft sparks around it: [x %, y %]
-export const logo = name => `<h1 class="alq-logo" aria-label="${name}"><span class="alq-logo-main" data-text="${name.split(' ')[0]}" aria-hidden="true">${name.split(' ')[0]}</span><span class="alq-logo-sub" aria-hidden="true">${name.split(' ')[1]}${SPARKS.map(([x, y], i) => `<i style="--i:${i};left:${x}%;top:${y}%"></i>`).join('')}</span></h1>`;
+// The official MULASSA SVG logo (from alchemy/index.html, copied from Memory/Pop/Lane) with ALCHEMY in its own lilac.
+// On the bench it stays still (no glint, no letter bounce).
+export function logo(name) {
+  const svg = document.querySelector('#menu .alq-title-logo .logo')?.outerHTML ?? '';
+  const word = (name.split(' ')[1] ?? 'ALCHEMY').toUpperCase();
+  return `<h1 class="alq-title-logo alq-logo-still" aria-label="${name}"><span class="logo-box">${svg}</span><span class="logo-word" aria-hidden="true">${word}</span></h1>`;
+}
 
 // Where the painted cauldron is, wherever the art ends up. Sizes and positions as in the CSS.
 export function menuCauldron() {
   const W = innerWidth, H = innerHeight, wide = matchMedia('(orientation: landscape)').matches;
-  const [iw, ih, cx, cy, cw, fy, posX] = wide ? [1672, 941, 810, 620, 180, 850, .85] : [911, 1727, 225, 1020, 200, 1290, .5];
+  const tablet = wide && W / H <= 1.5;
+  const [iw, ih, cx, cy, cw, fy, posX] = wide ? [1672, 941, 810, 620, 180, 850, tablet ? .70 : .85] : [911, 1727, 225, 1020, 200, 1290, .5];
   const s = Math.max(W / iw, H / ih), left = (W - iw * s) * posX, top = (H - ih * s) / 2;
   return { x: left + cx * s, y: top + cy * s, w: cw * s, fireY: top + fy * s };
 }

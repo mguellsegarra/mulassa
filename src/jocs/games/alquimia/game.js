@@ -1,5 +1,6 @@
 import { t } from './i18n.js';
-import { blip } from './sound.js';
+import { blip, setPlaying, bindMusicButton } from './sound.js';
+import { haptic } from '#plassa/haptics.js';
 import { report } from './report.js';
 import { rulesFor } from './rules.js';
 import { orbHtml as orb, ESCUT } from './icons.js';
@@ -31,11 +32,11 @@ const center = el => { const r = el.getBoundingClientRect(); return { x: r.left 
 // beforePlay: what the board needs first (the player's icons); the menu waits for it after the tap.
 export function start(menu, root, beforePlay = () => {}) {
   let game = null, stopMenu = null;
-  menu.querySelector('.alq-menu-title').innerHTML = logo(t('title'));
   const play$ = menu.querySelector('.alq-play');
   const showMenu = () => {
     game?.stop();
     game = null;
+    setPlaying(false);
     root.replaceChildren();
     menu.hidden = false;
     stopMenu = startFx(menu.querySelector('.alq-fx'), menuCauldron).stop;
@@ -43,6 +44,7 @@ export function start(menu, root, beforePlay = () => {}) {
   };
   play$.onclick = async () => {
     play$.disabled = true;
+    setPlaying(true); // inside the tap: iOS wakes the sound only in a gesture
     await beforePlay();
     play$.disabled = false;
     stopMenu(); menu.hidden = true; game = play(root, showMenu);
@@ -60,9 +62,11 @@ function play(root, leave) {
   const rules = rulesFor(), { all: ALL, hint, mix } = rules;
   const stillNew = pair => !!pair && mix(found, pair[0], pair[1]).isNew; // a hint is done once its result is found
   const load = () => rules.restore(stored());
+  const musicIcon = document.getElementById('menu-music')?.innerHTML ?? '';
   root.innerHTML = `<div class="alq"><div class="alq-col">
     <header class="alq-top">
       <button class="alq-round alq-back" aria-label="${t('menu')}">${BACK}</button>
+      <button type="button" class="alq-round alq-music music-btn" aria-label="${t('music')}" aria-pressed="true">${musicIcon}</button>
       <div class="alq-title">${logo(t('title'))}<div class="alq-progress"><div class="alq-bar"><i></i><span></span></div><div class="alq-valls" role="img" hidden>${ESCUT}<span></span></div></div></div>
       <div class="alq-tools"><button class="alq-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="#ffd76a" stroke="#7a4a10" stroke-width="1.4"/><path d="M9.8 18.2h4.4M10.4 20.6h3.2" stroke="#efdcb0" stroke-width="1.8" stroke-linecap="round"/></svg><span></span><i class="alq-wait"></i></button>
       <button class="alq-round alq-book" aria-label="${t('book')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9.5 4.5 6.5 4 3 4v15c3.5 0 6.5.5 9 2 2.5-1.5 5.5-2 9-2V4c-3.5 0-6.5.5-9 2z" fill="#efdcb0" stroke="#7a4a10" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 6v15" stroke="#7a4a10" stroke-width="1.5"/></svg></button></div>
@@ -244,6 +248,7 @@ function play(root, leave) {
     saveHints();
     localStorage.removeItem(OLD_CATALANA_KEY);
     [523, 659, 784].forEach((n, i) => setTimeout(() => blip(n, 140), i * 90));
+    haptic('hit'); // as Memory's pair; an iPhone ticks only inside a touch, so there this is Android's
     renderGrid();
     const fresh = grid.querySelector(`[data-id="${result}"]`); // centred in the shelf; scrollIntoView can also shift the fixed page on iOS
     grid.scrollTop += fresh.getBoundingClientRect().top - grid.getBoundingClientRect().top - (grid.clientHeight - fresh.offsetHeight) / 2;
@@ -257,6 +262,7 @@ function play(root, leave) {
   document.addEventListener('visibilitychange', tick);
   grid.onclick = e => { const b = e.target.closest('[data-id]'); if (b) pick(b.dataset.id, b); };
   slots.forEach(s => { s.onclick = () => { if (!locked) clearMix(); }; });
+  const unbindMusic = bindMusicButton($('.alq-music'));
   $('.alq-back').onclick = leave;
   $('.alq-book').onclick = () => { if (locked) return; if (lesson === 'book') endLesson(); showBook(); };
   overlay.onclick = e => {
@@ -278,7 +284,7 @@ function play(root, leave) {
   report.begin(found.length);
   const open = () => overlay.style.display !== 'none';
   return {
-    stop() { report.end(); closeOverlay(); clearTimeout(timer); clearInterval(ticker); document.removeEventListener('visibilitychange', tick); fx.stop(); hand.stop(); },
+    stop() { report.end(); unbindMusic(); closeOverlay(); clearTimeout(timer); clearInterval(ticker); document.removeEventListener('visibilitychange', tick); fx.stop(); hand.stop(); },
     // an open card closes as its own way out does: the reset question back to the book, any other card «Continua»
     escape() { if (!open()) return false; (overlay.querySelector('[data-act="book"]') ?? overlay.querySelector('[data-act="go"]'))?.click(); return true; },
     top: () => (open() ? overlay : $('.alq')),

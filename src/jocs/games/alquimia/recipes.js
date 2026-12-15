@@ -3,7 +3,8 @@ import { OTHER_WAYS } from './other-ways.js';
 // Player-facing names and facts live in locales/ca.json (item.<id>, fact.<id>). Everything else about the content is here.
 export const BASE = ['foc', 'terra', 'aigua', 'vent'];
 
-// Only known in Valls: counted apart, so a player from elsewhere can finish the rest. No other element may need one of them.
+// Only known in Valls: counted apart, so a player from elsewhere can finish the rest. Every other element has a way
+// without them (a second way may use one: Ball + Mulassa → Seguici).
 export const VALLS = new Set(['valls', 'vella', 'joves', 'bou', 'bouvalls', 'primera', 'lleo', 'alcaldessa', 'santaursula', 'decennals', 'maredeu',
   'lluminaries', 'lledo', 'roser', 'oller', 'huguet', 'figaflawas', 'calcofest', 'gegantcalcot', 'museucasteller', 'francoli',
   'caramel', 'firagost', 'placablat',

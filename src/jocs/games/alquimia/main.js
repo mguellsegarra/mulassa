@@ -5,7 +5,7 @@ import { rulesFor } from './rules.js';
 import { warmIcons } from './icons.js';
 import { newPlayer } from './lesson.js';
 import { t, applyWords } from './i18n.js';
-import { unlock, uiBlip, watchAudio } from './sound.js';
+import { prepareAudio, bindMusicButton, unlock, uiBlip, watchAudio } from './sound.js';
 import { report } from './report.js';
 import { stopDoubleTapZoom } from '#plassa/double-tap.js';
 import { setupOrientation } from '#plassa/orientation.js';
@@ -20,7 +20,9 @@ import { setUiSound, soundOnPress } from '#plassa/ui-sound.js';
 import { setupSheetKeys } from '#plassa/sheet-keys.js';
 import { closeOnBackdrop } from '#plassa/backdrop.js';
 import { bootLines } from '#plassa/boot-lines.js';
+import { waitForTap } from '#plassa/tap-start.js';
 import { onPageLeave } from '#plassa/page-leave.js';
+import { hideBoot } from '#plassa/boot.js';
 import '#plassa/focus.js'; // keyboard vs pointer: <html data-keys> while keys drive the page
 
 const $ = id => document.getElementById(id);
@@ -42,10 +44,14 @@ if (Q.has('valls')) {
 // «Juga» waits for the player's own icons (no half-drawn shelf); the boot screen comes back over it only after 300 ms.
 let icons = null;
 const beforePlay = async () => {
-  const slow = setTimeout(() => document.documentElement.classList.remove('ready'), 300);
+  // shown again (it was taken out after the boot, its stride running unseen), then faded in on the next frame
+  let waiting = true;
+  const slow = setTimeout(() => { $('boot').hidden = false; requestAnimationFrame(() => waiting && document.documentElement.classList.remove('ready')); }, 300);
   await icons;
+  waiting = false;
   clearTimeout(slow);
   document.documentElement.classList.add('ready');
+  setTimeout(() => { if (document.documentElement.classList.contains('ready')) hideBoot(); }, 400);
 };
 const game = start($('menu'), $('app'), beforePlay);
 errors.context(() => ({ game: 'alchemy', state: game.mode }));
@@ -53,6 +59,7 @@ errors.context(() => ({ game: 'alchemy', state: game.mode }));
 watchUpdates(() => game.mode === 'menu');
 
 setupExit($('back'), { more: t('more'), row: document.querySelector('#menu .corner-row') });
+bindMusicButton($('menu-music'));
 // ⚙ Configuració (settings.js, mulassa.cat's sheets and code), loaded under the boot screen, opened by a tap; closed, the focus is back on ⚙
 const settings = settingsChunk('alchemy', () => import('./settings.js'));
 $('settings').addEventListener('click', () => settings().then(m => m.openSettings(() => $('settings').focus({ focusVisible: false })), () => {}));
@@ -72,20 +79,31 @@ requestAnimationFrame(frame);
 
 // The boot screen stays until the menu can show whole: its fonts and its painting (ten seconds at most), and a line read to its end.
 const art = getComputedStyle($('menu')).backgroundImage.match(/url\("?([^")]+)/)?.[1];
-const fonts = ["800 16px 'Baloo 2'", "16px 'Jersey 10'"].map(f => document.fonts.load(f).catch(() => {})); // load, not ready: ready resolves at once on a reload
+const fonts = ["800 16px 'Baloo 2'"].map(f => document.fonts.load(f).catch(() => {})); // load, not ready: ready resolves at once on a reload
 const ready = Promise.all([...fonts, art && Object.assign(new Image(), { src: art }).decode().catch(() => {})]);
 // ⚙'s sheets load meanwhile and paint once under it (settings.js warm): their first paint would otherwise come on the first tap.
 // A chunk that never answers is let go after 4 s; ⚙ loads it again on its tap.
 const sheetsLoad = settings().catch(() => null);
 const sheetsCode = Promise.race([sheetsLoad, new Promise(go => setTimeout(go, 4000, null))]);
 await Promise.race([ready, new Promise(r => setTimeout(r, 10e3))]);
+prepareAudio();
 await (await sheetsCode)?.warm();
 await lines.finished();
 requestAnimationFrame(() => {
   document.documentElement.classList.add('ready');
+  setTimeout(hideBoot, 400); // as Pop's and Memory's: faded out, then out of the page's paint, its animations stopped
   errors.start();
   report.ready(window);
   icons = warmIcons(stored());
-  sheetsLoad.then(m => { if (game.mode === 'menu') m?.deviceHint(); }); // an app's own browser: its tip, over the menu
-  showLangSuggest({ here: () => game.mode === 'menu' }); // a first visit in another language
+  // the tap the music needs (tap-start.js), as Memory's: the logo and button over the painting; then the rest fades in
+  waitForTap({
+    label: t('home.tap'),
+    onGo: unlock,
+    into: document.querySelector('.alq-menu-actions'),
+    title: document.querySelector('.alq-title-logo'),
+    onIn: () => {
+      sheetsLoad.then(m => { if (game.mode === 'menu') m?.deviceHint(); }); // an app's own browser: its tip, over the menu
+      showLangSuggest({ here: () => game.mode === 'menu' }); // a first visit in another language
+    },
+  });
 });
