@@ -77,6 +77,13 @@ assert.deepEqual(payload(s, 'nobody').buckets, {});
   assert.deepEqual(Object.keys(q.buckets[k].best).sort(), ['good', 'maxCombo', 'miss', 'perfect', 'score']);
   assert.deepEqual(q.buckets.practice, { runs: 1, seconds: 12 });
 }
+{ // local-only song versions (Medley Nadalenc) stay in local summary but are skipped from server payload
+  const t = newStats();
+  endRun(t, 'U', run('end', { figureId: 'mulassa-valls', version: 'mulassa-v3', level: 1 }));
+  endRun(t, 'U', run('end', { figureId: 'mulassa-valls', version: 'medley-nadalenc-v1', level: 1 }));
+  assert.deepEqual(Object.keys(payload(t, 'U').buckets), ['mulassa-valls/mulassa-v3/1'], 'medley bucket omitted from server upload');
+  assert.equal(summary(t, 'U', '2026-11-05').runs, 2, 'medley run still counts in local summary');
+}
 
 // summary
 s = newStats();

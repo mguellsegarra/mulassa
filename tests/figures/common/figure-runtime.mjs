@@ -80,9 +80,10 @@ console.log('figure runtime: atomic song/grid/finale switching, variable chart t
 let cleared = 0, switchedSong;
 const context = { store: { get: () => null },
   Q: new URLSearchParams(), playFrom: 0, LEAD: 3.2, WINDOWS: [{}], Chip: class {},
-  setFigureSong: runtime.setFigureSong, clearLeaderboardResult: () => { cleared++; },
+  setFigureSong: runtime.setFigureSong, setActiveSong: runtime.setActiveSong, clearLeaderboardResult: () => { cleared++; },
   audioStub: { setSong: s => { switchedSong = s; } } };
-Object.defineProperties(context, { song: { get: () => runtime.song }, selectedFigure: { get: () => runtime.selectedFigure } });
+Object.defineProperties(context, { song: { get: () => runtime.song }, selectedFigure: { get: () => runtime.selectedFigure },
+  selectedSong: { get: () => runtime.selectedSong } });
 vm.createContext(context);
 const stateSource = readFileSync(new URL('../../../src/game/state.js', import.meta.url), 'utf8')
   .replace(/^import .*;\n/gm, '').replace(/^export /gm, '');

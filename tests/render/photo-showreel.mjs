@@ -652,6 +652,18 @@ verifyManualSway(run, assert);
   assert.equal(idleBtn.listeners.click, document.getElementById('select-watch').listeners.click, 'showreel idle: the button starts the same dance demo as the song row\'s');
   windowHandlers.pointermove.forEach(h => h({})); idleFrames(1); assert(run('!reelIdleOn') && idleBtn.inert === true, 'showreel idle: awake, the faded button takes no focus');
   idleBtn.contains = () => false;
+  // Item 3: when Medley Nadalenc (figureId === null) is selected, #idle-watch hides and refuses to start a demo
+  {
+    const prevSong = run('idleSel.song');
+    const prevFig = run('idleSel.figure');
+    run('idleSel.figure = MULASSA; idleSel.song = { id: "medley-nadalenc", figureId: null };');
+    idleFrames(1);
+    assert.equal(idleBtn.hidden, true, 'Medley selected: #idle-watch is hidden');
+    idleBtn.listeners.click?.();
+    assert.equal(run('G.state'), 'select', 'Medley selected: #idle-watch click does not start watch');
+    run(`idleSel.song = ${prevSong ? JSON.stringify(prevSong) : 'undefined'}; idleSel.figure = ${prevFig ? 'MULASSA' : 'undefined'};`);
+    idleFrames(1);
+  }
   // leaving the page puts the selector back (everything pauses), and coming back the time away never counts
   idleFrames(Math.ceil(run('REEL_IDLE.after') * 60) + 30); assert(run('reelIdleOn'));
   document.focused = false; (windowHandlers.blur || []).forEach(h => h());

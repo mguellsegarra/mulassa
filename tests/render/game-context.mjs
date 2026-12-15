@@ -94,6 +94,7 @@ const context = vm.createContext({
   pixelSvg: () => '<svg></svg>', // src/ui/select-ui.js (provided)
   curtain: swap => swap(), curtainCover() {}, // src/ui/curtain.js (provided: its timing is tests/ui/curtain.mjs's; here free play's switch runs at once)
   setupSelect: opts => (context.selectScreen = { opts, sheetOpen: false, visible(on) { this.shown = on; }, refocus() {} }),
+  setupHomeSelect: opts => (context.selectScreen = { opts, sheetOpen: false, visible(on) { this.shown = on; }, refocus() {} }),
   setupBoard: opts => (context.boardSheet = { opts, open: false, configured: true, shown: [], opened: [], results(show) { this.shown.push(show); }, publishable: false,
     openBoard(back) { this.open = true; this.opened.push(back); this.back = back; }, verifyStarts: 0, verifyStart() { this.verifyStarts++; },
     settingsRefreshed: 0, refreshSettings() { this.settingsRefreshed++; }, openPublish(o) { this.publishOpened = o; },

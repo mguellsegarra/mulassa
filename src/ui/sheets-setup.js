@@ -2,7 +2,7 @@ import { leaderboard } from '../services/leaderboard.js';
 import { ALIAS_KEY, ownerKey, savedName, refreshIdentity, dropLegacyIdentity } from '../services/leaderboard-identity.js';
 // Builds the sheets (settings, sync, board, share, profile, Perfil, seasons, cards, feedback, privacy), wires their buttons and registers them in `sheets`.
 import { showPhotoHelp, setRadioHint } from './photo-avatars.js';
-import { setupSelect } from './select-ui.js';
+import { setupHomeSelect } from './home-select.js';
 import { sheetFades } from './sheet-fade.js';
 import { setupSync } from './sync-sheet.js';
 import { store } from '../platform/storage.js';
@@ -41,7 +41,7 @@ import './keyboard-room.js';
 import { tr } from '../i18n/messages.js';
 import { localHref } from '../i18n/locale.js';
 import { pauseMenu, howtoMenu, settingsMenu, privacyMenu, retryEl } from './handles.js';
-import { G, chip, menuMusic, clock, setMenuSound, setSelectedFigure, offsetMs, setOffsetMs } from '../game/state.js';
+import { G, chip, menuMusic, clock, setMenuSound, setSelectedFigure, setSelectedSong, offsetMs, setOffsetMs } from '../game/state.js';
 import { showPauseOptions } from './pause.js';
 import { togglePause, requestPauseAction } from './pause-actions.js';
 import { startPractice, startGame, toTitle, endPractice, choose, startWatch } from '../game/flow.js';
@@ -236,13 +236,15 @@ const gamesTip = setupGamesTip();
 const heartTip = setupHeartTip({ store, hearts, figure: () => (select.pending ? null : select.figure), busy: () => sheetUp() || viewMode || !greeting.answered });
 const writeToBox = (request, back) => needConfirmed(request.kind === 'general' ? 'feedback' : request.kind, () => feedback.show(back, request));
 sheets.feedback = feedback;
-const select = setupSelect({ store, keyboard: () => keyboardNav, busy: () => sheetUp() || viewMode, reduced: () => CALM.matches,
+const select = setupHomeSelect({ store, keyboard: () => keyboardNav, busy: () => sheetUp() || viewMode,
   firstFigure: idOfKey(Q.get('figura')), // ?figura (debug): the selector opens on it
-  demo: DEMO, getError: () => G.audioError, standing: f => board.standing(f), levelPodium: (f, l) => board.levelPodium(f, l), ranked: board.configured, onBoard: f => board.openBoard(() => select.refocus(), { figure: f.id }), onCard: p => card.open(p, () => select.refocus()),
-  sfx: k => chip?.sfx(k), onSelect: f => { setSelectedFigure(f); greeting.greet(); },
-  onPlay: (level, figure) => { setSelectedFigure(figure); choose(level); },
+  demo: DEMO, getError: () => G.audioError, standing: f => board.standing(f), ranked: board.configured, onBoard: f => board.openBoard(() => select.refocus(), { figure: f.id }),
+  sfx: k => chip?.sfx(k), onSelect: f => { setSelectedFigure(f, { keepSong: true }); greeting.greet(); }, onSong: s => setSelectedSong(s),
+  onPlay: (level, figure, songEntry) => { if (songEntry) setSelectedSong(songEntry); setSelectedFigure(figure, { keepSong: true }); choose(level); },
   onHowto: () => { howtoMenu.showModal(); focusIn(howtoMenu, 'howto-ok'); },
-  onWrite: request => writeToBox(request, () => select.refocus()), hearts, onPanel: () => requestAnimationFrame(() => setTimeout(() => { heartTip.update(); gamesTip.update(); })) }); // (after the change's frame is drawn: their visibility and rect reads then find a laid-out page, not a figure change's dirty one: ~15 ms of forced style on a Galaxy S10)
+  onWatch: () => document.getElementById('select-watch')?.click(),
+  onWalk: () => enterFree(),
+  onWrite: request => writeToBox(request, () => select.refocus()), onSound: showMusic, hearts, onPanel: () => requestAnimationFrame(() => setTimeout(() => { heartTip.update(); gamesTip.update(); })) });
 hearts.load();
 sheets.select = select;
 sheets.lang = setupLang({ store, state: () => G.state }); // the language dropdown and the one-time suggestion
@@ -258,6 +260,7 @@ function showMusic() {
 showMusic();
 musicBtn.addEventListener('click', () => {
   setMenuSound(!menuMusic);
+  if (!menuMusic) select.stopPreview?.();
   showMusic();
 });
 sheets.music = setupFreeMusic({ eye: viewBtn, onSound: showMusic }); setRadioHint(() => sheets.music.discover()); // free mode's radio: its «Silenci» is this speaker's preference

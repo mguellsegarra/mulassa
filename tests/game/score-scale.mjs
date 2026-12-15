@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { comparableScore, CURRENT_SCORE_VERSION, SHORT_SCORE_VERSION, FULL_SCORE_ANCHORS, SHORT_SCORE_ANCHORS } from '../../src/game/score-scale.js';
+import { comparableScore, CURRENT_SCORE_VERSION, SHORT_SCORE_VERSION, DRAC_SCORE_VERSION, BOU_SCORE_VERSION, MEDLEY_SCORE_VERSION, ONLINE_SCORE_VERSIONS, FULL_SCORE_ANCHORS, SHORT_SCORE_ANCHORS } from '../../src/game/score-scale.js';
+import { VERSION_RULES } from '../../src/services/leaderboard-rules.js';
 import { beatsRecord, bestRecord, readPreviousDanceRecord, recordPointsKey, saveRecord } from '../../src/game/records.js';
 
 const data = new Map(), storage = { get: key => data.get(key) ?? null, set: (key, value) => data.set(key, value) };
@@ -72,4 +73,10 @@ for (let difficulty = 0; difficulty < 3; difficulty++) {
 }
 console.log('score scale and local record compatibility ok');
 
-assert.equal(comparableScore(12345, 1, 'drac-v1'), 12345, 'Drac scores stay on their own scale');
+assert.equal(comparableScore(12345, 1, DRAC_SCORE_VERSION), 12345, 'Drac scores stay on their own scale');
+assert.equal(comparableScore(12345, 1, BOU_SCORE_VERSION), 12345, 'Bou scores stay on their own scale');
+assert.equal(MEDLEY_SCORE_VERSION, 'medley-nadalenc-v1');
+for (let d = 0; d < 3; d++) {
+  assert.equal(comparableScore(12345, d, MEDLEY_SCORE_VERSION), 12345, `Medley scores stay on their own raw scale (diff ${d})`);
+}
+assert.deepEqual([...ONLINE_SCORE_VERSIONS].sort(), Object.keys(VERSION_RULES).sort(), 'ONLINE_SCORE_VERSIONS matches VERSION_RULES');

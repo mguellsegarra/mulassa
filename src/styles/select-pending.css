@@ -177,7 +177,7 @@
 .sel-heart-wide span { display: none; } /* the line above already says how many */
 .sel-heart[aria-pressed="true"] .sel-heart-pop, .sel-heart-pop { animation: sel-heart-pop .45s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes sel-heart-pop { 0% { scale: .5; } 50% { scale: 1.8; } 100% { scale: 1; } }
-.sel-heart-bit { position: fixed; z-index: 30; width: var(--s); height: var(--s); pointer-events: none; animation: sel-heart-fly 1.15s cubic-bezier(.15, .7, .3, 1) both; }
+.sel-heart-bit { position: fixed; z-index: 70; width: var(--s); height: var(--s); pointer-events: none; animation: sel-heart-fly 1.15s cubic-bezier(.15, .7, .3, 1) both; }
 @keyframes sel-heart-fly { 0% { translate: -50% -50%; scale: .2; opacity: 1; } 25% { scale: 1.2; } 65% { opacity: 1; } 100% { translate: calc(-50% + var(--dx)) calc(-50% + var(--dy)); rotate: var(--r); scale: 1; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sel-heart-pop { animation: none; } }
 .sel-identity-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -247,7 +247,7 @@
 .sel-heart-tip.sel-tip-out { pointer-events: none; animation: sel-tip-out .26s ease-in forwards, sel-tip-bob 1.4s ease-in-out infinite; }
 .sel-heart-tip-side.sel-tip-out { animation-name: sel-tip-out, sel-tip-bob-side; }
 @media (prefers-reduced-motion: reduce) { .sel-heart-tip, .sel-heart-tip-side, .sel-heart-tip.sel-tip-out, .sel-heart-tip-side.sel-tip-out, .sel-heart-called { animation: none; } }
-.sel-heart-fail { position: fixed; z-index: 30; box-sizing: border-box; width: max-content; max-width: calc(100vw - 24px); padding: 4px 8px; text-align: center; text-wrap: balance; border: 2px solid #e0364c; border-radius: 10px; background: #1a110b; box-shadow: 0 6px 14px #0008; color: #fff3d6; font: 700 14px/1.2 'Baloo 2', system-ui, sans-serif; pointer-events: none; }
+.sel-heart-fail { position: fixed; z-index: 70; box-sizing: border-box; width: max-content; max-width: calc(100vw - 24px); padding: 4px 8px; text-align: center; text-wrap: balance; border: 2px solid #e0364c; border-radius: 10px; background: #1a110b; box-shadow: 0 6px 14px #0008; color: #fff3d6; font: 700 14px/1.2 'Baloo 2', system-ui, sans-serif; pointer-events: none; }
 @media (max-width: 340px) { .sel-heart-fail { padding-block: 2px; font-size: 13px; line-height: 1.1; } } /* two lines fit between the two buttons in the longer languages */
 
 #select .sel-pending { overflow-y: auto; scrollbar-width: none; } /* what can't fit scrolls inside: a button never spills over the strip */

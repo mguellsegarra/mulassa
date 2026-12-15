@@ -5,7 +5,7 @@
 import { chip, menuMusic, setMenuSound } from '../game/state.js';
 import { figureSong } from '../game/figure-song.js';
 import { MULASSA, DRAC, BOU, playable, portraitArt, portraitPalette } from '../game/figures.js';
-import { pixelSvg } from './select-ui.js';
+import { pixelSvg } from './select-strip.js';
 import { mulaSpinner } from './loader.js';
 import { PHOTO, clearPhotoKeys } from '../game/photo-control.js';
 import { hud } from '../hud/canvas.js';

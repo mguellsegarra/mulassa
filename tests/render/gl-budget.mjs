@@ -87,7 +87,15 @@ try {
     for (let calm = 0, last = -1; calm < 8; await page.waitForTimeout(1000)) { // the selector's first showreel cuts build things lazily over ~10 s: wait them out
       const g = (await page.evaluate(() => window.__perfLive())).geos; calm = g === last ? calm + 1 : 0; last = g;
     }
-    const pick = id => page.evaluate(i => document.querySelector(`#select-strip [data-id="${i}"]`).click(), id); // the strip's card: free play's figure buttons (photo-avatars.js) carry the same data-id and come first
+    const pick = async id => {
+      // each figure's own song row on step 1 selects that figure; clicking the already-selected row would advance to step 3
+      await page.evaluate(i => {
+        const el = document.querySelector(`#home-select [data-song-id="${i}"]`);
+        if (!el) throw new Error(`song row not found: ${i}`);
+        if (el.getAttribute('aria-selected') !== 'true') el.click();
+      }, id);
+      await page.waitForFunction(want => document.querySelector('#home-select [data-song-id][aria-selected="true"]')?.dataset.songId === want, id, { timeout: 10000 });
+    };
     const round = async () => { const seen = {}; for (const id of FIGURES) { await pick(id); for (const name of Object.keys(LEVELS)) seen[`${id} ${name}`] = await sample(page, name); } return seen; };
     for (const id of FIGURES) { await pick(id); await sample(page, 'medium'); } // warms: a first visit builds some things lazily
     // rounds until two in a row match (at most four): on a busy machine the showreel's lazy builds trail on for a round or
@@ -114,7 +122,7 @@ try {
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => window.__dbg.G.state === 'select', null, { timeout: 30000 });
     // ?figura opens the selector on its figure a moment later: choosing before that plays the Mulassa
-    await page.waitForFunction(async id => (await import('/src/game/figure-song.js')).selectedFigure.id === id, id, { timeout: 30000 });
+    await page.waitForFunction(want => window.__dbg?.G?.figureId === want, id, { timeout: 30000 });
     await page.evaluate(() => window.__dbg.choose(1));
     await page.waitForFunction(() => window.__dbg.G.state === 'play', null, { timeout: 30000 });
     for (const name of Object.keys(LEVELS)) { const s = await sample(page, name); out.push(`play ${figura} ${name}: ${s.draws} draws, ${s.calls} calls, ${s.tris} tris`); note('play', name, s); }

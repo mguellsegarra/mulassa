@@ -9,6 +9,7 @@ import { DIFFS } from '../game/chart.js';
 import { SITE, shareText, bragWorthy, shareMode, linkMode, shareLinks, isCancel } from '../services/share.js';
 import { drawCard, cardAlt, toJpeg, loadCardFonts } from '../hud/share-card.js';
 import { ALIAS_KEY, savedName } from '../services/leaderboard-identity.js';
+import { ONLINE_SCORE_VERSIONS } from '../game/score-scale.js';
 import { errors } from '../services/errors.js';
 import { analytics } from '../services/analytics.js';
 import { badgeImage } from './player-badges.js';
@@ -105,7 +106,8 @@ export function setupShare({ focusIn, restore = () => {}, hero = () => null, sta
     say('');
     const o = ++opens, openedRun = run, aliasAtOpen = store.get(ALIAS_KEY);
     rank = null;
-    if (aliasAtOpen) Promise.resolve().then(() => standing(run.figureId)).then(value => { // each figure has its own board
+    const rankedRun = !run.version || ONLINE_SCORE_VERSIONS.has(run.version);
+    if (aliasAtOpen && rankedRun) Promise.resolve().then(() => standing(run.figureId)).then(value => { // each figure has its own board
       if (o !== opens || run !== openedRun || !menu.open || store.get(ALIAS_KEY) !== aliasAtOpen) return;
       rank = value; prepare();
     }, () => {});

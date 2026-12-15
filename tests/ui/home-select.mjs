@@ -1,0 +1,428 @@
+import assert from 'node:assert/strict';
+
+Object.assign(globalThis, { location: { search: '' }, matchMedia: () => ({ matches: false, addEventListener() {} }) });
+
+const { FIGURES, MULASSA, DRAC, BOU, INVITE, playable, rememberedLevel, rememberLevel } = await import('../../src/game/figures.js');
+const { songById, saveSongRecord } = await import('../../src/game/figure-song.js');
+const { G, setChip, setMenuSound } = await import('../../src/game/state.js');
+const { setupHomeSelect } = await import('../../src/ui/home-select.js');
+const { createSongPreview } = await import('../../src/ui/home-select-preview.js');
+const {
+  HS_TXT, bestOfSong, songRowHtml, songBoardHtml, summaryBarHtml,
+  figureGroups, allFiguresModalListHtml,
+} = await import('../../src/ui/home-select-render.js');
+const { tr } = await import('../../src/i18n/messages.js');
+
+const mulassaSong = songById(MULASSA.id);
+const dracSong = songById(DRAC.id);
+const bouSong = songById(BOU.id);
+const medleySong = songById('medley-nadalenc');
+
+// ------------------------------------------------------------------ pure render helpers
+{ // Own-dance songs expose "Mira el ball" and online board; Medley Nadalenc has neither.
+  for (const entry of [mulassaSong, dracSong, bouSong]) {
+    const html = songRowHtml(entry, { selected: true, isNew: false, best: null, standing: null, ranked: true });
+    assert(html.includes(`data-watch-song="${entry.id}"`), `${entry.id}: selected own-dance song renders "Mira el ball"`);
+    assert(/class="hs-card-btn hs-walk-btn" data-watch-song="[^"]+" data-walk/.test(html), `${entry.id}: selected own-dance song renders free play («Fes un tomb») beside it`);
+    assert(html.includes('data-open-board'), `${entry.id}: ranked own-dance song exposes online leaderboard`);
+  }
+  const medleyHtml = songRowHtml(medleySong, { selected: true, isNew: true, best: null, standing: null, ranked: true });
+  assert(!medleyHtml.includes('data-watch-song'), 'Medley Nadalenc has no "Mira el ball" button');
+  assert(!medleyHtml.includes('data-open-board'), 'Medley Nadalenc has no online board button');
+  assert(medleyHtml.includes(HS_TXT.localOnly), 'Medley Nadalenc shows local-only record label');
+  assert(medleyHtml.includes('hs-chip-new'), 'unplayed novelty song renders the new badge');
+
+  const boardLocal = songBoardHtml(medleySong, null, null, { ranked: true });
+  assert(!boardLocal.includes('data-open-board') && boardLocal.includes(HS_TXT.localOnly));
+}
+
+{ // Summary bar at step 3: own-dance songs lock the figure (no data-goto="figures"); Medley allows changing it.
+  const ownBar = summaryBarHtml(dracSong, DRAC, 3);
+  assert(ownBar.includes('data-goto="songs"'), 'own-dance step 3 allows changing song');
+  assert(!ownBar.includes('data-goto="figures"'), 'own-dance step 3 locks the figure');
+
+  const medleyBar = summaryBarHtml(medleySong, DRAC, 3);
+  assert(medleyBar.includes('data-goto="songs"'), 'Medley step 3 allows changing song');
+  assert(medleyBar.includes('data-goto="figures"'), 'Medley step 3 allows changing figure');
+}
+
+{ // bestOfSong picks highest score across difficulties and highest star count.
+  assert.deepEqual(bestOfSong([null, null, null]), { best: null, stars: 0 });
+  const { best, stars } = bestOfSong([
+    { score: 50000, quality: 96 }, // 3 stars, lower score
+    { score: 85000, quality: 82 }, // 2 stars, higher score
+    null,
+  ]);
+  assert.equal(best.score, 85000);
+  assert.equal(best.level, 1);
+  assert.equal(stars, 3);
+}
+
+{ // "All figures" modal list order: playable figures first, then pending ones grouped by town, invite last.
+  const groups = figureGroups();
+  assert(groups.length > 1, 'catalogue spans multiple towns');
+  const html = allFiguresModalListHtml(groups, { selectedId: MULASSA.id, hearts: null });
+  const ids = [...html.matchAll(/data-modal-fig="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(ids.at(-1), INVITE.id, 'invite entry is last');
+  const catalogIds = ids.slice(0, -1);
+  assert.equal(catalogIds.length, FIGURES.length, 'every visible catalogue figure appears once');
+  const byId = new Map(FIGURES.map(f => [f.id, f]));
+  const playableCount = FIGURES.filter(playable).length;
+  assert(
+    catalogIds.slice(0, playableCount).every(id => playable(byId.get(id))),
+    'playable figures appear first in the all-figures list',
+  );
+  const pendingIds = catalogIds.slice(playableCount);
+  assert(pendingIds.every(id => !playable(byId.get(id))), 'all remaining figures are pending');
+  // Pending figures must be grouped contiguously by town (no town reappears after another town).
+  const seenTowns = new Set();
+  let lastTown = null;
+  for (const id of pendingIds) {
+    const town = byId.get(id).town;
+    if (town !== lastTown) {
+      assert(!seenTowns.has(town), `pending town "${town}" is grouped contiguously without splitting`);
+      seenTowns.add(town);
+      lastTown = town;
+    }
+  }
+}
+
+// ------------------------------------------------------------------ 3-step selector navigation contract
+class El {
+  constructor(id = '', tag = 'div', doc = null) {
+    this.id = id;
+    this.tagName = tag.toUpperCase();
+    this.doc = doc;
+    this.className = '';
+    this.attrs = {};
+    this.dataset = {};
+    this.listeners = {};
+    this.children = [];
+    this.hidden = false;
+    this.disabled = false;
+    this.inert = false;
+    this.open = false;
+    this.isConnected = true;
+    this.scrollTop = 0;
+    this.textContent = '';
+    this._html = '';
+    this.focused = 0;
+    this.classList = {
+      _set: new Set(),
+      toggle(c, on) { if (on) this._set.add(c); else this._set.delete(c); },
+      contains(c) { return this._set.has(c); },
+    };
+  }
+  showModal() { this.open = true; }
+  close() { this.open = false; this.fire('close', {}); }
+  focus() { this.focused++; if (this.doc) this.doc.activeElement = this; }
+  blur() { if (this.doc && this.doc.activeElement === this) this.doc.activeElement = null; }
+  set innerHTML(v) {
+    this._html = String(v);
+    if (this.doc) {
+      for (const [, id] of this._html.matchAll(/\bid="([^"]+)"/g)) {
+        if (!this.doc._nodes.has(id)) this.doc._nodes.set(id, new El(id, 'div', this.doc));
+      }
+    }
+  }
+  get innerHTML() { return this._html; }
+  append(...kids) {
+    for (const k of kids) {
+      this.children.push(k);
+      if (k?.id && this.doc) this.doc._nodes.set(k.id, k);
+    }
+  }
+  setAttribute(k, v) { this.attrs[k] = String(v); }
+  getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
+  removeAttribute(k) { delete this.attrs[k]; }
+  toggleAttribute(k, on) { if (on) this.attrs[k] = ''; else delete this.attrs[k]; }
+  addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
+  fire(type, e = {}) { for (const fn of this.listeners[type] || []) fn(e); }
+  click() { this.fire('click', { target: this, stopPropagation() {} }); }
+  querySelector() { return null; }
+  querySelectorAll() { return []; }
+  contains(el) { return el === this || this.children.some(c => c === el || c.contains?.(el)); }
+  hasAttribute(k) { return k in this.attrs; }
+  closest() { return null; }
+  getBoundingClientRect() { return { left: 0, top: 0, right: 320, bottom: 500, width: 320, height: 500 }; }
+}
+
+function makeTarget(dataAttrs, extraClosest = {}) {
+  const dataset = {};
+  for (const [k, v] of Object.entries(dataAttrs)) {
+    const camel = k.replace(/^data-/, '').replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+    dataset[camel] = String(v);
+  }
+  return {
+    dataset,
+    closest(sel) {
+      if (sel in extraClosest) return extraClosest[sel];
+      const m = sel.match(/^\[([a-z0-9-]+)\]$/);
+      if (m && m[1] in dataAttrs) return this;
+      return null;
+    },
+  };
+}
+
+function createHarness(opts = {}) {
+  const mem = new Map();
+  const store = { get: k => mem.get(k) ?? null, set: (k, v) => mem.set(k, v) };
+  const doc = {
+    _nodes: new Map(),
+    activeElement: null,
+    getElementById(id) { return this._nodes.get(id) ?? null; },
+    createElement(tag) { return new El('', tag, this); },
+  };
+  doc.body = new El('body', 'body', doc);
+  const root = new El('select', 'div', doc);
+  doc._nodes.set('select', root);
+
+  const winListeners = {};
+  const win = {
+    innerWidth: 1280,
+    innerHeight: 800,
+    addEventListener(type, fn) { (winListeners[type] ||= []).push(fn); },
+    keydown(key, extra = {}) {
+      let prevented = false;
+      for (const fn of winListeners.keydown || []) fn({ key, altKey: false, ctrlKey: false, metaKey: false, repeat: false, ...extra, preventDefault() { prevented = true; } });
+      return prevented;
+    },
+  };
+
+  const events = { songs: [], figures: [], plays: [], boards: [] };
+  const api = setupHomeSelect({
+    doc, win, store,
+    onSong: s => events.songs.push(s.id),
+    onSelect: f => events.figures.push(f.id),
+    onPlay: (l, f, s) => events.plays.push({ level: l, figure: f.id, song: s.id }),
+    onBoard: f => events.boards.push(f.id),
+    hearts: { count: () => 0, mine: () => false, tap() {} },
+    ...opts,
+  });
+  api.visible(true);
+
+  const $ = id => doc.getElementById(id);
+  const clickBody = (dataAttrs, extraClosest) => $('hs-body').fire('click', { target: makeTarget(dataAttrs, extraClosest), stopPropagation() {} });
+  const clickTop = dataAttrs => $('hs-top').fire('click', { target: makeTarget(dataAttrs), stopPropagation() {} });
+  return { api, root, doc, win, store, events, $, clickBody, clickTop };
+}
+
+{ // Songs with their own dance (Mulassa, Drac, Bou): step 1 -> step 3 directly with fixed figure, back -> step 1.
+  const { api, root, win, $, clickBody } = createHarness();
+  assert.equal(root.getAttribute('data-step'), 'songs', 'opens on step 1 (songs)');
+
+  for (const fig of [MULASSA, DRAC, BOU]) {
+    if (api.song.id !== fig.id) {
+      clickBody({ 'data-song-id': fig.id }); // first click selects the song
+      assert.equal(root.getAttribute('data-step'), 'songs', `${fig.id}: first click stays on step 1`);
+    }
+    assert.equal(api.song.id, fig.id);
+    assert.equal(api.figure.id, fig.id, `${fig.id}: selecting own-dance song locks its figure`);
+
+    // Primary button jumps straight from step 1 to step 3 (skipping figure selection).
+    $('hs-pri').click();
+    assert.equal(root.getAttribute('data-step'), 'level', `${fig.id}: advances straight from songs to level`);
+    assert.equal(api.figure.id, fig.id, `${fig.id}: figure remains fixed on step 3`);
+    assert(!$('hs-top').innerHTML.includes('data-goto="figures"'), `${fig.id}: step 3 summary bar has no figure-change button`);
+
+    // Back button returns straight to step 1 (songs), skipping step 2.
+    $('hs-sec').click();
+    assert.equal(root.getAttribute('data-step'), 'songs', `${fig.id}: Back from level returns straight to songs`);
+
+    // Second click on already-selected song also advances straight to step 3, and Escape returns straight to step 1.
+    clickBody({ 'data-song-id': fig.id });
+    assert.equal(root.getAttribute('data-step'), 'level', `${fig.id}: clicking active song advances straight to level`);
+    win.keydown('Escape');
+    assert.equal(root.getAttribute('data-step'), 'songs', `${fig.id}: Escape from level returns straight to songs`);
+  }
+}
+
+{ // Medley Nadalenc (figureId === null): requires choosing a figure (step 1 -> 2 -> 3), back returns 3 -> 2 -> 1.
+  const { api, root, win, store, events, $, clickBody, clickTop } = createHarness();
+
+  clickBody({ 'data-song-id': 'medley-nadalenc' });
+  assert.equal(api.song.id, 'medley-nadalenc');
+  assert.equal(root.getAttribute('data-step'), 'songs');
+  assert($('hs-body').innerHTML.includes('hs-chip-new'), 'unplayed medley shows new badge');
+  assert(!$('hs-body').innerHTML.includes('data-watch-song="medley-nadalenc"'), 'medley row has no "Mira el ball"');
+
+  // Advance from step 1 -> step 2 (must choose a figure).
+  $('hs-pri').click();
+  assert.equal(root.getAttribute('data-step'), 'figures', 'Medley advances to step 2 (figures), not level');
+
+  // Pick Drac as dancer, then advance to step 3 (level).
+  clickBody({ 'data-fig-id': DRAC.id });
+  assert.equal(api.figure.id, DRAC.id);
+  assert.equal(root.getAttribute('data-step'), 'figures', 'first click on another figure selects it');
+  $('hs-pri').click();
+  assert.equal(root.getAttribute('data-step'), 'level', 'step 2 advances to step 3 (level)');
+  assert.equal(api.song.id, 'medley-nadalenc', 'song stays Medley Nadalenc');
+  assert.equal(api.figure.id, DRAC.id, 'chosen figure (Drac) is preserved on step 3');
+  assert($('hs-top').innerHTML.includes('data-goto="figures"'), 'Medley step 3 summary bar lets the player change figure');
+
+  // Back from step 3 -> step 2 (figures), NOT step 1.
+  $('hs-sec').click();
+  assert.equal(root.getAttribute('data-step'), 'figures', 'Back from Medley level returns to figures (step 2)');
+
+  // Back from step 2 -> step 1 (songs).
+  win.keydown('Escape');
+  assert.equal(root.getAttribute('data-step'), 'songs', 'Escape from figures returns to songs (step 1)');
+
+  // Walk 1 -> 2 -> 3 again, test summary-bar goto="figures" and goto="songs", and onPlay payload.
+  $('hs-pri').click(); // 1 -> 2
+  assert.equal(root.getAttribute('data-step'), 'figures');
+  clickBody({ 'data-fig-id': BOU.id }); // select Bou
+  clickBody({ 'data-fig-id': BOU.id }); // second click on active figure -> step 3
+  assert.equal(root.getAttribute('data-step'), 'level');
+  assert.equal(api.figure.id, BOU.id);
+
+  clickTop({ 'data-goto': 'figures' });
+  assert.equal(root.getAttribute('data-step'), 'figures', 'summary bar "Canvia" figure jumps back to step 2');
+  $('hs-pri').click(); // 2 -> 3
+  clickBody({ 'data-level': '2' }); // pick Festiu (2)
+  $('hs-pri').click(); // A BALLAR!
+  assert.deepEqual(events.plays.at(-1), { level: 2, figure: BOU.id, song: 'medley-nadalenc' }, 'onPlay receives chosen level, figure and Medley song');
+  assert.equal(rememberedLevel(store, 'medley-nadalenc'), 2, 'chosen difficulty is remembered per song id');
+
+  clickTop({ 'data-goto': 'songs' });
+  assert.equal(root.getAttribute('data-step'), 'songs', 'summary bar "Canvia" song jumps back to step 1');
+
+  // Saving a record for Medley clears its novelty badge on repaint.
+  saveSongRecord(store, medleySong, 2, 90, 50000, 60);
+  clickBody({ 'data-song-id': MULASSA.id });
+  assert(!$('hs-body').innerHTML.includes('hs-chip-new'), 'novelty badge disappears once Medley has a local record');
+}
+
+// ------------------------------------------------------------------ regression coverage (items 3-11)
+{ // Item 6: ?figura=drac opens on Drac and its own song, not overwritten to Mulassa.
+  const { api } = createHarness({ firstFigure: DRAC.id });
+  assert.equal(api.figure.id, DRAC.id, 'firstFigure=drac stays on Drac');
+  assert.equal(api.song.id, DRAC.id, 'firstFigure=drac starts on Drac song');
+}
+
+{ // Item 4: modal exposes sheetOpen, Escape closes even when busy() reads sheetOpen, and focus restores to opener.
+  let apiRef = null;
+  let kbd = false;
+  const { api, doc, win, $, clickBody } = createHarness({ busy: () => Boolean(apiRef?.sheetOpen), keyboard: () => kbd });
+  apiRef = api;
+  const opener = new El('opener', 'button', doc);
+  doc.activeElement = opener;
+  assert.equal(api.sheetOpen, false);
+  clickBody({ 'data-open-all-figs': '' }, { '[data-open-all-figs]': opener });
+  assert.equal(api.sheetOpen, true, 'sheetOpen is true while modal is open');
+  assert.equal($('hs-modal').open, true, 'native dialog showModal() opened');
+  kbd = true; // Escape is keyboard use; a tap would leave focus alone (no ring on touch)
+  win.keydown('Escape');
+  assert.equal(api.sheetOpen, false, 'Escape closes modal even though busy() returns true via sheetOpen');
+  assert.equal($('hs-modal').open, false, 'dialog closed');
+  assert.equal(opener.focused, 1, 'focus restored to modal opener');
+}
+
+{ // Item 5: step 2 arrow cycling, Enter repeat ignored, Space acts like click on rows.
+  const { api, root, doc, win, events, $, clickBody } = createHarness();
+  clickBody({ 'data-song-id': 'medley-nadalenc' });
+  $('hs-pri').click(); // -> step 2 (figures)
+  assert.equal(root.getAttribute('data-step'), 'figures');
+  const firstId = api.figure.id;
+  win.keydown('ArrowDown');
+  assert.notEqual(api.figure.id, firstId, 'ArrowDown cycles live figures on step 2');
+  win.keydown('ArrowUp');
+  assert.equal(api.figure.id, firstId, 'ArrowUp cycles back on step 2');
+
+  // Repeat Enter on a row must not advance or start play.
+  const row = new El('row', 'div', doc);
+  row.matches = sel => sel.includes('[data-fig-id]');
+  root.children.push(row);
+  doc.activeElement = row;
+  win.keydown('Enter', { repeat: true });
+  assert.equal(root.getAttribute('data-step'), 'figures', 'repeated Enter ignored');
+
+  // Space on a row clicks it.
+  let rowClicks = 0;
+  row.click = () => { rowClicks++; };
+  win.keydown(' ');
+  assert.equal(rowClicks, 1, 'Space on row acts like a click');
+  assert.equal(events.plays.length, 0);
+}
+
+{ // Item 7: api.show(id) stops preview, switches song + rememberedLevel, lands on step 1 for own-dance songs.
+  const { api, root, store, events, $, clickBody } = createHarness();
+  rememberLevel(store, DRAC.id, 2);
+  clickBody({ 'data-song-id': 'medley-nadalenc' });
+  $('hs-pri').click(); // step 2
+  api.show(DRAC.id);
+  assert.equal(api.song.id, DRAC.id, 'show(drac) switches to Drac song');
+  assert.equal(api.figure.id, DRAC.id, 'show(drac) selects Drac');
+  assert.equal(root.getAttribute('data-step'), 'songs', 'show(drac) lands on step 1 for own-dance song');
+  $('hs-pri').click(); // -> step 3
+  $('hs-pri').click(); // play
+  assert.equal(events.plays.at(-1).level, 2, 'show(drac) loaded rememberedLevel for Drac');
+}
+
+{ // Item 8: preview audio unmutes via onSound, releases buffers via radioKeep, restores menu loop on onEnd, stops on mute.
+  const prevChip = G.chip;
+  const calls = { radio: [], keep: [], onSound: 0, onChange: 0 };
+  let lastOnEnd = null;
+  setMenuSound(false);
+  setChip({
+    radioLoad: async () => ({ duration: 30 }),
+    radio(buf, opts) { calls.radio.push(buf); lastOnEnd = opts?.onEnd ?? null; },
+    radioKeep(urls) { calls.keep.push(urls); },
+  });
+  const preview = createSongPreview({
+    isActive: () => true,
+    onSwitchSong() {},
+    onChange: () => { calls.onChange++; },
+    onSound: () => { calls.onSound++; },
+  });
+  preview.toggle(dracSong);
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(preview.songId, dracSong.id);
+  assert.equal(calls.onSound, 1, 'preview unmutes and notifies onSound');
+  assert.deepEqual(calls.keep.at(-1), [dracSong.data.audio], 'radioKeep retains only active preview');
+  lastOnEnd();
+  assert.equal(preview.songId, null, 'natural end clears songId');
+  assert.equal(calls.radio.at(-1), null, 'natural end restores menu loop via chip.radio(null)');
+  assert.deepEqual(calls.keep.at(-1), [], 'natural end releases preview buffers');
+  setMenuSound(true);
+  setChip(prevChip ?? null);
+}
+
+{ // Item 9: paintHearts updates heart button in place without replacing bodyEl.innerHTML.
+  let count = 3, mine = false;
+  const { api, $, clickBody } = createHarness({
+    hearts: { count: () => count, mine: () => mine, tap() {} },
+  });
+  clickBody({ 'data-song-id': 'medley-nadalenc' });
+  $('hs-pri').click(); // step 2
+  const span = new El('', 'span');
+  const heartBtn = new El('', 'button');
+  heartBtn.dataset.heartId = DRAC.id;
+  heartBtn.querySelector = () => span;
+  const bodyEl = $('hs-body');
+  const htmlBefore = bodyEl.innerHTML;
+  bodyEl.querySelectorAll = sel => (sel === '[data-heart-id]' ? [heartBtn] : []);
+  count = 4; mine = true;
+  api.paintHearts();
+  assert.equal(bodyEl.innerHTML, htmlBefore, 'paintHearts does not replace bodyEl.innerHTML');
+  assert.equal(heartBtn.getAttribute('aria-pressed'), 'true');
+  assert.equal(span.textContent, '4');
+}
+
+{ // Item 10: failed/null standing() replaces skeleton with loadFailed message.
+  const { $ } = createHarness({ ranked: true, standing: () => Promise.resolve(null) });
+  await new Promise(r => setTimeout(r, 0));
+  assert(!$('hs-body').innerHTML.includes('hs-sk'), 'failed standing does not leave skeleton forever');
+  assert($('hs-body').innerHTML.includes(tr('ui.standings.loadFailed')), 'shows standings loadFailed message');
+}
+
+{ // Item 11: taps inside .hs-open do not advance step, while [data-open-board] still opens board.
+  const { root, events, clickBody } = createHarness({ ranked: true });
+  assert.equal(root.getAttribute('data-step'), 'songs');
+  clickBody({ 'data-song-id': MULASSA.id }, { '.hs-open': {} });
+  assert.equal(root.getAttribute('data-step'), 'songs', 'tap inside .hs-open does not advance step');
+  clickBody({ 'data-open-board': '' }, { '.hs-open': {} });
+  assert.deepEqual(events.boards, [MULASSA.id], 'board button inside .hs-open still opens board');
+}
+
+console.log('home selector flow, render helpers, modal, keyboard, preview, hearts and standings ok');
