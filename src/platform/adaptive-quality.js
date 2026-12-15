@@ -131,6 +131,9 @@ export function adaptiveQuality({ ceiling, level, change, report = () => {}, can
     elapsed = samples = late = costSum = costPeak = 0;
   };
   sample.reset = reset;
+  // Phone menus draw no 3D (ui/menu-backdrop.js), so they never show headroom: entering one tries a level back up
+  // (with the usual backoff), and the next song's overload monitor judges it.
+  sample.trial = () => { if (currentPace && level() < ceiling && sinceChange >= retry) switchTo(level() + 1, 'menu-trial', {}); };
   // A heavy scope (free play: fire, smoke, charred people) may step quality down; leaving it puts back the level it was
   // entered at, as a trial (the menu's own load then decides): a 2016 MacBook at 60 fps never showed the menu's
   // headroom margin, so it stayed low after free play for the rest of the session.
