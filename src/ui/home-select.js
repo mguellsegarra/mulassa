@@ -6,17 +6,18 @@ import { DIFFS } from '../game/chart.js';
 import { ownerKey } from '../services/leaderboard-identity.js';
 import { analytics } from '../services/analytics.js';
 import { Q } from '../core/env.js';
-import { figureGroups } from './home-select-render.js';
+import { figureGroups } from './home-select-gallery.js';
 import { mountHomeSelectShell } from './home-select-shell.js';
 import { setupHomeSelectModal } from './home-select-modal.js';
 import { createSongPreview } from './home-select-preview.js';
+import { bindHomeSelectClicks } from './home-select-clicks.js';
+import { bindHomeSelectKeys } from './home-select-keys.js';
 
-const DEMO_RECS = [
-  [{ score: 98120, quality: 96 }, { score: 132399, quality: 91 }, null],
-  [null, null, null],
-  [{ score: 74200, quality: 82 }, null, null],
-  [null, null, null],
-];
+const DEMO_RECS = {
+  'medley-nadalenc': [{ score: 86420, quality: 94 }, { score: 118540, quality: 89 }, null],
+  'mulassa-valls': [{ score: 98120, quality: 96 }, { score: 132399, quality: 91 }, null],
+  'bou-tradicional-valls': [{ score: 74200, quality: 82 }, null, null],
+};
 
 export function setupHomeSelect({
   doc = document, win = globalThis, store, keyboard = () => false, busy = () => false,
@@ -31,32 +32,40 @@ export function setupHomeSelect({
   const live = FIGURES.filter(playable);
 
   const ui = mountHomeSelectShell(doc, win, root);
-  const { topEl, bodyEl, secBtn, priBtn } = ui;
+  const { topEl, stepHdEl, bodyEl, secBtn, priBtn, compatBackdrop } = ui;
 
   const qStep = Q.get('step');
-  let stepIndex = qStep === 'level' ? 3 : qStep === 'figures' ? 2 : 1;
+  let startBy = qStep === 'figures' ? 'figures' : 'songs';
+  let stepIndex = qStep === 'level' ? 3 : 1;
   let figure = live.find(f => f.id === firstFigure) ?? live[0] ?? MULASSA;
-  let songEntry = songById(figure.id) ?? TAP_SONGS[0];
+  let songEntry = (firstFigure && songById(firstFigure)) || TAP_SONGS[0];
   let lastPlayable = figure;
   let level = rememberedLevel(store, songEntry.id);
   let shown = false, rehearsing = false, standReq = 0;
   const seenStand = new Map();
 
-  const viewOf = () => (stepIndex === 3 ? 'level' : stepIndex === 2 ? 'figures' : 'songs');
-  const recordsOf = (entry, idx) => DIFFS.map((_, l) => (DEMO ? DEMO_RECS[idx]?.[l] : readSongRecord(store, entry, l)) || null);
+  const viewOf = () => {
+    if (stepIndex === 3) return 'level';
+    if (startBy === 'figures') return stepIndex === 1 ? 'figures' : 'songs';
+    return stepIndex === 1 ? 'songs' : 'figures';
+  };
+  const isSongLocked = entry => startBy === 'figures' && stepIndex === 2 && Boolean(entry.figureId) && entry.figureId !== figure.id;
+  const openSongFallback = () => TAP_SONGS.find(s => !s.figureId) ?? null;
+  const recordsOf = entry => DIFFS.map((_, l) => (DEMO ? DEMO_RECS[entry.id]?.[l] : readSongRecord(store, entry, l)) || null);
   const isSongNew = (entry, idx) => Boolean(entry.novelty) && recordsOf(entry, idx).every(r => !r);
   const standKey = entry => `${entry.id}:${ownerKey(store)}`;
   const standingOf = entry => (seenStand.has(standKey(entry)) ? seenStand.get(standKey(entry)) : null);
 
   const preview = createSongPreview({
-    isActive: () => shown && stepIndex === 1,
+    isActive: () => shown && viewOf() === 'songs',
     onSwitchSong(target) {
-      if (target.id !== songEntry.id) {
+      if (target.id !== songEntry.id && !isSongLocked(target)) {
         switchSong(target);
-        ensurePlayableFigure(songEntry);
+        if (startBy === 'songs') ensurePlayableFigure(songEntry);
       }
     },
     onChange: () => paint(),
+    onProgress: (elapsed, duration) => ui.setPreviewProgress(elapsed, duration),
     onSound,
   });
 
@@ -80,13 +89,13 @@ export function setupHomeSelect({
     const fail = () => {
       if (mine !== standReq) return;
       seenStand.set(key, false);
-      if (shown && stepIndex === 1 && songEntry.id === entry.id) paint();
+      if (shown && viewOf() === 'songs' && songEntry.id === entry.id) paint();
     };
     standing(entry.figureId).then(s => {
       if (mine !== standReq) return;
       if (!s) { fail(); return; }
       seenStand.set(key, s);
-      if (shown && stepIndex === 1 && songEntry.id === entry.id) paint();
+      if (shown && viewOf() === 'songs' && songEntry.id === entry.id) paint();
     }, fail);
   }
 
@@ -106,19 +115,26 @@ export function setupHomeSelect({
     }
   }
 
+  function ensureCompatibleSongForFigure() {
+    if (songEntry.figureId && songEntry.figureId !== figure.id) {
+      const own = songById(figure.id) ?? openSongFallback() ?? TAP_SONGS[0];
+      if (own) switchSong(own);
+    }
+  }
+
   function pickSong(id, advance = false) {
     const next = songById(id);
-    if (!next) return;
+    if (!next || isSongLocked(next)) return;
     const changed = next.id !== songEntry.id;
     if (changed) {
-      preview.stop();
+      preview.stop(false);
       sfx('menu');
       switchSong(next);
     }
-    ensurePlayableFigure(songEntry);
+    if (startBy === 'songs') ensurePlayableFigure(songEntry);
     if (changed) { paint(); measure(); return; }
     paint();
-    if (advance) goStep(songEntry.figureId ? 3 : 2);
+    if (advance) goStep(startBy === 'figures' ? 3 : (songEntry.figureId ? 3 : 2));
   }
 
   function pickFigure(id, advance = false) {
@@ -127,11 +143,15 @@ export function setupHomeSelect({
     if (next !== figure) {
       sfx('menu');
       figure = next;
-      if (playable(figure)) { lastPlayable = figure; onSelect(figure); }
+      if (playable(figure)) {
+        lastPlayable = figure;
+        onSelect(figure);
+        if (startBy === 'figures') ensureCompatibleSongForFigure();
+      }
       paint(); measure();
       return;
     }
-    if (advance && playable(figure)) goStep(3);
+    if (advance && playable(figure)) goStep(startBy === 'figures' ? 2 : 3);
   }
 
   function pickLevel(l) {
@@ -139,28 +159,49 @@ export function setupHomeSelect({
     if (l !== level) { level = l; rememberLevel(store, songEntry.id, l); sfx('menu'); paint(); }
   }
 
+  function setStartBy(mode) {
+    if (mode !== 'songs' && mode !== 'figures') return;
+    if (mode === startBy && stepIndex === 1) return;
+    preview.stop(false);
+    sfx('menu');
+    startBy = mode;
+    stepIndex = 1;
+    if (startBy === 'songs') { ensurePlayableFigure(songEntry); loadStanding(songEntry); }
+    paint();
+    bodyEl.scrollTop = 0;
+    measure();
+  }
+
   function goStep(nextIdx) {
     let clamped = Math.max(1, Math.min(3, nextIdx));
-    if (clamped === 2 && songEntry.figureId) clamped = stepIndex === 3 ? 1 : 3;
-    if (clamped === 3) ensurePlayableFigure(songEntry);
+    if (startBy === 'songs' && clamped === 2 && songEntry.figureId) clamped = stepIndex === 3 ? 1 : 3;
+    if (startBy === 'figures' && clamped === 2) ensureCompatibleSongForFigure();
+    if (clamped === 3 && startBy === 'songs') ensurePlayableFigure(songEntry);
     if (clamped === 3 && !playable(figure)) return;
-    if (stepIndex === 1 && clamped !== 1) preview.stop(false);
+    if (viewOf() === 'songs' && !(startBy === 'figures' && clamped === 2) && !(startBy === 'songs' && clamped === 1)) preview.stop(false);
     sfx('menu');
     stepIndex = clamped;
-    if (stepIndex === 1) { ensurePlayableFigure(songEntry); loadStanding(songEntry); }
+    const v = viewOf();
+    if (v === 'songs') {
+      if (startBy === 'songs') ensurePlayableFigure(songEntry);
+      else ensureCompatibleSongForFigure();
+      loadStanding(songEntry);
+    }
     if (stepIndex === 3) level = rememberedLevel(store, songEntry.id);
     paint();
     bodyEl.scrollTop = 0;
     measure();
-    if (keyboard()) ui.focusCurrent(viewOf());
-    if (stepIndex === 2) analytics.pick('song', songEntry.id, 'chosen');
+    if (keyboard()) ui.focusCurrent(v);
+    if (stepIndex === 2) analytics.pick(startBy === 'figures' ? 'figure' : 'song', startBy === 'figures' ? figure.id : songEntry.id, 'chosen');
     if (stepIndex === 3) analytics.pick('figure', figure.id, 'chosen');
   }
 
   function paint() {
+    const prog = preview.duration > 0 ? preview.elapsed / preview.duration : 0;
     ui.paint({
-      stepIndex, view: viewOf(), songEntry, figure, level, live,
-      recordsOf, isSongNew, standingOf, ranked, previewSongId: preview.songId, hearts,
+      stepIndex, view: viewOf(), startBy, songEntry, figure, level, live,
+      recordsOf, isSongNew, standingOf, ranked,
+      previewSongId: preview.songId, previewProgress: prog, hearts, isSongLocked,
     });
     onPanel();
   }
@@ -170,43 +211,28 @@ export function setupHomeSelect({
     api.band = ui.measure();
   }
 
-  topEl.addEventListener('click', e => {
-    const b = e.target.closest?.('[data-goto]');
-    if (b) goStep(b.dataset.goto === 'songs' ? 1 : 2);
-  });
-  bodyEl.addEventListener('click', e => {
-    const prev = e.target.closest?.('[data-preview-song]');
-    if (prev) { e.stopPropagation(); preview.toggle(songById(prev.dataset.previewSong)); return; }
-    const watch = e.target.closest?.('[data-watch-song]');
-    if (watch) {
-      e.stopPropagation();
-      const target = songById(watch.dataset.watchSong);
-      if (target) { preview.stop(false); songEntry = target; onSong(songEntry); ensurePlayableFigure(songEntry); ('walk' in watch.dataset ? onWalk : onWatch)(); }
-      return;
-    }
-    const allFigsBtn = e.target.closest?.('[data-open-all-figs]');
-    if (allFigsBtn) { sfx('menu'); modal.open(figure, allFigsBtn); return; }
-    if (e.target.closest?.('[data-open-howto]')) { sfx('menu'); onHowto(); return; }
-    if (e.target.closest?.('[data-open-board]')) {
+  // what the click and keyboard wiring (home-select-clicks.js, home-select-keys.js) reads and does
+  const sel = {
+    get shown() { return shown; }, get stepIndex() { return stepIndex; }, get startBy() { return startBy; },
+    get figure() { return figure; }, get song() { return songEntry; }, get level() { return level; },
+    live, view: viewOf, isSongLocked, goStep, pickSong, pickFigure, pickLevel, setStartBy, fallbackSong: openSongFallback,
+    useSong(target, withOwner = false) {
+      const owner = withOwner && target.figureId ? live.find(f => f.id === target.figureId) : null;
+      if (owner) { figure = lastPlayable = owner; onSelect(figure); }
+      preview.stop(false);
+      switchSong(target);
+    },
+    watch(target, walk) {
+      preview.stop(false); songEntry = target; onSong(songEntry); ensurePlayableFigure(songEntry);
+      (walk ? onWalk : onWatch)();
+    },
+    openBoard() {
       const fig = FIGURES.find(f => f.id === songEntry.figureId) ?? lastPlayable;
       if (!busy()) onBoard(fig);
-      return;
-    }
-    const heart = e.target.closest?.('[data-heart-id]');
-    if (heart) {
-      e.stopPropagation();
-      const f = FIGURES.find(x => x.id === heart.dataset.heartId);
-      if (f && !f.invite) hearts?.tap(f, heart);
-      return;
-    }
-    if (e.target.closest?.('.hs-open')) return;
-    const songEl = e.target.closest?.('[data-song-id]');
-    if (songEl) { pickSong(songEl.dataset.songId, songEl.dataset.songId === songEntry.id); return; }
-    const figEl = e.target.closest?.('[data-fig-id]');
-    if (figEl) { pickFigure(figEl.dataset.figId, figEl.dataset.figId === figure.id); return; }
-    const lvlEl = e.target.closest?.('[data-level]');
-    if (lvlEl) pickLevel(Number(lvlEl.dataset.level));
-  });
+    },
+    refresh() { paint(); measure(); },
+  };
+  bindHomeSelectClicks({ ui, sel, modal, preview, hearts, sfx, onHowto });
   secBtn.addEventListener('click', () => { if (stepIndex > 1) goStep(stepIndex - 1); });
   priBtn.addEventListener('click', () => {
     if (priBtn.disabled || busy()) return;
@@ -214,34 +240,7 @@ export function setupHomeSelect({
     else { preview.stop(); rememberLevel(store, songEntry.id, level); sfx('menu'); onPlay(level, figure, songEntry); }
   });
 
-  win.addEventListener('keydown', e => {
-    if (!shown || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (modal.isOpen) {
-      if (e.key === 'Escape') { e.preventDefault(); sfx('menu'); modal.close(); }
-      return;
-    }
-    if (busy()) return;
-    if (e.key === 'Escape' && stepIndex > 1) { e.preventDefault(); goStep(stepIndex - 1); return; }
-    if (stepIndex === 1 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-      e.preventDefault();
-      const i = (TAP_SONGS.indexOf(songEntry) + (e.key === 'ArrowDown' ? 1 : -1) + TAP_SONGS.length) % TAP_SONGS.length;
-      pickSong(TAP_SONGS[i].id, false); ui.focusCurrent(viewOf());
-    } else if (stepIndex === 2 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-      e.preventDefault();
-      const idx = Math.max(0, live.indexOf(figure));
-      const next = live[(idx + (e.key === 'ArrowDown' ? 1 : -1) + live.length) % live.length];
-      if (next) { pickFigure(next.id, false); ui.focusCurrent(viewOf()); }
-    } else if (stepIndex === 3 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-      e.preventDefault();
-      pickLevel((level + (e.key === 'ArrowDown' ? 1 : -1) + DIFFS.length) % DIFFS.length); ui.focusCurrent(viewOf());
-    } else if (e.key === 'Enter' && root.contains(doc.activeElement)) {
-      if (e.repeat) { e.preventDefault(); return; }
-      if (doc.activeElement.matches?.('[data-song-id],[data-fig-id],[data-level]')) { e.preventDefault(); priBtn.click(); }
-    } else if (e.key === ' ' && root.contains(doc.activeElement) && doc.activeElement.matches?.('[data-song-id],[data-fig-id]')) {
-      e.preventDefault();
-      if (!e.repeat) doc.activeElement.click();
-    }
-  });
+  bindHomeSelectKeys({ win, doc, root, ui, sel, modal, busy, sfx });
   win.addEventListener('resize', () => { if (shown) measure(); });
 
   const api = {
@@ -251,7 +250,7 @@ export function setupHomeSelect({
     get figure() { return figure; },
     get song() { return songEntry; },
     get pending() { return false; },
-    get sheetOpen() { return modal.isOpen; },
+    get sheetOpen() { return modal.isOpen || ui.compatOpen; },
     stopPreview() { preview.stop(); },
     visible(on, rehearsal = false) {
       ui.setError(getError() ?? '');
@@ -260,13 +259,13 @@ export function setupHomeSelect({
       root.hidden = !on; root.inert = !on || rehearsal;
       root.toggleAttribute('data-shown', on);
       doc.body.toggleAttribute('data-home-shown', on); // the corner sheets' zoom, without a :has() over [hidden]
-      if (!on) { modal.close(); preview.stop(false); if (root.contains(doc.activeElement)) doc.activeElement.blur(); return; }
-      if (stepIndex === 1) ensurePlayableFigure(songEntry);
+      if (!on) { modal.close(); ui.closeCompat(); preview.stop(false); if (root.contains(doc.activeElement)) doc.activeElement.blur(); return; }
+      if (viewOf() === 'songs' && startBy === 'songs') ensurePlayableFigure(songEntry);
       paint(); measure();
       if (rehearsal) return;
       onSong(songEntry);
       if (playable(figure)) onSelect(figure);
-      if (stepIndex === 1) loadStanding(songEntry);
+      if (viewOf() === 'songs') loadStanding(songEntry);
       analytics.visit();
       if (keyboard()) ui.focusCurrent(viewOf());
     },
@@ -286,7 +285,7 @@ export function setupHomeSelect({
     refocus() { if (shown && keyboard()) ui.focusCurrent(viewOf()); },
     reread() { seenStand.clear(); if (shown && stepIndex === 1) loadStanding(songEntry); },
     paintHearts() {
-      if (shown && stepIndex === 2) ui.paintHearts(hearts);
+      if (shown && viewOf() === 'figures') ui.paintHearts(hearts);
       if (modal.isOpen) modal.paintHearts();
     },
   };

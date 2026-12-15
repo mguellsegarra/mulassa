@@ -96,7 +96,7 @@ export function setSelectedFigure(value, { keepSong = false } = {}) {
 export function setSelectedSong(value) {
   if (G.state === 'play') return false;
   const id = typeof value === 'string' ? value : value?.id;
-  if (id === selectedSong.id) return true;
+  if (id === selectedSong.id && song === selectedSong.data) return true;
   if (!setActiveSong(value)) return false;
   engine?.setSong(song);
   G.figureVersion = selectedSong.version;

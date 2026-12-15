@@ -48,7 +48,7 @@ try {
     await page.waitForFunction(want => document.querySelector('#home-select [data-song-id][aria-selected="true"]')?.dataset.songId === want, id, { timeout: 10000 });
   };
   const bouPending = UNRELEASED_IDS.has('bou-tradicional-valls');
-  assert.equal(await selectedSong(), 'mulassa-valls', 'the song list opens on the Mulassa');
+  assert.equal(await selectedSong(), 'medley-nadalenc', 'the song list opens on the Medley Nadalenc, first in the list');
   assert.equal(await page.evaluate(() => document.getElementById('hs-sec').hidden), true, 'the back button is hidden on the songs step');
   assert.equal(await page.evaluate(() => document.getElementById('hs-pri').disabled), false, 'the primary button is enabled on the songs step');
   // the Medley opens step 2 (playable figures): the Bou appears there if and only if UNRELEASED_IDS leaves it released

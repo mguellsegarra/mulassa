@@ -10,22 +10,26 @@ import { setFigureTheme } from './figure-theme.js';
 import { traitsOf } from '../figures/index.js';
 
 const FIGURE_SONGS = { [MULASSA.id]: mulassaSong, [DRAC.id]: dracSong, [BOU.id]: bouSong };
-// Production songs shown on the home selector: each figure's own ball plus seasonal/traditional pieces.
+// Production songs shown on the home selector: seasonal/traditional pieces first, then each figure's own ball.
 export const TAP_SONGS = Object.freeze([
-  { id: MULASSA.id, title: MULASSA.song, composer: MULASSA.composer, year: MULASSA.year,
-    data: mulassaSong, figureId: MULASSA.id, cover: '/share/mulassa-valls.jpg', version: MULASSA.version },
-  { id: DRAC.id, title: DRAC.song, composer: DRAC.composer, year: DRAC.year,
-    data: dracSong, figureId: DRAC.id, cover: '/share/drac-valls.jpg', version: DRAC.version },
-  { id: BOU.id, title: BOU.song, composer: BOU.composer, year: BOU.year,
-    data: bouSong, figureId: BOU.id, cover: '/share/bou-tradicional-valls.jpg', version: BOU.version },
   { id: 'medley-nadalenc', title: 'Medley Nadalenc', composerKey: 'ui.select.traditional', year: null,
-    data: medleySong, figureId: null, cover: null, version: MEDLEY_SCORE_VERSION, novelty: true },
+    data: medleySong, figureId: null, cover: null, version: MEDLEY_SCORE_VERSION, novelty: true,
+    motif: 'nadal', hero: ['#233b72', '#141e38'], accent: '#bceaff' },
+  { id: MULASSA.id, title: MULASSA.song, composer: MULASSA.composer, year: MULASSA.year,
+    data: mulassaSong, figureId: MULASSA.id, cover: '/share/mulassa-valls.jpg', version: MULASSA.version,
+    motif: 'mulassa', hero: ['#6e1e2b', '#3a1319'], accent: '#ffcf4f' },
+  { id: DRAC.id, title: DRAC.song, composer: DRAC.composer, year: DRAC.year,
+    data: dracSong, figureId: DRAC.id, cover: '/share/drac-valls.jpg', version: DRAC.version,
+    motif: 'drac', hero: ['#8f3812', '#3d1709'], accent: '#a4f07e' },
+  { id: BOU.id, title: BOU.song, composer: BOU.composer, year: BOU.year,
+    data: bouSong, figureId: BOU.id, cover: '/share/bou-tradicional-valls.jpg', version: BOU.version,
+    motif: 'bou', hero: ['#3c4f26', '#1d2713'], accent: '#ffd390' },
 ]);
 export const songById = id => TAP_SONGS.find(s => s.id === id) ?? null;
 export const menuSong = mulassaSong; // the menu loop, whoever is selected
 export const figureSong = id => FIGURE_SONGS[id]; // any figure's song, selected or not (free mode's radio)
 export let selectedFigure = MULASSA;
-export let selectedSong = TAP_SONGS[0];
+export let selectedSong = songById(MULASSA.id);
 export let song = mulassaSong;
 export const isOwnSong = () => song === FIGURE_SONGS[selectedFigure.id]; // danced by its own figure, not the generic engine
 export let BEATS = song.beats;

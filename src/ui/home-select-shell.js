@@ -1,14 +1,18 @@
-// DOM shell, step painting, focus and 3D stage band measurement for the 3-step home selector.
+// DOM shell, step painting, FLIP transitions, scroll fade, focus and 3D stage band measurement for the 3-step home selector.
+import { num } from './sheet-kit.js';
+import { tr } from '../i18n/messages.js';
 import { playable } from '../game/figures.js';
 import { TAP_SONGS } from '../game/figure-song.js';
 import { escutFallback } from './escuts.js';
+import { captureSongTops, runSongFlip } from './song-flip.js';
 import {
-  HS_TXT, bestOfSong, songRowHtml, allFiguresBtnHtml,
+  HS_TXT, bestOfSong, songRowHtml, startSwitchHtml,
   figureRowsHtml, levelCardsHtml, summaryBarHtml,
 } from './home-select-render.js';
 
 const SHELL_PLAY_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
 const SHELL_BACK_ICO = '<svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>';
+const CHEV_DOWN_ICO = '<svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
 export function mountHomeSelectShell(doc, win, root) {
   const shell = doc.createElement('div');
@@ -21,7 +25,10 @@ export function mountHomeSelectShell(doc, win, root) {
       <div class="hs-mid">
         <div id="hs-top" class="hs-top" hidden></div>
         <div id="hs-step-hd" class="hs-step-hd"><h1 id="hs-title"></h1></div>
-        <div id="hs-body" class="hs-body"></div>
+        <div id="hs-scroll-wrap" class="hs-scroll-wrap">
+          <div id="hs-body" class="hs-body"></div>
+          <button id="hs-more" type="button" class="hs-more-btn" hidden><span></span>${CHEV_DOWN_ICO}</button>
+        </div>
       </div>
       <footer class="hs-foot">
         <button id="hs-sec" type="button" class="btn btn-secondary hs-sec"></button>
@@ -32,24 +39,69 @@ export function mountHomeSelectShell(doc, win, root) {
   </div>`;
   root.append(shell);
 
-  const srcLogo = root.querySelector('.sel-logo:not(.sel-logo-line)');
+  const compatBackdrop = doc.createElement('div');
+  compatBackdrop.id = 'hs-compat-wrap';
+  compatBackdrop.className = 'hs-compat-wrap';
+  compatBackdrop.hidden = true;
+  compatBackdrop.innerHTML = '<div id="hs-compat-modal" class="sheet hs-compat" role="dialog" aria-modal="true"></div>';
+  root.append(compatBackdrop);
+
+  const srcLogo = root.querySelector('.sel-logo.sel-logo-line') || root.querySelector('.sel-logo');
   if (srcLogo) {
     const clone = srcLogo.cloneNode(true);
     clone.setAttribute('class', 'hs-logo-svg');
-    clone.setAttribute('preserveAspectRatio', 'xMinYMin meet');
+    if (srcLogo.classList.contains('sel-logo-line')) clone.setAttribute('viewBox', '0 3.8 727 70.5');
+    clone.setAttribute('preserveAspectRatio', 'xMinYMid meet');
     doc.getElementById('hs-logo').append(clone);
   }
   escutFallback(shell);
 
   const $ = id => doc.getElementById(id);
-  const topEl = $('hs-top'), titleEl = $('hs-title'), bodyEl = $('hs-body');
+  const topEl = $('hs-top'), stepHdEl = $('hs-step-hd'), scrollWrap = $('hs-scroll-wrap');
+  const bodyEl = $('hs-body'), moreBtn = $('hs-more'), moreSpan = moreBtn.querySelector('span');
   const secBtn = $('hs-sec'), priBtn = $('hs-pri'), stageEl = $('hs-stage'), errEl = $('hs-error');
+  const compatEl = $('hs-compat-modal');
 
-  function paintFooter(stepIndex, songEntry, figure) {
+  let lastSongKey = '';
+
+  function updateScrollHints() {
+    const maxScroll = bodyEl.scrollHeight - bodyEl.clientHeight;
+    const canTop = bodyEl.scrollTop > 6;
+    const canBot = maxScroll - bodyEl.scrollTop > 8;
+    scrollWrap.toggleAttribute('data-fade-top', canTop);
+    scrollWrap.toggleAttribute('data-fade-bot', canBot);
+    if (!canBot) { moreBtn.hidden = true; return; }
+    const bRect = bodyEl.getBoundingClientRect();
+    let hiddenBelow = 0;
+    for (const child of bodyEl.children) {
+      const r = child.getBoundingClientRect();
+      if (r.height > 0 && r.bottom > bRect.bottom + 18) hiddenBelow++;
+    }
+    if (hiddenBelow > 0) {
+      moreSpan.textContent = tr('ui.select.moreRows', { count: hiddenBelow, n: num(hiddenBelow) });
+      moreBtn.hidden = false;
+    } else {
+      moreBtn.hidden = true;
+    }
+  }
+
+  bodyEl.addEventListener('scroll', updateScrollHints, { passive: true });
+  moreBtn.addEventListener('click', () => {
+    const step = Math.max(140, Math.round(bodyEl.clientHeight * 0.55));
+    bodyEl.scrollBy({ top: step, behavior: win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'auto' : 'smooth' });
+  });
+
+  function paintFooter(stepIndex, view, songEntry, figure, startBy) {
     if (stepIndex === 1) {
       secBtn.hidden = true;
-      priBtn.disabled = false;
-      priBtn.innerHTML = `<span>${songEntry.figureId ? HS_TXT.levelTitle : HS_TXT.figuresTitle}</span>`;
+      if (startBy === 'figures') {
+        const ok = playable(figure);
+        priBtn.disabled = !ok;
+        priBtn.innerHTML = `<span>${ok ? HS_TXT.songsTitle : HS_TXT.unavailable}</span>`;
+      } else {
+        priBtn.disabled = false;
+        priBtn.innerHTML = `<span>${songEntry.figureId ? HS_TXT.levelTitle : HS_TXT.figuresTitle}</span>`;
+      }
       return;
     }
     secBtn.hidden = false;
@@ -57,7 +109,7 @@ export function mountHomeSelectShell(doc, win, root) {
     secBtn.setAttribute('aria-label', HS_TXT.back);
     secBtn.removeAttribute('aria-pressed');
     if (stepIndex === 2) {
-      const ok = playable(figure);
+      const ok = view === 'figures' ? playable(figure) : Boolean(songEntry);
       priBtn.disabled = !ok;
       priBtn.innerHTML = `<span>${ok ? HS_TXT.levelTitle : HS_TXT.unavailable}</span>`;
     } else {
@@ -67,9 +119,9 @@ export function mountHomeSelectShell(doc, win, root) {
   }
 
   function focusSelector(el) {
-    if (!el || (!bodyEl.contains?.(el) && !topEl.contains?.(el))) return null;
+    if (!el || (!bodyEl.contains?.(el) && !topEl.contains?.(el) && !stepHdEl.contains?.(el))) return null;
     const esc = v => (globalThis.CSS?.escape ? CSS.escape(v) : String(v).replace(/"/g, '\\"'));
-    for (const a of ['preview-song', 'watch-song', 'heart-id', 'song-id', 'fig-id', 'level', 'goto']) {
+    for (const a of ['preview-song', 'watch-song', 'heart-id', 'song-id', 'locked-song', 'fig-id', 'level', 'goto', 'start-by']) {
       const v = el.getAttribute?.(`data-${a}`);
       if (v != null) return `[data-${a}="${esc(v)}"]`;
     }
@@ -79,40 +131,63 @@ export function mountHomeSelectShell(doc, win, root) {
     return null;
   }
 
-  function paint({ stepIndex, view, songEntry, figure, level, live, recordsOf, isSongNew, standingOf, ranked, previewSongId, hearts }) {
+  function paint({
+    stepIndex, view, startBy = 'songs', songEntry, figure, level, live,
+    recordsOf, isSongNew, standingOf, ranked, previewSongId, previewProgress = 0, hearts, isSongLocked = () => false,
+  }) {
     const keepFocus = focusSelector(doc.activeElement);
+    const shouldFlip = view === 'songs' && lastSongKey && lastSongKey !== `${stepIndex}:${songEntry.id}`;
+    const prevTops = shouldFlip ? captureSongTops(bodyEl) : new Map();
+
     root.setAttribute('data-step', view);
     root.removeAttribute('data-pending');
     topEl.hidden = stepIndex === 1;
-    topEl.innerHTML = stepIndex === 1 ? '' : summaryBarHtml(songEntry, figure, stepIndex);
-    titleEl.textContent = view === 'songs' ? HS_TXT.songsTitle : view === 'figures' ? HS_TXT.figuresTitle : HS_TXT.levelTitle;
+    topEl.innerHTML = stepIndex === 1 ? '' : summaryBarHtml(songEntry, figure, stepIndex, startBy);
+
+    if (stepIndex === 1) {
+      stepHdEl.innerHTML = startSwitchHtml(startBy);
+    } else {
+      const title = view === 'songs' ? HS_TXT.songsTitle : view === 'figures' ? HS_TXT.figuresTitle : HS_TXT.levelTitle;
+      stepHdEl.innerHTML = `<h1 id="hs-title">${title}</h1>`;
+    }
     stageEl.innerHTML = '';
 
     if (view === 'songs') {
       bodyEl.className = 'hs-body hs-song-list';
       bodyEl.setAttribute('role', 'listbox');
       bodyEl.setAttribute('aria-label', HS_TXT.songsTitle);
-      bodyEl.innerHTML = TAP_SONGS.map((entry, idx) => {
+      const ordered = TAP_SONGS.map((entry, idx) => ({ entry, idx, locked: isSongLocked(entry) }));
+      ordered.sort((a, b) => Number(a.locked) - Number(b.locked));
+      bodyEl.innerHTML = ordered.map(({ entry, idx, locked }) => {
         const recs = recordsOf(entry, idx), { best } = bestOfSong(recs);
         return songRowHtml(entry, {
-          selected: entry.id === songEntry.id, isNew: isSongNew(entry, idx),
-          best, standing: standingOf(entry), ranked, playing: previewSongId === entry.id,
+          selected: !locked && entry.id === songEntry.id, isNew: isSongNew(entry, idx),
+          best, records: recs, standing: standingOf(entry), ranked,
+          playing: previewSongId === entry.id,
+          previewProgress: previewSongId === entry.id ? previewProgress : 0,
+          locked,
         });
-      }).join('') + allFiguresBtnHtml();
+      }).join('');
+      escutFallback(bodyEl);
+      lastSongKey = `${stepIndex}:${songEntry.id}`;
+      if (shouldFlip) runSongFlip(win, bodyEl, prevTops, updateScrollHints);
     } else if (view === 'figures') {
+      lastSongKey = '';
       bodyEl.className = 'hs-body hs-fig-list';
       bodyEl.setAttribute('role', 'listbox');
       bodyEl.setAttribute('aria-label', HS_TXT.figuresTitle);
       bodyEl.innerHTML = figureRowsHtml(live, { selectedId: figure.id, hearts });
       escutFallback(bodyEl);
     } else {
+      lastSongKey = '';
       bodyEl.className = 'hs-body hs-lvls';
       bodyEl.setAttribute('role', 'group');
       bodyEl.setAttribute('aria-label', HS_TXT.levelTitle);
       bodyEl.innerHTML = levelCardsHtml(recordsOf(songEntry, TAP_SONGS.indexOf(songEntry)), level);
     }
-    paintFooter(stepIndex, songEntry, figure);
-    if (keepFocus) (bodyEl.querySelector(keepFocus) ?? topEl.querySelector(keepFocus))?.focus?.({ preventScroll: true });
+    paintFooter(stepIndex, view, songEntry, figure, startBy);
+    if (keepFocus) (bodyEl.querySelector(keepFocus) ?? topEl.querySelector(keepFocus) ?? stepHdEl.querySelector(keepFocus))?.focus?.({ preventScroll: true });
+    win.requestAnimationFrame?.(updateScrollHints);
   }
 
   function paintHearts(hearts) {
@@ -129,6 +204,26 @@ export function mountHomeSelectShell(doc, win, root) {
     }
   }
 
+  function setPreviewProgress(elapsed, duration) {
+    const btn = bodyEl.querySelector('.hs-cover-btn.playing');
+    if (btn && duration > 0) {
+      const p = Math.min(1, Math.max(0, elapsed / duration));
+      btn.style.setProperty('--prog', p.toFixed(4));
+    }
+  }
+
+  function openCompat(html) {
+    compatEl.innerHTML = html;
+    compatBackdrop.hidden = false;
+    compatEl.querySelector('.btn-primary, .sheet-x')?.focus?.({ preventScroll: true });
+  }
+
+  function closeCompat() {
+    if (compatBackdrop.hidden) return;
+    compatBackdrop.hidden = true;
+    compatEl.innerHTML = '';
+  }
+
   function focusCurrent(view) {
     const sel = view === 'songs' ? bodyEl.querySelector('.hs-song.on')
       : view === 'figures' ? bodyEl.querySelector('.hs-fig-row.on')
@@ -137,6 +232,7 @@ export function mountHomeSelectShell(doc, win, root) {
   }
 
   function measure() {
+    updateScrollHints();
     const col = shell.querySelector('.hs-col')?.getBoundingClientRect();
     const wide = win.innerWidth >= 900 && win.innerHeight >= 600;
     if (wide && col) {
@@ -152,5 +248,10 @@ export function mountHomeSelectShell(doc, win, root) {
     if (errEl.textContent !== message) { errEl.textContent = message; errEl.hidden = !message; }
   }
 
-  return { topEl, bodyEl, secBtn, priBtn, paint, paintHearts, focusCurrent, measure, setError };
+  return {
+    topEl, stepHdEl, bodyEl, secBtn, priBtn, compatBackdrop,
+    paint, paintHearts, setPreviewProgress, openCompat, closeCompat,
+    get compatOpen() { return !compatBackdrop.hidden; },
+    focusCurrent, measure, setError,
+  };
 }

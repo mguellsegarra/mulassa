@@ -1,15 +1,19 @@
-// "Totes les figures" modal for the 3-step home selector (list + detail + pending actions).
+// "Totes les figures" gallery modal for the 3-step home selector (Fable 1 gallery + town picker + mobile bottom sheet).
+import { tr } from '../i18n/messages.js';
 import { FIGURES, INVITE, playable, heartCall, heartThanks } from '../game/figures.js';
-import { escutFallback } from './escuts.js';
-import { HS_TXT, allFiguresModalListHtml, modalDetailHtml } from './home-select-render.js';
+import { escutImg, escutFallback } from './escuts.js';
+import { escapeHtml } from './select-strip.js';
+import { HS_TXT } from './home-select-render.js';
+import { allFiguresModalListHtml, modalDetailHtml } from './home-select-gallery.js';
 
-const MODAL_BACK_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>';
 const MODAL_CLOSE_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const MODAL_CHEV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
 export function setupHomeSelectModal({
   doc = document, win = globalThis, groups, initialFigure,
   keyboard = () => false, hearts, sfx = () => {}, onPick = () => {}, onWrite = () => {},
 }) {
+  const towns = escapeHtml(tr('html.selectTowns.aria'));
   const modalEl = doc.createElement('dialog');
   modalEl.id = 'hs-modal';
   modalEl.className = 'sheet';
@@ -17,30 +21,78 @@ export function setupHomeSelectModal({
   modalEl.hidden = true;
   modalEl.setAttribute('aria-labelledby', 'hs-m-title');
   modalEl.setAttribute('data-modal-view', 'list');
-  modalEl.innerHTML = `<button type="button" class="sheet-x" data-close-modal aria-label="${HS_TXT.close}">${MODAL_CLOSE_ICO}</button>
-    <header class="hs-m-hd">
-      <button id="hs-m-back" type="button" class="sheet-x hs-m-back" data-modal-back aria-label="${HS_TXT.back}">${MODAL_BACK_ICO}</button>
+  modalEl.innerHTML = `<header class="hs-m-hd">
       <h2 id="hs-m-title">${HS_TXT.allFigsTitle}</h2>
-      <span class="hs-m-hd-pad" aria-hidden="true"></span>
+      <div class="hs-m-hd-rt">
+        <div class="hs-m-town-wrap">
+          <button id="hs-m-town-btn" type="button" class="hs-m-town-btn" aria-haspopup="listbox" aria-expanded="false">
+            <span id="hs-m-town-lbl">${towns}</span>${MODAL_CHEV_ICO}
+          </button>
+          <div id="hs-m-town-pop" class="hs-m-town-pop" role="listbox" aria-label="${towns}" hidden></div>
+        </div>
+        <button type="button" class="sheet-x hs-m-close" data-close-modal aria-label="${HS_TXT.close}">${MODAL_CLOSE_ICO}</button>
+      </div>
     </header>
     <div class="hs-m-body">
       <div id="hs-m-list" class="hs-m-list" role="listbox" aria-label="${HS_TXT.allFigsTitle}"></div>
-      <div id="hs-m-detail" class="hs-m-detail"></div>
+      <div id="hs-m-detail-wrap" class="hs-m-detail-wrap">
+        <div id="hs-m-detail" class="hs-m-detail"></div>
+      </div>
     </div>`;
   doc.body.append(modalEl);
 
   const modalListEl = doc.getElementById('hs-m-list');
+  const modalDetailWrap = doc.getElementById('hs-m-detail-wrap');
   const modalDetailEl = doc.getElementById('hs-m-detail');
+  const townBtn = doc.getElementById('hs-m-town-btn');
+  const townLbl = doc.getElementById('hs-m-town-lbl');
+  const townPop = doc.getElementById('hs-m-town-pop');
+
   let modalOpen = false;
   let modalFig = initialFigure;
+  let townId = 'all';
+  let townMenuOpen = false;
   let openerEl = null;
+
+  function setTownMenu(open) {
+    townMenuOpen = Boolean(open);
+    townPop.hidden = !townMenuOpen;
+    townBtn.setAttribute('aria-expanded', String(townMenuOpen));
+    if (townMenuOpen) townPop.scrollTop = 0;
+  }
+
+  function paintTownMenu() {
+    const total = groups.reduce((n, g) => n + g.figs.length, 0);
+    const active = groups.find(g => g.town.id === townId);
+    townLbl.innerHTML = active
+      ? `${escutImg(active.town.id)}<span>${escapeHtml(active.town.name)}</span>`
+      : `<span>${towns}</span>`;
+    escutFallback(townBtn);
+
+    let html = `<button type="button" class="hs-m-topt${townId === 'all' ? ' on' : ''}" role="option" aria-selected="${townId === 'all'}" data-town-opt="all">`
+      + `<span>${escapeHtml(tr('ui.select.allTowns'))}</span><small>${total}</small></button>`;
+    for (const { town, figs } of groups) {
+      const on = town.id === townId;
+      html += `<button type="button" class="hs-m-topt${on ? ' on' : ''}" role="option" aria-selected="${on}" data-town-opt="${escapeHtml(town.id)}">`
+        + `${escutImg(town.id)}<span>${escapeHtml(town.name)}</span><small>${figs.length}</small></button>`;
+    }
+    townPop.innerHTML = html;
+    escutFallback(townPop);
+  }
+
+  function paintDetail() {
+    const closeSheetBtn = `<button type="button" class="sheet-x hs-m-sheet-x" data-modal-back aria-label="${HS_TXT.close}">${MODAL_CLOSE_ICO}</button>`;
+    modalDetailEl.innerHTML = closeSheetBtn + modalDetailHtml(modalFig, hearts);
+    escutFallback(modalDetailEl);
+  }
 
   function paint() {
     if (!modalOpen) return;
     const activeFig = doc.activeElement?.getAttribute?.('data-modal-fig');
-    modalListEl.innerHTML = allFiguresModalListHtml(groups, { selectedId: modalFig.id, hearts });
-    modalDetailEl.innerHTML = modalDetailHtml(modalFig, hearts);
+    paintTownMenu();
+    modalListEl.innerHTML = allFiguresModalListHtml(groups, { selectedId: modalFig.id, hearts, townId });
     escutFallback(modalListEl);
+    paintDetail();
     if (activeFig && keyboard() && modalListEl.querySelector) {
       const esc = globalThis.CSS?.escape ? CSS.escape(activeFig) : activeFig.replace(/"/g, '\\"');
       modalListEl.querySelector(`[data-modal-fig="${esc}"]`)?.focus?.({ preventScroll: true });
@@ -78,14 +130,14 @@ export function setupHomeSelectModal({
     const span = btn.querySelector?.('span');
     if (span) span.textContent = playable(modalFig) ? `${n > 0 ? `${n} · ` : ''}${loveBtn}` : loveBtn;
     const line = modalDetailEl.querySelector?.('.hs-love-line');
-    if (line) {
-      line.innerHTML = n ? `<span class="hs-love-n">${n}</span> ${thanks.sub}` : call.title;
-    }
+    if (line) line.innerHTML = n ? `<span class="hs-love-n">${n}</span> ${thanks.sub}` : call.title;
   }
 
   function open(initialFig, opener = doc.activeElement) {
     openerEl = opener ?? doc.activeElement;
     modalFig = initialFig || modalFig;
+    townId = 'all';
+    setTownMenu(false);
     modalOpen = true;
     modalEl.setAttribute('data-modal-view', 'list');
     modalEl.hidden = false;
@@ -93,7 +145,7 @@ export function setupHomeSelectModal({
     paint();
     modalListEl.scrollTop = 0;
     const target = keyboard()
-      ? (modalListEl.querySelector?.('.hs-m-row.on') ?? modalEl.querySelector?.('[data-close-modal]'))
+      ? (modalListEl.querySelector?.('.hs-m-card.on') ?? modalEl.querySelector?.('[data-close-modal]'))
       : modalEl;
     target?.focus?.({ preventScroll: true });
   }
@@ -101,6 +153,7 @@ export function setupHomeSelectModal({
   function close(restoreFocus = true) {
     if (!modalOpen) return;
     modalOpen = false;
+    setTownMenu(false);
     if (modalEl.open && modalEl.close) modalEl.close();
     modalEl.hidden = true;
     const back = openerEl;
@@ -136,11 +189,42 @@ export function setupHomeSelectModal({
     if (!r || !r.width) return true;
     return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
   };
-  modalEl.addEventListener('cancel', e => { e.preventDefault?.(); sfx('menu'); close(); });
+  modalEl.addEventListener('cancel', e => {
+    e.preventDefault?.();
+    sfx('menu');
+    if (townMenuOpen) { setTownMenu(false); return; }
+    if (win.innerWidth < 760 && modalEl.getAttribute('data-modal-view') === 'detail') {
+      modalEl.setAttribute('data-modal-view', 'list');
+      return;
+    }
+    close();
+  });
   modalEl.addEventListener('close', () => { if (modalOpen) close(); });
   modalEl.addEventListener('click', e => {
     if (onBackdrop(e) || e.target.closest?.('[data-close-modal]')) { sfx('menu'); close(); return; }
-    if (e.target.closest?.('[data-modal-back]')) { sfx('menu'); modalEl.setAttribute('data-modal-view', 'list'); return; }
+    if (e.target === modalDetailWrap || e.target.closest?.('[data-modal-back]')) {
+      sfx('menu');
+      modalEl.setAttribute('data-modal-view', 'list');
+      return;
+    }
+    if (e.target.closest?.('#hs-m-town-btn')) {
+      sfx('menu');
+      setTownMenu(!townMenuOpen);
+      return;
+    }
+    const topt = e.target.closest?.('[data-town-opt]');
+    if (topt) {
+      sfx('menu');
+      townId = topt.dataset.townOpt;
+      setTownMenu(false);
+      const firstInTown = townId === 'all' ? modalFig : groups.find(g => g.town.id === townId)?.figs[0];
+      if (firstInTown) modalFig = firstInTown;
+      paint();
+      modalListEl.scrollTop = 0;
+      return;
+    }
+    if (townMenuOpen && !e.target.closest?.('#hs-m-town-pop')) setTownMenu(false);
+
     const pickBtn = e.target.closest?.('[data-pick-modal-fig]');
     if (pickBtn) {
       const f = FIGURES.find(x => x.id === pickBtn.dataset.pickModalFig);
@@ -148,14 +232,14 @@ export function setupHomeSelectModal({
       return;
     }
     if (handlePendingClick(e)) return;
-    const row = e.target.closest?.('[data-modal-fig]');
-    if (row) {
-      const next = row.dataset.modalFig === INVITE.id ? INVITE : FIGURES.find(f => f.id === row.dataset.modalFig);
+    const card = e.target.closest?.('[data-modal-fig]');
+    if (card) {
+      const next = card.dataset.modalFig === INVITE.id ? INVITE : FIGURES.find(f => f.id === card.dataset.modalFig);
       if (next) {
         sfx('menu');
         modalFig = next;
         paint();
-        if (win.innerWidth < 900) modalEl.setAttribute('data-modal-view', 'detail');
+        if (win.innerWidth < 760) modalEl.setAttribute('data-modal-view', 'detail');
       }
     }
   });

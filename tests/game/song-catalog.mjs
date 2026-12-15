@@ -13,11 +13,11 @@ const { recordPointsKey, saveRecord, bestRecord } = await import('../../src/game
 const { G, setSelectedFigure, setSelectedSong } = await import('../../src/game/state.js');
 const { DRAC_NIGHTS, dracNightWindows } = await import('../../src/figures/drac/drac-fx-rules.js');
 
-// Production song catalogue: every playable figure's own ball plus Medley Nadalenc.
+// Production song catalogue: the seasonal Medley Nadalenc first, then every playable figure's own ball.
 assert.deepEqual(
   TAP_SONGS.map(s => s.id),
-  [MULASSA.id, DRAC.id, BOU.id, 'medley-nadalenc'],
-  'production catalogue lists Mulassa, Drac, Bou and Medley Nadalenc in order',
+  ['medley-nadalenc', MULASSA.id, DRAC.id, BOU.id],
+  'production catalogue lists Medley Nadalenc, Mulassa, Drac and Bou in order',
 );
 assert.equal(new Set(TAP_SONGS.map(s => s.id)).size, TAP_SONGS.length, 'song ids are unique');
 

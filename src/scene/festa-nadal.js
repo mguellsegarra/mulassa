@@ -116,7 +116,7 @@ const nadalSnow = buildNadalSnow();
 let nadalN = 0, nadalBeat = 0, nadalSnowFall = 0, nadalSnowTime = 0;
 export function nadalFrame(dt, now) {
   const isNadal = song.stage === 'nadal';
-  const active = isNadal && (G.state === 'play' || G.state === 'results') && !G.practice;
+  const active = isNadal && (G.state === 'play' || G.state === 'results' || G.state === 'select') && !G.practice;
   const was = nadalN;
   nadalN = active ? Math.min(1, was + (1 - was) * (1 - Math.exp(-Math.max(0, dt) / 0.25))) : 0;
   if (!nadalN && !was) return;
@@ -133,7 +133,7 @@ export function nadalFrame(dt, now) {
   // A steady winter night to the end. The finale's own lights (fx.js animFinaleLights) pulse the hemisphere on every beat;
   // here it is nearly all the light there is, so that flashed the whole plaça (+64% in one frame)
   plazaNight(nadalN, NADAL_NIGHT);
-  hemi.intensity = 1.6; sun.color.set(LIGHT.sun);
+  if (on) { hemi.intensity = 1.6; sun.color.set(LIGHT.sun); }
   mulaGlow.value = bouGlow.value = dracGlow.value = 0.62 * nadalN;
   confettiGlow.value = 0.9 * nadalN; // paper reads lit at night
 

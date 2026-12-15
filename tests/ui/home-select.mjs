@@ -9,8 +9,8 @@ const { setupHomeSelect } = await import('../../src/ui/home-select.js');
 const { createSongPreview } = await import('../../src/ui/home-select-preview.js');
 const {
   HS_TXT, bestOfSong, songRowHtml, songBoardHtml, summaryBarHtml,
-  figureGroups, allFiguresModalListHtml,
 } = await import('../../src/ui/home-select-render.js');
+const { figureGroups, allFiguresModalListHtml } = await import('../../src/ui/home-select-gallery.js');
 const { tr } = await import('../../src/i18n/messages.js');
 
 const mulassaSong = songById(MULASSA.id);
@@ -23,7 +23,7 @@ const medleySong = songById('medley-nadalenc');
   for (const entry of [mulassaSong, dracSong, bouSong]) {
     const html = songRowHtml(entry, { selected: true, isNew: false, best: null, standing: null, ranked: true });
     assert(html.includes(`data-watch-song="${entry.id}"`), `${entry.id}: selected own-dance song renders "Mira el ball"`);
-    assert(/class="hs-card-btn hs-walk-btn" data-watch-song="[^"]+" data-walk/.test(html), `${entry.id}: selected own-dance song renders free play («Fes un tomb») beside it`);
+    assert(!html.includes('data-walk'), `${entry.id}: free play («Fes un tomb») stays off the song card`);
     assert(html.includes('data-open-board'), `${entry.id}: ranked own-dance song exposes online leaderboard`);
   }
   const medleyHtml = songRowHtml(medleySong, { selected: true, isNew: true, best: null, standing: null, ranked: true });
@@ -58,13 +58,14 @@ const medleySong = songById('medley-nadalenc');
   assert.equal(stars, 3);
 }
 
-{ // "All figures" modal list order: playable figures first, then pending ones grouped by town, invite last.
+{ // "All figures" gallery order: playable figures first, then pending ones grouped by town; the invitation is a closing bar.
   const groups = figureGroups();
   assert(groups.length > 1, 'catalogue spans multiple towns');
   const html = allFiguresModalListHtml(groups, { selectedId: MULASSA.id, hearts: null });
   const ids = [...html.matchAll(/data-modal-fig="([^"]+)"/g)].map(m => m[1]);
-  assert.equal(ids.at(-1), INVITE.id, 'invite entry is last');
-  const catalogIds = ids.slice(0, -1);
+  assert(!ids.includes(INVITE.id), 'the invitation is not a figure card');
+  assert(html.lastIndexOf('data-pend-propose') > html.lastIndexOf('data-modal-fig'), 'the invitation bar closes the gallery');
+  const catalogIds = ids;
   assert.equal(catalogIds.length, FIGURES.length, 'every visible catalogue figure appears once');
   const byId = new Map(FIGURES.map(f => [f.id, f]));
   const playableCount = FIGURES.filter(playable).length;
@@ -229,9 +230,10 @@ function createHarness(opts = {}) {
     $('hs-sec').click();
     assert.equal(root.getAttribute('data-step'), 'songs', `${fig.id}: Back from level returns straight to songs`);
 
-    // Second click on already-selected song also advances straight to step 3, and Escape returns straight to step 1.
+    // A second click on the selected song only selects it: the primary button is the one way on. Escape returns straight to step 1.
     clickBody({ 'data-song-id': fig.id });
-    assert.equal(root.getAttribute('data-step'), 'level', `${fig.id}: clicking active song advances straight to level`);
+    assert.equal(root.getAttribute('data-step'), 'songs', `${fig.id}: clicking the active song stays on songs`);
+    $('hs-pri').click();
     win.keydown('Escape');
     assert.equal(root.getAttribute('data-step'), 'songs', `${fig.id}: Escape from level returns straight to songs`);
   }
@@ -410,7 +412,8 @@ function createHarness(opts = {}) {
 }
 
 { // Item 10: failed/null standing() replaces skeleton with loadFailed message.
-  const { $ } = createHarness({ ranked: true, standing: () => Promise.resolve(null) });
+  const { $, clickBody } = createHarness({ ranked: true, standing: () => Promise.resolve(null) });
+  clickBody({ 'data-song-id': MULASSA.id }); // the Medley opens first and has no online board
   await new Promise(r => setTimeout(r, 0));
   assert(!$('hs-body').innerHTML.includes('hs-sk'), 'failed standing does not leave skeleton forever');
   assert($('hs-body').innerHTML.includes(tr('ui.standings.loadFailed')), 'shows standings loadFailed message');
