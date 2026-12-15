@@ -97,7 +97,7 @@ for (const id of ['mulassa', 'drac', 'bou']) { // the real charts, every note ju
   const doc = {}, win = {}, report = createAlchemyReport(tracker);
   report.ready({ document: { visibilityState: 'hidden', addEventListener: (n, f) => { doc[n] = f; } }, addEventListener: (n, f) => { win[n] = f; } });
   assert.deepEqual(log.splice(0), [['start', 'alchemy', true]]);
-  report.mixed('vapor', true, 5, false); report.end();
+  report.mixed('vapor', true, 5, false); report.hinted(); report.bookOpened(); report.wiped(4); report.end();
   assert.deepEqual(log, [], 'nothing outside a stretch');
   report.begin(4); report.begin(9);
   report.mixed('vapor', true, 5, false); report.mixed(null, false, 5, false); report.mixed('vapor', false, 5, false);
@@ -105,10 +105,11 @@ for (const id of ['mulassa', 'drac', 'bou']) { // the real charts, every note ju
   doc.visibilitychange(); win.pagehide(); report.end();
   assert.deepEqual(log.splice(0), [['begin', 'alchemy'], ['end', { result: 'leave', score: 2, p: { record: true },
     d: { prog: 6, acts: 4, hits: 2, fails: 1, repeats: 1, valls: 1, got: 'drac,vapor' } }]]);
-  report.begin(6); win.pagehide();
+  report.begin(6); report.hinted(); report.hinted(); report.bookOpened(); report.wiped(4); report.wiped(4); win.pagehide();
   assert.deepEqual([log[1][1].score, log[1][1].p.record, 'got' in log[1][1].d], [0, false, false], 'nothing found');
+  assert.deepEqual(log[1][1].d, { prog: 4, acts: 0, hits: 0, fails: 0, repeats: 0, valls: 0, hints: 2, book: 1, wipe: 1 }, 'hints, book and wipe recorded; zero ones omitted on the first stretch');
   const { all, valls, general } = rulesFor();
-  const d = keeps('alchemy', alchemyDetail({ fails: 99999, repeats: 99999, valls, other: general, total: all.length }));
+  const d = keeps('alchemy', alchemyDetail({ fails: 99999, repeats: 99999, valls, other: general, total: all.length, hints: 999, book: 999, wipe: true }));
   const listed = Object.keys(d).filter(k => k.startsWith('got')).flatMap(k => d[k].split(','));
   assert(listed.length >= 40 && valls.every(id => listed.includes(id)) && listed.every(id => /^[a-z0-9]{1,32}$/.test(id) && all.includes(id)), `${listed.length} ids`);
   assert(all.every(id => /^[a-z0-9]{1,32}$/.test(id)), 'every element id passes the view\'s filter');

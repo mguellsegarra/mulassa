@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { verifyProgress, MAX_BYTES } from './verify.js';
+import { verifyProgress, MAX_BYTES, UUID_RE } from './verify.js';
 import { readCapped } from '../_shared/read-capped.ts';
 
 // Mulassa Alchemy's background sync (mirrors lane-score/index.ts):
@@ -47,7 +47,7 @@ Deno.serve(async (req: Request) => {
     try { body = JSON.parse(text); } catch { return reply(400, { error: 'invalid' }); }
     const deviceId = typeof (body as { deviceId?: unknown })?.deviceId === 'string'
       ? (body as { deviceId: string }).deviceId : null;
-    if (!deviceId) return reply(422, { error: 'invalid' });
+    if (!deviceId || !UUID_RE.test(deviceId)) return reply(422, { error: 'invalid' });
     const uid = data.user.id; // the account is Auth's word, never the body's
     const gate = await admin.rpc('alchemy_gate', { p_uid: uid, p_device_id: deviceId });
     if (gate.error) { const r = reason(gate.error.message); return reply(STATUS[r] ?? 503, { error: r }); }
@@ -67,6 +67,7 @@ Deno.serve(async (req: Request) => {
       p_device_play_ms: checked.playMs,
       p_device_timed: checked.timed,
       p_new_count: checked.newCount,
+      p_started_at: checked.startedAt,
     });
     if (rec.error) { const r = reason(rec.error.message); return reply(STATUS[r] ?? 503, { error: r }); }
     const row = rec.data?.[0];

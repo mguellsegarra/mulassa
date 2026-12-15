@@ -1,6 +1,7 @@
 // Composition root: the page on Plassa (packages/plassa/src/), the game itself is game.js.
 import { Q } from '../../../core/flags.js';
-import { start, stored } from './game.js';
+import { start } from './game.js';
+import { stored, saveFound } from './found-store.js';
 import { createProgressLog } from './progress-log.js';
 import { setupAccount, settings } from './account.js';
 import { setupCredits } from './credits.js';
@@ -40,7 +41,7 @@ newPlayer(Q, localStorage); // ?nou, ?nou=pista (lesson.js); before start(), whi
 if (Q.has('valls')) {
   const { general, valls } = rulesFor(), first = Q.get('valls') === 'primer';
   const found = first ? [...new Set([...general.slice(0, 60), 'camisa', 'flor'])] : [...general.slice(0, 8), ...valls.slice(0, 12), ...general.slice(8, 110)];
-  localStorage.setItem('minijocs.alquimia.found', JSON.stringify(found));
+  saveFound(found);
   localStorage.setItem('minijocs.alquimia.lesson', '1');
 }
 
@@ -61,17 +62,17 @@ log.syncFound(stored());
 
 let game = null;
 const applyMerged = mergedFound => {
-  localStorage.setItem('minijocs.alquimia.found', JSON.stringify(mergedFound));
+  saveFound(mergedFound);
   game?.refresh();
 };
 const ranking = setupAccount({ t, log, getFound: stored, applyMerged });
 game = start($('menu'), $('app'), beforePlay, {
   onResume: () => log.resume(),
-  onTick: () => log.tick(),
-  onTap: () => log.tick(),
+  onTap: () => log.tap(),
   onDiscovery: (a, b, r) => { log.recordDiscovery(a, b, r); ranking.scheduleSync(); },
   onLeave: () => { log.pause(); ranking.flushSync(); },
-  onReset: () => log.reset(),
+  onReset: () => { log.reset(); if (document.visibilityState === 'visible') log.resume(); },
+  getRank: ranking.getRank,
 });
 const credits = setupCredits();
 const boardOpen = () => !$('board-menu').hidden || !$('card-menu').hidden || !$('credits-menu').hidden;

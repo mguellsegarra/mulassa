@@ -60,6 +60,15 @@
     "other": "Осталось открыть {count} элемента"
   },
   "allFound": "Ты открыл всё!",
+  "allGeneral": "Ты открыл все обычные элементы!",
+  "missingGeneral": {
+    "one": "Остался {count} обычный элемент",
+    "few": "Осталось {count} обычных элемента",
+    "many": "Осталось {count} обычных элементов",
+    "other": "Осталось {count} обычного элемента"
+  },
+  "completeSub": "Ты собрал всю коллекцию",
+  "completeRank": "Место в рейтинге: {n}",
   "vallsSeal": "Элемент Valls",
   "vallsCount": "Открыто {a} из {b} элементов Valls",
   "firstValls": "Твой первый элемент Valls! Всего их {count}",
@@ -519,13 +528,15 @@
   "badge.esteladaBlava": "Синяя Estelada",
   "badge.occitana": "Флаг Окситании",
   "settings.promptOff": "После игры предложение не появится",
-  "rank.cardElements": "Elements",
-  "rank.signIn": "Entra o crea un perfil",
-  "rank.releasedHint": "El teu nom anterior va quedar lliure",
-  "rank.rename": "Tria un altre nom",
-  "rank.sub": "Elements descoberts",
-  "rank.started": "Iniciat el {date}",
-  "rank.cardStarted": "Iniciat",
+  "rank.cardElements": "Элементы",
+  "rank.signIn": "Войти или создать профиль",
+  "rank.releasedHint": "Прежнее имя больше не закреплено за тобой",
+  "rank.rename": "Выбери другое имя",
+  "rank.sub": "Открытые элементы",
+  "rank.started": "Начало игры {date}",
+  "rank.cardStarted": "Начало",
   "credits.open": "Авторы",
-  "credits.entities": "Представленные организации"
+  "credits.entities": "Представленные организации",
+  "rank.cardValls": "Из Valls",
+  "rank.cardTime": "Время в игре"
 }

@@ -29,3 +29,14 @@ test('a hint is not spent on a Valls extra while something general is left', () 
 test('progress counts the rest of the world and Valls apart', () => {
   assert.deepEqual(rules.progress([...BASE, 'valls', 'vella', 'vapor']), { general: BASE.length + 1, valls: 2 });
 });
+
+test('the discovery card names a milestone only when one is reached, with what the other half still lacks', () => {
+  const gen = rules.general.filter(id => !BASE.includes(id)), [v1, v2] = rules.valls;
+  assert.equal(rules.milestone([...BASE, gen[0]], gen[0]), null, 'an ordinary find');
+  assert.deepEqual(rules.milestone([...BASE, v1], v1), { key: 'firstValls', count: rules.valls.length });
+  assert.equal(rules.milestone([...BASE, v1, v2], v2), null, 'the second Valls one is ordinary');
+  const noGen2 = rules.all.filter(id => id !== gen[1] && id !== gen[2]);
+  assert.deepEqual(rules.milestone(noGen2, v1), { key: 'allValls', left: { key: 'missingGeneral', count: 2 } });
+  assert.deepEqual(rules.milestone(rules.general, gen[0]), { key: 'allGeneral', left: { key: 'missingValls', count: rules.valls.length } });
+  assert.deepEqual(rules.milestone(rules.all, v1), { key: 'complete' }, 'the last of all belongs to the celebration card');
+});

@@ -56,6 +56,13 @@
     "other": "Aún te faltan {count} cosas por descubrir"
   },
   "allFound": "¡Lo has descubierto todo!",
+  "allGeneral": "¡Has descubierto todos los elementos generales!",
+  "missingGeneral": {
+    "one": "Solo te falta un elemento general",
+    "other": "Aún te faltan {count} elementos generales"
+  },
+  "completeSub": "Has completado la colección",
+  "completeRank": "Posición en el ránking: #{n}",
   "vallsSeal": "Elemento de Valls",
   "vallsCount": "Has descubierto {a} de {b} elementos de Valls",
   "firstValls": "¡Tu primer elemento de Valls! Hay {count} en total",
@@ -467,7 +474,7 @@
   "item.pessebre": "Pesebre",
   "fact.pessebre": "El pesebre representa el nacimiento de Jesús con figuritas. También podemos ver otras escenas, como los Reyes Magos en camino",
   "item.nadal": "Navidad",
-  "fact.nadal": "En Navidad es tradición comer escudella y carn d'olla, con turrones y barquillos de postre. Al día siguiente, por San Esteban, se hacen canelones",
+  "fact.nadal": "En Navidad es tradición comer escudella y carn d’olla, con turrones y barquillos de postre. Al día siguiente, por San Esteban, se hacen canelones",
   "item.mona": "Mona de Pascua",
   "fact.mona": "Los padrinos y madrinas regalan la mona a sus ahijados por Pascua. La mona tradicional parecía un roscón y llevaba huevos duros",
   "item.ciutat": "Ciudad",
@@ -513,13 +520,15 @@
   "badge.esteladaBlava": "Estelada azul",
   "badge.occitana": "Bandera occitana",
   "settings.promptOff": "No se muestra al acabar la partida",
-  "rank.cardElements": "Elements",
+  "rank.cardElements": "Elementos",
   "rank.signIn": "Entra o crea un perfil",
-  "rank.releasedHint": "El teu nom anterior va quedar lliure",
-  "rank.rename": "Tria un altre nom",
-  "rank.sub": "Elements descoberts",
-  "rank.started": "Iniciat el {date}",
-  "rank.cardStarted": "Iniciat",
+  "rank.releasedHint": "Tu nombre anterior ya no está reservado",
+  "rank.rename": "Elige otro nombre",
+  "rank.sub": "Elementos descubiertos",
+  "rank.started": "Inicio el {date}",
+  "rank.cardStarted": "Inicio",
   "credits.open": "Créditos",
-  "credits.entities": "Elementos de"
+  "credits.entities": "Elementos de",
+  "rank.cardValls": "De Valls",
+  "rank.cardTime": "Tiempo jugado"
 }

@@ -56,6 +56,13 @@
     "other": "Es fehlen noch {count} Entdeckungen"
   },
   "allFound": "Du hast alles entdeckt!",
+  "allGeneral": "Du hast alle allgemeinen Elemente entdeckt!",
+  "missingGeneral": {
+    "one": "Es fehlt nur noch ein allgemeines Element",
+    "other": "Es fehlen noch {count} allgemeine Elemente"
+  },
+  "completeSub": "Deine Sammlung ist komplett",
+  "completeRank": "Platz in der Rangliste: {n}",
   "vallsSeal": "Valls-Element",
   "vallsCount": "Du hast {a} von {b} Valls-Elementen entdeckt",
   "firstValls": "Dein erstes Valls-Element! Insgesamt gibt es {count}",
@@ -513,13 +520,15 @@
   "badge.esteladaBlava": "Blaue Estelada",
   "badge.occitana": "Okzitanische Flagge",
   "settings.promptOff": "Nach dem Spiel erscheint kein Hinweis",
-  "rank.cardElements": "Elements",
-  "rank.signIn": "Entra o crea un perfil",
-  "rank.releasedHint": "El teu nom anterior va quedar lliure",
-  "rank.rename": "Tria un altre nom",
-  "rank.sub": "Elements descoberts",
-  "rank.started": "Iniciat el {date}",
-  "rank.cardStarted": "Iniciat",
+  "rank.cardElements": "Elemente",
+  "rank.signIn": "Anmelden oder Profil erstellen",
+  "rank.releasedHint": "Dein bisheriger Name ist nicht mehr reserviert",
+  "rank.rename": "Anderen Namen wählen",
+  "rank.sub": "Entdeckte Elemente",
+  "rank.started": "Beginn am {date}",
+  "rank.cardStarted": "Beginn",
   "credits.open": "Mitwirkende",
-  "credits.entities": "Vertretene Organisationen"
+  "credits.entities": "Vertretene Organisationen",
+  "rank.cardValls": "Aus Valls",
+  "rank.cardTime": "Spielzeit"
 }

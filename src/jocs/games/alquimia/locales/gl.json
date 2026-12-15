@@ -56,6 +56,13 @@
     "other": "Aínda che faltan {count} cousas por descubrir"
   },
   "allFound": "Descubríchelo todo!",
+  "allGeneral": "Descubriches todos os elementos xerais!",
+  "missingGeneral": {
+    "one": "Só che falta un elemento xeral",
+    "other": "Aínda che faltan {count} elementos xerais"
+  },
+  "completeSub": "Completaches a colección",
+  "completeRank": "Posto na clasificación: {n}",
   "vallsSeal": "Elemento de Valls",
   "vallsCount": "Descubriches {a} de {b} elementos de Valls",
   "firstValls": "O teu primeiro elemento de Valls! Hai {count} en total",
@@ -513,13 +520,15 @@
   "badge.esteladaBlava": "Estelada azul",
   "badge.occitana": "Bandeira occitana",
   "settings.promptOff": "Non aparece ao rematar a partida",
-  "rank.cardElements": "Elements",
-  "rank.signIn": "Entra o crea un perfil",
-  "rank.releasedHint": "El teu nom anterior va quedar lliure",
-  "rank.rename": "Tria un altre nom",
-  "rank.sub": "Elements descoberts",
-  "rank.started": "Iniciat el {date}",
-  "rank.cardStarted": "Iniciat",
+  "rank.cardElements": "Elementos",
+  "rank.signIn": "Entra ou crea un perfil",
+  "rank.releasedHint": "O teu nome anterior xa non está reservado",
+  "rank.rename": "Escolle outro nome",
+  "rank.sub": "Elementos descubertos",
+  "rank.started": "Inicio o {date}",
+  "rank.cardStarted": "Inicio",
   "credits.open": "Créditos",
-  "credits.entities": "Elementos de"
+  "credits.entities": "Elementos de",
+  "rank.cardValls": "De Valls",
+  "rank.cardTime": "Tempo de xogo"
 }

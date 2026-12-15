@@ -54,6 +54,12 @@
     "other": "아직 찾을 원소가 {count}개 남았어요"
   },
   "allFound": "모든 걸 다 발견했어요!",
+  "allGeneral": "모든 일반 원소를 발견했어요!",
+  "missingGeneral": {
+    "other": "일반 원소가 {count}개 남았어요"
+  },
+  "completeSub": "컬렉션을 완성했어요",
+  "completeRank": "순위표에서 {n}위",
   "vallsSeal": "Valls 원소",
   "vallsCount": "Valls 원소 {b}개 중 {a}개 발견",
   "firstValls": "첫 번째 Valls 원소예요! 모두 {count}개 있어요",
@@ -510,13 +516,15 @@
   "badge.esteladaBlava": "파란 Estelada",
   "badge.occitana": "옥시타니아 깃발",
   "settings.promptOff": "게임이 끝나도 나오지 않아요",
-  "rank.cardElements": "Elements",
-  "rank.signIn": "Entra o crea un perfil",
-  "rank.releasedHint": "El teu nom anterior va quedar lliure",
-  "rank.rename": "Tria un altre nom",
-  "rank.sub": "Elements descoberts",
-  "rank.started": "Iniciat el {date}",
-  "rank.cardStarted": "Iniciat",
+  "rank.cardElements": "요소",
+  "rank.signIn": "로그인 또는 프로필 만들기",
+  "rank.releasedHint": "이전 이름은 더 이상 예약되어 있지 않아요",
+  "rank.rename": "다른 이름 고르기",
+  "rank.sub": "발견한 요소",
+  "rank.started": "시작일 {date}",
+  "rank.cardStarted": "시작일",
   "credits.open": "크레딧",
-  "credits.entities": "카드에 등장하는 단체"
+  "credits.entities": "게임에 등장하는 단체",
+  "rank.cardValls": "Valls 원소",
+  "rank.cardTime": "플레이 시간"
 }

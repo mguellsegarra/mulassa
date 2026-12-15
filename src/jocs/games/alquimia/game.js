@@ -2,28 +2,23 @@ import { t } from './i18n.js';
 import { blip, setPlaying, bindMusicButton } from './sound.js';
 import { haptic } from '#plassa/haptics.js';
 import { report } from './report.js';
+import { stored, saveFound, wipeFound } from './found-store.js';
 import { rulesFor } from './rules.js';
 import { orbHtml as orb, ESCUT } from './icons.js';
 import { createAlchemyOverlays } from './overlays.js';
-import { startFx } from './fx.js';
+import { startFx, fade } from './fx.js';
 import { BACK, CAULDRON, logo, menuCauldron } from './art.js';
 import { coach } from './coach.js';
 import { LESSON, lessonStart, acceptsPick, acceptsHint, afterHint, afterDiscovery, coachTarget } from './lesson.js';
-import { restoreHints, refreshHints, requestHint, hintView, seen, endsFreeStart, MAX, EVERY } from './hints.js';
+import { restoreHints, refreshHints, requestHint, hintView, seen, endsFreeStart } from './hints.js';
 
 const NUDGE_AFTER = 4, NUDGE_AFTER_LATE = 8; // tries in a row without a discovery before the hint button glows
 const LAST_STRETCH = 12; // elements left when the nudge starts to wait longer
 const FLY_MS = 200, MIX_MS = 380, REVEAL_MS = 750;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const KEY = 'minijocs.alquimia.found';
 const HINTS_KEY = 'minijocs.alquimia.hints';
 const LESSON_KEY = 'minijocs.alquimia.lesson';
-const OLD_CATALANA_KEY = 'minijocs.alquimia.catalana'; // progress from when there were two collections
-export const stored = () => {
-  const read = k => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch { return []; } };
-  return [...new Set([...read(KEY), ...read(OLD_CATALANA_KEY)])];
-};
 const nameOf = id => t(`item.${id}`);
 const hm = (h, m) => [h && t('hours', { h }), m && t('minutes', { m })].filter(Boolean).join(' '); // «1 h 20 min»
 const center = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
@@ -37,8 +32,8 @@ export function start(menu, root, beforePlay = () => {}, hooks = {}) {
     if (game) { game.stop(); hooks.onLeave?.(); }
     game = null;
     setPlaying(false);
-    root.replaceChildren();
     menu.hidden = false;
+    fade(root.firstElementChild, 1, 0).then(() => game || root.replaceChildren());
     stopMenu = startFx(menu.querySelector('.alq-fx'), menuCauldron).stop;
     play$.focus({ preventScroll: true, focusVisible: false });
   };
@@ -47,7 +42,8 @@ export function start(menu, root, beforePlay = () => {}, hooks = {}) {
     setPlaying(true); // inside the tap: iOS wakes the sound only in a gesture
     await beforePlay();
     play$.disabled = false;
-    stopMenu(); menu.hidden = true; game = play(root, showMenu, hooks);
+    stopMenu(); game = play(root, showMenu, hooks);
+    fade(root.firstElementChild, 0, 1).then(() => { if (game) menu.hidden = true; });
   };
   showMenu();
   return {
@@ -85,7 +81,7 @@ function play(root, leave, hooks = {}) {
   const hintButton = $('.alq-hint'), slots = [$('[data-slot="0"]'), $('[data-slot="1"]')], resultBox = $('.alq-result'), grid = $('.alq-grid'), overlay = $('.alq-overlay'), msg = $('.alq-msg'), pot = $('.alq-pot');
   const fx = startFx($('.alq-fx'), () => { const r = pot.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * .25, w: r.width * .6, fireY: r.bottom + 2 }; });
   let found = load(), picked = [], fails = 0, timer = 0, locked = false, hints = restoreHints(localStorage.getItem(HINTS_KEY), Date.now(), found.length);
-  const { showOverlay, closeOverlay, showFound, showBook } = createAlchemyOverlays(overlay, fx, rules, () => found);
+  const { closeOverlay, showFound, showComplete, showBook, showHints } = createAlchemyOverlays(overlay, fx, rules, () => found);
   // The guided start (lesson.js): this keeps the stage, lesson.js says what each stage allows.
   let lesson = lessonStart({ done: !!localStorage.getItem(LESSON_KEY), found: found.length, starters: rules.restore([]).length, vaporNew: mix(found, ...LESSON).isNew });
   const endLesson = () => { lesson = 'done'; localStorage.setItem(LESSON_KEY, '1'); };
@@ -100,8 +96,11 @@ function play(root, leave, hooks = {}) {
   const fill = (el, id) => { el.innerHTML = id ? `${orb(id)}<b>${nameOf(id)}</b>` : '<span class="orb empty">?</span>'; };
   const later = (fn, ms) => { clearTimeout(timer); timer = setTimeout(fn, ms); };
 
+  const isComplete = () => found.length >= ALL.length;
   function renderGrid() {
-    const pulse = lesson === 'mix' ? [LESSON[picked.length]] : hints.pair ?? [];
+    const pulse = lesson === 'mix' ? [LESSON[picked.length]] : hints.pair ?? [], doneAll = isComplete();
+    $('.alq').classList.toggle('alq-complete', doneAll);
+    hintButton.hidden = doneAll;
     hintButton.classList.toggle('nudge', stuck());
     renderHintButton();
     // Updated in place: rebuilding would re-decode every image on each tap, and flicker.
@@ -135,7 +134,7 @@ function play(root, leave, hooks = {}) {
     fill(resultBox);
     resultBox.classList.remove('up');
     pot.classList.remove('boil', 'burp');
-    msg.textContent = lessonText() ?? (hints.pair ? t('hintTry', { a: nameOf(hints.pair[0]), b: nameOf(hints.pair[1]) }) : stuck() ? t('hintTip') : t('how'));
+    msg.textContent = lessonText() ?? (hints.pair ? t('hintTry', { a: nameOf(hints.pair[0]), b: nameOf(hints.pair[1]) }) : stuck() ? t('hintTip') : isComplete() ? t('allFound') : t('how'));
     if (lesson === 'done') lesson = null;
     renderGrid();
   }
@@ -149,19 +148,15 @@ function play(root, leave, hooks = {}) {
     hintButton.setAttribute('aria-label', v.free ? t('hintFree') : waiting ? t('hintWaitLeft', { wait: waitText(v.remainingMs) }) : t('hintLeft', { count: v.credits }));
   }
   const waitText = ms => { const m = Math.ceil(ms / 60e3); return hm(Math.floor(m / 60), m % 60); };
-  // How hints come back: on a tap with none left, and once when the free start ends. Its button is the overlay's «go».
-  function showHintsCard(end) {
-    const v = hintView(hints, Date.now());
-    showOverlay(`<div class="alq-sheet alq-hints"><h2>${t('hintsTitle')}</h2>${end ? `<p>${t('hintsEnd')}</p>` : ''}<p>${t('hintsHow', { max: MAX, min: EVERY / 60e3 })}</p>
-      ${v.credits ? '' : `<p><strong>${t('hintEmpty', { wait: waitText(v.remainingMs) })}</strong></p>`}<button class="alq-btn" data-act="go">${t('hintsOk')}</button></div>`);
-  }
-  let hintsEnded = false; // the free start just ended: say so once the discovery is closed
+  const showHintsCard = end => { const v = hintView(hints, Date.now()); showHints(end, v.credits, waitText(v.remainingMs)); };
+  let hintsEnded = false, justCompleted = false; // show once the discovery card closes
   function askHint() {
     if (locked || !acceptsHint(lesson)) return;
     hooks.onTap?.();
     const r = requestHint(hints, hint(found), Date.now(), found.length);
     hints = r.state;
     saveHints();
+    if (r.pair && r.status !== 'repeat') report.hinted();
     if (r.pair) lesson = afterHint(lesson);
     if (r.pair) { fails = 0; clearMix(); return; }
     if (r.status === 'empty') { showHintsCard(false); return; }
@@ -245,12 +240,12 @@ function play(root, leave, hooks = {}) {
     lesson = afterDiscovery(lesson);
     const pair = picked.slice();
     found.push(result);
-    localStorage.setItem(KEY, JSON.stringify(found));
+    justCompleted = isComplete();
+    saveFound(found);
     hooks.onDiscovery?.(pair[0], pair[1], result);
     hintsEnded = endsFreeStart(hints, found.length);
     hints = seen(hints, found.length);
     saveHints();
-    localStorage.removeItem(OLD_CATALANA_KEY);
     [523, 659, 784].forEach((n, i) => setTimeout(() => blip(n, 140), i * 90));
     haptic('hit'); // as Memory's pair; an iPhone ticks only inside a touch, so there this is Android's
     renderGrid();
@@ -261,7 +256,7 @@ function play(root, leave, hooks = {}) {
 
   hintButton.onclick = askHint;
   // Hints come back while the game is open, or in the background.
-  const tick = () => { hints = refreshHints(hints, Date.now()); saveHints(); renderHintButton(); if (document.visibilityState === 'visible') hooks.onTick?.(); };
+  const tick = () => { hints = refreshHints(hints, Date.now()); saveHints(); renderHintButton(); };
   const ticker = setInterval(tick, 15e3);
   document.addEventListener('visibilitychange', tick);
   if (document.visibilityState === 'visible') hooks.onResume?.();
@@ -269,19 +264,23 @@ function play(root, leave, hooks = {}) {
   slots.forEach(s => { s.onclick = () => { if (!locked) clearMix(); }; });
   const unbindMusic = bindMusicButton($('.alq-music'));
   $('.alq-back').onclick = leave;
-  $('.alq-book').onclick = () => { if (locked) return; if (lesson === 'book') endLesson(); showBook(); };
+  $('.alq-book').onclick = () => { if (locked) return; if (lesson === 'book') endLesson(); report.bookOpened(); showBook(); };
   overlay.onclick = e => {
     const act = e.target.closest('[data-act]')?.dataset.act;
-    if (act === 'go') { closeOverlay(); clearMix(); if (hintsEnded) { hintsEnded = false; showHintsCard(true); } }
+    if (act === 'go') {
+      closeOverlay(); clearMix();
+      if (justCompleted) { justCompleted = false; showComplete(hooks.getRank); }
+      else if (hintsEnded) { hintsEnded = false; showHintsCard(true); }
+    }
     if (act === 'arm') showBook(true);
     if (act === 'book') showBook();
     if (act === 'reset') {
-      localStorage.removeItem(KEY);
-      localStorage.removeItem(OLD_CATALANA_KEY);
+      wipeFound();
       hooks.onReset?.();
       found = load(); fails = 0;
       hints = { ...hints, pair: null }; // the store and the end of the free start stay
       saveHints();
+      report.wiped(found.length);
       closeOverlay(); clearMix();
     }
   };

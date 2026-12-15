@@ -56,6 +56,13 @@
     "other": "Encara te manquen {count} causes tà descobrir"
   },
   "allFound": "Ac as descorbit tot!",
+  "allGeneral": "As descorbit toti es elements generaus!",
+  "missingGeneral": {
+    "one": "Sonque te manque un element generau",
+    "other": "Encara te manquen {count} elements generaus"
+  },
+  "completeSub": "As completat era colleccion",
+  "completeRank": "Numèro {n} deth classament",
   "vallsSeal": "Element de Valls",
   "vallsCount": "As descorbit {a} de {b} elements de Valls",
   "firstValls": "Eth tòn prumèr element de Valls! N’i a {count} en totau",
@@ -515,11 +522,13 @@
   "settings.promptOff": "Non ges en acabar era partida",
   "rank.cardElements": "Elements",
   "rank.signIn": "Entra o crea un perfil",
-  "rank.releasedHint": "El teu nom anterior va quedar lliure",
-  "rank.rename": "Tria un altre nom",
-  "rank.sub": "Elements descoberts",
-  "rank.started": "Iniciat el {date}",
-  "rank.cardStarted": "Iniciat",
+  "rank.releasedHint": "Eth tòn nòm anterior ja non ei reservat",
+  "rank.rename": "Triga un aute nòm",
+  "rank.sub": "Elements descorbits",
+  "rank.started": "Iniciat eth {date}",
+  "rank.cardStarted": "Inici",
   "credits.open": "Credits",
-  "credits.entities": "Elements de"
+  "credits.entities": "Elements de",
+  "rank.cardValls": "De Valls",
+  "rank.cardTime": "Temps de jòc"
 }

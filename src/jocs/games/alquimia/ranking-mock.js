@@ -1,5 +1,5 @@
 // Dev only, a dev server with no Supabase: mock board for Mulassa Alchemy with realistic element counts (up to 211),
-// Valls counts, active play times (including an untimed 1.6 row to check nulls-last ordering), and multi-device merge.
+// Valls counts, active play times (including an untimed 1.6 row, ranked after every timed row), and multi-device merge.
 import { rankingMock } from '../../ranking/mock.js';
 import { BASE, VALLS } from './recipes.js';
 
@@ -9,14 +9,14 @@ const PRESET = [
   { score: 194, valls: 31, play_ms: 3 * 3600e3 + 20 * 60e3 },
   { score: 176, valls: 19, play_ms: 2 * 3600e3 + 50 * 60e3 },
   { score: 169, valls: 8, play_ms: 2 * 3600e3 + 15 * 60e3 },
-  { score: 169, valls: 12, play_ms: null }, // untimed 1.6 player: ranks after equal-element timed players
+  { score: 169, valls: 12, play_ms: null }, // untimed 1.6 player: ranks after every timed player (the server skips its pacing check)
   { score: 142, valls: 9, play_ms: 1 * 3600e3 + 38 * 60e3 },
   { score: 118, valls: 4, play_ms: 54 * 60e3 },
   { score: 87, valls: 2, play_ms: 31 * 60e3 },
   { score: 45, valls: 0, play_ms: 14 * 60e3 },
 ];
 
-const compare = (a, b) => (b.score - a.score) || ((a.play_ms ?? Infinity) - (b.play_ms ?? Infinity));
+const compare = (a, b) => ((a.play_ms == null) - (b.play_ms == null)) || (b.score - a.score) || ((a.play_ms ?? 0) - (b.play_ms ?? 0));
 const sameRank = (a, b) => a.score === b.score && (a.play_ms ?? null) === (b.play_ms ?? null);
 
 const devices = new Map();
@@ -26,7 +26,7 @@ export const { me, board, player, publish, keep, pending, forget } = rankingMock
   scoreOf: run => (run.steps?.length ?? 0) + BASE.length,
   compare,
   sameRank,
-  seedMineCols: score => ({ valls: Math.min(42, Math.max(0, Math.round(score * 0.12))), play_ms: Math.round(score * 52e3), started_at: new Date(Date.now() - 3 * 86400e3).toISOString() }),
+  seedMineCols: score => ({ valls: Math.min(42, Math.max(0, Math.round(score * 0.12))), play_ms: Math.round(score * 52e3), started_at: new Date(Date.now() - 3 * 86400e3).toISOString().slice(0, 10) }),
   seedRows: (N, names, badges) => Array.from({ length: N }, (_, i) => {
     const p = i < PRESET.length ? PRESET[i] : {
       score: Math.max(5, 211 - Math.floor((i * 200) / Math.max(N, 1))),
@@ -38,7 +38,7 @@ export const { me, board, player, publish, keep, pending, forget } = rankingMock
       score: p.score,
       valls: p.valls,
       play_ms: p.play_ms,
-      started_at: new Date(Date.now() - ((i % 14) + 1) * 86400e3).toISOString(),
+      started_at: new Date(Date.now() - ((i % 14) + 1) * 86400e3).toISOString().slice(0, 10),
       is_self: false,
       released: false,
       verified: i % 3 !== 1,

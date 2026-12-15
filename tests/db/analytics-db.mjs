@@ -226,9 +226,9 @@ try {
     ev(3, 'page_hide', { t: day, p: { run_game: 'memory', run_level: 'm1' } }),
   ], { page: 'memory' });
   await send([ev(1, 'page_hide', { t: day, p: { run_game: 'memory', run_level: 'm1' } }), ev(2, 'run_start', { t: day })], { page: 'memory' });
-  const found = alchemyDetail({ fails: 3, repeats: 1, valls: ['drac'], other: ['vapor', 'fang'], total: 7 });
+  const found = alchemyDetail({ fails: 3, repeats: 1, valls: ['drac'], other: ['vapor', 'fang'], total: 7, hints: 2, book: 3, wipe: true });
   await send([ran(1, 'alchemy', { result: 'leave', score: 3, d: found }),
-    ran(2, 'alchemy', { result: 'leave', score: 1, d: { acts: 2, hits: 1, fails: 'x', got: 'vapor,<b>', got9: 'pols', other: 'mar' } })], { page: 'alchemy' });
+    ran(2, 'alchemy', { result: 'leave', score: 1, d: { acts: 2, hits: 1, fails: 'x', hints: 'x', book: 1, wipe: 2, got: 'vapor,<b>', got9: 'pols', other: 'mar' } })], { page: 'alchemy' });
   await db.exec('reset role; set role analytics_reader');
   const rows = async sql => (await q(sql)).map(r => Object.values(r).map(v => (typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v)));
   assert.deepEqual(await rows('select phrase, runs_reached, judged, missed, miss_rate, collapsed_here, left_here from analytics.v_tap_phrases order by phrase'),
@@ -241,8 +241,8 @@ try {
     [['alcaldessa', '200-499', 0, 0, 'moved late', 1, 30], ['jaia', '0-199', 2, 1, 'moved into it', 1, null]]);
   assert.deepEqual(await rows('select level, runs, clear_share, median_moves, moves_vs_perfect_memory, quit_at_share, avoidable_miss_share from analytics.v_memory_levels'),
     [['m1', 2, 0.5, 8, 1.24, 0.25, 0.5]]);
-  assert.deepEqual(await rows('select runs, tries, discoveries, valls_discoveries, tries_per_discovery, fail_share, repeat_share from analytics.v_alchemy'),
-    [[2, 9, 4, 1, 2.25, 0.333, 0.111]]);
+  assert.deepEqual(await rows('select runs, tries, discoveries, valls_discoveries, tries_per_discovery, fail_share, repeat_share, hints, book_opens, wipes from analytics.v_alchemy'),
+    [[2, 9, 4, 1, 2.25, 0.333, 0.111, 2, 4, 1]]);
   assert.deepEqual(await rows('select element, finds, players from analytics.v_alchemy_elements order by element'),
     [['drac', 1, 1], ['fang', 1, 1], ['vapor', 2, 1]]);
   assert.deepEqual(await rows(`select game, tries, players, median_ms_to_clear from analytics.v_attempts`), [['tap', 2, 1, 2000]]);

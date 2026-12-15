@@ -56,6 +56,13 @@
     "other": "Oraindik {count} gauza falta zaizkizu aurkitzeko"
   },
   "allFound": "Dena aurkitu duzu!",
+  "allGeneral": "Elementu orokor guztiak aurkitu dituzu!",
+  "missingGeneral": {
+    "one": "Elementu orokor bakarra falta zaizu",
+    "other": "{count} elementu orokor falta zaizkizu"
+  },
+  "completeSub": "Bilduma osatu duzu",
+  "completeRank": "Sailkapenean {n}. postuan",
   "vallsSeal": "Vallseko elementua",
   "vallsCount": "Vallseko {b} elementutik {a} aurkitu dituzu",
   "firstValls": "Zure lehen Vallseko elementua! Guztira {count} daude",
@@ -513,13 +520,15 @@
   "badge.esteladaBlava": "Estelada urdina",
   "badge.occitana": "Okzitaniako bandera",
   "settings.promptOff": "Partida amaitzean ez da agertzen",
-  "rank.cardElements": "Elements",
-  "rank.signIn": "Entra o crea un perfil",
-  "rank.releasedHint": "El teu nom anterior va quedar lliure",
-  "rank.rename": "Tria un altre nom",
-  "rank.sub": "Elements descoberts",
-  "rank.started": "Iniciat el {date}",
-  "rank.cardStarted": "Iniciat",
+  "rank.cardElements": "Elementuak",
+  "rank.signIn": "Sartu edo sortu profil bat",
+  "rank.releasedHint": "Zure aurreko izena jada ez dago gordeta",
+  "rank.rename": "Aukeratu beste izen bat",
+  "rank.sub": "Aurkitutako elementuak",
+  "rank.started": "Hasiera: {date}",
+  "rank.cardStarted": "Hasiera",
   "credits.open": "Kredituak",
-  "credits.entities": "Irudikatutako erakundeak"
+  "credits.entities": "Irudikatutako erakundeak",
+  "rank.cardValls": "Vallsekoak",
+  "rank.cardTime": "Joko-denbora"
 }

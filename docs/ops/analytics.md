@@ -99,6 +99,7 @@ bytes on the shipped charts, Pop 140, Lane 135, Memory 40, Alchemy under 700.
 | Alchemy (`alquimia/report.js`) | `prog`, `acts` | elements known after, combinations tried |
 | | `hits`, `fails`, `repeats` | new elements, combinations that give nothing, that give a known one |
 | | `valls` | Valls elements among the `hits` |
+| | `hints`, `book`, `wipe` | hints revealed, book opens, `1` if the book was wiped (each omitted when 0) |
 | | `got`, `got2` … `got8` | ids found, comma lists of up to 64 chars, Valls first (about 60 ids; the rest only count in `hits`) |
 
 Memory's `run_start` `p` also has `again` (the level was already done).
@@ -163,7 +164,7 @@ Run views (30 days): `v_tap_phrases` (miss rate, runs that reached each phrase, 
 before), `v_lane_deaths` (obstacle, metres band, lanes, how she died), `v_memory_levels`
 (`moves_vs_perfect_memory`: moves per pair over 1.61, what a player who forgets nothing needs), `v_attempts`,
 `v_last_runs` (failures in a row before a visit's last run), `v_alchemy`
-(per day: runs, players, tries, discoveries, Valls ones, tries per discovery, share of nothing and of repeats),
+(per day: runs, players, tries, discoveries, Valls ones, tries per discovery, share of nothing and of repeats, hints, book opens and wipes),
 `v_alchemy_elements` (finds and players per element: sort for the most found; an id of `recipes.js` that is missing was
 never found) and `v_abandons` (hidden mid-run, nothing after). They read
 `detail` and `props` only through `analytics.num()` and `analytics.counts()`, so a forged value is left out.

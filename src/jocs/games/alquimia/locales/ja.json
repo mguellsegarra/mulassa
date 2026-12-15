@@ -54,6 +54,12 @@
     "other": "未発見の要素があと{count}個あるよ"
   },
   "allFound": "すべて発見したよ！",
+  "allGeneral": "一般の要素をすべて発見したよ！",
+  "missingGeneral": {
+    "other": "一般の要素があと{count}個残っているよ"
+  },
+  "completeSub": "コレクションがそろったよ",
+  "completeRank": "ランキング：{n}位",
   "vallsSeal": "Vallsの要素",
   "vallsCount": "Vallsの要素を{b}個中{a}個発見",
   "firstValls": "はじめてのVallsの要素！ぜんぶで{count}個あるよ",
@@ -510,13 +516,15 @@
   "badge.esteladaBlava": "青色のEstelada",
   "badge.occitana": "オクシタニアの旗",
   "settings.promptOff": "ゲーム終了時に表示しません",
-  "rank.cardElements": "Elements",
-  "rank.signIn": "Entra o crea un perfil",
-  "rank.releasedHint": "El teu nom anterior va quedar lliure",
-  "rank.rename": "Tria un altre nom",
-  "rank.sub": "Elements descoberts",
-  "rank.started": "Iniciat el {date}",
-  "rank.cardStarted": "Iniciat",
+  "rank.cardElements": "要素",
+  "rank.signIn": "ログインまたはプロフィール作成",
+  "rank.releasedHint": "前の名前はもう確保されていないよ",
+  "rank.rename": "別の名前を選ぶ",
+  "rank.sub": "発見した要素",
+  "rank.started": "開始日：{date}",
+  "rank.cardStarted": "開始日",
   "credits.open": "クレジット",
-  "credits.entities": "登場する団体"
+  "credits.entities": "登場する団体",
+  "rank.cardValls": "Vallsの要素",
+  "rank.cardTime": "プレイ時間"
 }

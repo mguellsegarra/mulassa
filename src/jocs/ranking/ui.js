@@ -102,7 +102,15 @@ export function setupRankingUI({
       if (!document.querySelector('dialog[open]')) named();
       return;
     }
-    sync().then(() => { if (!$('board-menu').hidden) openBoard(); });
+    sync().then(async () => {
+      if ($('board-menu').hidden) return;
+      const m = await service().catch(() => null);
+      const meState = m ? await m.me().catch(() => null) : null;
+      if (!meState || $('board-menu').hidden) return;
+      const uid = meState.uid ?? null, name = meState.name ?? null;
+      if (boardWho && boardWho.uid === uid && boardWho.name === name) return;
+      openBoard();
+    });
   }
   onAccount?.(accountChanged);
 
@@ -131,19 +139,21 @@ export function setupRankingUI({
   // list's end comes into view; the player's own row further down comes with its neighbours after a «…» whose button brings
   // the pages between (board-pages.js): nothing loads above the own row on its own, so it never moves away. It opens at the
   // own row; one link goes to the top or back to it. The sheet keeps one height (style.css). A late answer is dropped.
-  let pages = null, moreSeen = null;
+  let pages = null, moreSeen = null, boardWho = null;
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   function openBoard() {
     const list = $('board-list'), note = $('board-note'), jump = $('board-jump'), req = ++boardReq;
     list.replaceChildren(); list.scrollTop = 0;
     jump.classList.add('off'); jump.classList.remove('none'); delete jump.dataset.state; pages = null;
     note.hidden = false; note.textContent = t('rank.loading');
+    onBoardMe?.(null); // no stale sign-in prompt while loading or after an error
     $('board-menu').hidden = false;
     $('board-close').focus({ focusVisible: false });
     service().then(m => Promise.all([m, m.me().catch(() => ({})), marks()])).then(async ([m, meState, art]) => {
       const { place } = meState;
       const s = await openPages(m.board, place);
       if (req !== boardReq) return;
+      boardWho = meState.uid !== undefined ? { uid: meState.uid ?? null, name: meState.name ?? null } : null;
       const look = lookOf(art), li = r => boardRow(r, { look, onOpen: () => openCard(r.public_id), cells: rowCells(r), sub: underName(r) });
       // the top's end: «Carregant-ne més…», a retry, the cap's note; the gap: «…» and its button
       const more = el('li', 'more'), gap = el('li', 'gap'), gapBtn = el('button', 'btn-link');
@@ -237,7 +247,7 @@ export function setupRankingUI({
     const toTop = $('board-jump').dataset.to === 'top';
     $('board-list').scrollTo({ top: toTop ? 0 : meTop() ?? 0, behavior: toTop || reduced() ? 'instant' : 'smooth' });
   }
-  function closeBoard() { boardReq++; moreSeen?.disconnect(); pages = null; $('board-menu').hidden = true; focusBack(); }
+  function closeBoard() { boardReq++; moreSeen?.disconnect(); pages = null; boardWho = null; $('board-menu').hidden = true; focusBack(); }
 
   // a player's card: their best and place here, their published runs and average
   let opener = null; // what had the focus when the card opened: it gets it back
@@ -261,7 +271,7 @@ export function setupRankingUI({
     cardReq++;
     $('card-menu').hidden = true;
     const back = opener?.isConnected && opener !== document.body ? opener : $('board-menu').hidden ? $('menu-top-head') : $('board-close');
-    back.focus({ focusVisible: false });
+    back?.focus({ focusVisible: false }); // Alchemy has no #menu-top-head
   }
 
   $('menu-best').addEventListener('click', openBoard);

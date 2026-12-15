@@ -7,7 +7,7 @@
 :where(.alq) button { min-height: 0; gap: 0; border: 0; border-radius: 0; background: none; font: inherit; color: inherit; }
 #app { min-height: 100dvh; display: flex; flex-direction: column; }
 .alq { font: 600 16px/1.25 'Baloo 2', system-ui, sans-serif; color: #fff2d5; }
-.overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--gap); background: rgba(20, 14, 24, .72); }
+.overlay { position: absolute; inset: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: max(var(--gap), env(safe-area-inset-top)) var(--gap) max(var(--gap), env(safe-area-inset-bottom)); background: rgba(20, 14, 24, .72); }
 
 /* An alchemist's bench at night: cauldron above, a velvet tray of medallions below. Centred on wide screens. */
 .alq { --gold: #f5c518; --brass: #e3bf62; --parch: #efdcb0; --ink: #33210f; position: fixed; inset: 0; display: flex; justify-content: center; overflow: hidden; touch-action: manipulation;
@@ -39,6 +39,10 @@
 .alq-bar { position: relative; height: 26px; margin-top: 4px; border-radius: 13px; background: #120d18; box-shadow: inset 0 1px 3px #000, 0 0 0 1.5px #8a6a2c; overflow: hidden; }
 .alq-bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#ffd76a, #d98a1f); transition: width .4s; }
 .alq-bar span { position: relative; display: block; text-align: center; font-size: 15px; line-height: 26px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #000; }
+.alq-complete .alq-bar { box-shadow: inset 0 1px 3px #000, 0 0 0 2px var(--gold), 0 0 12px rgba(255, 215, 106, .45); }
+.alq-complete .alq-bar i { background: linear-gradient(#fff0a6, #f5c518 48%, #d98a1f); }
+.alq-complete .alq-valls { box-shadow: inset 0 1px 3px #000, 0 0 0 1.5px var(--gold), 0 0 8px rgba(255, 215, 106, .35); color: #ffe999; }
+.alq-complete .alq-msg { color: #ffe999; box-shadow: inset 0 0 0 1px rgba(245, 197, 24, .35); }
 
 .orb { --orb: 56px; width: var(--orb); height: var(--orb); flex: none; display: flex; align-items: center; justify-content: center; padding: calc(var(--orb) * .08); border-radius: 50%;
   background: radial-gradient(circle at 35% 28%, #5d4a70, #241b2c 72%); box-shadow: 0 0 0 2px #8a6a2c, 0 0 0 3.5px var(--brass), 0 4px 7px #000a; }
@@ -112,17 +116,29 @@
 .alq-overlay { --tint: #ffd76a; z-index: 4; background: #0c0812; overflow: hidden; }
 .alq-rays { position: absolute; left: 50%; top: 38%; width: 240vmax; height: 240vmax; margin: -120vmax 0 0 -120vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--tint) 45%, transparent), transparent 30%), repeating-conic-gradient(color-mix(in srgb, var(--tint) 22%, transparent) 0 12deg, transparent 12deg 24deg); animation: alq-spin 24s linear infinite; will-change: transform; }
 .alq-found { position: relative; width: min(100%, 360px); max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; animation: alq-rise .4s cubic-bezier(.2, 1.5, .5, 1); }
-.alq-found h2 { margin: 0; font: 800 clamp(32px, 10vw, 44px)/1.1 'Baloo 2', sans-serif; color: var(--gold); text-shadow: 0 3px 0 #7a4a10, 0 4px 10px #000; }
+.alq-found h2 { margin: 0; font: 800 clamp(32px, 10vw, 44px)/1.1 'Baloo 2', sans-serif; color: var(--gold); text-shadow: 0 3px 0 #7a4a10, 0 4px 10px #000; text-wrap: balance; }
 .alq-found .orb { --orb: clamp(120px, 26dvh, 168px); box-shadow: 0 0 0 3px #8a6a2c, 0 0 0 5px var(--brass), 0 0 40px 12px rgba(255, 215, 106, .55); }
 .alq-recipe { margin: 4px 0 0; max-width: 100%; }
-.alq-parch { width: 100%; padding: 12px 16px; border-radius: 10px; color: var(--ink); background: var(--parch); box-shadow: inset 0 0 18px rgba(122, 74, 16, .35), 0 3px 8px #0009; }
+.alq-parch { box-sizing: border-box; width: 100%; padding: 12px 16px; border-radius: 10px; color: var(--ink); background: var(--parch); box-shadow: inset 0 0 18px rgba(122, 74, 16, .35), 0 3px 8px #0009; }
 .alq-parch p { margin: 0; font-size: 16px; line-height: 1.3; }
 .alq-parch p + p { margin-top: 6px; }
+.alq-complete-orb svg { width: 78%; height: auto; display: block; }
+.alq-complete-counts { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; font: 800 16px/1.2 'Baloo 2', sans-serif; color: #5a3a1c; }
+.alq-complete-counts > span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: rgba(90, 55, 28, .12); font-variant-numeric: tabular-nums; }
+.alq-complete-valls svg { width: 15px; height: 16px; display: block; }
+.alq-parch .alq-complete-rank { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(90, 55, 28, .25); font-weight: 800; color: #7a2a18; }
+/* A milestone (first/all Valls, all general) is a gold banner of its own, not a line lost under the fact */
+.alq-milestone { box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; text-align: left; color: #ffe999; background: linear-gradient(#3a2442, #24152b); box-shadow: inset 0 0 0 1.5px var(--gold), 0 0 16px rgba(255, 215, 106, .35), 0 3px 8px #0009; }
+.alq-milestone > svg { flex: none; width: 30px; height: 32px; }
+.alq-milestone > b { flex: none; font-size: 26px; line-height: 1; color: var(--gold); }
+.alq-milestone strong { display: block; font: 800 17px/1.25 'Baloo 2', sans-serif; }
+.alq-milestone span { display: block; margin-top: 2px; font-size: 14px; line-height: 1.3; color: #f3e9d2; }
+.alq-complete-rank[hidden] { display: none; }
 .alq-btn { width: 100%; min-height: 50px; padding: 6px 16px; border-radius: 14px; font-size: 19px; font-weight: 800; color: #3a2008; background: linear-gradient(#ffe07a, #e9a92c); box-shadow: 0 4px 0 #94610f, 0 6px 10px #0008; }
 .alq-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #94610f; }
 
-.alq-sheet { position: relative; width: min(100%, 448px); max-height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; color: var(--ink); background: var(--parch); box-shadow: inset 0 0 30px rgba(122, 74, 16, .4), 0 0 0 3px #5a371c, 0 8px 24px #000a; }
-.alq-sheet h2 { margin: 0; text-align: center; font: 800 26px/1.1 'Baloo 2', sans-serif; color: #7a2a18; }
+.alq-sheet { position: relative; box-sizing: border-box; width: min(100%, 448px); max-height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; color: var(--ink); background: var(--parch); box-shadow: inset 0 0 30px rgba(122, 74, 16, .4), 0 0 0 3px #5a371c, 0 8px 24px #000a; }
+.alq-sheet h2 { margin: 0; text-align: center; font: 800 clamp(20px, 5.6vw, 26px)/1.15 'Baloo 2', sans-serif; color: #7a2a18; }
 .alq-list { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; display: flex; flex-direction: column; scrollbar-width: none; -webkit-mask-image: linear-gradient(#000 calc(100% - 16px), transparent); mask-image: linear-gradient(#000 calc(100% - 16px), transparent); } /* no bar; the fading last row says there is more */
 .alq-list::-webkit-scrollbar { display: none; }
 .alq-entry { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 8px 12px; padding: 10px 4px 12px; border-bottom: 1px solid rgba(90, 55, 28, .3); }
@@ -135,6 +151,7 @@
 .alq-mini img { width: 100%; height: 100%; display: block; object-fit: contain; }
 .alq-entry p { grid-column: 1 / -1; margin: 0; font-size: 15px; line-height: 1.35; }
 .alq-missing { margin: 0; text-align: center; color: #6a4a26; }
+.alq-complete-note { font-weight: 800; color: #7a2a18; }
 .alq-hints { width: min(100%, 360px); text-align: center; } /* the card about hints: short, one button */
 .alq-hints p { margin: 0; font-size: 17px; line-height: 1.35; }
 /* None left: the bulb alone, dimmed, and the time to the next one on a small tag centred under it */
@@ -146,7 +163,7 @@
 /* Starting over: quiet, in the book's corner, the parchment's own tint rather than a button colour */
 .alq-corner { position: absolute; top: 12px; left: 12px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; padding: 0; border-radius: 50%; color: #5a3a1c; background: rgba(90, 55, 28, .12); opacity: .7; }
 .alq-corner svg { width: 20px; height: 20px; }
-.alq-corner + h2 { padding: 0 40px; } /* both sides, so the title stays centred clear of the button */
+.alq-corner + h2 { padding: 0 38px; } /* both sides, so the title stays centred clear of the button */
 .alq-corner:active { opacity: 1; }
 .alq-wipe { color: #7a2a18; background: rgba(90, 55, 28, .14); box-shadow: inset 0 0 0 1.5px rgba(122, 42, 24, .35); }
 .alq-wipe:active { box-shadow: inset 0 0 0 1.5px rgba(122, 42, 24, .35); }
@@ -231,20 +248,39 @@
   .alq-sheet { width: min(100%, 860px); max-height: min(100%, 640px); padding: 20px 24px; }
   .alq-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; align-content: start; }
   .alq-actions { width: min(100%, 448px); margin: 0 auto; }
-  .alq:not(.alq-menu) { background: radial-gradient(ellipse 60% 50% at 50% 35%, rgba(20, 12, 26, .88), rgba(18, 10, 22, .80) 70%), url(/jocs/alchemy/cards/menu-escriptori.jpg) center / cover; }
+  /* the menu painting pre-blurred and darkened (owner, 15 Dec 2026): the mule no longer peeks out behind the bench; baked, not a CSS blur, so nothing is filtered per frame */
+  .alq:not(.alq-menu) { background: url(/jocs/alchemy/cards/banc-escriptori.jpg) center / cover, #1b1420; }
+}
+@media (orientation: landscape) and (min-width: 2000px) {
+  .alq-col { width: min(100% - 96px, 1600px); }
+  .alq-top .alq-progress { width: min(100%, 560px); }
+  .alq-scene { width: min(100%, 1040px); box-sizing: border-box; margin-inline: auto; } /* the message bar keeps the shelf's width, as at every other size */
+  .alq-grid { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 18px 12px; }
+  .alq-item, .alq-item .orb { --orb: 74px; }
 }
 @media (orientation: landscape) and (max-aspect-ratio: 3/2) {
   .alq-menu { background-position: 70% center; }
 }
 
 /* Alchemy ranking board details (reuses Plassa's #board-menu / #card-menu shell) */
+#board-menu .board-jump.off { display: none; }
 .alq-board-sub { margin: -4px 0 4px; text-align: center; font-size: 14px; color: var(--muted); }
 .alq-rank-date { color: #e8d8b8b3; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .alq-board-signin { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid #fff3d61c; text-align: center; }
 .alq-board-signin[hidden] { display: none; }
 .alq-board-signin p { margin: 0; font-size: 14px; line-height: 1.3; }
 .alq-board-signin p[hidden] { display: none; }
-.card-stats div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+#card-menu .card-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+#card-menu .card-stats div { min-width: 0; align-content: center; gap: 4px; }
+#card-menu .card-stats dt { text-align: center; line-height: 1.2; }
+#card-menu .card-stats div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.alq-card-valls { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.alq-card-valls svg { width: 20px; height: 22px; flex: none; }
+#card-menu .card-stats dd.alq-card-time { font-size: clamp(19px, 5vw, 24px); white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 360px) {
+  #card-menu .card-stats dt { font-size: 12.5px; }
+  #card-menu .card-stats dd.alq-card-time { font-size: 19px; }
+}
 /* Entity credits (credits.js): compact link + sheet on phones (as Lane), inline cream pills on landscape/desktop (as Memory). */
 .alq-credits-open { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(21, 10, 18, .72); border: 1px solid rgba(180, 124, 255, .42); color: #fff2d5; font: 700 13px/1 'Baloo 2', sans-serif; }
 .alq-credits-marks { display: inline-flex; align-items: center; gap: 5px; }
@@ -257,7 +293,9 @@
 .alq-entity svg, .alq-entity img.escut { flex: none; width: auto; height: 14px; fill: #e73449; }
 @media (orientation: landscape) and (min-width: 720px) {
   .alq-credits-open { display: none; }
-  .alq-menu .alq-home-credits { display: flex; position: absolute; left: max(20px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); max-width: min(360px, 30vw); align-items: flex-start; text-align: left; padding: 10px 12px; border-radius: 14px; background: rgba(21, 10, 18, .66); }
-  .alq-menu .alq-home-credits p { color: #fff2d5cc; font-size: 12px; }
-  .alq-menu .alq-entity-row { justify-content: flex-start; }
+  .alq-menu .alq-home-credits { display: flex; position: absolute; left: max(20px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); width: fit-content; padding: 12px 14px; border-radius: 14px; background: rgba(21, 10, 18, .66); }
+  .alq-menu .alq-home-credits p { color: #fff2d5; font-size: 14px; font-weight: 800; }
+  /* two even columns, so the box hugs the pills instead of a wrapped row's full width */
+  .alq-menu .alq-entity-row { display: grid; grid-template-columns: repeat(2, auto); }
+  .alq-menu .alq-entity { justify-content: center; }
 }

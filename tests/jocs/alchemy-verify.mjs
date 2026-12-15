@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ALCHEMY_SIM } from '../../tools/jocs/alchemy-sim.mjs';
 import { BASE, RECIPES, VALLS } from '../../src/jocs/games/alquimia/recipes.js';
-import { reconstructSteps, RULES_VERSION, MIN_STEP_MS, MIN_AVG_MS, AVG_AFTER } from '../../src/jocs/games/alquimia/progress-log.js';
+import { reconstructSteps } from '../../src/jocs/games/alquimia/chain.js';
+import { RULES_VERSION, MIN_STEP_MS, MIN_AVG_MS, AVG_AFTER } from '../../src/jocs/games/alquimia/progress-log.js';
 import { verifyProgress } from '../../supabase/functions/alchemy-score/verify.js';
 
 // 1. Exact byte parity between client files and edge function sim/ copies.
@@ -78,5 +79,23 @@ no(
   'playMs went backwards on same device',
   { found: [...BASE], devicePlayMs: 5000, deviceTimed: true },
 );
+no({ v: RULES_VERSION, deviceId: DEV1, steps: [['foc', 'aigua', 'vapor']], playMs: 2000, timed: true, startedAt: '2026-02-30' }, 'invalid', 'non-existent calendar date');
+no({ v: RULES_VERSION, deviceId: DEV1, steps: [['foc', 'aigua', 'vapor']], playMs: 2000, timed: true, startedAt: 'bad' }, 'invalid', 'malformed startedAt');
+
+// 6. Valid startedAt is preserved; null/omitted becomes null.
+{
+  const withDate = verifyProgress({ v: RULES_VERSION, deviceId: DEV1, steps: [['foc', 'aigua', 'vapor']], playMs: 2000, timed: true, startedAt: '2026-12-14' });
+  assert.equal(withDate.ok, true);
+  assert.equal(withDate.startedAt, '2026-12-14');
+  const noDate = verifyProgress({ v: RULES_VERSION, deviceId: DEV1, steps: [['foc', 'aigua', 'vapor']], playMs: 2000, timed: true });
+  assert.equal(noDate.ok, true);
+  assert.equal(noDate.startedAt, null);
+}
+
+// 7. Item 15: index.ts validates deviceId UUID syntax before calling alchemy_gate (422, not 503).
+{
+  const idx = readFileSync(new URL('../../supabase/functions/alchemy-score/index.ts', import.meta.url), 'utf8');
+  assert.match(idx, /UUID_RE\.test\(deviceId\)[\s\S]*alchemy_gate/, 'index.ts validates UUID before alchemy_gate');
+}
 
 console.log('alchemy verify: sim parity, full 211 chain, multi-device sync, legacy untimed and anti-cheat checks ok');

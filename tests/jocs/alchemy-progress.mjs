@@ -1,7 +1,8 @@
 // Unit tests for Mulassa Alchemy's active play time clock, 1.6 legacy reconstruction, and multi-device union merge.
+import { reconstructSteps } from '../../src/jocs/games/alquimia/chain.js';
 import assert from 'node:assert/strict';
 import {
-  createProgressLog, reconstructSteps, MAX_GAP_MS, MIN_STEP_MS, MIN_AVG_MS, AVG_AFTER, LOG_KEY,
+  createProgressLog, MAX_GAP_MS, MIN_STEP_MS, MIN_AVG_MS, AVG_AFTER, LOG_KEY,
 } from '../../src/jocs/games/alquimia/progress-log.js';
 import { BASE, RECIPES } from '../../src/jocs/games/alquimia/recipes.js';
 
@@ -105,22 +106,106 @@ function memStorage() {
   reloaded.syncFound(merged.found);
   assert.equal(reloaded.state().timed, true);
 
-  // Another user on the same device cannot claim or upload user-a's progress.
+  // Item 3: another user (recovered e-mail profile or recreated account) adopts the log with a new deviceId and cleared synced*/remote.
   reloaded.resume();
   t += 5_000;
-  reloaded.recordDiscovery('nuvol', 'aigua', 'pluja');
-  assert.equal(reloaded.pendingPayload('user-b'), null);
-  assert.notEqual(reloaded.pendingPayload('user-a'), null);
+  reloaded.recordDiscovery('nuvol', 'aigua', 'pluja'); // built on user-a's merged nuvol
+  t += 5_000;
+  reloaded.recordDiscovery('terra', 'aigua', 'fang'); // derivable on this browser alone
+  const prevDev = reloaded.state().deviceId;
+  const adopted = reloaded.pendingPayload('user-b');
+  assert.notEqual(adopted, null, 'different uid adopts log so progress uploads');
+  // user-b has none of user-a's merged elements: a step built on one would be refused (422 mismatch) on every later sync
+  assert.deepEqual(adopted.steps.map(s => s[2]), ['fang'], 'adoption keeps only steps derivable from BASE');
+  assert.notEqual(adopted.deviceId, prevDev, 'adoption assigns a fresh deviceId');
+  assert.equal(reloaded.state().owner, 'user-b');
+  assert.equal(reloaded.state().syncedCount, 0);
+  assert.equal(reloaded.state().remote.length, 0);
 
-  // Local reset clears local steps/time and sets localReset so remote merge does not overwrite replay.
+  // Item 9: markSynced after a reset (stale deviceId) does not apply old counts.
+  const stalePayload = reloaded.pendingPayload('user-b');
   reloaded.reset();
+  assert.equal(reloaded.state().owner, null, 'reset clears owner');
   assert.equal(reloaded.state().steps.length, 0);
   assert.equal(reloaded.state().activeMs, 0);
   assert.equal(reloaded.state().localReset, true);
-  assert.notEqual(reloaded.state().deviceId, '44444444-4444-4444-8444-444444444444');
-  const afterReset = reloaded.mergeRemote([...BASE, 'vapor', 'nuvol'], [...BASE], 'user-a');
+  assert.notEqual(reloaded.state().deviceId, adopted.deviceId);
+  reloaded.markSynced(stalePayload, [...BASE, 'vapor']);
+  assert.equal(reloaded.state().syncedCount, 0, 'stale markSynced after reset is ignored');
+  assert.equal(reloaded.state().syncedMs, 0);
+  const afterReset = reloaded.mergeRemote([...BASE, 'vapor', 'nuvol'], [...BASE], 'user-b');
   assert.equal(afterReset.merged, false);
   assert(st.getItem(LOG_KEY));
+}
+
+// 5. Item 1 & 10: resume() is a no-op while running; reset() while running keeps clock running; tap() starts a stopped clock.
+{
+  let t = 200_000;
+  const st = memStorage();
+  let n = 0;
+  const log = createProgressLog(st, { now: () => t, uuid: () => `55555555-5555-4555-8555-55555555555${++n}` });
+  log.syncFound(BASE);
+  log.resume();
+  t += 4_000;
+  log.resume(); // already running: must NOT overwrite lastTickAt and drop the 4 s
+  t += 3_000;
+  log.recordDiscovery('foc', 'aigua', 'vapor');
+  assert.equal(log.state().activeMs, 7_000, 'resume while running preserves elapsed time');
+
+  // Reset while running resumes the clock for replay.
+  log.reset();
+  t += 6_000;
+  log.recordDiscovery('foc', 'aigua', 'vapor');
+  assert.equal(log.state().activeMs, 6_000, 'replay after reset counts time');
+
+  // Pause stops clock; tap() starts a stopped clock so subsequent play counts time.
+  log.pause();
+  t += 30_000;
+  log.tap();
+  assert.equal(log.state().activeMs, 6_000, 'tap from stopped starts clock without counting paused gap');
+  t += 4_000;
+  log.recordDiscovery('terra', 'aigua', 'fang');
+  assert.equal(log.state().activeMs, 10_000, 'time after tap is counted');
+}
+
+// 6. Item 4: two tabs sharing localStorage do not overwrite each other or flip timed=false.
+{
+  let t = 300_000;
+  const st = memStorage();
+  const tabA = createProgressLog(st, { now: () => t, uuid: () => '66666666-6666-4666-8666-666666666666' });
+  tabA.syncFound(BASE);
+  const tabB = createProgressLog(st, { now: () => t, uuid: () => '77777777-7777-4777-8777-777777777777' });
+  tabB.syncFound(BASE);
+  tabB.resume();
+  t += 5_000;
+  tabB.recordDiscovery('foc', 'aigua', 'vapor');
+
+  // Tab A (stale in-memory copy) now discovers a second element.
+  tabA.resume();
+  t += 4_000;
+  tabA.recordDiscovery('terra', 'aigua', 'fang');
+  const s = tabA.state();
+  assert.equal(s.timed, true, 'second tab keeps timed=true');
+  assert.deepEqual(s.steps.map(x => x[2]), ['vapor', 'fang'], 'Tab A preserves Tab B discovery');
+}
+
+// 7. Item 5 & 11: raised pacing floors and startedAt date in payload.
+{
+  assert(MIN_STEP_MS >= 1200, 'MIN_STEP_MS raised to realistic floor');
+  assert(MIN_AVG_MS >= 2500, 'MIN_AVG_MS raised to realistic floor');
+  const st = memStorage();
+  const ts = Date.UTC(2026, 11, 14, 12, 0, 0);
+  const log = createProgressLog(st, { now: () => ts, uuid: () => '88888888-8888-4888-8888-888888888888' });
+  log.syncFound(BASE);
+  log.resume();
+  log.recordDiscovery('foc', 'aigua', 'vapor');
+  const p = log.pendingPayload('user-date');
+  assert.match(p.startedAt, /^\d{4}-\d{2}-\d{2}$/, 'timed payload includes local YYYY-MM-DD startedAt');
+
+  const st16 = memStorage();
+  const log16 = createProgressLog(st16, { now: () => ts, uuid: () => '99999999-9999-4999-8999-999999999999' });
+  log16.syncFound([...BASE, 'vapor']);
+  assert.equal(log16.pendingPayload('user-16').startedAt, null, '1.6 legacy sends null startedAt');
 }
 
 console.log('alchemy progress: active clock, 60 s cap, legacy 1.6 untimed, multi-device merge and owner guard ok');

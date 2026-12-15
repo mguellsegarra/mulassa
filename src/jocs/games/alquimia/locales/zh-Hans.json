@@ -54,6 +54,12 @@
     "other": "还有{count}样东西等你发现"
   },
   "allFound": "你已经全部发现了！",
+  "allGeneral": "你发现了全部普通元素！",
+  "missingGeneral": {
+    "other": "还差{count}个普通元素"
+  },
+  "completeSub": "你集齐了所有元素",
+  "completeRank": "排行榜第{n}名",
   "vallsSeal": "Valls元素",
   "vallsCount": "已发现{b}个Valls元素中的{a}个",
   "firstValls": "你的第一个Valls元素！一共有{count}个",
@@ -510,13 +516,15 @@
   "badge.esteladaBlava": "蓝色Estelada",
   "badge.occitana": "奥克西塔尼亚旗",
   "settings.promptOff": "游戏结束时不提示",
-  "rank.cardElements": "Elements",
-  "rank.signIn": "Entra o crea un perfil",
-  "rank.releasedHint": "El teu nom anterior va quedar lliure",
-  "rank.rename": "Tria un altre nom",
-  "rank.sub": "Elements descoberts",
-  "rank.started": "Iniciat el {date}",
-  "rank.cardStarted": "Iniciat",
+  "rank.cardElements": "元素",
+  "rank.signIn": "登录或创建个人资料",
+  "rank.releasedHint": "之前的名字已不再为你保留",
+  "rank.rename": "选择其他名字",
+  "rank.sub": "已发现的元素",
+  "rank.started": "开始日期：{date}",
+  "rank.cardStarted": "开始日期",
   "credits.open": "制作名单",
-  "credits.entities": "卡牌中的团体"
+  "credits.entities": "游戏中的团体",
+  "rank.cardValls": "Valls元素",
+  "rank.cardTime": "游戏时间"
 }

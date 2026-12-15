@@ -58,6 +58,14 @@
     "other": "Mai ai {count} de lucruri de descoperit"
   },
   "allFound": "Ai descoperit totul!",
+  "allGeneral": "Ai descoperit toate elementele generale!",
+  "missingGeneral": {
+    "one": "Mai lipsește un singur element general",
+    "few": "Mai lipsesc {count} elemente generale",
+    "other": "Mai lipsesc {count} de elemente generale"
+  },
+  "completeSub": "Ai completat colecția",
+  "completeRank": "Locul în clasament: {n}",
   "vallsSeal": "Element din Valls",
   "vallsCount": "Ai descoperit {a} din {b} elemente din Valls",
   "firstValls": "Primul tău element din Valls! Sunt {count} în total",
@@ -516,13 +524,15 @@
   "badge.esteladaBlava": "Estelada albastră",
   "badge.occitana": "Steagul occitan",
   "settings.promptOff": "Nu apare la sfârșitul jocului",
-  "rank.cardElements": "Elements",
-  "rank.signIn": "Entra o crea un perfil",
-  "rank.releasedHint": "El teu nom anterior va quedar lliure",
-  "rank.rename": "Tria un altre nom",
-  "rank.sub": "Elements descoberts",
-  "rank.started": "Iniciat el {date}",
-  "rank.cardStarted": "Iniciat",
+  "rank.cardElements": "Elemente",
+  "rank.signIn": "Intră sau creează un profil",
+  "rank.releasedHint": "Numele tău anterior nu mai este rezervat",
+  "rank.rename": "Alege alt nume",
+  "rank.sub": "Elemente descoperite",
+  "rank.started": "Început pe {date}",
+  "rank.cardStarted": "Început",
   "credits.open": "Credite",
-  "credits.entities": "Organizații reprezentate"
+  "credits.entities": "Organizații reprezentate",
+  "rank.cardValls": "Din Valls",
+  "rank.cardTime": "Timp de joc"
 }

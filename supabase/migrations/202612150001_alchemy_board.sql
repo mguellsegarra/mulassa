@@ -1,5 +1,5 @@
 -- Mulassa Alchemy's all-time board: more discovered elements first (all 211 count, Valls included);
--- at equal elements, less active play time first (unknown time from 1.6 progress ranks last among equals).
+-- at equal elements, less active play time first (untimed 1.6 progress ranks after every timed row).
 -- Elements from multiple devices merge by union; active play time is summed across devices that contributed discoveries,
 -- frozen at the player's latest new discovery. Only the service role writes (alchemy_gate, alchemy_record).
 begin;
@@ -9,14 +9,14 @@ create table if not exists leaderboard_private.alchemy_progress (
   found text[] not null check (cardinality(found) between 5 and 211),
   elements smallint not null check (elements between 5 and 211),
   valls smallint not null check (valls between 0 and elements),
-  play_ms integer check (play_ms is null or play_ms > 0), -- null: untimed (1.6 legacy progress), ranks last among equals
+  play_ms integer check (play_ms is null or play_ms > 0), -- null: untimed (1.6 legacy progress), ranks after every timed row: untimed skips the pacing check
   untimed boolean not null default false,
-  started_at timestamptz not null default now(),
+  started_at date not null default (now() at time zone 'UTC')::date,
   achieved_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 create index if not exists alchemy_progress_rank
-  on leaderboard_private.alchemy_progress (elements desc, play_ms asc nulls last, achieved_at asc);
+  on leaderboard_private.alchemy_progress ((play_ms is null), elements desc, play_ms asc, achieved_at asc);
 
 -- Per-device active time so repeated syncs are idempotent and multiple devices add up without double-counting.
 create table if not exists leaderboard_private.alchemy_devices (
@@ -45,7 +45,7 @@ revoke all on leaderboard_private.alchemy_progress, leaderboard_private.alchemy_
 create or replace view leaderboard_private.alchemy_ranked as
   select b.user_id, p.public_id, p.alias, p.released_at is not null as released,
     b.elements, b.valls, b.play_ms, b.started_at, b.achieved_at,
-    rank() over (order by b.elements desc, b.play_ms asc nulls last) as "position",
+    rank() over (order by (b.play_ms is null), b.elements desc, b.play_ms asc) as "position",
     count(*) over () as total
   from leaderboard_private.alchemy_progress b
   join leaderboard_private.profiles p on p.user_id = b.user_id
@@ -90,28 +90,41 @@ create or replace function public.alchemy_record(
   p_valls smallint,
   p_device_play_ms integer,
   p_device_timed boolean,
-  p_new_count integer
+  p_new_count integer,
+  p_started_at date default null
 )
 returns table(best integer, improved boolean, "position" bigint, found text[], play_ms integer, valls smallint)
 language plpgsql security definer set search_path = '' as $$
 declare
+  v_valls_ids constant text[] := array[
+    'valls', 'vella', 'joves', 'bou', 'bouvalls', 'primera', 'lleo', 'alcaldessa',
+    'santaursula', 'decennals', 'maredeu', 'lluminaries', 'lledo', 'roser', 'oller',
+    'huguet', 'figaflawas', 'calcofest', 'gegantcalcot', 'museucasteller', 'francoli',
+    'caramel', 'firagost', 'placablat', 'festacalcotada', 'pati', 'pujadamiramar',
+    'drac', 'nans', 'mulassa', 'gegants', 'os', 'basilisc', 'aliga', 'aligons',
+    'galeres', 'pastorets', 'cavallets', 'gitanes', 'cercolets', 'bastons', 'moixiganga'
+  ];
   v_old_found text[];
   v_old_elements smallint;
   v_old_valls smallint;
   v_old_play_ms integer;
   v_old_untimed boolean;
+  v_old_started_at date;
   v_merged text[];
   v_elements smallint;
   v_valls smallint;
   v_untimed boolean;
   v_total_ms integer;
+  v_discovered integer;
+  v_today date := (now() at time zone 'UTC')::date;
+  v_started_at date;
   v_improved boolean := false;
 begin
   perform 1 from leaderboard_private.profiles where user_id = p_uid and released_at is null for update;
   if not found then raise exception 'alchemy_profile_required' using errcode = 'P0001'; end if;
 
-  select a.found, a.elements, a.valls, a.play_ms, a.untimed
-    into v_old_found, v_old_elements, v_old_valls, v_old_play_ms, v_old_untimed
+  select a.found, a.elements, a.valls, a.play_ms, a.untimed, a.started_at
+    into v_old_found, v_old_elements, v_old_valls, v_old_play_ms, v_old_untimed, v_old_started_at
     from leaderboard_private.alchemy_progress a where a.user_id = p_uid;
 
   select array_agg(distinct x order by x) into v_merged
@@ -120,47 +133,73 @@ begin
   if v_elements < 5 or v_elements > 211 then
     raise exception 'implausible' using errcode = 'P0001';
   end if;
-  v_valls := least(v_elements, greatest(coalesce(v_old_valls, 0), coalesce(p_valls, 0)))::smallint;
+  select count(*)::smallint into v_valls
+    from unnest(v_merged) as x
+    where x = any(v_valls_ids);
 
-  -- Record this device's active time contribution only when it has new elements (or is creating the first row).
-  if v_old_elements is null or v_elements > v_old_elements or p_new_count > 0 then
-    insert into leaderboard_private.alchemy_devices as d (user_id, device_id, play_ms, timed, updated_at)
-      values (p_uid, p_device_id, case when p_device_timed then p_device_play_ms else null end, p_device_timed, now())
-      on conflict (user_id, device_id) do update set
-        timed = d.timed and excluded.timed,
-        play_ms = case
-          when not (d.timed and excluded.timed) then null
-          else greatest(coalesce(d.play_ms, 0), coalesce(excluded.play_ms, 0))
-        end,
-        updated_at = now();
+  v_started_at := case
+    when p_started_at is null then v_today
+    else least(v_today + 1, greatest(date '2026-01-01', p_started_at)) -- +1: a UTC+ player's local date is already tomorrow
+  end;
+  if v_old_started_at is not null then
+    v_started_at := least(v_old_started_at, v_started_at);
   end if;
 
-  v_untimed := coalesce(v_old_untimed, false)
-    or not p_device_timed
-    or exists(select 1 from leaderboard_private.alchemy_devices d where d.user_id = p_uid and not d.timed);
+  -- An already-timed account stays timed; only an account with no timed device at all can be untimed.
+  v_untimed := case
+    when v_old_elements is null then not p_device_timed
+    else v_old_untimed
+  end;
 
   if v_untimed then
+    if v_old_elements is null or v_elements > v_old_elements then
+      insert into leaderboard_private.alchemy_devices as d (user_id, device_id, play_ms, timed, updated_at)
+        values (p_uid, p_device_id, null, false, now())
+        on conflict (user_id, device_id) do update set timed = false, play_ms = null, updated_at = now();
+    end if;
     v_total_ms := null;
+  elsif not p_device_timed then
+    -- Untimed (1.6) upload onto an already-timed account: merge elements only; the time is raised to the pacing floor below.
+    v_total_ms := v_old_play_ms;
   else
+    -- Record this timed device's active time contribution only when it has new elements (or is creating the first row).
+    if v_old_elements is null or v_elements > v_old_elements then
+      insert into leaderboard_private.alchemy_devices as d (user_id, device_id, play_ms, timed, updated_at)
+        values (p_uid, p_device_id, p_device_play_ms, true, now())
+        on conflict (user_id, device_id) do update set
+          timed = true,
+          play_ms = greatest(coalesce(d.play_ms, 0), coalesce(excluded.play_ms, 0)),
+          updated_at = now();
+    end if;
     select least(2147483647, sum(coalesce(d.play_ms, 0)))::integer into v_total_ms
-      from leaderboard_private.alchemy_devices d where d.user_id = p_uid;
-    if v_total_ms is not null and v_total_ms <= 0 then
+      from leaderboard_private.alchemy_devices d where d.user_id = p_uid and d.timed;
+    if v_total_ms is null or v_total_ms <= 0 then
       raise exception 'implausible' using errcode = 'P0001';
     end if;
   end if;
 
+  -- The ranked time is never under the pacing floor of the merged collection (1.2 s a discovery, 2.5 s from the 20th):
+  -- split batches and untimed elements merged into a timed account can't buy a faster time, and an honest merge isn't refused.
+  if not v_untimed then
+    v_discovered := v_elements - 4;
+    v_total_ms := greatest(v_total_ms, v_discovered * case when v_discovered >= 20 then 2500 else 1200 end);
+  end if;
+
   if v_old_elements is null then
-    insert into leaderboard_private.alchemy_progress (user_id, found, elements, valls, play_ms, untimed, achieved_at, updated_at)
-      values (p_uid, v_merged, v_elements, v_valls, v_total_ms, v_untimed, now(), now());
+    insert into leaderboard_private.alchemy_progress (user_id, found, elements, valls, play_ms, untimed, started_at, achieved_at, updated_at)
+      values (p_uid, v_merged, v_elements, v_valls, v_total_ms, v_untimed, v_started_at, now(), now());
     v_improved := true;
   elsif v_elements > v_old_elements then
     update leaderboard_private.alchemy_progress
       set found = v_merged, elements = v_elements, valls = v_valls,
-        play_ms = v_total_ms, untimed = v_untimed, achieved_at = now(), updated_at = now()
+        play_ms = v_total_ms, untimed = v_untimed, started_at = v_started_at, achieved_at = now(), updated_at = now()
       where user_id = p_uid;
     v_improved := true;
   else
-    -- No new discovery: keep play_ms and achieved_at frozen at the latest discovery.
+    -- No new discovery: keep play_ms and achieved_at frozen at the latest discovery; still adopt an earlier start date.
+    if v_started_at < v_old_started_at then
+      update leaderboard_private.alchemy_progress set started_at = v_started_at, updated_at = now() where user_id = p_uid;
+    end if;
     v_total_ms := v_old_play_ms;
     v_elements := v_old_elements;
     v_valls := v_old_valls;
@@ -174,15 +213,15 @@ begin
       coalesce((select r."position" from leaderboard_private.alchemy_ranked r where r.user_id = p_uid), 1::bigint),
       v_merged, v_total_ms, v_valls;
 end $$;
-revoke all on function public.alchemy_record(uuid, uuid, text[], smallint, smallint, integer, boolean, integer) from public, anon, authenticated;
-grant execute on function public.alchemy_record(uuid, uuid, text[], smallint, smallint, integer, boolean, integer) to service_role;
+revoke all on function public.alchemy_record(uuid, uuid, text[], smallint, smallint, integer, boolean, integer, date) from public, anon, authenticated;
+grant execute on function public.alchemy_record(uuid, uuid, text[], smallint, smallint, integer, boolean, integer, date) to service_role;
 
 -- Public board: up to 50 rows per page, ties share position, earlier achiever listed first.
 create or replace function public.get_alchemy_board(p_offset integer default 0, p_limit integer default 50)
-returns table("position" bigint, alias text, score integer, valls smallint, play_ms integer, started_at timestamptz, is_self boolean,
+returns table("position" bigint, alias text, score integer, started_at date, is_self boolean,
   total bigint, public_id uuid, released boolean, verified boolean, badge_id text)
 language sql stable security definer set search_path = '' as $$
-  select r."position", r.alias, r.elements::integer, r.valls, r.play_ms, r.started_at,
+  select r."position", r.alias, r.elements::integer, r.started_at,
     coalesce(r.user_id = auth.uid(), false) as is_self, r.total, r.public_id, r.released,
     leaderboard_private.verified(r.user_id), leaderboard_private.shown_badge(r.user_id)
   from leaderboard_private.alchemy_ranked r
@@ -192,13 +231,13 @@ $$;
 revoke all on function public.get_alchemy_board(integer, integer) from public;
 grant execute on function public.get_alchemy_board(integer, integer) to anon, authenticated;
 
--- Player card by public_id.
+-- Player card by public_id (keeps valls and play_ms for the card; omits full timestamps).
 create or replace function public.get_alchemy_player(p_public_id uuid)
 returns table(alias text, verified boolean, released boolean, badge_id text, best integer, valls smallint,
-  play_ms integer, started_at timestamptz, "position" bigint, best_at timestamptz)
+  play_ms integer, started_at date, "position" bigint)
 language sql stable security definer set search_path = '' as $$
   select r.alias, leaderboard_private.verified(r.user_id), r.released, leaderboard_private.shown_badge(r.user_id),
-    r.elements::integer, r.valls, r.play_ms, r.started_at, r."position", r.achieved_at
+    r.elements::integer, r.valls, r.play_ms, r.started_at, r."position"
   from leaderboard_private.alchemy_ranked r
   where r.public_id = p_public_id
 $$;
@@ -207,9 +246,9 @@ grant execute on function public.get_alchemy_player(uuid) to anon, authenticated
 
 -- Caller's own record + found[] for multi-device union merge.
 create or replace function public.my_alchemy()
-returns table(score integer, valls smallint, play_ms integer, "position" bigint, found text[])
+returns table(score integer, valls smallint, play_ms integer, started_at date, "position" bigint, found text[])
 language sql stable security definer set search_path = '' as $$
-  select b.elements::integer, b.valls, b.play_ms,
+  select b.elements::integer, b.valls, b.play_ms, b.started_at,
     coalesce((select r."position" from leaderboard_private.alchemy_ranked r where r.user_id = b.user_id), 1::bigint),
     b.found
   from leaderboard_private.alchemy_progress b
