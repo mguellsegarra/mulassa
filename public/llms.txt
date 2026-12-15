@@ -9,6 +9,7 @@
 - [Mulassa Pop](https://mulassa.cat/pop/): toca les Mulasses vermelles, evita els Dracs i desactiva les bombes per posar a prova els reflexos.
 - [Mulassa Lane](https://mulassa.cat/lane/): cursa cap a Valls alternant la Mulassa i el Bou Tradicional mentre esquives els Nans de la Ciutat, els Gegants i els Gegantons.
 - [Mulassa Memory](https://mulassa.cat/memory/): gira les cartes i troba les parelles del Seguici de Valls en vuit nivells o en una partida sorpresa.
+- [Mulassa Alchemy](https://mulassa.cat/alchemy/): combina elements a partir de foc, terra, aigua i vent per descobrir-ne de nous, incloent-hi castells, calçots, el Seguici i altres elements de Valls.
 
 ## Projecte
 
