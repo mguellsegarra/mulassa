@@ -215,7 +215,8 @@ for (const type of ['pointerdown', 'keydown', 'wheel']) document.addEventListene
   lastTouchAt = performance.now(); clearTimeout(greetCalmT); greetCalmT = setTimeout(() => greeting.greet(), GREET_CALM_MS + 50);
 }, { capture: true, passive: true });
 const greetCalm = () => selectorFree() && !select.pending && performance.now() - lastTouchAt >= GREET_CALM_MS;
-const greeting = setupGreeting({ asked: () => heartTip.update(), stats: statsSync, seasonEnd, account, badgeNews, hint, newGame: news, identity: () => refreshIdentity(service, kv), back: () => select.refocus(),
+const greeting = setupGreeting({ asked: () => heartTip.update(), stats: statsSync, seasonEnd, account, hint, // no badgeNews: the owner took the badges' news off the opening greeting (Dec 2026)
+  newGame: news, identity: () => refreshIdentity(service, kv), back: () => select.refocus(),
   free: greetCalm,
   extra: () => {
     if (cardGreeted || !mockOpts?.card) return false;

@@ -101,13 +101,14 @@ function songOriginHtml(fig) {
 export function songBoardHtml(entry, standing, records, { ranked = false } = {}) {
   const recs = Array.isArray(records) ? records : [];
   const { best } = Array.isArray(records) ? bestOfSong(recs) : { best: records };
-  const hasOnline = ranked && Boolean(entry.figureId);
+  const hasOnline = (ranked && Boolean(entry.figureId)) || Boolean(standing?.rows?.length); // a songless board: only ?demo's made-up one
+  const opens = hasOnline && Boolean(entry.figureId); // the full board exists only per figure
   const failed = standing === false;
   const rows = standing?.rows?.slice(0, 3) ?? [];
   const total = standing?.total ?? rows.length;
   const rightLabel = standing?.pos ? rankText(standing) : HS_TXT.playersCount(total);
   const right = hasOnline
-    ? (failed ? '' : standing ? `${escapeHtml(rightLabel)} ›` : '…')
+    ? (failed ? '' : standing ? `${escapeHtml(rightLabel)}${opens ? ' ›' : ''}` : '…')
     : HS_TXT.localOnly;
   let body = '';
   if (hasOnline) {
@@ -135,8 +136,8 @@ export function songBoardHtml(entry, standing, records, { ranked = false } = {})
     ? `<span>${HS_TXT.yourRecord} · <span class="hs-lvl-tag lvt${best.level}">${DIFFS[best.level].name}</span>${pct}</span>`
       + `<span class="hs-mine-rt">${bestStars > 0 ? starsHtml(bestStars) : ''}<span class="val">${num(best.score)}</span></span>`
     : `<span>${HS_TXT.yourRecord}</span><span class="muted">${HS_TXT.noRecord}</span>`;
-  const hdTag = hasOnline ? 'button type="button" class="hs-hd hs-hd-btn" data-open-board' : 'div class="hs-hd"';
-  const hdEnd = hasOnline ? '</button>' : '</div>';
+  const hdTag = opens ? 'button type="button" class="hs-hd hs-hd-btn" data-open-board' : 'div class="hs-hd"';
+  const hdEnd = opens ? '</button>' : '</div>';
   return `<div class="hs-board"><${hdTag}>${BOARD_SVG}<span class="hs-hd-t">${HS_TXT.rankingTitle}</span><span class="r">${right}</span>${hdEnd}${body}<div class="hs-mine">${mine}</div></div>`;
 }
 

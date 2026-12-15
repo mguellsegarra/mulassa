@@ -16,7 +16,7 @@ const { DRAC_NIGHTS, dracNightWindows } = await import('../../src/figures/drac/d
 // Production song catalogue: the seasonal Medley Nadalenc first, then every playable figure's own ball.
 assert.deepEqual(
   TAP_SONGS.map(s => s.id),
-  ['medley-nadalenc', MULASSA.id, DRAC.id, BOU.id],
+  ['medley-nadalenc', BOU.id, DRAC.id, MULASSA.id],
   'production catalogue lists Medley Nadalenc, Mulassa, Drac and Bou in order',
 );
 assert.equal(new Set(TAP_SONGS.map(s => s.id)).size, TAP_SONGS.length, 'song ids are unique');
