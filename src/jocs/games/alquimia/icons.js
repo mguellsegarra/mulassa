@@ -7,6 +7,10 @@ export const iconHtml = id => `<img src="/jocs/alchemy/cards/${file(id)}.png" al
 
 // Valls' arms (a lozenge, gules a fess argent; the crown left off, too fine at this size): the mark of an element only known there.
 export const ESCUT = '<svg viewBox="2 14 36 38" aria-hidden="true"><path d="M20 15 37 33 20 51 3 33z" fill="#c0262b" stroke="#7a4a10" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.2 29.4h23.6l3.4 3.6-3.4 3.6H8.2L4.8 33z" fill="#fff2d5"/></svg>';
+export const BULB = `<svg viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="#ffd76a" stroke="#7a4a10" stroke-width="1.4"/>
+  <path d="M9.8 18.2h4.4M10.4 20.6h3.2" stroke="#efdcb0" stroke-width="1.8" stroke-linecap="round"/>
+</svg>`;
 export const orbHtml = id => `<span class="orb">${iconHtml(id)}${VALLS.has(id) ? `<span class="alq-seal" role="img" aria-label="${t('vallsSeal')}">${ESCUT}</span>` : ''}</span>`; // i18n-ok: markup; the label comes from copy.js
 
 const ids = [...new Set([...BASE, ...RECIPES.map(r => r[2])])];

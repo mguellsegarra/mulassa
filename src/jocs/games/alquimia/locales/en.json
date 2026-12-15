@@ -36,6 +36,7 @@
   "hintsTitle": "Hints",
   "hintsHow": "You can hold up to {max} hints. You recover one every {min} minutes",
   "hintsEnd": "Unlimited hints have ended",
+  "hintsRank": "Each hint you use affects your rank",
   "hintsOk": "Got it",
   "hintNone": "You’ve discovered everything!",
   "lesson.1": "Tap {name}",
@@ -525,10 +526,16 @@
   "rank.releasedHint": "Your previous name is no longer reserved",
   "rank.rename": "Choose another name",
   "rank.sub": "Elements discovered",
+  "rank.boardSub": "More elements, fewer hints, less time",
   "rank.started": "Started on {date}",
+  "rank.hints": {
+    "one": "1 hint",
+    "other": "{count} hints"
+  },
   "rank.cardStarted": "Started",
   "credits.open": "Credits",
   "credits.entities": "Featured organisations",
   "rank.cardValls": "From Valls",
+  "rank.cardHints": "Hints",
   "rank.cardTime": "Time played"
 }

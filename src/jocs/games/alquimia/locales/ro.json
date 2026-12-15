@@ -37,6 +37,7 @@
   "hintsTitle": "Indicii",
   "hintsHow": "Poți avea până la {max} indicii. Recuperezi câte unul la fiecare {min} minute",
   "hintsEnd": "Indiciile nelimitate s-au terminat",
+  "hintsRank": "Indiciile folosite contează în clasament",
   "hintsOk": "Am înțeles",
   "hintNone": "Ai descoperit totul!",
   "lesson.1": "Atinge {name}",
@@ -529,10 +530,17 @@
   "rank.releasedHint": "Numele tău anterior nu mai este rezervat",
   "rank.rename": "Alege alt nume",
   "rank.sub": "Elemente descoperite",
+  "rank.boardSub": "Mai multe elemente, mai puține indicii, mai puțin timp",
   "rank.started": "Început pe {date}",
+  "rank.hints": {
+    "one": "1 indiciu",
+    "few": "{count} indicii",
+    "other": "{count} de indicii"
+  },
   "rank.cardStarted": "Început",
   "credits.open": "Credite",
   "credits.entities": "Organizații reprezentate",
   "rank.cardValls": "Din Valls",
+  "rank.cardHints": "Indicii",
   "rank.cardTime": "Timp de joc"
 }

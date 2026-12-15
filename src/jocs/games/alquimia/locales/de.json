@@ -36,6 +36,7 @@
   "hintsTitle": "Tipps",
   "hintsHow": "Du kannst bis zu {max} Tipps haben. Alle {min} Minuten bekommst du einen zurück",
   "hintsEnd": "Die unbegrenzten Tipps sind vorbei",
+  "hintsRank": "Jeder genutzte Tipp zählt für die Rangliste",
   "hintsOk": "Alles klar",
   "hintNone": "Du hast alles entdeckt!",
   "lesson.1": "Tippe auf {name}",
@@ -525,10 +526,16 @@
   "rank.releasedHint": "Dein bisheriger Name ist nicht mehr reserviert",
   "rank.rename": "Anderen Namen wählen",
   "rank.sub": "Entdeckte Elemente",
+  "rank.boardSub": "Mehr Elemente, weniger Tipps, weniger Zeit",
   "rank.started": "Beginn am {date}",
+  "rank.hints": {
+    "one": "1 Tipp",
+    "other": "{count} Tipps"
+  },
   "rank.cardStarted": "Beginn",
   "credits.open": "Mitwirkende",
   "credits.entities": "Vertretene Organisationen",
   "rank.cardValls": "Aus Valls",
+  "rank.cardHints": "Tipps",
   "rank.cardTime": "Spielzeit"
 }

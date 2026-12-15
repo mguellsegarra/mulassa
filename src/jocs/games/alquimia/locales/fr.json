@@ -36,6 +36,7 @@
   "hintsTitle": "Indices",
   "hintsHow": "Tu peux garder jusqu’à {max} indices. Tu en récupères un toutes les {min} minutes",
   "hintsEnd": "Les indices illimités sont terminés",
+  "hintsRank": "Chaque indice utilisé compte pour le classement",
   "hintsOk": "Compris",
   "hintNone": "Tu as tout découvert !",
   "lesson.1": "Touche {name}",
@@ -525,10 +526,16 @@
   "rank.releasedHint": "Ton ancien nom n’est plus réservé",
   "rank.rename": "Choisir un autre nom",
   "rank.sub": "Éléments découverts",
+  "rank.boardSub": "Plus d’éléments, moins d’indices, moins de temps",
   "rank.started": "Début le {date}",
+  "rank.hints": {
+    "one": "{count} indice",
+    "other": "{count} indices"
+  },
   "rank.cardStarted": "Début",
   "credits.open": "Crédits",
   "credits.entities": "Organismes représentés",
   "rank.cardValls": "De Valls",
+  "rank.cardHints": "Indices",
   "rank.cardTime": "Temps de jeu"
 }

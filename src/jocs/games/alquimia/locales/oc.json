@@ -36,6 +36,7 @@
   "hintsTitle": "Pistes",
   "hintsHow": "Pòs auer enquia {max} pistes. Cada {min} menutes en recuperes ua",
   "hintsEnd": "S’an acabat es pistes illimitades",
+  "hintsRank": "Es pistes que gastes compden entath classament",
   "hintsOk": "Entenut",
   "hintNone": "Ja ac as descorbit tot!",
   "lesson.1": "Tòca {name}",
@@ -525,10 +526,16 @@
   "rank.releasedHint": "Eth tòn nòm anterior ja non ei reservat",
   "rank.rename": "Triga un aute nòm",
   "rank.sub": "Elements descorbits",
+  "rank.boardSub": "Mès elements, mens pistes, mens temps",
   "rank.started": "Iniciat eth {date}",
+  "rank.hints": {
+    "one": "1 pista",
+    "other": "{count} pistes"
+  },
   "rank.cardStarted": "Inici",
   "credits.open": "Credits",
   "credits.entities": "Elements de",
   "rank.cardValls": "De Valls",
+  "rank.cardHints": "Pistes",
   "rank.cardTime": "Temps de jòc"
 }

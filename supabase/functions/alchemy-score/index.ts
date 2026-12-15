@@ -67,6 +67,7 @@ Deno.serve(async (req: Request) => {
       p_device_play_ms: checked.playMs,
       p_device_timed: checked.timed,
       p_new_count: checked.newCount,
+      p_hints: checked.hints,
       p_started_at: checked.startedAt,
     });
     if (rec.error) { const r = reason(rec.error.message); return reply(STATUS[r] ?? 503, { error: r }); }
@@ -75,6 +76,7 @@ Deno.serve(async (req: Request) => {
       score: row.best,
       best: row.best,
       valls: row.valls,
+      hints: row.hints,
       play_ms: row.play_ms,
       improved: row.improved,
       position: Number(row.position),

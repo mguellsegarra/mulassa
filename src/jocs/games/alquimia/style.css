@@ -266,7 +266,10 @@
 
 /* Alchemy ranking board details (reuses Plassa's #board-menu / #card-menu shell) */
 #board-menu .board-jump.off { display: none; }
-.alq-board-sub { margin: -4px 0 4px; text-align: center; font-size: 14px; color: var(--muted); }
+.alq-board-sub { margin: -4px 0 4px; text-align: center; font-size: 14px; color: var(--muted); text-wrap: balance; }
+.alq-rank-hints { display: inline-flex; align-items: center; gap: 3px; color: #ffd76a; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.alq-rank-hints svg { width: 12px; height: 12px; flex: none; }
+.alq-rank-sep { color: #e8d8b866; }
 .alq-rank-date { color: #e8d8b8b3; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .alq-board-signin { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid #fff3d61c; text-align: center; }
 .alq-board-signin[hidden] { display: none; }
@@ -276,8 +279,9 @@
 #card-menu .card-stats div { min-width: 0; align-content: center; gap: 4px; }
 #card-menu .card-stats dt { text-align: center; line-height: 1.2; }
 #card-menu .card-stats div:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.alq-card-valls { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.alq-card-valls, .alq-card-hints { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .alq-card-valls svg { width: 20px; height: 22px; flex: none; }
+.alq-card-hints svg { width: 22px; height: 22px; flex: none; }
 #card-menu .card-stats dd.alq-card-time { font-size: clamp(19px, 5vw, 24px); white-space: nowrap; font-variant-numeric: tabular-nums; }
 @media (max-width: 360px) {
   #card-menu .card-stats dt { font-size: 12.5px; }

@@ -36,6 +36,7 @@
   "hintsTitle": "Indizi",
   "hintsHow": "Puoi avere fino a {max} indizi. Ogni {min} minuti ne recuperi uno",
   "hintsEnd": "Gli indizi illimitati sono finiti",
+  "hintsRank": "Ogni indizio che usi conta per la classifica",
   "hintsOk": "Capito",
   "hintNone": "Hai scoperto tutto!",
   "lesson.1": "Tocca {name}",
@@ -525,10 +526,16 @@
   "rank.releasedHint": "Il tuo nome precedente non è più riservato",
   "rank.rename": "Scegli un altro nome",
   "rank.sub": "Elementi scoperti",
+  "rank.boardSub": "Più elementi, meno indizi, meno tempo",
   "rank.started": "Inizio il {date}",
+  "rank.hints": {
+    "one": "1 indizio",
+    "other": "{count} indizi"
+  },
   "rank.cardStarted": "Inizio",
   "credits.open": "Crediti",
   "credits.entities": "Enti rappresentati",
   "rank.cardValls": "Di Valls",
+  "rank.cardHints": "Indizi",
   "rank.cardTime": "Tempo di gioco"
 }

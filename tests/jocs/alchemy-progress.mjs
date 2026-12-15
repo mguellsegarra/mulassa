@@ -2,7 +2,7 @@
 import { reconstructSteps } from '../../src/jocs/games/alquimia/chain.js';
 import assert from 'node:assert/strict';
 import {
-  createProgressLog, MAX_GAP_MS, MIN_STEP_MS, MIN_AVG_MS, AVG_AFTER, LOG_KEY,
+  createProgressLog, MAX_GAP_MS, MIN_STEP_MS, MIN_AVG_MS, AVG_AFTER, MAX_HINTS, LOG_KEY,
 } from '../../src/jocs/games/alquimia/progress-log.js';
 import { BASE, RECIPES } from '../../src/jocs/games/alquimia/recipes.js';
 
@@ -206,6 +206,41 @@ function memStorage() {
   const log16 = createProgressLog(st16, { now: () => ts, uuid: () => '99999999-9999-4999-8999-999999999999' });
   log16.syncFound([...BASE, 'vapor']);
   assert.equal(log16.pendingPayload('user-16').startedAt, null, '1.6 legacy sends null startedAt');
+}
+
+// 8. Hints counter: monotonic, frozen at discoveryHints, persisted across reload, cleared on local reset.
+{
+  let t = 400_000;
+  const st = memStorage();
+  const log = createProgressLog(st, { now: () => t, uuid: () => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' });
+  log.syncFound(BASE);
+  log.resume();
+  t += 3_000;
+  log.recordHint();
+  assert.equal(log.state().hints, 1);
+  assert.equal(log.state().discoveryHints, 0, 'discoveryHints stays 0 until a discovery');
+
+  log.recordDiscovery('foc', 'aigua', 'vapor');
+  assert.equal(log.state().discoveryHints, 1);
+  assert.equal(log.pendingPayload('user-h').hints, 1);
+
+  log.recordHint();
+  assert.equal(log.state().hints, 2);
+  assert.equal(log.state().discoveryHints, 1);
+
+  const reloaded = createProgressLog(st, { now: () => t });
+  assert.equal(reloaded.state().hints, 2);
+  assert.equal(reloaded.state().discoveryHints, 1);
+  reloaded.resume();
+  t += 4_000;
+  reloaded.recordDiscovery('terra', 'aigua', 'fang');
+  assert.equal(reloaded.state().discoveryHints, 2);
+  assert.equal(reloaded.pendingPayload('user-h').hints, 2);
+
+  reloaded.reset();
+  assert.equal(reloaded.state().hints, 0);
+  assert.equal(reloaded.state().discoveryHints, 0);
+  assert(MAX_HINTS >= 1000);
 }
 
 console.log('alchemy progress: active clock, 60 s cap, legacy 1.6 untimed, multi-device merge and owner guard ok');

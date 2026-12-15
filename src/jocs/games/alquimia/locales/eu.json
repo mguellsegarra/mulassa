@@ -36,6 +36,7 @@
   "hintsTitle": "Pistak",
   "hintsHow": "Gehienez {max} pista izan ditzakezu. {min} minuturo bat berreskuratzen duzu",
   "hintsEnd": "Pista mugagabeak amaitu dira",
+  "hintsRank": "Erabiltzen dituzun pistek eragina dute sailkapenean",
   "hintsOk": "Ados",
   "hintNone": "Dena aurkitu duzu jada!",
   "lesson.1": "Ukitu {name}",
@@ -525,10 +526,16 @@
   "rank.releasedHint": "Zure aurreko izena jada ez dago gordeta",
   "rank.rename": "Aukeratu beste izen bat",
   "rank.sub": "Aurkitutako elementuak",
+  "rank.boardSub": "Elementu gehiago, pista gutxiago, denbora gutxiago",
   "rank.started": "Hasiera: {date}",
+  "rank.hints": {
+    "one": "Pista bat",
+    "other": "{count} pista"
+  },
   "rank.cardStarted": "Hasiera",
   "credits.open": "Kredituak",
   "credits.entities": "Irudikatutako erakundeak",
   "rank.cardValls": "Vallsekoak",
+  "rank.cardHints": "Pistak",
   "rank.cardTime": "Joko-denbora"
 }

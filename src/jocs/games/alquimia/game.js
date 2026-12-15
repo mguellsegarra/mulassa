@@ -4,11 +4,11 @@ import { haptic } from '#plassa/haptics.js';
 import { report } from './report.js';
 import { stored, saveFound, wipeFound } from './found-store.js';
 import { rulesFor } from './rules.js';
-import { orbHtml as orb, ESCUT } from './icons.js';
+import { orbHtml as orb, ESCUT, BULB } from './icons.js';
 import { createAlchemyOverlays } from './overlays.js';
 import { startFx, fade } from './fx.js';
 import { centreIn, revealHinted } from './shelf.js';
-import { BACK, CAULDRON, logo, menuCauldron } from './art.js';
+import { benchHtml, menuCauldron } from './art.js';
 import { coach } from './coach.js';
 import { LESSON, lessonStart, acceptsPick, acceptsHint, afterHint, afterDiscovery, coachTarget } from './lesson.js';
 import { restoreHints, refreshHints, requestHint, hintView, seen, endsFreeStart } from './hints.js';
@@ -61,23 +61,7 @@ function play(root, leave, hooks = {}) {
   const stillNew = pair => !!pair && mix(found, pair[0], pair[1]).isNew; // a hint is done once its result is found
   const load = () => rules.restore(stored());
   const musicIcon = document.getElementById('menu-music')?.innerHTML ?? '';
-  root.innerHTML = `<div class="alq"><div class="alq-col">
-    <header class="alq-top">
-      <button class="alq-round alq-back" aria-label="${t('menu')}">${BACK}</button>
-      <button type="button" class="alq-round alq-music music-btn" aria-label="${t('music')}" aria-pressed="true">${musicIcon}</button>
-      <div class="alq-title">${logo(t('title'))}<div class="alq-progress"><div class="alq-bar"><i></i><span></span></div><div class="alq-valls" role="img" hidden>${ESCUT}<span></span></div></div></div>
-      <div class="alq-tools"><button class="alq-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="#ffd76a" stroke="#7a4a10" stroke-width="1.4"/><path d="M9.8 18.2h4.4M10.4 20.6h3.2" stroke="#efdcb0" stroke-width="1.8" stroke-linecap="round"/></svg><span></span><i class="alq-wait"></i></button>
-      <button class="alq-round alq-book" aria-label="${t('book')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9.5 4.5 6.5 4 3 4v15c3.5 0 6.5.5 9 2 2.5-1.5 5.5-2 9-2V4c-3.5 0-6.5.5-9 2z" fill="#efdcb0" stroke="#7a4a10" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 6v15" stroke="#7a4a10" stroke-width="1.5"/></svg></button></div>
-    </header>
-    <section class="alq-scene">
-      <button class="alq-slot" data-slot="0" aria-label="${t('clear')}"></button>
-      <div class="alq-pot">${CAULDRON}<div class="alq-flames"></div></div>
-      <button class="alq-slot" data-slot="1" aria-label="${t('clear')}"></button>
-      <div class="alq-result" aria-live="polite"></div>
-    </section>
-    <p class="alq-msg" aria-live="polite"></p>
-    <div class="alq-shelf"><div class="alq-grid"></div></div>
-  </div><canvas class="alq-fx"></canvas><div class="overlay alq-overlay" style="display:none"></div></div>`;
+  root.innerHTML = benchHtml({ t, musicIcon, escut: ESCUT, bulb: BULB });
   const $ = s => root.querySelector(s);
   const hintButton = $('.alq-hint'), slots = [$('[data-slot="0"]'), $('[data-slot="1"]')], resultBox = $('.alq-result'), grid = $('.alq-grid'), overlay = $('.alq-overlay'), msg = $('.alq-msg'), pot = $('.alq-pot');
   const fx = startFx($('.alq-fx'), () => { const r = pot.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * .25, w: r.width * .6, fireY: r.bottom + 2 }; });
@@ -158,7 +142,9 @@ function play(root, leave, hooks = {}) {
     const r = requestHint(hints, hint(found), Date.now(), found.length);
     hints = r.state;
     saveHints();
+    const isLessonHint = lesson === 'hint';
     if (r.pair && r.status !== 'repeat') report.hinted();
+    if (r.status === 'spent' && !isLessonHint) hooks.onHint?.();
     if (r.pair) lesson = afterHint(lesson);
     if (r.pair) { fails = 0; clearMix(); return; }
     if (r.status === 'empty') { showHintsCard(false); return; }

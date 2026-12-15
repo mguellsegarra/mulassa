@@ -69,6 +69,7 @@ const ranking = setupAccount({ t, log, getFound: stored, applyMerged });
 game = start($('menu'), $('app'), beforePlay, {
   onResume: () => log.resume(),
   onTap: () => log.tap(),
+  onHint: () => log.recordHint(),
   onDiscovery: (a, b, r) => { log.recordDiscovery(a, b, r); ranking.scheduleSync(); },
   onLeave: () => { log.pause(); ranking.flushSync(); },
   onReset: () => { log.reset(); if (document.visibilityState === 'visible') log.resume(); },

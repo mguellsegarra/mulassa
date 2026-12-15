@@ -35,6 +35,7 @@
   "hintsTitle": "ヒント",
   "hintsHow": "ヒントは最大{max}個まで持てます。{min}分ごとに1つ回復するよ",
   "hintsEnd": "無制限ヒントが終了しました",
+  "hintsRank": "ヒントを使った回数がランキングに影響します",
   "hintsOk": "了解",
   "hintNone": "すべて発見したよ！",
   "lesson.1": "{name}をタップしてね",
@@ -521,10 +522,15 @@
   "rank.releasedHint": "前の名前はもう確保されていないよ",
   "rank.rename": "別の名前を選ぶ",
   "rank.sub": "発見した要素",
+  "rank.boardSub": "要素が多く、ヒントが少なく、時間が短い順",
   "rank.started": "開始日：{date}",
+  "rank.hints": {
+    "other": "ヒント{count}回"
+  },
   "rank.cardStarted": "開始日",
   "credits.open": "クレジット",
   "credits.entities": "登場する団体",
   "rank.cardValls": "Vallsの要素",
+  "rank.cardHints": "ヒント",
   "rank.cardTime": "プレイ時間"
 }

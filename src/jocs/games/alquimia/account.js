@@ -2,7 +2,7 @@
 // silent background sync with multi-device union merge, and Configuració (settings.js), each loaded when needed.
 import { setupRankingUI, RANKING, SUPABASE } from '../../ranking/ui.js';
 import { settingsChunk } from '../../settings-chunk.js';
-import { ESCUT } from './icons.js';
+import { ESCUT, BULB } from './icons.js';
 
 export { RANKING };
 
@@ -61,8 +61,20 @@ export function setupAccount({ t, log, getFound, applyMerged }) {
   }
 
   function rowSub(r) {
+    const out = [];
+    if (r.hints != null) {
+      const h = el('span', 'alq-rank-hints');
+      h.setAttribute('role', 'img');
+      h.setAttribute('aria-label', t('rank.hints', { count: r.hints }));
+      h.innerHTML = `${BULB}<span>${r.hints}</span>`;
+      out.push(h);
+    }
     const date = formatStartDate(r.started_at);
-    return date ? [el('span', 'alq-rank-date', t('rank.started', { date }))] : [];
+    if (date) {
+      if (out.length) out.push(el('span', 'alq-rank-sep', '·'));
+      out.push(el('span', 'alq-rank-date', t('rank.started', { date })));
+    }
+    return out;
   }
 
   function cardStats(p, stat) {
@@ -75,11 +87,17 @@ export function setupAccount({ t, log, getFound, applyMerged }) {
       vallsDd.className = 'alq-card-valls';
       vallsDd.innerHTML = `${ESCUT}<span>${p.valls ?? 0}</span>`;
     }
+    const hints = stat('rank.cardHints', p.hints == null ? '—' : '');
+    const hintsDd = hints.children?.[1] ?? hints.querySelector?.('dd');
+    if (hintsDd && p.hints != null) {
+      hintsDd.className = 'alq-card-hints';
+      hintsDd.innerHTML = `${BULB}<span>${p.hints}</span>`;
+    }
     const time = stat('rank.cardTime', formatPlayTime(p.play_ms, t));
     const timeDd = time.children?.[1] ?? time.querySelector?.('dd');
     if (timeDd) timeDd.className = 'alq-card-time';
     const started = stat('rank.cardStarted', date);
-    return [elems, place, valls, time, started];
+    return [elems, place, valls, hints, time, started];
   }
 
   function onBoardMe(meState) {

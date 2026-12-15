@@ -22,6 +22,30 @@ export function logo(name) {
   return `<h1 class="alq-title-logo alq-logo-still" aria-label="${name}"><span class="logo-box">${svg}</span><span class="logo-word" aria-hidden="true">${word}</span></h1>`;
 }
 
+export const BOOK = `<svg viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M12 6C9.5 4.5 6.5 4 3 4v15c3.5 0 6.5.5 9 2 2.5-1.5 5.5-2 9-2V4c-3.5 0-6.5.5-9 2z" fill="#efdcb0" stroke="#7a4a10" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M12 6v15" stroke="#7a4a10" stroke-width="1.5"/>
+</svg>`;
+
+// Stateless bench shell rendered when play starts.
+export const benchHtml = ({ t, musicIcon, escut, bulb }) => `<div class="alq"><div class="alq-col">
+    <header class="alq-top">
+      <button class="alq-round alq-back" aria-label="${t('menu')}">${BACK}</button>
+      <button type="button" class="alq-round alq-music music-btn" aria-label="${t('music')}" aria-pressed="true">${musicIcon}</button>
+      <div class="alq-title">${logo(t('title'))}<div class="alq-progress"><div class="alq-bar"><i></i><span></span></div><div class="alq-valls" role="img" hidden>${escut}<span></span></div></div></div>
+      <div class="alq-tools"><button class="alq-hint">${bulb}<span></span><i class="alq-wait"></i></button>
+      <button class="alq-round alq-book" aria-label="${t('book')}">${BOOK}</button></div>
+    </header>
+    <section class="alq-scene">
+      <button class="alq-slot" data-slot="0" aria-label="${t('clear')}"></button>
+      <div class="alq-pot">${CAULDRON}<div class="alq-flames"></div></div>
+      <button class="alq-slot" data-slot="1" aria-label="${t('clear')}"></button>
+      <div class="alq-result" aria-live="polite"></div>
+    </section>
+    <p class="alq-msg" aria-live="polite"></p>
+    <div class="alq-shelf"><div class="alq-grid"></div></div>
+  </div><canvas class="alq-fx"></canvas><div class="overlay alq-overlay" style="display:none"></div></div>`;
+
 // Where the painted cauldron is, wherever the art ends up. Sizes and positions as in the CSS.
 export function menuCauldron() {
   const W = innerWidth, H = innerHeight, wide = matchMedia('(orientation: landscape)').matches;

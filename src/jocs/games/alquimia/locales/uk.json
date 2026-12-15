@@ -38,6 +38,7 @@
   "hintsTitle": "Підказки",
   "hintsHow": "Можна мати до {max} підказок. Кожні {min} хвилин відновлюється одна",
   "hintsEnd": "Безлімітні підказки закінчилися",
+  "hintsRank": "Кількість використаних підказок впливає на місце в рейтингу",
   "hintsOk": "Зрозуміло",
   "hintNone": "Ти вже відкрив усе!",
   "lesson.1": "Торкнися «{name}»",
@@ -533,10 +534,18 @@
   "rank.releasedHint": "Попереднє ім’я більше не закріплене за тобою",
   "rank.rename": "Вибери інше ім’я",
   "rank.sub": "Відкриті елементи",
+  "rank.boardSub": "Більше елементів, менше підказок, менше часу",
   "rank.started": "Початок гри {date}",
+  "rank.hints": {
+    "one": "{count} підказка",
+    "few": "{count} підказки",
+    "many": "{count} підказок",
+    "other": "{count} підказки"
+  },
   "rank.cardStarted": "Початок",
   "credits.open": "Автори",
   "credits.entities": "Представлені організації",
   "rank.cardValls": "З Valls",
+  "rank.cardHints": "Підказки",
   "rank.cardTime": "Час у грі"
 }

@@ -13,11 +13,11 @@ const DEV_B = '22222222-2222-4222-8222-222222222222';
 const DEV_C = '33333333-3333-4333-8333-333333333333';
 
 const gate = (id, dev = DEV_A) => q('select * from public.alchemy_gate($1,$2)', [id, dev]).then(r => r[0]);
-const record = (id, dev, found, playMs, timed = true, newCount = 1, startedAt = null) => {
+const record = (id, dev, found, playMs, timed = true, newCount = 1, startedAt = null, hints = 0) => {
   const valls = found.filter(x => VALLS.has(x)).length;
   return q(
-    'select * from public.alchemy_record($1,$2,$3,$4,$5,$6,$7,$8,$9)',
-    [id, dev, found, found.length, valls, playMs, timed, newCount, startedAt],
+    'select * from public.alchemy_record($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
+    [id, dev, found, found.length, valls, playMs, timed, newCount, hints, startedAt],
   ).then(r => r[0]);
 };
 const board = () => q('select * from public.get_alchemy_board()');
@@ -55,21 +55,25 @@ try {
   await assert.rejects(gate(nameless), /alchemy_profile_required/, 'guest without profile rejected');
   await gate(ana, DEV_A);
 
-  // 3. Multi-device union merge + Valls union (item 15): two devices with different Valls elements sum their union, not max.
-  const r1 = await record(ana, DEV_A, [...BASE, 'vapor', 'valls', 'drac'], 10_000, true, 3, '2026-12-10');
+  // 3. Multi-device union merge + Valls union + hints sum: two timed devices sum their hints.
+  const r1 = await record(ana, DEV_A, [...BASE, 'vapor', 'valls', 'drac'], 10_000, true, 3, '2026-12-10', 2);
   assert.equal(r1.best, 7);
   assert.equal(r1.valls, 2);
+  assert.equal(r1.hints, 2);
   assert.equal(r1.improved, true);
-  // Device B brings 2 DIFFERENT Valls elements ('mulassa', 'bou') and an earlier started_at.
-  const r2 = await record(ana, DEV_B, [...BASE, 'fang', 'mulassa', 'bou'], 12_000, true, 3, '2026-12-05');
+  // Device B brings 2 DIFFERENT Valls elements ('mulassa', 'bou'), 1 hint, and an earlier started_at.
+  const r2 = await record(ana, DEV_B, [...BASE, 'fang', 'mulassa', 'bou'], 12_000, true, 3, '2026-12-05', 1);
   assert.equal(r2.best, 10, 'union of elements across devices');
   assert.equal(r2.valls, 4, 'v_valls counts the union (4), not greatest(2, 2)');
+  assert.equal(r2.hints, 3, 'hints summed across timed devices');
   assert.equal(r2.play_ms, 22_000, 'active time summed across timed devices');
 
-  // 4. Item 7: an account that is already timed stays timed when an untimed (1.6) device uploads.
-  const r3 = await record(ana, DEV_C, [...BASE, 'pols', 'nuvol', 'aliga'], null, false, 3, null);
+  // 4. Item 7: an account that is already timed stays timed when an untimed (1.6) device uploads,
+  // and its hints become null (unknown) so legacy progress cannot claim 0 hints.
+  const r3 = await record(ana, DEV_C, [...BASE, 'pols', 'nuvol', 'aliga'], null, false, 3, null, 0);
   assert.equal(r3.best, 13, 'untimed device adds its elements to the union');
   assert.equal(r3.valls, 5, 'untimed Valls element included in union');
+  assert.equal(r3.hints, null, 'untimed 1.6 merge marks hints unknown (null)');
   assert.equal(r3.play_ms, 22_000, 'already-timed account keeps its play_ms unchanged');
 
   // 5. Untimed account (only untimed device) ranks AFTER every timed account, even with more elements.
@@ -81,6 +85,9 @@ try {
   await record(biel, DEV_B, [...BASE, 'vapor', 'fang', 'pols'], 4_000, true, 1, '2099-05-01'); // future -> clamped to today, keeps earlier 2026-12-12
   await record(biel, DEV_C, [...BASE, 'vapor', 'fang', 'pols', 'nuvol'], 4_000, true, 1, '2020-01-01'); // too old -> clamped to 2026-01-01
 
+  // 6b. Hints tie-breaker: at equal elements, fewer hints beats faster active play time.
+  const delfi = await player('Delfi');
+  await record(delfi, DEV_A, [...BASE, 'vapor', 'fang', 'pols', 'nuvol'], 10_000, true, 4, '2026-12-14', 2); // 8 elements, faster (10s), 2 hints -> ranks AFTER Biel (8 elements, 16s, 0 hints)
   // 7. Item 5: the ranked time never drops under the merged collection's pacing floor (1.2 s, 2.5 s from the 20th).
   // Split batches: two devices each send 15 discoveries (< AVG_AFTER=20) at 1200 ms each -> 30 in 36000 ms, ranked at 30 * 2500.
   await record(cheater, DEV_A, batch(0, 15), 15 * 1200, true, 15, '2026-12-14');
@@ -92,40 +99,43 @@ try {
   await db.exec('reset role');
   await q('delete from auth.users where id=$1', [cheater]);
 
-  // 8. Item 12 & 13: public board omits play_ms/valls and returns started_at as date; card keeps valls/play_ms; my_alchemy includes started_at.
+  // 8. Item 12 & 13: public board includes hints + started_at and omits play_ms/valls; card keeps valls/hints/play_ms; my_alchemy includes hints + started_at.
   await as(null, 'anon');
   const rows = await board();
   assert.deepEqual(
-    rows.map(r => [r.alias, r.score, Number(r.position)]),
-    [['Ana', 13, 1], ['Biel', 8, 2], ['Clara', 34, 3]],
-    'timed players rank ahead of untimed even with fewer elements; seed hidden',
+    rows.map(r => [r.alias, r.score, r.hints, Number(r.position)]),
+    [['Ana', 13, null, 1], ['Biel', 8, 0, 2], ['Delfi', 8, 2, 3], ['Clara', 34, null, 4]],
+    'fewer hints beats faster time at equal elements; timed players rank ahead of untimed; seed hidden',
   );
   assert.deepEqual(
     Object.keys(rows[0]).sort(),
-    ['alias', 'badge_id', 'is_self', 'position', 'public_id', 'released', 'score', 'started_at', 'total', 'verified'],
-    'get_alchemy_board omits play_ms and valls',
+    ['alias', 'badge_id', 'hints', 'is_self', 'position', 'public_id', 'released', 'score', 'started_at', 'total', 'verified'],
+    'get_alchemy_board includes hints and omits play_ms and valls',
   );
   assert.equal(dateIso(rows[0].started_at), '2026-12-05', 'Ana keeps earliest started_at across devices');
   assert.equal(dateIso(rows[1].started_at), '2026-01-01', 'Biel pre-2026 started_at clamped to 2026-01-01');
-  assert.equal(dateIso(rows[2].started_at), '2026-12-15', 'Clara untimed without started_at uses first upload date');
+  assert.equal(dateIso(rows[3].started_at), '2026-12-15', 'Clara untimed without started_at uses first upload date');
 
   const anaCard = await card(rows[0].public_id);
   assert.deepEqual(
     Object.keys(anaCard).sort(),
-    ['alias', 'badge_id', 'best', 'play_ms', 'position', 'released', 'started_at', 'valls', 'verified'],
-    'get_alchemy_player keeps valls and play_ms, omits best_at timestamp',
+    ['alias', 'badge_id', 'best', 'hints', 'play_ms', 'position', 'released', 'started_at', 'valls', 'verified'],
+    'get_alchemy_player keeps valls, hints and play_ms, omits best_at timestamp',
   );
   assert.equal(anaCard.valls, 5);
+  assert.equal(anaCard.hints, null);
   assert.equal(anaCard.play_ms, 22_000);
   assert.equal(dateIso(anaCard.started_at), '2026-12-05');
 
-  const claraCard = await card(rows[2].public_id);
+  const claraCard = await card(rows[3].public_id);
   assert.equal(claraCard.play_ms, null, 'untimed player card has null play_ms');
+  assert.equal(claraCard.hints, null, 'untimed player card has null hints');
 
   await as(ana);
   const myRows = await mine();
   assert.equal(myRows.length, 1);
   assert.equal(myRows[0].score, 13);
+  assert.equal(myRows[0].hints, null);
   assert.equal(dateIso(myRows[0].started_at), '2026-12-05', 'my_alchemy includes started_at');
 
   // 9. Rate limit: 21st gate call in a minute fails with alchemy_rate_limited.
@@ -136,6 +146,7 @@ try {
   // 10. Deleting account cascades to alchemy_progress and alchemy_devices.
   await db.exec('reset role');
   await q('delete from auth.users where id=$1', [ana]);
+  await q('delete from auth.users where id=$1', [delfi]);
   await as(null, 'anon');
   assert.deepEqual((await board()).map(r => r.alias), ['Biel', 'Clara']);
 

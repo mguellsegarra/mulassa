@@ -9,6 +9,7 @@ export const MIN_STEP_MS = 1200; // minimum active play time per new discovery (
 export const MIN_AVG_MS = 2500; // minimum average active play time per discovery once AVG_AFTER is reached
 export const AVG_AFTER = 20;
 export const MAX_PLAY_MS = 2_147_483_647; // max int32 ms (~24.85 days of active play)
+export const MAX_HINTS = 10_000;
 export const LOG_KEY = 'minijocs.alquimia.log';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -39,6 +40,8 @@ export function createProgressLog(storage, { now = () => Date.now(), uuid = defa
     timed: true,
     activeMs: 0,
     discoveryMs: 0,
+    hints: 0,
+    discoveryHints: 0,
     startedAt: null,
     steps: [],
     remote: [],
@@ -61,6 +64,8 @@ export function createProgressLog(storage, { now = () => Date.now(), uuid = defa
         timed: d.timed !== false,
         activeMs: Number.isInteger(d.activeMs) && d.activeMs >= 0 ? Math.min(d.activeMs, MAX_PLAY_MS) : 0,
         discoveryMs: d.timed === false ? null : (Number.isInteger(d.discoveryMs) && d.discoveryMs >= 0 ? Math.min(d.discoveryMs, MAX_PLAY_MS) : 0),
+        hints: Number.isInteger(d.hints) && d.hints >= 0 ? Math.min(d.hints, MAX_HINTS) : 0,
+        discoveryHints: Number.isInteger(d.discoveryHints) && d.discoveryHints >= 0 ? Math.min(d.discoveryHints, MAX_HINTS) : 0,
         startedAt: typeof d.startedAt === 'string' && DATE_RE.test(d.startedAt) ? d.startedAt : null,
         steps: Array.isArray(d.steps) ? d.steps.filter(s => Array.isArray(s) && s.length === 3) : [],
         remote: Array.isArray(d.remote) ? d.remote.filter(id => typeof id === 'string' && ALL_SET.has(id)) : [],
@@ -164,12 +169,20 @@ export function createProgressLog(storage, { now = () => Date.now(), uuid = defa
     lastTickAt = null;
   }
 
+  function recordHint() {
+    refresh();
+    st.hints = Math.min(MAX_HINTS, st.hints + 1);
+    save();
+    return st.hints;
+  }
+
   function recordDiscovery(a, b, result, t = now()) {
     refresh();
     if (lastTickAt != null) tick(t);
     if (!ALL_SET.has(result) || BASE_SET.has(result)) return false;
     if (st.steps.some(s => s[2] === result) || st.remote.includes(result)) return false;
     st.steps.push([a, b, result]);
+    st.discoveryHints = st.hints;
     if (st.timed) {
       if (!st.startedAt) st.startedAt = localDate(t);
       const floorStep = (st.discoveryMs ?? 0) + MIN_STEP_MS;
@@ -194,6 +207,7 @@ export function createProgressLog(storage, { now = () => Date.now(), uuid = defa
       deviceId: st.deviceId,
       steps: st.steps.map(s => [...s]),
       playMs: st.timed ? st.discoveryMs : null,
+      hints: st.discoveryHints,
       timed: st.timed,
       startedAt: st.startedAt,
     };
@@ -273,6 +287,7 @@ export function createProgressLog(storage, { now = () => Date.now(), uuid = defa
     tick,
     tap,
     pause,
+    recordHint,
     recordDiscovery,
     pendingPayload,
     claimOwner,

@@ -35,6 +35,7 @@
   "hintsTitle": "힌트",
   "hintsHow": "힌트는 최대 {max}개까지 모을 수 있어요. {min}분마다 하나씩 채워져요",
   "hintsEnd": "무제한 힌트가 끝났어요",
+  "hintsRank": "힌트를 쓴 횟수가 순위에 반영돼요",
   "hintsOk": "확인",
   "hintNone": "모든 걸 다 발견했어요!",
   "lesson.1": "{name}을(를) 눌러 보세요",
@@ -521,10 +522,15 @@
   "rank.releasedHint": "이전 이름은 더 이상 예약되어 있지 않아요",
   "rank.rename": "다른 이름 고르기",
   "rank.sub": "발견한 요소",
+  "rank.boardSub": "요소가 많고 힌트가 적고 시간이 짧은 순",
   "rank.started": "시작일 {date}",
+  "rank.hints": {
+    "other": "힌트 {count}개"
+  },
   "rank.cardStarted": "시작일",
   "credits.open": "크레딧",
   "credits.entities": "게임에 등장하는 단체",
   "rank.cardValls": "Valls 원소",
+  "rank.cardHints": "힌트",
   "rank.cardTime": "플레이 시간"
 }

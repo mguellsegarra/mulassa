@@ -113,6 +113,7 @@ export function createAlchemyOverlays(overlay, fx, rules, getFound) {
   function showHints(end, credits, wait) {
     showOverlay(`<div class="alq-sheet alq-hints"><h2>${t('hintsTitle')}</h2>${end ? `<p>${t('hintsEnd')}</p>` : ''}
       <p>${t('hintsHow', { max: MAX, min: EVERY / 60e3 })}</p>
+      <p>${t('hintsRank')}</p>
       ${credits ? '' : `<p><strong>${t('hintEmpty', { wait })}</strong></p>`}
       <button class="alq-btn" data-act="go">${t('hintsOk')}</button></div>`);
   }

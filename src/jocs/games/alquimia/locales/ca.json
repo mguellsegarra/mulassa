@@ -36,6 +36,7 @@
   "hintsTitle": "Pistes",
   "hintsHow": "Pots tenir fins a {max} pistes. Cada {min} minuts en recuperes una",
   "hintsEnd": "S’han acabat les pistes il·limitades",
+  "hintsRank": "Les pistes que gastis compten al rànquing",
   "hintsOk": "Entesos",
   "hintNone": "Ja ho has descobert tot!",
   "lesson.1": "Toca {name}",
@@ -525,10 +526,16 @@
   "rank.releasedHint": "El teu nom anterior ja no està reservat",
   "rank.rename": "Tria un altre nom",
   "rank.sub": "Elements descoberts",
+  "rank.boardSub": "Més elements, menys pistes, menys temps",
   "rank.started": "Iniciat el {date}",
+  "rank.hints": {
+    "one": "1 pista",
+    "other": "{count} pistes"
+  },
   "rank.cardStarted": "Inici",
   "credits.open": "Crèdits",
   "credits.entities": "Elements de",
   "rank.cardValls": "De Valls",
+  "rank.cardHints": "Pistes",
   "rank.cardTime": "Temps jugat"
 }

@@ -73,8 +73,8 @@ Object.assign(globalThis, {
 let meCalls = 0, boardCalls = 0, published = [];
 globalThis.__state = {
   me: async () => { meCalls++; return { uid: 'uid-1', name: 'Ana', released: false, place: null }; },
-  board: async () => { boardCalls++; return [{ alias: 'Ana', score: 50, started_at: '2026-12-14', position: 1, total: 1, public_id: 'pub-1', is_self: true, released: false, verified: true, badge_id: null }]; },
-  player: async () => ({ alias: 'Ana', best: 50, valls: 12, play_ms: 2 * 3600e3 + 15 * 60e3, started_at: '2026-12-14', position: 1, released: false, verified: true, badge_id: null }),
+  board: async () => { boardCalls++; return [{ alias: 'Ana', score: 50, hints: 2, started_at: '2026-12-14', position: 1, total: 1, public_id: 'pub-1', is_self: true, released: false, verified: true, badge_id: null }]; },
+  player: async () => ({ alias: 'Ana', best: 50, valls: 12, hints: 2, play_ms: 2 * 3600e3 + 15 * 60e3, started_at: '2026-12-14', position: 1, released: false, verified: true, badge_id: null }),
   publish: async body => { published.push(body); return { best: 50, found: ['foc', 'terra', 'aigua', 'vent', 'vapor'] }; },
 };
 
@@ -94,7 +94,11 @@ try {
 const { setupAccount, formatStartDate, formatPlayTime } = await load('../alquimia/account.js');
 
 const ca = JSON.parse(readFileSync(new URL('../../src/jocs/games/alquimia/locales/ca.json', import.meta.url), 'utf8'));
-const t = (k, vars = {}) => String(ca[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => vars[x] ?? '');
+const t = (k, vars = {}) => {
+  const raw = ca[k] ?? k;
+  const s = typeof raw === 'object' ? (vars.count === 1 ? raw.one : raw.other) : raw;
+  return String(s).replace(/\{(\w+)\}/g, (_, x) => vars[x] ?? '');
+};
 
 // Item 11: formatStartDate with year in locale's date format.
 assert.equal(formatStartDate('2026-12-14', 'ca'), '14/12/26', 'ca formats as dd/mm/yy');
@@ -112,7 +116,7 @@ assert.equal(formatPlayTime(null, t), '—');
 let syncedPayloads = [];
 const fakeLog = {
   mergeRemote: () => ({ merged: false, found: [], added: [] }),
-  pendingPayload: () => ({ v: 1, deviceId: '11111111-1111-4111-8111-111111111111', steps: [['foc', 'aigua', 'vapor']], playMs: 5000, timed: true, startedAt: '2026-12-14' }),
+  pendingPayload: () => ({ v: 1, deviceId: '11111111-1111-4111-8111-111111111111', steps: [['foc', 'aigua', 'vapor']], playMs: 5000, hints: 2, timed: true, startedAt: '2026-12-14' }),
   claimOwner() {},
   unclaimOwner() {},
   markSynced(p) { syncedPayloads.push(p); },
