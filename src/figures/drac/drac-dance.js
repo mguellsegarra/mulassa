@@ -9,7 +9,8 @@ import { G } from '../../game/state.js';
 import { PHOTO } from '../../game/photo-control.js';
 import { lensShrink } from '../../scene/framing.js';
 import { REEL } from '../../game/showreel.js';
-import { songTimeAtBeat } from '../../game/figure-song.js';
+import { dracSongStep } from './drac-song.js';
+import { isOwnSong, songTimeAtBeat } from '../../game/figure-song.js';
 import { newDracPose } from './dance-drac.js';
 import { poseAt } from './drac-pose.js';
 import { feetAt } from './drac-steps.js';
@@ -30,6 +31,10 @@ const DANCE_AT = { x: 0, z: 0 }; // the root in the plaça (m)
 // lean, `col` 0-1 the collapse). Fills `pos` (a Vector2, the plaça's metres) and returns the world heading.
 export function danceDrac(beat, acc, pos) {
   const reel = REEL.on && G.state === 'select', dancing = G.state === 'play' || reel; // (the selector's showreel: a run's collapse is still in G)
+  if (!isOwnSong() && !G.practice && (dancing || G.state === 'results')) {
+    if (reel || dancing && !G.collapseT && !G.paused) DANCE.beat = beat;
+    return dracSongStep(drac, DANCE.beat, acc, pos);
+  }
   if (reel || !G.collapseT && !(dancing && G.paused)) DANCE.beat = beat;
   if (G.practice) DANCE.ref = 0;
   else if (reel || dancing && !G.collapseT && !G.paused) DANCE.ref = dracTime.refAt(songTimeAtBeat(DANCE.beat));

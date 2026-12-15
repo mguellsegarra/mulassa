@@ -7,7 +7,7 @@ import { CALM } from '../../core/env.js';
 import { poseMulaBody } from './mula-pose-rig.js';
 import { newMulaPose, mulaComic, MULA_COMIC } from './mula-dance.js';
 import { mula, mulaCarriers } from './mula-objects.js';
-import { songTimeAtBeat } from '../../game/figure-song.js';
+import { songTimeAtBeat, isOwnSong } from '../../game/figure-song.js';
 import { danceMula, stepMulaFeet } from './mula-stage.js';
 import { G, clock } from '../../game/state.js';
 import { REEL, REEL_STILL, stillBeat } from '../../game/showreel.js';
@@ -24,6 +24,7 @@ const POSE = newMulaPose(); // the base choreography's pose this frame (mula-dan
 // Under the selector's held shot she dances her song dance where she stands (its travel taken out, her shoes stepped
 // live under her), turned three-quarter away from the lens: the menu's four gestures every two beats read robotic
 const SPOT = { on: false, x: 0, z: 0 }, SPOT_TURN = 1.8; // (rad: over her whole loop she faces the lens 9% of the time, 20% at 0.9)
+const HAND = { y: 0, roll: 0, pitch: 0 }; // what is left of the dance's last pose as the results begin (they cut her out of the final bow, 15 degrees in a frame)
 const SHELL = { x: 0, z: 0, yaw: 0, roll: 0, pitch: 0 }; // her body this frame, for the live steps (mula-stage.js)
 // splash: { pair, keepClear } (figures/drac/drac-play.js): the Drac beside her on the splash, fading out after it
 export function animPlayableMula(dt, beat, live, reel, { pair: PAIR, keepClear }) {
@@ -42,6 +43,7 @@ export function animPlayableMula(dt, beat, live, reel, { pair: PAIR, keepClear }
   const breath = Math.sin(clock * 2.2) * (1 - live); // standing still, only breathing
   const col = G.collapseT && !showing ? smooth(Math.min(1, (clock - G.collapseT) / 0.6)) : 0; // (a run's collapse is still in G on the selector)
   const dancing = G.state === 'play' || showing;
+  const dropped = M.dancing && !dancing && G.state === 'results' && !col;
   if (M.dancing && !dancing) { // back to the free demo from wherever she faces and stands
     S.yaw.x = S.yaw.t = M.yaw; S.yaw.v = 0;
     M.pivot.set(M.pos.x + Math.sin(M.yaw) * PIVOT, M.pos.y + Math.cos(M.yaw) * PIVOT);
@@ -133,9 +135,11 @@ export function animPlayableMula(dt, beat, live, reel, { pair: PAIR, keepClear }
   const manualDip = 0.025 * kneeStride * kneeStride * photoGait * (1 - photoRun * 0.5) * manualK;
   const sway = dancing ? (POSE.roll + POSE.waddle) * base : manualMula ? manualSway : MULA_OFF_COMIC.roll * amp;
   const buzz = dancing ? POSE.shake * base : 0; // the landing of each jump shakes the whole figure
-  poseMulaBody(mula, M.pos.x, col ? -0.42 * col : bounce + M.air + hop + rearLift - manualDip, M.pos.y, M.yaw,
-    col * 0.25 + S.roll.x + sway + buzz + Math.sin(clock * 35) * 0.06 * miss,
-    S.pitch.x + rearPitch + gallop * 0.08 * photoRun + (dancing ? POSE.pitch * base + buzz * 0.6 : MULA_OFF_COMIC.pitch * (manualMula ? still : amp)));
+  const bodyY = col ? -0.42 * col : bounce + M.air + hop + rearLift - manualDip, bodyRoll = col * 0.25 + S.roll.x + sway + buzz + Math.sin(clock * 35) * 0.06 * miss;
+  const bodyPitch = S.pitch.x + rearPitch + gallop * 0.08 * photoRun + (dancing ? POSE.pitch * base + buzz * 0.6 : MULA_OFF_COMIC.pitch * (manualMula ? still : amp));
+  if (dropped) { HAND.y = mula.root.position.y - bodyY; HAND.roll = mula.body.rotation.z - bodyRoll; HAND.pitch = mula.body.rotation.x - bodyPitch; }
+  else for (const k in HAND) HAND[k] = G.state === 'results' ? HAND[k] * Math.exp(-dt / 0.3) : 0;
+  poseMulaBody(mula, M.pos.x, bodyY + HAND.y, M.pos.y, M.yaw, bodyRoll + HAND.roll, bodyPitch + HAND.pitch);
   if (dancing && !onSpot) setTrauma(Math.max(trauma, Math.min(0.5, Math.abs(buzz) * 14)));
   const sq = 1 + S.squash.x * 0.08 + breath * 0.012 - 0.03 * miss;
   mula.body.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
@@ -157,5 +161,7 @@ export function animPlayableMula(dt, beat, live, reel, { pair: PAIR, keepClear }
   // her otherwise; off the song a jump or the gallop's hop takes the carriers up with her, Q / E keeps one end's shoes down
   mulaCarriers.group.visible = col < 0.5;
   SHELL.x = M.pos.x; SHELL.z = M.pos.y; SHELL.yaw = M.yaw; SHELL.roll = mula.body.rotation.z; SHELL.pitch = mula.body.rotation.x;
-  stepMulaFeet(dt, dancing && !G.practice && !onSpot ? M.danceT : null, SHELL, CALM.matches ? 0.4 : 1, dancing ? 0 : M.air, rearLift, rearPitch);
+  const onDance = dancing && !G.practice && !onSpot;
+  stepMulaFeet(dt, isOwnSong() && onDance ? M.danceT : null, SHELL, CALM.matches ? 0.4 : 1,
+    dancing ? 0 : M.air, rearLift, rearPitch, onDance ? Infinity : undefined);
 }

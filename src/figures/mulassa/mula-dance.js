@@ -39,6 +39,7 @@ export function mulaComic(out, beat, k, gain = 1) {
   out.pitch = (k.nod * dip - k.seesaw * Math.cos(Math.PI * beat)) * gain;
   return out;
 }
+export const mulaRise = pitch => Math.max(0, 1.25 * Math.sin(Math.abs(pitch)) - 0.06); // m: the carriers lift the shell as one end rises
 const MULA_SONG_COMIC = { lift: 0, roll: 0, pitch: 0 };
 // Off the song (the splash's and the results' walk, free play standing): the B section's comic layer
 export const MULA_COMIC = { dip: STYLE.B[5], waddle: STYLE.B[6] * DEG, nod: STYLE.B[7] * DEG, seesaw: STYLE.B[8] * DEG };
@@ -91,7 +92,7 @@ export function makeMulaDance(song, { festive = true } = {}) {
     sway(out, beat, gain);
     accentAt(b, t, out);
     out.headRoll = out.roll * 0.12;
-    out.lift += Math.max(0, 1.25 * Math.sin(Math.abs(out.pitch)) - 0.06); // the carriers lift the shell as its front rises
+    out.lift += mulaRise(out.pitch);
     if (festive) { // a little weight onto the side she leans to, in her own frame (+roll tips her top towards her -x)
       const s = -SHIFT * (S.festa - 1) * quiet / 0.18 * Math.sin(S.phase), c = Math.cos(out.yaw), q = Math.sin(out.yaw);
       out.x += s * c; out.z -= s * q;

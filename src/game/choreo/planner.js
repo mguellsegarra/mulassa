@@ -2,7 +2,7 @@
 // The plan is deterministic (the same song and figure, the same dance, at every difficulty: decisions.md 7) and follows
 // the grammar of research/motor-ball/coreografia.md: one move per phrase of 8 beats (two phrases for the 16-beat ones),
 // a block of moves per intensity step, each section starting its block again, the second section on a step dancing it
-// mirrored and the third a little wider; from song.finale to the last hit, turns on the spot; then a still bow.
+// mirrored and the third a little wider; from song.finale to the last hit, turns on the spot; then a bow, and up again.
 // A block is a list of UNITS, each danced whole or not at all: the clock's four spokes, a turn and its unturn, or one
 // move. A unit takes its long moves when the section has room, else its short ones, and every move in it must keep
 // within the figure's room (nose and tail clear of the colla) and its carriers' speed and turn rate at the song's local
@@ -12,14 +12,18 @@
 // vocab (the figure's, in its folder): { reach: { front, back, room } m, speed m/s, turnRate rad/s, wait: move,
 //   blocks: { 1: [unit...], 2: [...], 3: [...] } unit = [{ move, span (phrases), short? (its one-phrase version) }],
 //   finale(beats): move }
-import { timeAtBeat } from '../../core/beat-grid.js';
+import { timeAtBeat, beatAtTime } from '../../core/beat-grid.js';
 import { songStructure } from './song-structure.js';
-import { choreoMoveAt, choreoMirror, choreoShrink, choreoTurnOf, choreoSway } from './moves.js';
+import { choreoMoveAt, choreoHop, choreoKeyed, choreoMirror, choreoShrink, choreoTurnOf, choreoSway } from './moves.js';
 
 const CHOREO_REST = Object.freeze({ id: 'rest', kind: 'keys', D: 8, keys: [[0, 0, 0, 0, 0], [8, 0, 0, 0, 0]], hops: [], amp: 0.5 });
-const CHOREO_STEP = 1 / 8; // beats between the fit's samples
+const CHOREO_END = choreoKeyed('end', 8, [[0, 0, 0, 0, 0], [1.5, 0, 0, 0, 1], [3.5, 0, 0, 0, 1], [6, 0, 0, 0, 0], [8, 0, 0, 0, 0]], { amp: 0.3 }); // the last bow, up again before the run ends
+const CHOREO_STEP = 1 / 8; // beats between the fit's samples, and the danced table's
+// The danced channels and how softly each one joins (beats, a Gaussian's sigma): the path and the body's gestures lightly,
+// the sway's size and the section's step over about two beats
+const CHOREO_CHANNELS = [['x', 0.35], ['z', 0.35], ['yaw', 0.35], ['bow', 0.35], ['rear', 0.2], ['amp', 0.8], ['level', 0.8]], CHOREO_N = CHOREO_CHANNELS.length;
 
-export function newChoreoPose() { return { x: 0, z: 0, yaw: 0, bow: 0, hop: 0, amp: 0.5, beat: 0, u: 0, len: 8, level: 0, move: 'rest' }; }
+export function newChoreoPose() { return { x: 0, z: 0, yaw: 0, bow: 0, rear: 0, hop: 0, amp: 0.5, beat: 0, u: 0, len: 8, level: 0, move: 'rest' }; }
 
 // An entry of the plan in the dance frame: the move, where it starts (beat) and how long, its heading at the start
 const choreoEntry = (start, len, move, yaw0, level) => ({ start, len, move, yaw0, level });
@@ -100,24 +104,45 @@ export function planChoreo(song, vocab) {
   return { first: st.first, end: st.end, finale: st.finale, structure: st, entries };
 }
 
-// pose(beat, out) fills a ChoreoPose (newChoreoPose) at that beat: before the plan, at rest; past the last hit, at home
-// with `bow` rising to a held 1 (its last bow). O(1): the entry is looked up by whole beat.
-export function createChoreo(song, vocab) {
-  const plan = planChoreo(song, vocab), { entries } = plan, start = entries[0]?.start ?? 0, last = entries.at(-1);
-  const stop = last ? last.start + last.len : start;
-  const at = new Int16Array(Math.max(1, stop - start));
-  entries.forEach((e, k) => at.fill(k, e.start - start, e.start - start + e.len));
-  function pose(beat, out) {
-    out.beat = beat;
-    if (beat < start || beat >= stop) {
-      out.x = out.z = out.hop = 0; out.yaw = last && beat >= stop ? last.yaw0 + choreoTurnOf(last.move) : 0;
-      out.bow = beat >= stop ? Math.min(1, (beat - stop) / 2) : 0; out.amp = beat >= stop ? 0.3 : 0.5;
-      out.move = beat >= stop ? 'end' : 'rest'; out.level = 0; out.u = 0; out.len = 8;
-      return out;
+// The whole dance as a table (CHOREO_N channels a sample), each channel eased across every join: a move that stops and the
+// next that sets off flow into each other, and nothing steps where a section changes its sway. A still stretch stays put.
+function choreoTable(poseRaw, start, stop) {
+  const n = Math.round((stop - start) / CHOREO_STEP) + 1, raw = new Float64Array(n * CHOREO_N), table = new Float64Array(n * CHOREO_N), o = newChoreoPose();
+  for (let i = 0; i < n; i++) { poseRaw(start + i * CHOREO_STEP, o); for (let c = 0; c < CHOREO_N; c++) raw[i * CHOREO_N + c] = o[CHOREO_CHANNELS[c][0]]; }
+  for (let c = 0; c < CHOREO_N; c++) {
+    const sigma = CHOREO_CHANNELS[c][1] / CHOREO_STEP, reach = Math.ceil(3 * sigma);
+    for (let i = 0; i < n; i++) {
+      let sum = 0, W = 0;
+      for (let j = -reach; j <= reach; j++) { const w = Math.exp(-0.5 * (j / sigma) ** 2); sum += w * raw[Math.max(0, Math.min(n - 1, i + j)) * CHOREO_N + c]; W += w; }
+      table[i * CHOREO_N + c] = sum / W;
     }
-    const e = entries[at[Math.floor(beat) - start]];
-    out.u = beat - e.start; out.len = e.len; out.level = e.level; out.move = e.move.id;
-    return choreoPoseOf(e, out.u, out);
+  }
+  return table;
+}
+
+// pose(beat, out) fills a ChoreoPose (newChoreoPose) at that beat: before the plan, at rest; past the last hit, a bow at
+// home and up again. Read from the table (Catmull-Rom: no corner at a sample), so it is seekable and O(1). Each GUAPA of
+// the song (a big note) adds its hop. Give it core/beat-grid.js smoothBeatAtTime's beat where the tempo changes.
+export function createChoreo(song, vocab) {
+  const plan = planChoreo(song, vocab), start = plan.entries[0]?.start ?? 0, tail = plan.entries.at(-1), end = tail ? tail.start + tail.len : start;
+  const entries = [...plan.entries, choreoEntry(end, CHOREO_END.D, CHOREO_END, tail ? tail.yaw0 + choreoTurnOf(tail.move) : 0, 0)], stop = end + CHOREO_END.D;
+  const at = new Int16Array(stop - start), bigs = song.notes.filter(n => n[3]).map(n => beatAtTime(song.beats, n[0]));
+  entries.forEach((e, k) => at.fill(k, e.start - start, e.start - start + e.len));
+  const entryAt = beat => entries[at[Math.max(0, Math.min(at.length - 1, Math.floor(beat) - start))]];
+  const table = choreoTable((beat, o) => { const e = entryAt(beat); o.level = e.level; choreoPoseOf(e, beat - e.start, o); }, start, stop), last = table.length / CHOREO_N - 1;
+  function pose(beat, out) {
+    const b = Math.max(start, Math.min(stop, beat)), e = entryAt(b);
+    choreoMoveAt(e.move, b - e.start, e.len, out); // (its hops; the table has the rest)
+    let hop = out.hop;
+    for (let i = 0; i < bigs.length; i++) hop = 1 - (1 - hop) * (1 - choreoHop(beat, bigs[i]));
+    const x = (b - start) / CHOREO_STEP, i = Math.min(last - 1, Math.floor(x)), u = x - i;
+    const i0 = Math.max(0, i - 1) * CHOREO_N, i1 = i * CHOREO_N, i2 = i1 + CHOREO_N, i3 = Math.min(last, i + 2) * CHOREO_N;
+    for (let c = 0; c < CHOREO_N; c++) {
+      const p0 = table[i0 + c], p1 = table[i1 + c], p2 = table[i2 + c], p3 = table[i3 + c];
+      out[CHOREO_CHANNELS[c][0]] = p1 + 0.5 * u * (p2 - p0 + u * (2 * p0 - 5 * p1 + 4 * p2 - p3 + u * (3 * (p1 - p2) + p3 - p0)));
+    }
+    out.hop = hop; out.beat = beat; out.u = b - e.start; out.len = e.len; out.move = e.move.id;
+    return out;
   }
   return { pose, plan };
 }

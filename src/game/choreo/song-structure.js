@@ -12,7 +12,7 @@ const CHOREO_SHORT = 4; // a section's tail shorter than this joins its last phr
 // from 0 (a lead-in before the grid's first beat starts nothing earlier)
 function choreoSections(song) {
   const B = song.beats;
-  const rows = (song.arrangement ?? song.sections.map(([t, l]) => [beatAtTime(B, t), l])).map(([b, l]) => [Math.max(0, Math.round(b)), l]);
+  const rows = (song.arrangement ?? song.sections.map(([t, l]) => [beatAtTime(B, t), l])).map(([b, l, lv]) => [Math.max(0, Math.round(b)), l, lv]);
   return rows.filter(([b], i) => b < (rows[i + 1]?.[0] ?? Infinity)); // two on one beat (a half-beat pickup): the later one
 }
 
@@ -39,14 +39,15 @@ export function songStructure(song) {
     let tempo = 0;
     for (let b = start; b < stop; b++) tempo += tempoAt(b);
     sections.push({
-      start, len: stop - start, label, family,
+      start, len: stop - start, label, family, forced: rows[i][2],
       density: notes.length / (stop - start), big: notes.length ? notes.filter(n => n[3]).length / notes.length : 0,
       tempo: tempo / (stop - start) / meanTempo, level: 0,
     });
   }
-  // steps: sections before the first note (and short pickups) wait; the rest climb from sober
+  // steps: sections before the first note (and short pickups) wait; explicit arrangement levels win; the rest climb from sober
   let prev = null;
   for (const s of sections) {
+    if (s.forced != null) { s.level = s.forced; if (s.level > 0) prev = s; continue; }
     if (s.start + s.len <= firstNote || s.len < CHOREO_PHRASE) { s.level = prev ? prev.level : 0; continue; }
     if (!prev) s.level = 1;
     else { const r = choreoDrive(s) / choreoDrive(prev); s.level = Math.max(1, Math.min(3, prev.level + (r < 0.8 ? -1 : r > 1.12 || s.label !== prev.label ? 1 : 0))); }

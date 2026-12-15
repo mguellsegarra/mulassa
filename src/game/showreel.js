@@ -7,7 +7,8 @@
 // the cut: every shot is held or moves slowly (≤ 0.05 rad a beat), every cut dissolves (ui/reel-fade.js), every angle is on the
 // camera's side of the action (180° rule). Pure: main.js feeds it the menu beat, the figures pose the dance at REEL.beat,
 // cameras.js frames REEL.shot inside the free band (a hard edge keeps her in it).
-import { menuSong } from './figure-song.js';
+import { menuSong, song, selectedFigure, isOwnSong } from './figure-song.js';
+import { songStructure } from './choreo/song-structure.js';
 import { MULASSA, DRAC, BOU } from './figures.js';
 
 // The menu loop's tempo, for when it is silent (Silenci, still loading): its loop's beats over its length
@@ -90,6 +91,21 @@ export const SHOWREELS = {
   ] },
 };
 
+// Another song than the figure's own (the generic dance engine): its list comes from the song, a cut only where a section
+// begins, with the figure at home facing the front, and never two within REEL_SONG_TAKE beats. Her own list's twenty cuts
+// fell in the middle of the turns, from lenses too close for them. The same plain angles for everyone, loose round her.
+const REEL_SONG_KINDS = ['vast', 'left', 'wide', 'right', 'high'], REEL_SONG_TAKE = 20;
+let reelSong = null, reelSongList = null;
+function reelOf(id) {
+  if (id !== selectedFigure.id || isOwnSong()) return SHOWREELS[id];
+  if (reelSong !== song || reelSongList.id !== id) {
+    const st = songStructure(song), shots = [[0, REEL_SONG_KINDS[0], 'cut']];
+    for (const b of [...st.sections.map(s => s.start), st.finale]) if (b - shots.at(-1)[0] >= REEL_SONG_TAKE) shots.push([b, REEL_SONG_KINDS[shots.length % REEL_SONG_KINDS.length], 'cut']);
+    reelSong = song; reelSongList = { id, start: st.sections.find(s => s.level)?.start ?? 0, loop: st.end + 8, shots, fill: SHOWREELS[id]?.fill };
+  }
+  return reelSongList;
+}
+
 // Live state (owned here; main.js runs tickReel each frame). acc: menu beats counted since the page began (unwrapped).
 export const REEL = { on: false, id: null, beat: 0, cut: false, fresh: false, shot: { az: 0, el: 0.5, fill: 0.75, part: null, eye: null, fixed: false }, acc: 0, prev: null, alone: false, still: 0, err: 0, locked: false, anchor: 0, idx: -1, song: false, idle: false, may: false };
 // may: the selector could show it (a playable figure, no photo mode); it plays only once its UI has faded (REEL.idle)
@@ -146,7 +162,7 @@ export function shotAt(reel, b, out, calm = false) {
 // songBeat: «Mira el ball» films its run with the same shots, on the song's own beat (once through, from its first beat).
 export function tickReel(on, id, menuBeat, dt, calm = false, songBeat = null) {
   followBeat(REEL, menuBeat, dt);
-  const song = songBeat != null, reel = (on || song) && SHOWREELS[id];
+  const song = songBeat != null, reel = (on || song) && reelOf(id);
   if (!reel) { REEL.on = false; REEL.id = null; REEL.cut = false; return REEL; }
   if (!REEL.on || REEL.id !== id || REEL.song !== song) { REEL.anchor = REEL.acc - reelMod(REEL.acc, 4); REEL.id = id; REEL.idx = -1; REEL.song = song; }
   REEL.on = true;
@@ -170,4 +186,4 @@ export function tickStill(may, id) {
 }
 // Her song dance under the held shot, for figures that dance it on their spot (the Mulassa): its whole loop on the
 // music's beat, from her first move
-export const stillBeat = (id, beat) => { const r = SHOWREELS[id]; return r.start + reelMod(beat, r.loop - r.start); };
+export const stillBeat = (id, beat) => { const r = reelOf(id); return r.start + reelMod(beat, r.loop - r.start); };

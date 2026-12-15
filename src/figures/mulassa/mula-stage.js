@@ -2,10 +2,14 @@
 // carriers' shoes (the song's plan while it plays; stepped live under her everywhere else: the selector walk, photo mode,
 // the practice, the results) and her colla. mula-play.js keeps the accents, the demo walk and the rig's head and tail.
 import { mula, mulaCarriers, mulaColla, MULA_YAW } from './mula-objects.js';
+import { FRONT } from '../../scene/stage.js';
 import { LETTERS, FESTA } from '../../core/env.js';
 import { PHOTO } from '../../game/photo-control.js';
-import { mulaDance, makeMulaDance } from './mula-dance.js';
-import { menuSong } from '../../game/figure-song.js';
+import { mulaDance, makeMulaDance, mulaComic, mulaRise, MULA_COMIC } from './mula-dance.js';
+import { menuSong, song, isOwnSong } from '../../game/figure-song.js';
+import { smoothBeatAtTime } from '../../core/beat-grid.js';
+import { createChoreo, newChoreoPose } from '../../game/choreo/planner.js';
+import { BEAST_VOCAB } from '../common/dance-vocab.js';
 import { mulaToWorld, placeMulaDance } from './mula-layout.js';
 import { createStepper, SUPPORT_LAYOUT } from './mula-supports.js';
 import { tickColla } from '../common/colla.js';
@@ -15,9 +19,35 @@ import { collaRun } from '../common/colla-run.js';
 
 // One pose of the song's dance at song second t (or the practice's at its beat): fills `pose` (the dance frame) and
 // `pos` (a Vector2, the plaça's m) and returns her world heading.
-const AT = { x: 0, z: 0 };
+const AT = { x: 0, z: 0 }, CHOREO_P = newChoreoPose(), CHOREO_COMIC = { lift: 0, roll: 0, pitch: 0 };
 const MULA_DANCE = FESTA ? mulaDance : makeMulaDance(menuSong, { festive: false }); // (menuSong: the Mulassa's)
+let mulaChoreoSong = null, mulaChoreo = null;
+const CHOREO_BODY = { rear: 0.34, bow: 0.28, hop: 0.12 }; // rad her front goes up and down, m a hop (her own dance's sizes, mula-figures.js)
+function mulaChoreoFor(s) {
+  if (s !== mulaChoreoSong) {
+    mulaChoreoSong = s;
+    mulaChoreo = createChoreo(s, BEAST_VOCAB);
+  }
+  return mulaChoreo;
+}
 export function danceMula(pose, t, beat, practice, pos) {
+  if (!practice && !isOwnSong()) {
+    const ch = mulaChoreoFor(song);
+    ch.pose(smoothBeatAtTime(song.beats, t), CHOREO_P);
+    const c = Math.cos(FRONT), s = Math.sin(FRONT);
+    pos.set(CHOREO_P.x * c + CHOREO_P.z * s, -CHOREO_P.x * s + CHOREO_P.z * c);
+    mulaComic(CHOREO_COMIC, beat, MULA_COMIC, CHOREO_P.amp);
+    pose.x = CHOREO_P.x; pose.z = CHOREO_P.z; pose.yaw = CHOREO_P.yaw;
+    pose.roll = Math.sin(beat * Math.PI * 0.5) * 0.08 * CHOREO_P.amp;
+    pose.waddle = CHOREO_COMIC.roll;
+    pose.pitch = CHOREO_COMIC.pitch + CHOREO_P.bow * CHOREO_BODY.bow - CHOREO_P.rear * CHOREO_BODY.rear;
+    pose.lift = CHOREO_COMIC.lift + CHOREO_P.hop * CHOREO_BODY.hop + mulaRise(pose.pitch);
+    pose.headRoll = pose.roll * 0.14;
+    pose.headYaw = Math.sin(beat * Math.PI * 0.5) * 0.12 * CHOREO_P.amp;
+    pose.drive = Math.min(1, CHOREO_P.level < 1 ? 0.35 + CHOREO_P.level * 0.35 : 0.55 + CHOREO_P.level * 0.15);
+    pose.shake = 0; pose.beat = beat;
+    return FRONT + CHOREO_P.yaw;
+  }
   if (practice) MULA_DANCE.practice(pose, beat); else MULA_DANCE.pose(pose, t);
   mulaToWorld(AT, pose.x, pose.z, MULA_YAW);
   pos.set(AT.x, AT.z);
@@ -28,11 +58,12 @@ export function danceMula(pose, t, beat, practice, pos) {
 // shell, taking over from wherever the song left them). shell: { x, z, yaw, roll, pitch } of the body, world. lift 0-1
 // scales a live step's height. air: how far the whole rig is off the floor (a jump: the carriers jump with her, their
 // shoes carried rigidly under the shell until it lands, where they are planted again); rearLift / rearPitch: photo
-// Q / E, the end that stays down keeps its shoes there, the raised end's come up with it.
+// Q / E, the end that stays down keeps its shoes there, the raised end's come up with it. maxCuff: the longest leg before a
+// live-stepped shoe leaves the floor (Infinity while she dances any song: as in her own, the feet stay down as she rears).
 export const MULA_FEET = SUPPORT_LAYOUT.map(() => ({ x: 0, y: 0, z: 0, yaw: 0, contact: true }));
 const stepper = createStepper(), MULA_PLAN = {}, FLIGHT = SUPPORT_LAYOUT.map(() => ({ x: 0, z: 0, yaw: 0 }));
 let onSong = false, flying = false;
-export function stepMulaFeet(dt, songT, shell, lift = 1, air = 0, rearLift = 0, rearPitch = 0) {
+export function stepMulaFeet(dt, songT, shell, lift = 1, air = 0, rearLift = 0, rearPitch = 0, maxCuff = CUFF.max) {
   if (songT !== null) {
     for (let i = 0; i < 8; i++) {
       const f = MULA_FEET[i];
@@ -56,7 +87,7 @@ export function stepMulaFeet(dt, songT, shell, lift = 1, air = 0, rearLift = 0, 
     for (let i = 0; i < 8; i++) Object.assign(MULA_FEET[i], feet[i]);
   }
   if (rearLift) for (let i = 0; i < 8; i++) MULA_FEET[i].y += Math.max(0, rearLift - SUPPORT_LAYOUT[i].z * Math.sin(rearPitch));
-  mulaCarriers.pose(mula, MULA_FEET, songT === null ? CUFF.max : Infinity); // (the song's planned shoes as planned)
+  mulaCarriers.pose(mula, MULA_FEET, songT === null ? maxCuff : Infinity); // (the song's planned shoes as planned)
   return MULA_FEET;
 }
 export const resetMulaFeet = () => { stepper.reset(); onSong = false; }; // the next frame plants them under her (a jump to a new spot)

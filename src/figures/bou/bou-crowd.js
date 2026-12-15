@@ -4,12 +4,12 @@ import { BOU_FESTA } from './bou-stage.js';
 import { BOU_SHOW } from './bou-show.js';
 import { paradeTick, paradeSteer, PARADE_K } from './bou-parade.js';
 import { G } from '../../game/state.js';
-import { selectedFigure } from '../../game/figure-song.js';
+import { selectedFigure, isOwnSong } from '../../game/figure-song.js';
 import { poseBouPercussion } from './bou-percussion.js';
 
 export const BOU_CROWD = {
   band(band, beat) {
-    if (G.state === 'play' && selectedFigure.id === 'bou-tradicional-valls') poseBouPercussion(band, beat);
+    if (G.state === 'play' && selectedFigure.id === 'bou-tradicional-valls' && isOwnSong()) poseBouPercussion(band, beat);
   },
   festa: () => Math.max(BOU_FESTA.k, BOU_SHOW.hush ? 1 : 0), // 0 but while the Bou is held up over the colla's heads, and the first techno (arms up under the strobe)
   tick: paradeTick,

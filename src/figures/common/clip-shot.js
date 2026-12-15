@@ -2,6 +2,7 @@
 // cameras (figures/common/clip-camera.js) up to `end`, and the idle selector too (its UI faded: the whole screen is the
 // picture; under the UI the showreel's shots stay, fitted to the free band, which a full-frame film cannot be). Reduced
 // motion keeps the showreel's one still shot. frameYaw(): the dance frame's turn on the plaça.
+import { isOwnSong } from '../../game/figure-song.js';
 import { camera } from '../../scene/stage.js';
 import { G, clock } from '../../game/state.js';
 import { REEL } from '../../game/showreel.js';
@@ -12,7 +13,7 @@ export function clipShot(id, place, end, frameYaw, idle = true) { // idle false:
   return () => {
     const watching = G.state === 'play' && G.watch;
     if (!watching) t0 = null;
-    if (REEL.id !== id || CALM.matches) return;
+    if (REEL.id !== id || !isOwnSong() || CALM.matches) return;
     if (watching ? REEL.song && REEL.beat < end : idle && G.state === 'select' && REEL.on && REEL.idle) place(camera, REEL.beat, frameYaw(), watching ? clock - (t0 ??= clock) : Infinity, !watching);
   };
 }

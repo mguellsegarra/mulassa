@@ -6,7 +6,8 @@
 // figure's own moves on every song, and a pose that depends only on its beat (seeks).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { timeAtBeat } from '../../src/core/beat-grid.js';
+import { BEAST_VOCAB } from '../../src/figures/common/dance-vocab.js';
+import { timeAtBeat, smoothBeatAtTime } from '../../src/core/beat-grid.js';
 import { songStructure } from '../../src/game/choreo/song-structure.js';
 import { planChoreo, createChoreo, newChoreoPose } from '../../src/game/choreo/planner.js';
 import { choreoKeyed, choreoSway, choreoSpoke, choreoTurn, choreoArc, choreoSpin, choreoMirror, choreoTurnOf } from '../../src/game/choreo/moves.js';
@@ -33,7 +34,7 @@ const VOCAB = Object.freeze({
 });
 
 const load = k => JSON.parse(readFileSync(new URL(`../../src/song-${k}.json`, import.meta.url)));
-const REAL = Object.fromEntries(['mulassa', 'drac', 'bou'].map(k => [k, load(k)]));
+const REAL = Object.fromEntries(['mulassa', 'drac', 'bou', 'medley-nadalenc'].map(k => [k, load(k)]));
 const TAU = 2 * Math.PI, square = a => Math.abs(a - Math.round(a / TAU) * TAU) < 1e-6; // facing the front
 // A made-up song: a beat grid from a tempo per beat (bpm(b)), a note on every beat from `from`, finale and end as beats
 function made({ beats = 120, bpm = () => 120, lead = 0, from = 8, notes = true, finale, end, ...rest }) {
@@ -103,7 +104,12 @@ for (const [k, s] of Object.entries(SONGS)) {
   assert(spin <= VOCAB.turnRate * SLACK, `${k}: turns at most ${VOCAB.turnRate} rad/s (${spin.toFixed(2)})`);
   const starts = new Set(plan.structure.sections.map(x => x.start).concat(plan.finale, plan.end));
   for (const e of plan.entries) if (starts.has(e.start)) assert(square(e.yaw0), `${k}: beat ${e.start} starts facing the front`);
-  for (const b of starts) if (b >= plan.first) { pose(b, p); assert(Math.hypot(p.x, p.z) < 1e-9 && square(p.yaw), `${k}: at home facing the front at beat ${b}`); }
+  // The plan faces front exactly. The eased path anticipates the next step by millimetres and a small turn.
+  for (const b of starts) if (b >= plan.first) {
+    pose(b, p);
+    assert(Math.hypot(p.x, p.z) < 0.005 && Math.abs(Math.atan2(Math.sin(p.yaw), Math.cos(p.yaw))) < 2.5 * Math.PI / 180,
+      `${k}: at home facing the front at beat ${b}`);
+  }
   const E = plan.entries;
   for (let i = 0; i < E.length; i++) if (E[i].move.id === 'turn' || E[i].move.id === 'arc') {
     const [a, b] = [E[i], E[i + 1]];
@@ -112,6 +118,22 @@ for (const [k, s] of Object.entries(SONGS)) {
     i++;
   }
   assert(E.some(e => OWN_IDS.has(e.move.id)), `${k}: the figure's own moves are danced`);
+}
+
+// The real Christmas dance: seek across the joins and through the final bow at the music's local tempo.
+{
+  const s = REAL['medley-nadalenc'], { plan, pose } = createChoreo(s, BEAST_VOCAB);
+  const at = b => pose(b, newChoreoPose());
+  assert.equal(plan.finale, 166);
+  for (const b of [...plan.structure.sections.map(x => x.start), plan.finale, plan.end]) {
+    const left = at(b - 1e-5), right = at(b + 1e-5);
+    for (const key of ['x', 'z', 'yaw', 'amp', 'level', 'hop', 'rear', 'bow'])
+      assert(Math.abs(left[key] - right[key]) < 0.001, `jump in ${key} at beat ${b}`);
+  }
+  assert(at(12).rear > 0.95, 'front fully raised at the first stop');
+  assert(at(plan.end + 2).bow > 0.95, 'bow after the final hit');
+  assert(at(smoothBeatAtTime(s.beats, s.duration)).bow < 0.01, 'upright at results');
+  s.beats.forEach((t, b) => assert.equal(smoothBeatAtTime(s.beats, t), b));
 }
 
 // Whole clocks: the Mulassa's A1 is one long clock; two A sections in a row a whole clock each; none danced in part

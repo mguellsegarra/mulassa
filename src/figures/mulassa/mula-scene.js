@@ -9,6 +9,7 @@ import { animPlayableMula } from './mula-play.js';
 import { newPose, dancePose, END_BEAT } from '../../game/dance.js';
 import { G, clock } from '../../game/state.js';
 import { REEL } from '../../game/showreel.js';
+import { isOwnSong } from '../../game/figure-song.js';
 import { pulse } from '../../core/anim.js';
 import { M } from '../../scene/figure-springs.js';
 
@@ -21,8 +22,9 @@ export const MULA_SCENE = {
   // the plaça answers her culades, charges and final hit (cheerT: the crowd's cue, crowd.js) and every big hit (biteT)
   collaTick(on, beat, dt, reel) {
     const danceNow = reel ? REEL.beat : beat, cheering = on && (G.state === 'play' && !G.practice && !G.collapseT || reel);
-    if (cheering && danceNow - M.danceBeat < 1) for (const c of MULA_CHEERS) if (M.danceBeat < c && c <= danceNow) M.cheerT = clock;
-    mulaCollaTick(on, beat, dt, M.danceBeat, Math.max(cheering ? cheerAt(danceNow) : 0, pulse(M.biteT, 0.8)));
+    const own = isOwnSong();
+    if (own && cheering && danceNow - M.danceBeat < 1) for (const c of MULA_CHEERS) if (M.danceBeat < c && c <= danceNow) M.cheerT = clock;
+    mulaCollaTick(on, beat, dt, M.danceBeat, Math.max(own && cheering ? cheerAt(danceNow) : 0, pulse(M.biteT, 0.8)));
   },
   collaSpots: MULA_COLLA_SPOTS, colla: () => mulaColla,
   animate: animPlayableMula,

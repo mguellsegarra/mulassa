@@ -8,7 +8,7 @@ import { dracTime } from './drac-time.js';
 import { scene, camera, renderProfile, glc, qualityLevel, plaza } from '../../scene/stage.js';
 import { drac, dracGlow } from './drac-objects.js';
 import { G, figureSfx } from '../../game/state.js';
-import { selectedFigure, song } from '../../game/figure-song.js';
+import { selectedFigure, song, isOwnSong } from '../../game/figure-song.js';
 import { CALM, Q } from '../../core/env.js';
 import { DRAC } from '../../game/figures.js';
 import { PAIR } from './drac-play.js';
@@ -63,7 +63,7 @@ DRAC_NIGHT.style = DRAC_NIGHT.cfg; // style: the window's night, kept while it l
 // reel: the selector's showreel with its UI faded out (its night as in a run); the UI back, day again with it (0.25 s).
 function dracNight(dt, t, reel) {
   const ended = G.state === 'results'; // a night that reached the end stays over the results, under the red smoke thinning out
-  const sel = REEL.on && G.state === 'select', N = DRAC_NIGHT, run = !!N.cfg && isDracOn() && ((G.state === 'play' || ended) && !G.practice || sel) && !!drac?.root.visible;
+  const sel = REEL.on && G.state === 'select', N = DRAC_NIGHT, run = !!N.cfg && isDracOn() && isOwnSong() && ((G.state === 'play' || ended) && !G.practice || sel) && !!drac?.root.visible;
   if (run && song !== N.song) { N.song = song; N.windows = dracNightWindows(song, N.cfg); } // (another figure's song has none of its labels)
   const was = N.n, w = run && !ended && (!sel || reel) ? dracNightAt(N.windows, t) : null, on = !!w || run && ended && was > 0.5;
   if (w) N.style = w[2];
@@ -107,7 +107,7 @@ export function dracFrame(dt, t) { // (the red smoke of the last pass rises roun
   IN.streak = fest && (!reel && streakFire(G.combo) || t >= song.finale); // the carretilles' jets: a long streak, the FINAL ESBOJARRAT
   if (song !== flareSong) { flareSong = song; flareT = dracTime.songAtRef(DRAC_FX.flareRef); }
   // From the brake before the six reversed spins it builds up to the final hit; results let it thin out, menus clear it.
-  IN.flare = fest ? flareLevel(t, flareT, song.end) : false;
+  IN.flare = fest && isOwnSong() ? flareLevel(t, flareT, song.end) : false;
   if (G.state === 'splash' || G.state === 'select' && !reel || G.practice || !on) dracFx.clearHaze(); // (the selector's UI up: none)
   IN.max = renderProfile.smoke ?? 0; IN.jmax = renderProfile.jets ?? 0; IN.wmax = renderProfile.wheels ?? 0; IN.viewH = glc.height; // (the canvas's pixel height: far sparks stay ~1.5 px wide) IN.x = M.pos.x; IN.z = M.pos.y; // a quality step down since the pools were made: fewer
   const bl = play ? tracaWindow(G.balloons, t) : null;

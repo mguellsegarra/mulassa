@@ -153,7 +153,7 @@ function beginRun(diff, chart) { // shared by the song and the practice: a clean
   crowd.forEach(p => placeHome(p));
   sweepConfetti();
   G.audioError = null;
-  armRun(!AUTOPLAY && !FROM && STARS < 0 && !FINAL && !debugUsed);
+  armRun(!AUTOPLAY && !FROM && !Q.has('canco') && STARS < 0 && !FINAL && !debugUsed);
   analytics.runStart({ game: 'tap', level: `${G.figureId}/${G.figureVersion}/${diff}`, p: { song: traitsOf(G.figureId).key } }); // run_end carries it too
 }
 // ------------------------------------------------------------------ practice (first game)
@@ -173,6 +173,7 @@ export function startPractice(then = null) { // then: the difficulty to start af
   G.practice = { then, t0: clock, step: 0, tries: 0, fails: 0, clickK: 0, wait: null, doneT: null };
   chip.startClock(0.3, BEATS[0] - 0.3);
   practiceStep(4, BEATS[0] - 0.3); // four clicks to find the pulse
+  warmStart(); // the practice ends with a roll, including after a change of figure
 }
 function practiceStep(k0, t) { // t: song time now; the step's first note starts beyond the lane's right edge and scrolls in whole, never pops in
   const P = G.practice, step = P && stepAt(P.step);
@@ -253,7 +254,7 @@ export function finish(reason) {
   G.stars = starsFor(value);
   G.reason = reason === 'collapse' ? 'collapse' : value >= 70 ? 'clear' : 'fail';
   const recordScore = comparableScore(G.score, G.diff, G.figureVersion);
-  G.newRecord = !AUTOPLAY && !FROM && STARS < 0 && reason !== 'collapse' && beatsRecord(value, recordScore, G.previous);
+  G.newRecord = !AUTOPLAY && !FROM && !Q.has('canco') && STARS < 0 && reason !== 'collapse' && beatsRecord(value, recordScore, G.previous);
   if (G.newRecord && !FINAL) saveFigureRecord(store, selectedFigure, G.diff, value, G.score, G.maxCombo);
   G.state = 'results';
   G.resT = clock;

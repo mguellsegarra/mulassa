@@ -1,7 +1,7 @@
 // The camera's decision point each frame: which camera frames the figure (photo mode, ?view, the splash's pair or the selector,
 // play, the results), then the lens shift, the plaza props in the way, the shake and the CSS-pixel view offset.
 // It reads the selector's rect and the view mode, so it lives with the UI glue; the cameras themselves are scene/.
-import { selectedFigure, figureScale } from '../game/figure-song.js';
+import { selectedFigure, figureScale, isOwnSong } from '../game/figure-song.js';
 import { clock, G, chip } from '../game/state.js';
 import { Q, COARSE, CALM } from '../core/env.js';
 import { blocks } from '../scene/framing.js';
@@ -99,7 +99,7 @@ export function frameCamera(dt, now, reelWide) { // reelWide: the idle selector'
   if (trauma > 0) { // shake decays; quadratic so small bumps barely move it. During play only a small accent
     setTrauma(Math.max(0, trauma - dt * 1.6)); // (GUAPA, the finale), added on top: it never feeds the camera's springs
   }
-  applyCameraImpact(trauma);
+  applyCameraImpact(G.state === 'play' && !isOwnSong() ? 0 : trauma); // (a song danced by the generic engine: no shake at all, the owner got dizzy)
 }
 
 // Capture the outgoing shot before the scene advances, preserving still/reel hand-over timing.

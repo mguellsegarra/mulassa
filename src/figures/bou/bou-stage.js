@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import { bou, bouColla, BOU_COLLA_YAW } from './bou-objects.js';
 import { G, clock } from '../../game/state.js';
 import { REEL, REEL_STILL } from '../../game/showreel.js';
-import { songTimeAtBeat } from '../../game/figure-song.js';
+import { bouSongDance } from './bou-song.js';
+import { isOwnSong, songTimeAtBeat } from '../../game/figure-song.js';
 import { createBouMotion } from './bou-motion.js';
 import { BOU_TIMING, BOU_CARRY, bouPose, newBouPose, bouFestaAt, prepareBouDance } from './bou-dance.js';
 import { liveBouFeet } from './bou-feet.js';
@@ -26,7 +27,7 @@ export const BOU_END = BOU_TIMING.duration;
 const SPLASH_LOOP = [9, 88].map(n => BOU_TIMING.bars.find(b => b.sourceBar === n).time); // s: source bars 9 to 88
 const STILL_LOOP = [9, 18].map(n => BOU_TIMING.bars.find(b => b.sourceBar === n).time); // s: source bars 9 to 18, where its root stays within 5 cm of its spot
 const BOU_WORLD = new THREE.Vector3();
-let bouMotion = null, bouShown = -1;
+let bouOtherMotion, bouMotion = null, bouShown = -1;
 export async function prepareBouMotion() {
   if (!bouMotion) bouMotion = createBouMotion(bou, await prepareBouDance());
 }
@@ -46,7 +47,9 @@ export function danceBou(beat, dt, acc, pos) {
   else if (reel || dancing && !G.collapseT && !G.paused) BOU_DANCE.t = Math.max(0, songTimeAtBeat(beat));
   const jump = Math.abs(BOU_DANCE.t - bouShown) > 0.5; // a seek (restart, a new reel loop): the tail hangs still again
   bouShown = BOU_DANCE.t;
-  const P = bouMotion(BOU_DANCE.t, jump ? 0 : dt, bramaAt(BOU_DANCE.t));
+  const other = !isOwnSong() && !G.practice && (dancing || G.state === 'results');
+  const motion = other ? (bouOtherMotion ??= createBouMotion(bou, bouSongDance)) : bouMotion;
+  const P = motion(BOU_DANCE.t, jump ? 0 : dt, bramaAt(BOU_DANCE.t));
   // a collapse: the shell slumps forward and sideways on its tired carriers, its head well clear of the floor
   bou.body.rotation.x += acc.pitch + acc.col * 0.1; // (the motion set the base pose this frame: nothing piles up)
   bou.body.rotation.z += acc.roll + acc.col * 0.12;
@@ -115,8 +118,8 @@ export function bouCollaTick(on, beat, dt) {
   const show = on && !PHOTO.on;
   tickColla(bouColla, show, beat, dt, BOU_TICK);
   // the festa: the attendants carry it (their obstacles for the crowd go with them) and the public runs behind
-  bouPose(BOU_DANCE.t, BOU_CARRY_POSE);
-  PARADE.on = show; PARADE.beat = BOU_CARRY_POSE.beat; PARADE.yaw = BOU_COLLA_YAW;
+  bouPose(isOwnSong() ? BOU_DANCE.t : 0, BOU_CARRY_POSE);
+  PARADE.on = show && isOwnSong(); PARADE.beat = BOU_CARRY_POSE.beat; PARADE.yaw = BOU_COLLA_YAW;
   PARADE.x = BOU_CARRY_POSE.x; PARADE.z = BOU_CARRY_POSE.z; PARADE.heading = BOU_CARRY_POSE.yaw; PARADE.colla = BOU_COLLA_SPOTS;
   BOU_FESTA.k = show ? bouFestaAt(BOU_CARRY_POSE.beat) : 0;
   if (!show) return;

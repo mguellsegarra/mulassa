@@ -35,6 +35,7 @@ import { animCrowd } from './scene/crowd.js';
 import { animFireworks, animFinaleLights } from './scene/fx.js';
 import { dracFrame } from './figures/drac/drac-show.js';
 import { bouFrame } from './figures/bou/bou-show.js';
+import { nadalFrame } from './scene/festa-nadal.js';
 import './hud/lane.js';
 import './hud/top.js';
 import './hud/warm.js';
@@ -105,6 +106,7 @@ function animateFrameScene(dt, beat, vt, live, pendingSel) {
   dracFrame(dt, vt); // the Drac's fire, red smoke and traca; nothing for the Mulassa
   bouFrame(dt, vt); // the Bou's disco night and carretilles
   animFinaleLights(beat);
+  nadalFrame(dt, beat);
 
 }
 function frame(now) {

@@ -2,16 +2,23 @@
 import mulassaSong from '../song-mulassa.json' with { type: 'json' };
 import dracSong from '../song-drac.json' with { type: 'json' };
 import bouSong from '../song-bou.json' with { type: 'json' };
+import medleyNadalencSong from '../song-medley-nadalenc.json' with { type: 'json' };
 import { beatAtTime, timeAtBeat } from '../core/beat-grid.js';
+import { Q } from '../core/flags.js';
 import { FIGURES, MULASSA, DRAC, BOU } from './figures.js';
 import { setFigureTheme } from './figure-theme.js';
 import { traitsOf } from '../figures/index.js';
 
 const FIGURE_SONGS = { [MULASSA.id]: mulassaSong, [DRAC.id]: dracSong, [BOU.id]: bouSong };
+// Dev-only ?canco=<id> override (one replaceable place until the real song menu lands).
+const DEV_SONGS = { 'medley-nadalenc': medleyNadalencSong };
+const devSong = Object.hasOwn(DEV_SONGS, Q.get('canco')) ? DEV_SONGS[Q.get('canco')] : null;
+const songFor = figure => devSong ?? FIGURE_SONGS[figure.id];
 export const menuSong = mulassaSong; // the menu loop, whoever is selected
 export const figureSong = id => FIGURE_SONGS[id]; // any figure's song, selected or not (free mode's radio)
 export let selectedFigure = MULASSA;
-export let song = mulassaSong;
+export let song = songFor(selectedFigure);
+export const isOwnSong = () => song === FIGURE_SONGS[selectedFigure.id];
 export let BEATS = song.beats;
 export let BEAT = (BEATS.at(-1) - BEATS[0]) / (BEATS.length - 1);
 export let FINALE_T = song.finale;
@@ -23,7 +30,7 @@ export function setFigureSong(value) {
   if (!figure || !FIGURE_SONGS[figure.id]) return false;
   selectedFigure = figure;
   setFigureTheme(traitsOf(figure.id).key); // buttons, words and colours follow the figure
-  song = FIGURE_SONGS[figure.id];
+  song = songFor(figure);
   BEATS = song.beats;
   BEAT = (BEATS.at(-1) - BEATS[0]) / (BEATS.length - 1);
   FINALE_T = song.finale;

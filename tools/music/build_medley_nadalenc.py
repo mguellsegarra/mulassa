@@ -262,7 +262,8 @@ def tempo_grid(starts, final, order, bpms, end_bpm):
 
 
 # ------------------------------------------------------------------ chart
-def build_chart(seq, melody, starts, final, order, sec, balloon):
+# Original taiko-guide selection kept separate so build_accompaniment() and the MP3 stay bit-identical.
+def taiko_guide(seq, melody, starts, final, order, balloon):
     a, z = balloon
     style_at = lambda beat: next((st for _, _, b0, dur, st, _, _ in seq if b0 <= beat + 1e-6 < b0 + dur), 'A1')
     bar_of = lambda beat: next((b0 for _, _, b0, dur, _, _, _ in seq if b0 <= beat + 1e-6 < b0 + dur), float(INTRO))
@@ -271,7 +272,6 @@ def build_chart(seq, melody, starts, final, order, sec, balloon):
         if e[0] < INTRO - 0.51 or (a < e[0] < z): continue
         b0 = bar_of(max(e[0], float(INTRO)))
         by_bar.setdefault(b0, []).append(e)
-
     level = {}
     for b0, notes in sorted(by_bar.items()):
         st = style_at(b0)
@@ -287,7 +287,6 @@ def build_chart(seq, melody, starts, final, order, sec, balloon):
                 level[e[0]] = 1
         if eighth:
             level[(beat or eighth)[0][0]] = 0
-
     taps = [dict(beat=e[0], beats=e[1], pitch=e[2], level=level[e[0]])
             for e in melody if e[0] in level and not (a < e[0] < z)]
     big = {next(e[0] for e in melody if e[0] >= starts[p] - 1e-6) for p in order if p != 'coda'}
@@ -295,10 +294,96 @@ def build_chart(seq, melody, starts, final, order, sec, balloon):
     for t in taps:
         t['big'] = any(abs(t['beat'] - gb) < 1e-6 for gb in big)
         if t['big']: t['level'] = 0
-    for i, t in enumerate(taps):
-        nxt = taps[i + 1]['beat'] if i + 1 < len(taps) else 1e9
-        end = min(t['beat'] + t['beats'], nxt - 1.0)
-        t['end'] = end if t['level'] <= 1 and not t['big'] and t['beats'] >= 1.5 and end - t['beat'] >= 1.0 else 0
+    last = None
+    for t in taps:
+        t['side'] = 'don' if last is None else 'ka' if t['pitch'] > last['pitch'] else 'don' if t['pitch'] < last['pitch'] else last['side']
+        last = t
+    return taps
+
+
+def build_chart(seq, melody, starts, final, order, sec, balloon):
+    a, z = balloon
+    bar_info = {}
+    carol_idx = {}
+    for _, cid, b0, dur, st, _, _ in seq:
+        idx = carol_idx.get(cid, 0)
+        carol_idx[cid] = idx + 1
+        bar_info[b0] = (cid, idx, dur, st)
+
+    # Nine fums (3 x 3 one-beat notes), return of lights (dotze bar 3), minor turn (muntanya bar 8), carol starts, coda hits
+    fums = {
+        starts['fum'] + 4, starts['fum'] + 5, starts['fum'] + 6,
+        starts['fum'] + 12, starts['fum'] + 13, starts['fum'] + 14,
+        starts['fum'] + 31, starts['fum'] + 32, starts['fum'] + 33,
+    }
+    big = {starts[p] for p in order if p != 'coda'} | fums | {starts['dotze'] + 6, starts['muntanya'] + 16, z, float(final)}
+    # Five 1-beat MANTEN holds on NORMAL/DIFICIL; drop the half-beat pickups at 25.5 and 31.5 for clean release room
+    holds = {starts['betlem'] + 2, starts['betlem'] + 10, starts['betlem'] + 16, starts['betlem'] + 22, starts['muntanya'] + 30}
+    drop_beats = {starts['betlem'] + 17.5, starts['betlem'] + 23.5}
+
+    bar_of = lambda beat: next((b0 for _, _, b0, dur, _, _, _ in seq if b0 <= beat + 1e-6 < b0 + dur), float(INTRO))
+    level = {}
+    for e in melody:
+        bt = e[0]
+        if bt < INTRO - 1e-6 or (a <= bt < z) or any(abs(bt - d) < 1e-6 for d in drop_beats):
+            continue
+        b0 = bar_of(bt)
+        cid, idx, dur, st = bar_info[b0]
+        off = bt - b0
+        # No sixteenths on any level: only whole beats and half beats
+        if abs(off * 2 - round(off * 2)) > 1e-6:
+            continue
+        is_whole = abs(off - round(off)) < 1e-6
+        is_first = abs(off) < 1e-6
+        even_bar = (idx % 2 == 1)  # 2nd, 4th, 6th... bar of the carol (0-based odd)
+
+        if any(abs(bt - gb) < 1e-6 for gb in big):
+            level[bt] = 0
+            continue
+
+        if cid == 'coda':
+            if is_whole:
+                level[bt] = 0
+            continue
+
+        if cid == 'dotze' and st == 'break':
+            # 12 eighth-note bell strokes: 3 on FACIL, 6 on NORMAL, 12 on DIFICIL
+            level[bt] = 0 if is_first else 1 if is_whole else 2
+            continue
+
+        # Standard per-carol density ladder (strictly nested: FACIL c NORMAL c DIFICIL)
+        rest_easy = (idx % 8 == 3)
+        if cid == 'fum' and idx in (1, 5):
+            rest_easy = True
+
+        if is_first:
+            level[bt] = 1 if rest_easy else 0
+        elif is_whole:
+            if cid == 'muntanya' and bt >= starts['muntanya'] + 16:
+                level[bt] = 1
+            elif even_bar:
+                level[bt] = 1
+            else:
+                level[bt] = 2
+        else:
+            # Half beats: DIFICIL only, gated per carol
+            if cid == 'betlem':
+                if bt >= starts['betlem'] + 16 and even_bar:
+                    level[bt] = 2
+            elif cid == 'dimoni':
+                if even_bar or bt >= starts['dimoni'] + 18:
+                    level[bt] = 2
+            else:
+                level[bt] = 2
+
+    taps = [dict(beat=e[0], beats=e[1], pitch=e[2], level=level[e[0]])
+            for e in melody if e[0] in level and not (a <= e[0] < z)]
+    for t in taps:
+        t['big'] = any(abs(t['beat'] - gb) < 1e-6 for gb in big)
+        if t['big']:
+            t['level'] = 0
+        t['end'] = t['beat'] + 1.0 if any(abs(t['beat'] - hb) < 1e-6 for hb in holds) else 0
+
     last = None
     for t in taps:
         t['side'] = 'don' if last is None else 'ka' if t['pitch'] > last['pitch'] else 'don' if t['pitch'] < last['pitch'] else last['side']
@@ -585,7 +670,8 @@ def build(order, flv):
     assert not clashes, f'Harmonic clashes on strong beats: {clashes[:8]}'
     balloon = (starts['coda'], float(final - 1))
     taps, notes = build_chart(seq, melody, starts, final, order, sec, balloon)
-    hits, bass, stabs, arp = build_accompaniment(seq, melody, chords, starts, final, taps, balloon, flv)
+    guide = taiko_guide(seq, melody, starts, final, order, balloon)
+    hits, bass, stabs, arp = build_accompaniment(seq, melody, chords, starts, final, guide, balloon, flv)
     # Also verify no bass note clashes a semitone with any melody note sounding on the same beat
     bass_clashes = []
     for bs, bd, bm in bass:
@@ -598,33 +684,36 @@ def build(order, flv):
 
 
 def song_json(s, order, flv, audio_sha):
-    sec, seq, ST = s['sec'], s['seq'], s['ST']
-    r4, r6 = (lambda x: round(x, 4)), (lambda x: round(x, 6))
+    sec = s['sec']
+    r4 = lambda x: round(x, 4)
     mid_b = s['starts']['fum']
-    finale = s['starts']['muntanya']
+    finale = s['starts']['muntanya'] + 16  # beat 166: Cm modulation in Allà dalt (21 beats to final hit)
     duration = sec(s['final'] + 2) + 2.0
     beats = [r4(sec(b)) for b in range(s['final'] + 5)]
+    arrangement = [
+        [0, 'intro'],
+        [int(s['starts']['betlem']), 'A'],
+        [int(s['starts']['dimoni']), 'B'],
+        [int(s['starts']['fum']), 'C'],
+        [int(s['starts']['dotze']), 'break', 0],
+        [int(s['starts']['dotze']) + 8, 'D', 2],
+        [int(s['starts']['muntanya']), 'E'],
+    ]
     return {
         'song': SONG_ID, 'revision': REVISION,
+        'stage': 'nadal',
         'bpm': flv['bpms'][order[0]],
         'duration': r4(duration),
         'end': r4(sec(s['final'])),
         'tail': float(np.floor(duration * 10) / 10),
         'finale': r4(sec(finale)),
+        'arrangement': arrangement,
         'sections': [[0, 'A'], [r4(sec(mid_b)), 'B'], [r4(sec(finale)), 'B']],
         'beats': beats,
         'balloons': [[int(s['balloon'][0]), int(s['balloon'][1])]],
         'easyHolds': False,
         'notes': s['notes'],
         'audio': f'music/{MP3}?v={audio_sha[:12]}',
-        'dance': {
-            'melodyStart': r6(sec(INTRO)),
-            'technoStart': r6(sec(mid_b)),
-            'finaleCandidate': r6(sec(finale)),
-            'bars': [[n, b, r6(sec(b))] for n, _, b, _, _, _, _ in seq],
-            'subdivision': SUB,
-            'subdivisionTimes': [r6(x) for x in ST[:len(beats) * SUB - SUB + 1]],
-        },
     }
 
 
