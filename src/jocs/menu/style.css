@@ -30,8 +30,8 @@ html.ready #games-menu { animation: games-in .6s ease-in-out both; }
 #games-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #120b07cc, #0000 60%), linear-gradient(#0000 70%, #120b07); pointer-events: none; }
 #games-hero-text { position: absolute; z-index: 1; left: max(24px, 6vw); right: 24px; bottom: 28px; display: grid; justify-items: start; gap: 8px; max-width: min(46vw, 760px); }
 #games-menu { --name: clamp(40px, 9dvh, 104px); } /* the game's name: the hero's gaps are counted in it */
-#games-hero-name { font-size: var(--name); font-weight: 800; line-height: .95; color: var(--game); text-shadow: 0 3px 0 #0008; text-wrap: balance; }
-#games-hero-desc { font-size: clamp(16px, 2.6dvh, 26px); font-weight: 600; line-height: 1.2; color: #fff3d6; text-shadow: 0 1px 3px #000; text-wrap: balance; }
+#games-hero-name { font-size: var(--name); font-weight: 800; line-height: .95; color: var(--game); text-shadow: 0 3px 0 #000b, 0 4px 18px #000c, 0 0 6px #0009; text-wrap: balance; }
+#games-hero-desc { font-size: clamp(16px, 2.6dvh, 26px); font-weight: 600; line-height: 1.2; color: #fff3d6; text-shadow: 0 1px 3px #000, 0 2px 10px #000b; text-wrap: balance; }
 #games-hero-play { margin: 0 0 4px; } /* «Juga» is the base's .game-play: here only its place, last, so it stands at one height whatever
    the name's lines (over the name it moved from game to game on a phone); its shadow's depth under it */
 /* One gap (--g, a third of the name) three times, counted from what is painted: the name to the description's capitals,
