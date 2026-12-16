@@ -66,7 +66,7 @@ export function start(menu, root, hooks = {}) {
     // Paint the real shelf once under the boot cover, without starting a run or its timers.
     async warm() {
       const rules = rulesFor(), found = rules.restore(stored()), bench = build();
-      await rehearseShelf(bench, found, initialLesson(rules, found));
+      await rehearseShelf(bench, found, initialLesson(rules, found), rules.exhausted(found));
       prepared = bench;
     },
     get mode() { return game ? 'play' : 'menu'; },
@@ -105,7 +105,7 @@ function play(root, leave, hooks = {}) {
     hintButton.hidden = doneAll;
     hintButton.classList.toggle('nudge', stuck());
     renderHintButton();
-    updateShelf(grid, found, picked, pulse);
+    updateShelf(grid, found, picked, pulse, rules.exhausted(found));
     revealHinted(grid, hints.pair, picked, reduced);
     hand.point(lesson, { locked, picked: picked.length, pair: hints.pair });
     const got = rules.progress(found), chip = $('.alq-valls');
@@ -243,7 +243,7 @@ function play(root, leave, hooks = {}) {
     [523, 659, 784].forEach((n, i) => setTimeout(() => blip(n, 140), i * 90));
     haptic('hit'); // as Memory's pair; an iPhone ticks only inside a touch, so there this is Android's
     renderGrid();
-    centreIn(grid, grid.querySelector(`[data-id="${result}"]`));
+    if (!rules.exhausted(found).has(result)) centreIn(grid, grid.querySelector(`[data-id="${result}"]`));
     later(() => { locked = false; showFound(result, pair); }, REVEAL_MS);
   }
 
@@ -253,7 +253,7 @@ function play(root, leave, hooks = {}) {
   const ticker = setInterval(tick, 15e3);
   document.addEventListener('visibilitychange', tick);
   if (document.visibilityState === 'visible') hooks.onResume?.();
-  grid.onclick = e => { const b = e.target.closest('[data-id]'); if (b) pick(b.dataset.id, b); };
+  grid.onclick = e => { const b = e.target.closest('[data-id]'); if (b && b.getAttribute('aria-disabled') !== 'true') pick(b.dataset.id, b); };
   slots.forEach(s => { s.onclick = () => { if (!locked) clearMix(); }; });
   const unbindMusic = bindMusicButton($('.alq-music'));
   $('.alq-back').onclick = leave;

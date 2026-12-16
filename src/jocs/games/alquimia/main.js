@@ -40,8 +40,10 @@ if (Q.has('nou')) newPlayer(Q, localStorage); // ?nou, ?nou=pista (lesson.js); b
 // ?valls (through Q too: dev and LAN hosts only): a played-in game with a dozen Valls elements; ?valls=primer: none yet, with Camisa castellera and Flor
 // ready, to see the first one arrive. Replaces this browser's progress.
 if (Q.has('valls')) {
-  const { general, valls } = rulesFor(), first = Q.get('valls') === 'primer';
-  const found = first ? [...new Set([...general.slice(0, 60), 'camisa', 'flor'])] : [...general.slice(0, 8), ...valls.slice(0, 12), ...general.slice(8, 110)];
+  const { general, valls } = rulesFor(), mode = Q.get('valls');
+  const found = mode === 'primer' ? [...new Set([...general.slice(0, 60), 'camisa', 'flor'])]
+    : mode === 'quasi' ? [...general.slice(0, -10), ...valls]
+    : [...general.slice(0, 8), ...valls.slice(0, 12), ...general.slice(8, 110)];
   saveFound(found);
   localStorage.setItem('minijocs.alquimia.lesson', '1');
 }

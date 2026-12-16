@@ -1,6 +1,6 @@
 // Hints you ask for. Free until you own FREE_UNTIL elements; then a store of MAX that refills one every EVERY.
 // Pure: the caller passes the time and saves the state. state: { credits, nextAt, lastSeen, introDone, pair }.
-export const MAX = 3, EVERY = 80 * 60e3, FREE_UNTIL = 12;
+export const MAX = 3, EVERY = 30 * 60e3, FREE_UNTIL = 20;
 
 const fresh = now => ({ credits: MAX, nextAt: null, lastSeen: now, introDone: false, pair: null });
 
