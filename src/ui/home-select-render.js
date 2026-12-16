@@ -2,6 +2,7 @@
 import { FIGURES, MULASSA, townOf, locationOf, playable, portraitArt, portraitPalette, portraitStand } from '../game/figures.js';
 import { traitsOf } from '../figures/index.js';
 import { DIFFS } from '../game/chart.js';
+import { songById } from '../game/figure-song.js';
 import { starsFor } from '../game/progress.js';
 import { SELECTOR_PORTRAITS, pendingSilhouette } from './selector-portraits.js';
 import { silhouetteBox } from './pending-silhouettes.js';
@@ -82,6 +83,9 @@ export function songCoverHtml(entry) {
   const [c1 = '#6e1e2b', c2 = '#3a1319'] = entry?.hero || [];
   return `<span class="hs-cover hs-cover-note" style="--hs-c1:${c1};--hs-c2:${c2}">${songNoteSvg(entry)}</span>`;
 }
+
+// a figure's art sits on its own dance's colours (the song card's hero), so the row and the song read as one
+export const figHeroVars = f => { const [c1 = '#6e1e2b', c2 = '#3a1319'] = songById(f?.id)?.hero || []; return `--hs-c1:${c1};--hs-c2:${c2}`; };
 
 function originParts(fig) {
   if (!fig) return null;
@@ -250,7 +254,7 @@ export function figureRowsHtml(liveFigs, { selectedId, hearts }) {
     const townHtml = town ? `${escutImg(town.id)}<span>${escapeHtml(where)}</span>` : '';
     const entHtml = `<div class="hs-fig-row-entity">${entityHtml(f)}</div>`;
     return `<div class="hs-fig-row${on ? ' on' : ''}" role="option" tabindex="${on ? 0 : -1}" aria-selected="${on}" data-fig-id="${escapeHtml(f.id)}"`
-      + ` style="--town:${town?.color || '#c8202f'}">`
+      + ` style="--town:${town?.color || '#c8202f'};${figHeroVars(f)}">`
       + `<div class="hs-fig-row-art" style="${artVars(f, true)}">${figureArtHtml(f)}</div>`
       + `<div class="hs-fig-row-info"><b class="t">${escapeHtml(f.fullName || f.name)}</b><div class="hs-fig-row-town">${townHtml}</div>${entHtml}</div>`
       + `<div class="hs-rt">${heartBtn}</div>`
@@ -280,7 +284,7 @@ export function summaryBarHtml(entry, figure, step, startBy = 'songs') {
   const figChange = figCanChange
     ? `<button type="button" class="btn btn-secondary hs-sm" data-goto="figures" aria-label="${escapeHtml(HS_TXT.changeFigure)}">${HS_TXT.change}</button>`
     : '';
-  const figRow = `<div class="hs-pick-row"><span class="hs-fig-thumb" style="--town:${town?.color || '#c8202f'}">${figureArtHtml(figure)}</span>`
+  const figRow = `<div class="hs-pick-row"><span class="hs-fig-thumb" style="--town:${town?.color || '#c8202f'};${figHeroVars(figure)}">${figureArtHtml(figure)}</span>`
     + `<div class="info"><b class="t">${escapeHtml(figure.fullName || figure.name)}</b>`
     + `<div class="hs-meta"><span>${escapeHtml(locationOf(figure) || town?.name || '')}</span></div></div>${figChange}</div>`;
   if (step === 2) return `<div class="hs-picked">${startBy === 'figures' ? figRow : songRow}</div>`;

@@ -4,7 +4,7 @@ import { MATERIALS, progressOf } from '../game/figure-progress.js';
 import { entityHtml } from './figure-entities.js';
 import { escutImg } from './escuts.js';
 import { escapeHtml } from './select-strip.js';
-import { HS_TXT, HEART_SVG, NOTE_MINI_SVG, figureArtHtml, artVars } from './home-select-render.js';
+import { HS_TXT, HEART_SVG, NOTE_MINI_SVG, figureArtHtml, artVars, figHeroVars } from './home-select-render.js';
 import { tr } from '../i18n/messages.js';
 
 const GALLERY_GH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2'
@@ -34,7 +34,7 @@ export function allFiguresModalListHtml(groups, { selectedId, hearts, townId = '
     const heart = `<span class="hs-m-heart${mine ? ' mine' : ''}${count > 0 ? ' has' : ''}">${HEART_SVG}${count > 0 ? `<span>${count}</span>` : ''}</span>`;
     return `<button type="button" class="hs-m-card${isLive ? ' live' : ' pend'}${on ? ' on' : ''}" data-modal-fig="${escapeHtml(f.id)}"`
       + ` aria-selected="${on}" style="--town:${town.color || '#c8202f'}">`
-      + `<span class="hs-m-card-art" style="${artVars(f, isLive)}">${figureArtHtml(f)}</span>`
+      + `<span class="hs-m-card-art" style="${artVars(f, isLive)}${isLive ? `;${figHeroVars(f)}` : ''}">${figureArtHtml(f)}</span>`
       + `<span class="hs-m-card-ft">`
       + `<b class="hs-m-card-name">${escapeHtml(f.name)}</b>`
       + `<span class="hs-m-card-meta"><span class="hs-m-card-town">${escutImg(town.id)}<span>${escapeHtml(town.name)}</span></span>${heart}</span>`

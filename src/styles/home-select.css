@@ -813,7 +813,7 @@ body[data-home-shown] :is(#free, #music, #settings) { zoom: 1; }
   overflow: hidden;
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--town, #c8202f) 28%, #1d140e);
+  background: linear-gradient(120deg, var(--hs-c1, #6e1e2b), var(--hs-c2, #3a1319));
   box-shadow: inset 0 0 0 1px var(--hs-rim);
 }
 .hs-fig-thumb :is(img, svg) { width: 92%; height: 92%; object-fit: contain; }
@@ -1052,11 +1052,11 @@ body[data-home-shown] :is(#free, #music, #settings) { zoom: 1; }
   border-right: 1px solid #fff3d618;
   display: grid;
   place-items: end center;
-  padding: 0 0 8px;
+  padding: 0 0 var(--st);
   --full: .68;
+  --st: 14px;
+  --hz: 31px;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse 75% 65% at 50% 58%, color-mix(in srgb, var(--town, #c8202f) 34%, #2a1c14), #18100b 78%, #120b07);
 }
 .hs-fig-row-info {
   min-width: 0;
@@ -1108,7 +1108,7 @@ body[data-home-shown] :is(#free, #music, #settings) { zoom: 1; }
 }
 @media (max-width: 359px) {
   .hs-fig-row { grid-template-columns: 78px minmax(0, 1fr) auto; min-height: 82px; padding-right: 10px; }
-  .hs-fig-row-art { width: 78px; min-height: 82px; }
+  .hs-fig-row-art { width: 78px; min-height: 82px; --st: 12px; --hz: 27px; }
   .hs-fig-row-info { padding: 8px 8px 8px 10px; }
   .hs-fig-row .t { font-size: 15.5px; }
   .hs-fig-row-town { font-size: 12.5px; }
@@ -1306,17 +1306,31 @@ body[data-home-shown] :is(#free, #music, #settings) { zoom: 1; }
   aspect-ratio: 16 / 11;
   display: grid;
   place-items: end center;
-  padding: 0 0 5%;
+  padding: 0 0 var(--st);
   overflow: hidden;
+  --st: 14px;
+  --hz: 42px;
   --full: .58; /* the height a figure filling the card takes, over the card's width */
 }
-.hs-m-card.live .hs-m-card-art {
-  background: radial-gradient(85% 85% at 50% 42%, color-mix(in srgb, var(--town, #c8202f) 46%, #331e15), #1a1009 85%);
+/* The plaça's tiles under every figure, dyed by its own dance's colours and lit from the middle.
+   --st: where the soles stand; --hz: where the floor meets the wall, both up from the bottom edge. */
+.hs-fig-row-art, .hs-m-card-art {
+  --sole: radial-gradient(ellipse calc(var(--fw) * var(--full) * 44%) 5px at 50% calc(100% - var(--st)), #000b 25%, #0000);
+  --tiles: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M-0.4 0L-76 30M10.8 0L-48 30M22.0 0L-20 30M33.2 0L8 30M44.4 0L36 30M55.6 0L64 30M66.8 0L92 30M78.0 0L120 30M89.2 0L148 30M100.4 0L176 30M0 15.2H100M0 7.2H100M0 2.1H100' fill='none' stroke='%23140b07' stroke-opacity='.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 100% / 100% var(--hz) no-repeat;
+  background:
+    var(--sole),
+    var(--tiles),
+    linear-gradient(#0000 calc(100% - var(--hz) - 2px), #140b08 0 calc(100% - var(--hz)), #0000 0),
+    radial-gradient(ellipse 72% 100% at 50% 70%, color-mix(in srgb, var(--hs-c1, #6e1e2b) 45%, #c9a878), color-mix(in srgb, var(--hs-c1, #6e1e2b) 72%, #6b5038)) 0 100% / 100% var(--hz) no-repeat,
+    radial-gradient(ellipse 75% 65% at 50% 58%, var(--hs-c1, #6e1e2b), var(--hs-c2, #3a1319) 85%);
 }
 .hs-m-card.pend .hs-m-card-art {
   aspect-ratio: 4 / 3;
   --full: .62;
-  background: #1d130d; /* the card's own: a pending figure is a faint cream shape on it */
+  --st: 11px;
+  --hz: 29px;
+  /* the card's own brown, the floor fading into it: the pending figure is a see-through cream shape, and a hard horizon would cut across it */
+  background: var(--sole), var(--tiles), linear-gradient(#1d130d calc(100% - var(--hz)), #3d2d21);
 }
 .hs-m-card.pend .hs-m-card-art :is(.hs-por-svg, .hs-por-img, svg) {
   filter: brightness(0) invert(1) sepia(1) opacity(.3);
@@ -1482,7 +1496,7 @@ body[data-home-shown] :is(#free, #music, #settings) { zoom: 1; }
   .hs-m-list { border-right: 0; padding: 12px; gap: 10px; }
   .hs-m-live-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   #hs-modal .hs-m-card.live { flex-direction: row; align-items: stretch; }
-  #hs-modal .hs-m-card.live .hs-m-card-art { width: 92px; flex: none; aspect-ratio: auto; min-height: 74px; --full: .6; }
+  #hs-modal .hs-m-card.live .hs-m-card-art { width: 92px; flex: none; aspect-ratio: auto; min-height: 74px; --full: .6; --st: 11px; --hz: 26px; }
   #hs-modal .hs-m-card.live .hs-m-card-ft { flex: 1; min-width: 0; justify-content: center; padding: 10px 12px; }
   .hs-m-pend-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 
