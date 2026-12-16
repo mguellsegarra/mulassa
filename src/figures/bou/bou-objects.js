@@ -5,6 +5,7 @@ import { scene, renderProfile, CAM_AZ } from '../../scene/stage.js';
 import { buildBou } from './bou.js';
 import { createBouColla } from './bou-colla.js';
 import { glowMaterial } from '../common/night.js';
+import { SKIN_MAT, skinCrowd } from '../../scene/models.js';
 
 // Its rig in metres, and `frame`, its dance frame (the feet and legs are the frame's children beside the root: they stay
 // planted in it), turned to its colla's compass (BOU_COLLA_YAW): its opening heading, W, 45 deg off the play camera.
@@ -26,6 +27,10 @@ export function initBouModel() {
     bouMat ??= glowMaterial(o.material, bouGlow, 'bou-glow', bouSpot);
     o.material = bouMat;
   });
+  // its tail's eleven links and knuckles as one skinned mesh (they were 22 draws, the shadow's included); the links still swing as built
+  const tail = skinCrowd([{ g: bou.tail, bones: bou.tail.children }], glowMaterial(SKIN_MAT, bouGlow, 'bou-glow', bouSpot));
+  tail.castShadow = tail.receiveShadow = true;
+  bou.frame.add(tail);
 }
 export function initBouColla() {
   bouColla = createBouColla(renderProfile);

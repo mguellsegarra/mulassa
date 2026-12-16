@@ -603,24 +603,15 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
 #select[data-home-v2] .hs-song-acts .hs-watch-btn { flex: 0 0 auto; }
 
 /* Incompatible figure+song modal */
-.hs-compat-wrap {
-  position: fixed;
-  inset: 0;
-  z-index: 30; /* over the corner buttons and their tips (20), under the curtain (45) and the rotate cover (50) */
-  background: rgba(12, 7, 4, 0.76);
-  display: grid;
-  place-items: center;
-  padding: 16px;
-}
-.hs-compat-wrap[hidden] { display: none; }
 .hs-compat {
-  position: relative;
-  width: min(420px, 100%);
+  width: min(420px, calc(100vw - 32px));
+  max-width: none;
   padding: 24px 20px 20px;
-  display: flex;
   flex-direction: column;
   gap: 12px;
 }
+.hs-compat[open] { display: flex; }
+.hs-compat::backdrop { background: rgba(12, 7, 4, 0.76); }
 #hs-compat-modal::before, #hs-compat-modal::after { display: none; } /* the sheets' scroll fades: as flex items each added a gap */
 .hs-compat .sheet-x { top: 14px; right: 14px; }
 .hs-compat h2 { margin: 0 48px 0 0; text-align: left; font-size: 24px; line-height: 1.12; color: #f5c518; }

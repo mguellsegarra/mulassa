@@ -34,7 +34,7 @@ export function setupShare({ focusIn, restore = () => {}, hero = () => null, sta
   const data = () => {
     const who = nameNow();
     const alias = who?.alias || null;
-    return { figureId: run.figureId, score: run.score, diff: run.diff, rank, stars: run.stars, pct: run.pct, maxCombo: run.maxCombo, diffName: DIFFS[run.diff].name, reason: run.reason,
+    return { figureId: run.figureId, song: run.song, score: run.score, diff: run.diff, rank, stars: run.stars, pct: run.pct, maxCombo: run.maxCombo, diffName: DIFFS[run.diff].name, reason: run.reason,
       newRecord: run.newRecord, alias, verified: Boolean(alias && who.verified) };
   };
   const shared = channel => analytics.track('share', { game: 'tap', level: `${run.figureId}/${run.version}/${run.diff}`, result: channel });

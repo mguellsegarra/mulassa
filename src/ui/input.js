@@ -85,6 +85,13 @@ hud.addEventListener('pointermove', e => {
   const oldZoom=orbit.x[1];
   orbitMove(orbit, e.pointerId, e.clientX, e.clientY, pnow());
   if(PHOTO.on && orbit.pinch && oldZoom>0)photoZoom(orbit.x[1]/oldZoom); }); // dragging the view
+// The splash goes in on the press, so the selector is already under the finger when it lifts: that tap's click is not for it.
+function swallowClick() {
+  const off = () => { removeEventListener('click', stop, true); removeEventListener('pointerdown', off, true); };
+  const stop = e => { if (!e.detail) return; off(); e.preventDefault(); e.stopImmediatePropagation(); chip?.wake(); }; // (detail 0: a key's click)
+  addEventListener('click', stop, true);
+  setTimeout(() => addEventListener('pointerdown', off, true)); // a drag or a long press brings no click: the next tap is free
+}
 let photoMousePointer = null;
 // The selector's camera is the showreel's: no drag turns it, no wheel or pinch zooms it; free play keeps both
 const homeLocked = () => G.state === 'select' && !viewMode;
@@ -104,7 +111,7 @@ hud.addEventListener('pointerdown', e => {
   if (!steers() && PHOTO.on) return;
   if (viewMode && e.pointerType === 'mouse') hud.focus({ preventScroll: true });
   if (PHOTO.on && e.pointerType === 'mouse') return; // mousedown owns actor camera drags; LMB still taps the world
-  if (G.state === 'splash') return unlock(); // a tap anywhere goes in (and is the gesture that starts the audio)
+  if (G.state === 'splash') { swallowClick(); return unlock(); } // a tap anywhere goes in (and is the gesture that starts the audio)
   if (menuState()) {
     if (steers() && !homeLocked() && (e.pointerType !== 'mouse' || e.button === 0)) {
       orbit.turn = turnFor(W * K);

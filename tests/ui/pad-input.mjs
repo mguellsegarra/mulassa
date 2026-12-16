@@ -13,6 +13,7 @@ const target = () => ({
 const buttons = ['L', 'R'].map(d => Object.assign(target(), { dataset: { d } }));
 const calls = [], sounds = [], releases = [];
 const G = { state: 'play', paused: false };
+const timers = []; let unlocks = 0;
 const down = { keys: new Set(), ptr: new Map() };
 const closed = () => ({ open: false });
 const context = vm.createContext({
@@ -27,6 +28,8 @@ const context = vm.createContext({
   settleHold: () => releases.push(true), songTime() {}, eventAt() {},
   haptic() {}, padFeedback() {}, syncPad() {}, releaseAll() {}, clearPhotoKeys() {}, photoRelease() {},
   orbit: { ptrs: new Map() }, look: { ptrs: new Map() }, orbitUp() {}, pnow() {},
+  unlock() { unlocks++; }, steers: () => true, setTimeout: f => timers.push(f),
+  removeEventListener(type, handler) { listeners.set(type, (listeners.get(type) || []).filter(f => f !== handler)); },
   addEventListener(type, handler) {
     if (!listeners.has(type)) listeners.set(type, []);
     listeners.get(type).push(handler);
@@ -80,4 +83,18 @@ const hitsBeforeSelect = calls.length;
 emit('keydown', { tagName: 'BODY', handlers: {} }, { code: 'Space' });
 assert.deepEqual(sounds, [], 'Space on the selector does not play a hidden menu action');
 assert.equal(calls.length, hitsBeforeSelect, 'Space on the selector does not judge a hit');
+// The splash goes in on the press: that tap's click, which would land on the selector, is swallowed; a key's click and the next tap are not.
+for (const longPress of [false, true]) {
+  G.state = 'splash';
+  const before = unlocks;
+  context.hud.handlers.pointerdown({ type: 'pointerdown', pointerType: 'touch', pointerId: 9, target: context.hud, preventDefault() {} });
+  assert.equal(unlocks, before + 1, 'the press goes in');
+  G.state = 'select';
+  timers.splice(0).forEach(f => f());
+  const click = detail => { const e = { type: 'click', detail, target: buttons[0], stopped: false, preventDefault() {}, stopImmediatePropagation() { this.stopped = true; } }; for (const f of [...listeners.get('click')]) f(e); return e.stopped; };
+  assert.equal(click(0), false, 'a key or a screen reader still clicks');
+  if (longPress) for (const f of [...listeners.get('pointerdown')]) f({ type: 'pointerdown', pointerType: 'touch', pointerId: 10, target: buttons[0], preventDefault() {} }); // no click came: a second tap starts
+  else assert.equal(click(1), true, 'the splash tap never reaches the selector');
+  assert.equal(click(1), false, 'the next tap does');
+}
 console.log('pad pointer/keyboard/hold/GUAPA input stays separate from menu audio ok');

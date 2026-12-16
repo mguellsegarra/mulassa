@@ -5,6 +5,7 @@ import {
   createProgressLog, MAX_GAP_MS, MIN_STEP_MS, MIN_AVG_MS, AVG_AFTER, MAX_HINTS, LOG_KEY,
 } from '../../src/jocs/games/alquimia/progress-log.js';
 import { BASE, RECIPES } from '../../src/jocs/games/alquimia/recipes.js';
+import { verifyProgress } from '../../supabase/functions/alchemy-score/verify.js';
 
 function memStorage() {
   const m = new Map();
@@ -241,6 +242,79 @@ function memStorage() {
   assert.equal(reloaded.state().hints, 0);
   assert.equal(reloaded.state().discoveryHints, 0);
   assert(MAX_HINTS >= 1000);
+}
+
+// 9. A shared browser: the new account's shelf drops what only the old one had, so nothing it finds is ever refused.
+{
+  let t = 500_000;
+  const log = createProgressLog(memStorage(), { now: () => t });
+  log.syncFound(BASE);
+  let shelf = log.mergeRemote([...BASE, 'nuvol'], [...BASE], 'user-a').found;
+  assert.equal(log.adoptOwner('user-a'), false);
+  assert.equal(log.adoptOwner('user-b'), true);
+  shelf = log.collected(shelf);
+  assert(!shelf.includes('nuvol'), 'user-a\'s merged element leaves user-b\'s shelf: user-b can find it');
+  log.resume();
+  for (const step of [['aigua', 'vent', 'nuvol'], ['nuvol', 'aigua', 'pluja']]) { t += 5_000; assert(log.recordDiscovery(...step)); }
+  const sent = verifyProgress(log.pendingPayload('user-b'));
+  assert.equal(sent.ok, true);
+  assert.equal(sent.timed, true);
+  assert(sent.found.includes('pluja'));
+}
+
+// 9b. A log that holds an account's elements is never let go without an owner: the next account would inherit them.
+{
+  const log = createProgressLog(memStorage());
+  log.syncFound(BASE);
+  log.mergeRemote([...BASE, 'nuvol'], [...BASE], 'user-a');
+  log.recordDiscovery('nuvol', 'aigua', 'pluja');
+  log.unclaimOwner('user-a'); // its upload was refused: the session had changed
+  assert.equal(log.adoptOwner('user-b'), true);
+  assert.equal(log.pendingPayload('user-b'), null);
+}
+
+// 10. A log with a step the server refuses (built on another account's element) mends itself and is sent again whole.
+{
+  const st = memStorage();
+  st.setItem(LOG_KEY, JSON.stringify({
+    deviceId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', owner: 'user-b', timed: true, activeMs: 90_000, discoveryMs: 90_000,
+    steps: [['nuvol', 'aigua', 'pluja'], ['terra', 'aigua', 'fang']], remote: [], syncedCount: 2, syncedMs: 90_000,
+  }));
+  const payload = createProgressLog(st).pendingPayload('user-b');
+  assert.deepEqual(payload.steps, [['terra', 'aigua', 'fang']]);
+  assert.equal(verifyProgress(payload).ok, true);
+  // an element the server holds and the shelf already showed is the account's: steps on it stay
+  const st2 = memStorage(), log = createProgressLog(st2);
+  log.syncFound(BASE);
+  log.mergeRemote([...BASE, 'nuvol'], [...BASE, 'nuvol'], 'user-b');
+  log.recordDiscovery('nuvol', 'aigua', 'pluja');
+  assert.equal(log.pendingPayload('user-b').steps.length, 1);
+}
+
+// 11. A shelf written over by another tab's older list comes back from the log; without an account nothing is dropped.
+{
+  const log = createProgressLog(memStorage());
+  log.syncFound(BASE);
+  log.recordDiscovery('foc', 'aigua', 'vapor');
+  log.recordDiscovery('terra', 'aigua', 'fang');
+  assert.deepEqual(new Set(log.collected([...BASE, 'fang', 'llamp'])), new Set([...BASE, 'vapor', 'fang', 'llamp']));
+}
+
+// 12. A browser that keeps nothing (full or blocked storage): the log and the shelf play on from memory.
+{
+  const full = { getItem: () => null, setItem: () => { throw new Error('QuotaExceededError'); }, removeItem() {} };
+  const log = createProgressLog({ ...full, getItem: () => JSON.stringify({ deviceId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc' }) });
+  log.syncFound(BASE);
+  log.recordDiscovery('foc', 'aigua', 'vapor');
+  log.recordDiscovery('terra', 'aigua', 'fang');
+  assert.deepEqual(log.state().steps.map(s => s[2]), ['vapor', 'fang']);
+  globalThis.localStorage = full;
+  const { stored, saveFound, wipeFound } = await import('../../src/jocs/games/alquimia/found-store.js');
+  saveFound(['foc', 'vapor']);
+  assert.deepEqual(stored(), ['foc', 'vapor']);
+  wipeFound();
+  assert.deepEqual(stored(), []);
+  delete globalThis.localStorage;
 }
 
 console.log('alchemy progress: active clock, 60 s cap, legacy 1.6 untimed, multi-device merge and owner guard ok');

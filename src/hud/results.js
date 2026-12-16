@@ -61,7 +61,8 @@ export function drawResults() {
   H.fillStyle = 'rgba(42,26,16,0.4)'; H.fillRect(0, 0, W, HH);
   const lost = G.reason === 'collapse'; // a collapse is a defeat: no stars, no quality % (they would read as a pass)
   const row = 17, STAR_H = lost ? 0 : 76, rec = lost ? 0 : G.newRecord ? 34 : G.previous ? 22 : 8, url = 14; // url: the address
-  const pw = Math.min(340, W - 20), ph = (lost ? 154 : 184) + STAR_H + rec + url, x0 = W / 2 - pw / 2;
+  const song = G.shareRun?.song, songH = song ? 15 : 0; // a song of no figure (the Medley) says its name
+  const pw = Math.min(340, W - 20), ph = (lost ? 154 : 184) + songH + STAR_H + rec + url, x0 = W / 2 - pw / 2;
   // Top to bottom: the card, the measured DOM row, the tip, TOCA PER TORNAR.
   const top = (SAFE.t + 8) / K, bottom = HH - (SAFE.b + 10) / K, rowH = resultsReserve() / K, rowGap = ROW_GAP / K, extra = BELOW_EXTRA / K;
   const tipH = 26, btnH = 30, room = bottom - top - ph - tipH - btnH - 14 - rowGap - rowH - extra; // 14: the CONSELL label
@@ -82,10 +83,12 @@ export function drawResults() {
   text(title, W / 2, y0 + 17, Math.min(16, (pw - 20) / 16), col);
   text(sub, W / 2, y0 + 34, Math.min(9, (pw - 20) / textWidth(sub, 1)), C.cream);
   const rule = y => { H.fillStyle = 'rgba(245,197,24,0.35)'; H.fillRect(x0 + 12, y, pw - 24, 1); };
-  rule(y0 + 46);
+  if (song) text(song, W / 2, y0 + 50, Math.min(10, (pw - 20) / textWidth(song, 1)), C.gold);
+  const y1 = y0 + songH;
+  rule(y1 + 46);
   // the stars are the hero: centred under the title, then the stats in full-width rows (like a mobile game's win card)
-  if (!lost) { resultStars(G.stars, W / 2, y0 + 46 + STAR_H / 2, 84, clock - G.resT); /* the earned ones drop in one by one */ rule(y0 + 46 + STAR_H); }
-  const by = y0 + 54 + STAR_H, bh = row * 5, sx = x0 + 26, ex = x0 + pw - 26;
+  if (!lost) { resultStars(G.stars, W / 2, y1 + 46 + STAR_H / 2, 84, clock - G.resT); /* the earned ones drop in one by one */ rule(y1 + 46 + STAR_H); }
+  const by = y1 + 54 + STAR_H, bh = row * 5, sx = x0 + 26, ex = x0 + pw - 26;
   [[trf('hit.both'), G.counts.perfect, C.gold], [RES.good, G.counts.good, C.cream], [RES.miss, G.counts.miss, C.blue], [RES.streak, G.maxCombo, C.pink], [RES.points, comparableScore(G.score, G.diff, G.figureVersion), C.score]]
     .forEach(([s, v, c], i) => {
       const y = by + row * (i + 0.5);

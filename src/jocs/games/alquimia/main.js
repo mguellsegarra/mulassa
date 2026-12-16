@@ -1,13 +1,14 @@
 // Composition root: the page on Plassa (packages/plassa/src/), the game itself is game.js.
 import { Q } from '../../../core/flags.js';
 import { start } from './game.js';
-import { stored, saveFound } from './found-store.js';
+import { stored, saveFound, FOUND_KEY } from './found-store.js';
 import { createProgressLog } from './progress-log.js';
 import { setupAccount, settings } from './account.js';
 import { setupCredits } from './credits.js';
 import { rulesFor } from './rules.js';
 import { warmIcons } from './icons.js';
 import { newPlayer } from './lesson.js';
+import { store } from '#plassa/storage.js';
 import { t, applyWords } from './i18n.js';
 import { prepareAudio, bindMusicButton, unlock, uiBlip, watchAudio } from './sound.js';
 import { report } from './report.js';
@@ -35,7 +36,7 @@ window.__gameBootWords = { title: t('fail.title'), text: t('fail.text'), retry: 
 const lines = bootLines($('boot-line'));
 applyWords();
 
-newPlayer(Q, localStorage); // ?nou, ?nou=pista (lesson.js); before start(), which reads the progress
+if (Q.has('nou')) newPlayer(Q, localStorage); // ?nou, ?nou=pista (lesson.js); before start(), which reads the progress
 // ?valls (through Q too: dev and LAN hosts only): a played-in game with a dozen Valls elements; ?valls=primer: none yet, with Camisa castellera and Flor
 // ready, to see the first one arrive. Replaces this browser's progress.
 if (Q.has('valls')) {
@@ -57,8 +58,10 @@ const beforePlay = async () => {
   document.documentElement.classList.add('ready');
   setTimeout(() => { if (document.documentElement.classList.contains('ready')) hideBoot(); }, 400);
 };
-const log = createProgressLog(localStorage);
+// (setItem throws when the browser keeps nothing: the log then plays on from memory, as found-store.js does)
+const log = createProgressLog({ getItem: store.get, setItem: (k, v) => localStorage.setItem(k, v) });
 log.syncFound(stored());
+saveFound(log.collected(stored())); // what another tab's older list wrote over comes back from the log
 
 let game = null;
 const applyMerged = mergedFound => {
@@ -75,6 +78,7 @@ game = start($('menu'), $('app'), beforePlay, {
   onReset: () => { log.reset(); if (document.visibilityState === 'visible') log.resume(); },
   getRank: ranking.getRank,
 });
+addEventListener('storage', e => { if (e.key === FOUND_KEY || e.key === null) game.refresh(); }); // another tab's discovery or reset
 const credits = setupCredits();
 const boardOpen = () => !$('board-menu').hidden || !$('card-menu').hidden || !$('credits-menu').hidden;
 const topCover = () => (!$('card-menu').hidden ? $('card-menu') : !$('board-menu').hidden ? $('board-menu') : !$('credits-menu').hidden ? $('credits-menu') : null);
