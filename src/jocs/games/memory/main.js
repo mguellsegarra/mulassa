@@ -255,6 +255,8 @@ if (import.meta.env.DEV) window.__memory = { get game() { return game; }, get ru
 mountMainSheets();
 setupGameInstall('menu-install');
 await yieldBoot();
+// The music comes in under the lines, so the tap is heard at once; on a slow network it stops holding the cover after 8 s.
+const music = Promise.race([prepareAudio(), new Promise(go => setTimeout(go, 8000))]);
 window.__gameBootStep = 'board'; // where a stalled boot stood, for its report (plassa/boot-watchdog.js)
 board = await createBoard($('scene')); // no WebGL: the base's card is up (gpu-guard.js rendererOrCard)
 // Registered after WebGLRenderer so Three.js clears _isContextLost before our restored redraw runs.
@@ -273,11 +275,12 @@ deals = createDeals(board);
 deals.warm(LEVELS[doneCount()]);
 new ResizeObserver(() => layout()).observe($('area'));
 await yieldBoot();
-prepareAudio();
 window.__gameBootStep = 'fonts';
 await document.fonts.ready;
 window.__gameBootStep = 'sheets';
 await sheets.warm();
+window.__gameBootStep = 'music';
+await music;
 window.__gameBootStep = 'lines';
 await lines.finished();
 booted = true;
