@@ -291,12 +291,14 @@
 .alq-credits-open { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(21, 10, 18, .72); border: 1px solid rgba(180, 124, 255, .42); color: #fff2d5; font: 700 13px/1 'Baloo 2', sans-serif; }
 .alq-credits-marks { display: inline-flex; align-items: center; gap: 5px; }
 .alq-credits-marks svg { width: auto; height: 15px; display: block; fill: #e73449; }
+.alq-credits-marks svg.pessigolla { --jester: #fff2d5; aspect-ratio: 845 / 628; }
 .alq-menu .alq-home-credits { display: none; }
 .alq-home-credits { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
 .alq-home-credits p { margin: 0; font-size: 13px; font-weight: 700; color: var(--muted); }
 .alq-entity-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .alq-entity { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: #fff3d6; color: #2a1a10; font-size: 11px; font-weight: 700; line-height: 16px; white-space: nowrap; }
 .alq-entity svg, .alq-entity img.escut { flex: none; width: auto; height: 14px; fill: #e73449; }
+.alq-entity svg.pessigolla { --jester: #1b171c; aspect-ratio: 845 / 628; }
 @media (orientation: landscape) and (min-width: 720px) {
   .alq-credits-open { display: none; }
   .alq-menu .alq-home-credits { display: flex; position: absolute; left: max(20px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); width: fit-content; padding: 12px 14px; border-radius: 14px; background: rgba(21, 10, 18, .66); }
@@ -304,6 +306,7 @@
   /* two even columns, so the box hugs the pills instead of a wrapped row's full width */
   .alq-menu .alq-entity-row { display: grid; grid-template-columns: repeat(2, auto); }
   .alq-menu .alq-entity { justify-content: center; }
+  .alq-menu .alq-entity:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; }
 }
 
 /* iPhone Safari browser tab: fade every screen's top and bottom edges into --page-edge (#1b1420, matching theme-color)
