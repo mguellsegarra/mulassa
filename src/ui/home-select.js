@@ -6,11 +6,12 @@ import { DIFFS } from '../game/chart.js';
 import { ownerKey } from '../services/leaderboard-identity.js';
 import { analytics } from '../services/analytics.js';
 import { Q } from '../core/env.js';
-import { mountHomeSelectShell } from './home-select-shell.js';
+import { mountHomeSelectShell, viewAt } from './home-select-shell.js';
 import { setupHomeSelectModal } from './home-select-modal.js';
 import { createSongPreview } from './home-select-preview.js';
 import { bindHomeSelectClicks } from './home-select-clicks.js';
 import { bindHomeSelectKeys } from './home-select-keys.js';
+import { createHomeRehearsal } from './home-select-rehearsal.js';
 import { DEMO_RECS, DEMO_SONG_BOARD } from './home-select-demo.js';
 
 export function setupHomeSelect({
@@ -37,11 +38,7 @@ export function setupHomeSelect({
   let shown = false, rehearsing = false, standReq = 0;
   const seenStand = new Map();
 
-  const viewOf = () => {
-    if (stepIndex === 3) return 'level';
-    if (startBy === 'figures') return stepIndex === 1 ? 'figures' : 'songs';
-    return stepIndex === 1 ? 'songs' : 'figures';
-  };
+  const viewOf = () => viewAt(startBy, stepIndex);
   const isSongLocked = entry => startBy === 'figures' && stepIndex === 2 && Boolean(entry.figureId) && entry.figureId !== figure.id;
   const openSongFallback = () => TAP_SONGS.find(s => !s.figureId) ?? null;
   const recordsOf = entry => DIFFS.map((_, l) => (DEMO ? DEMO_RECS[entry.id]?.[l] : readSongRecord(store, entry, l)) || null);
@@ -75,6 +72,9 @@ export function setupHomeSelect({
       if (keyboard()) ui.focusCurrent(viewOf());
     },
   });
+
+  const where = { at: () => [startBy, stepIndex], go(by, step) { startBy = by; stepIndex = step; } };
+  const rehearsed = createHomeRehearsal(modal, { ...where, paint: () => sel.refresh() });
 
   function paintStanding(entry) {
     if (!shown || viewOf() !== 'songs' || songEntry.id !== entry.id) return;
@@ -216,7 +216,7 @@ export function setupHomeSelect({
 
   // what the click and keyboard wiring (home-select-clicks.js, home-select-keys.js) reads and does
   const sel = {
-    get shown() { return shown; }, get stepIndex() { return stepIndex; }, get startBy() { return startBy; },
+    get shown() { return shown && !rehearsing; }, get stepIndex() { return stepIndex; }, get startBy() { return startBy; },
     get figure() { return figure; }, get song() { return songEntry; }, get level() { return level; },
     live, view: viewOf, isSongLocked, goStep, pickSong, pickFigure, pickLevel, setStartBy, fallbackSong: openSongFallback,
     useSong(target, withOwner = false) {
@@ -257,7 +257,8 @@ export function setupHomeSelect({
     stopPreview() { preview.stop(); },
     visible(on, rehearsal = false) {
       ui.setError(getError() ?? '');
-      if (on === shown && rehearsal === rehearsing) return;
+      if (on === shown && rehearsal === rehearsing) { if (rehearsal) rehearsed.frame(); return; }
+      rehearsed.end();
       // left for a run, a demo or the results: back on the first step of the chosen tab, the picks kept; not after the splash's rehearsal (?step=level)
       if (!on && shown && !rehearsing) { stepIndex = 1; bodyEl.scrollTop = 0; }
       shown = on; rehearsing = rehearsal;
@@ -266,8 +267,8 @@ export function setupHomeSelect({
       doc.body.toggleAttribute('data-home-shown', on); // the corner sheets' zoom, without a :has() over [hidden]
       if (!on) { modal.close(); ui.closeCompat(); preview.stop(false); if (root.contains(doc.activeElement)) doc.activeElement.blur(); return; }
       if (viewOf() === 'songs' && startBy === 'songs') ensurePlayableFigure(songEntry);
+      if (rehearsal) { rehearsed.frame(); return; }
       paint(); measure();
-      if (rehearsal) return;
       onSong(songEntry);
       if (playable(figure)) onSelect(figure);
       if (viewOf() === 'songs') loadStanding(songEntry);

@@ -710,6 +710,10 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
 .hs-hd-btn { cursor: pointer; }
 .hs-hd-btn:focus-visible { outline: 2px solid #f5c518; outline-offset: 2px; border-radius: 6px; }
 .hs-hd svg { width: 18px; height: 18px; flex: none; fill: none; stroke: #fff3d6; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* One paint without antialiasing keeps the home's whole layer out of MSAA: with six or more stroked icons and none, Chrome
+   rasters it that way and rebuilds ~70 GPU programs on the splash's tap (S10: a frame of 435-485 ms, 84-134 with this;
+   docs/agents/reference/dom-costs.md). Its lines are all upright, so they look the same. */
+.hs-board .hs-hd svg { shape-rendering: crispEdges; }
 .hs-hd .r { margin-left: auto; color: #f5c518; font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 65%; }
 .hs-board-body { min-height: 96px; }
 .hs-tr {
@@ -820,7 +824,9 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   overflow: hidden;
   display: grid;
   place-items: center;
-  background: linear-gradient(120deg, var(--hs-c1, #6e1e2b), var(--hs-c2, #3a1319));
+  /* the line cannot be seen: without antialiasing, it keeps the steps' top card out of MSAA, where the portrait's paths put it
+     (S10: the song and level steps 101-134 ms, 67 with it) */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath shape-rendering='crispEdges' d='M0 5H10' stroke='%23fff3d6' stroke-opacity='.02'/%3E%3C/svg%3E"), linear-gradient(120deg, var(--hs-c1, #6e1e2b), var(--hs-c2, #3a1319));
   box-shadow: inset 0 0 0 1px var(--hs-rim);
 }
 .hs-fig-thumb :is(img, svg) { width: 92%; height: 92%; object-fit: contain; }
@@ -1133,6 +1139,7 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   padding: 0;
   overflow: hidden;
 }
+#hs-modal[inert] { position: fixed; inset: 0; margin: auto; } /* its rehearsal (home-select-rehearsal.js) shows it outside the top layer */
 #hs-modal[open] {
   display: flex;
   flex-direction: column;
@@ -1320,10 +1327,12 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   --full: .58; /* the height a figure filling the card takes, over the card's width */
 }
 /* The plaça's tiles under every figure, dyed by its own dance's colours and lit from the middle.
+   The level lines are drawn without antialiasing (it does not show on them): that keeps the list out of MSAA, whose raster
+   took a 84-151 ms frame for every card chosen on an S10, 34-51 with it (docs/agents/reference/dom-costs.md).
    --st: where the soles stand; --hz: where the floor meets the wall, both up from the bottom edge. */
 .hs-fig-row-art, .hs-m-card-art {
   --sole: radial-gradient(ellipse calc(var(--fw) * var(--full) * 44%) 5px at 50% calc(100% - var(--st)), #000b 25%, #0000);
-  --tiles: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M-0.4 0L-76 30M10.8 0L-48 30M22.0 0L-20 30M33.2 0L8 30M44.4 0L36 30M55.6 0L64 30M66.8 0L92 30M78.0 0L120 30M89.2 0L148 30M100.4 0L176 30M0 15.2H100M0 7.2H100M0 2.1H100' fill='none' stroke='%23140b07' stroke-opacity='.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 100% / 100% var(--hz) no-repeat;
+  --tiles: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M-0.4 0L-76 30M10.8 0L-48 30M22.0 0L-20 30M33.2 0L8 30M44.4 0L36 30M55.6 0L64 30M66.8 0L92 30M78.0 0L120 30M89.2 0L148 30M100.4 0L176 30' fill='none' stroke='%23140b07' stroke-opacity='.5' vector-effect='non-scaling-stroke'/%3E%3Cpath shape-rendering='crispEdges' d='M0 15.2H100M0 7.2H100M0 2.1H100' fill='none' stroke='%23140b07' stroke-opacity='.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 100% / 100% var(--hz) no-repeat;
   background:
     var(--sole),
     var(--tiles),

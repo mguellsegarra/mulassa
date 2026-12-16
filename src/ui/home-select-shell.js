@@ -7,12 +7,18 @@ import { escutFallback } from './escuts.js';
 import { createSongFlip } from './song-flip.js';
 import {
   HS_TXT, bestOfSong, songRowHtml, songBoardHtml, startSwitchHtml,
-  figureRowsHtml, levelCardsHtml, summaryBarHtml,
+  figureRowsHtml, levelCardsHtml, markPicked, summaryBarHtml,
 } from './home-select-render.js';
 
 const SHELL_PLAY_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
 const SHELL_BACK_ICO = '<svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>';
 const CHEV_DOWN_ICO = '<svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+
+// the list a step shows: the first choice (startBy: songs or figures), then the other, then the levels
+export function viewAt(startBy, step) {
+  if (step === 3) return 'level';
+  return (startBy === 'figures') === (step === 1) ? 'figures' : 'songs';
+}
 
 export function mountHomeSelectShell(doc, win, root) {
   const shell = doc.createElement('div');
@@ -63,7 +69,7 @@ export function mountHomeSelectShell(doc, win, root) {
   const secBtn = $('hs-sec'), priBtn = $('hs-pri'), stageEl = $('hs-stage'), errEl = $('hs-error');
   const compatEl = $('hs-compat-modal');
 
-  let lastSongKey = '';
+  let lastSongKey = '', lastFigKey = '';
   const flip = createSongFlip(win, bodyEl, { onFrame: updateFades, onSettled: updateScrollHints });
 
   // Each fade is as deep as what is left to scroll on its side: it grows and goes with the list instead of popping
@@ -146,6 +152,14 @@ export function mountHomeSelectShell(doc, win, root) {
     stepIndex, view, startBy = 'songs', songEntry, figure, level, live,
     recordsOf, isSongNew, standingOf, ranked, previewSongId, previewProgress = 0, hearts, isSongLocked = () => false,
   }) {
+    const figKey = view === 'figures' ? `${stepIndex}:${stepIndex === 1 ? '' : songEntry.id}` : '';
+    const was = figKey && figKey === lastFigKey ? bodyEl.querySelector('.hs-fig-row.on') : null;
+    const picked = was && markPicked(bodyEl, 'data-fig-id', figure.id);
+    if (picked) {
+      was.tabIndex = -1; picked.tabIndex = 0;
+      paintHearts(hearts); paintFooter(stepIndex, view, songEntry, figure, startBy);
+      return;
+    }
     const keepFocus = focusSelector(doc.activeElement);
     const songKey = view === 'songs' ? `${stepIndex}:${songEntry.id}` : '';
     const before = songKey && lastSongKey && (flip.running || lastSongKey !== songKey) ? flip.capture() : null;
@@ -194,7 +208,8 @@ export function mountHomeSelectShell(doc, win, root) {
       bodyEl.setAttribute('aria-label', HS_TXT.levelTitle);
       bodyEl.innerHTML = levelCardsHtml(recordsOf(songEntry, TAP_SONGS.indexOf(songEntry)), level);
     }
-    lastSongKey = songKey;
+    lastFigKey = figKey;
+    lastSongKey = root.inert ? '' : songKey; // (the list rehearsed under the page cover is not one to animate from)
     paintFooter(stepIndex, view, songEntry, figure, startBy);
     if (keepFocus) (bodyEl.querySelector(keepFocus) ?? topEl.querySelector(keepFocus) ?? stepHdEl.querySelector(keepFocus))?.focus?.({ preventScroll: true });
     win.requestAnimationFrame?.(updateScrollHints);
@@ -220,7 +235,8 @@ export function mountHomeSelectShell(doc, win, root) {
       btn.classList?.toggle('has', count > 0);
       btn.setAttribute('aria-pressed', String(mine));
       const span = btn.querySelector?.('span');
-      if (span) span.textContent = count > 0 ? String(count) : '';
+      const n = count > 0 ? String(count) : '';
+      if (span && span.textContent !== n) span.textContent = n;
     }
   }
 

@@ -41,6 +41,27 @@ the method and its tools: `docs/agents/device-profiling.md`.
   return to the first figure 52-68 ms; a cold idle wake still builds none. With the edge kept as an SVG image the
   numbers were the same (84-139 ms). Under the page cover the load builds 11-12 programs more (~600 ms of GPU; the
   cover's time unchanged, 5.2-6.2 s). Those 3 programs are still open (a stencil cover, a tessellated stroke, a text).
+- **The same flip, from inline SVG icons** (2026-12-16, S10, Chrome 159, the shader disk cache off): the 1.7 home draws a
+  pulse and a clock on every song card, an eye and a podium. A stroked non-convex path counts as slow, so the list's layer
+  went over six and built 70-88 programs under the splash's tap: one frame of 435-619 ms, where 1.6.5 had 101-117. Hiding
+  only the podium (134), only the pills' icons (100-117) or every icon (101-117) fixed it; hiding the eye, the covers'
+  buttons, the tiled floor, the smoke or the filters did not. `shape-rendering: crispEdges` on the podium, whose lines are
+  all upright, is one paint without antialiasing and pins the layer out of MSAA: 100-117 ms, 22-25 programs. Rehearsing
+  it under the cover alone did not (368-536). Keep that line, or the same on whatever replaces the podium.
+  The later screens had no such flip: their first paint was simply never rehearsed. `ui/home-select-rehearsal.js` now shows
+  each under the cover: the figure tab 452-469 -> 151-168 ms (34 programs -> 0), the gallery 402-419 -> 201 (41 -> 9),
+  the song step 167-184 -> 84-117, back 167-184 -> 67-84. The cover stays up ~2-3 s longer on the S10 (3.2-5.5 -> 6.1-8.0 s, 1.6.5: 3.3-7.1). What was left had
+  no programs in it, and was MSAA again, paid on every raster instead of once: the figures' tiled floor is one stroked
+  path per card. A/B over the figure list and the gallery (choosing a figure / opening the gallery / closing it): as it
+  was 84-151 / 201-234 / 100-134 ms, no floor 84-117 / 100 / 34, no tiles 67-117 / 101-117 / 33-50, the tiles as a PNG
+  67-117 / 151-184 / 100-117; each line its own path or a filled shape, no mask, no smoke, no shadows: no better.
+  The tiles' level lines with `crispEdges`: 34-51 / 84-117 / 34-50, and the same picture; the figure tab 50-67. Choosing
+  a figure also moves the mark between two rows now (`markPicked`) instead of writing the list again (the tap's script
+  47 -> 28 ms), and the gallery keeps its cards between openings and fills in before `showModal()` (97 -> 62 ms).
+  The steps' top card was a third one: the chosen figure's small portrait put its layer in MSAA. A line nobody can see,
+  drawn with `crispEdges` behind it (`.hs-fig-thumb`): the song step 101-134 -> 67 ms, the levels 84-134 -> 34-50 (they
+  are rehearsed too). Final, three cold runs: opening 100, figure tab 67, a figure chosen 50, gallery 84-100, close 34-50,
+  songs 67, levels 34-50, back 67.
 - **What did not matter here**, so do not «fix» it without numbers: network requests (a guest's are two small RPCs; a
   `fetch` never blocks), the idle dissolve's WebGL→2D copy on Android, steady-state CSS animations (no repaint measured).
 - **The same, only on small phones.** Short phones (375×667, 320×568: iPhone SE/8) made each of the 84 cards a size

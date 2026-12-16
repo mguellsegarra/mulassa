@@ -263,6 +263,13 @@ export function figureRowsHtml(liveFigs, { selectedId, hearts }) {
   return `${rows}${allFiguresBtnHtml()}`;
 }
 
+// Another row chosen in a list already painted: only its mark moves (writing the whole list again restyles and repaints every row). False: no such row.
+export function markPicked(listEl, attr, id) {
+  const rows = [...listEl.querySelectorAll?.(`[${attr}]`) ?? []], picked = rows.find(r => r.getAttribute(attr) === id);
+  for (const r of picked ? rows : []) { r.classList.toggle('on', r === picked); r.setAttribute('aria-selected', String(r === picked)); }
+  return picked ?? null;
+}
+
 export function levelCardsHtml(records, selectedLevel) {
   const cards = DIFFS.map((d, l) => {
     const rec = records[l], on = l === selectedLevel;

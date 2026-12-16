@@ -3,7 +3,7 @@ import { tr } from '../i18n/messages.js';
 import { FIGURES, INVITE, playable, heartCall, heartThanks } from '../game/figures.js';
 import { escutImg, escutFallback } from './escuts.js';
 import { escapeHtml } from './select-strip.js';
-import { HS_TXT } from './home-select-render.js';
+import { HS_TXT, markPicked } from './home-select-render.js';
 import { allFiguresModalListHtml, modalDetailHtml, figureGroups } from './home-select-gallery.js';
 
 const MODAL_CLOSE_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
@@ -51,6 +51,7 @@ export function setupHomeSelectModal({
   let modalFig = initialFigure;
   let townId = 'all';
   let townMenuOpen = false;
+  let listTown = null; // the town the painted cards are of
   let openerEl = null;
 
   function setTownMenu(open) {
@@ -87,10 +88,12 @@ export function setupHomeSelectModal({
   function paint() {
     if (!modalOpen) return;
     const activeFig = doc.activeElement?.getAttribute?.('data-modal-fig');
+    paintDetail();
+    if (listTown === townId && markPicked(modalListEl, 'data-modal-fig', modalFig.id)) { paintHearts(); return; } // opened again: the same cards
+    listTown = townId;
     paintTownMenu();
     modalListEl.innerHTML = allFiguresModalListHtml(groups, { selectedId: modalFig.id, hearts, townId });
     escutFallback(modalListEl);
-    paintDetail();
     if (activeFig && keyboard() && modalListEl.querySelector) {
       const esc = globalThis.CSS?.escape ? CSS.escape(activeFig) : activeFig.replace(/"/g, '\\"');
       modalListEl.querySelector(`[data-modal-fig="${esc}"]`)?.focus?.({ preventScroll: true });
@@ -109,7 +112,7 @@ export function setupHomeSelectModal({
       let span = box.querySelector?.('span');
       if (count > 0) {
         if (!span) { span = doc.createElement('span'); box.append(span); }
-        span.textContent = String(count);
+        if (span.textContent !== String(count)) span.textContent = String(count);
       } else {
         span?.remove?.();
       }
@@ -138,13 +141,20 @@ export function setupHomeSelectModal({
     setTownMenu(false);
     modalOpen = true;
     modalEl.hidden = false;
+    paint(); // before it shows: showModal() lays the page out, and the old cards would be too
     if (modalEl.showModal && !modalEl.open) modalEl.showModal();
-    paint();
     modalListEl.scrollTop = 0;
     const target = keyboard()
       ? (modalListEl.querySelector?.('.hs-m-card.on') ?? modalEl.querySelector?.('[data-close-modal]'))
       : modalEl;
     target?.focus?.({ preventScroll: true });
+  }
+
+  // painted once under the page cover (home-select-rehearsal.js): show(), not showModal(), whose top layer would cover it
+  function rehearse(on) {
+    if (on === modalEl.inert) return;
+    modalEl.inert = on; modalEl.hidden = !on;
+    if (on) { modalOpen = true; paint(); modalOpen = false; modalEl.show?.(); } else modalEl.close?.();
   }
 
   function close(restoreFocus = true) {
@@ -188,6 +198,7 @@ export function setupHomeSelectModal({
   };
   modalEl.addEventListener('cancel', e => {
     e.preventDefault?.();
+    if (!modalOpen) return; // (Android's Back while it is rehearsed)
     sfx('menu');
     if (townMenuOpen) { setTownMenu(false); return; }
     close();
@@ -226,14 +237,11 @@ export function setupHomeSelectModal({
       if (next) {
         sfx('menu');
         modalFig = next;
-        for (const row of modalListEl.querySelectorAll?.('[data-modal-fig]') ?? []) { // not paint(): the list stays put
-          row.classList?.toggle('on', row === card);
-          row.setAttribute?.('aria-selected', String(row === card));
-        }
+        markPicked(modalListEl, 'data-modal-fig', modalFig.id); // not paint(): the list stays put
         paintDetail();
       }
     }
   });
 
-  return { open, close, paint, paintHearts, get isOpen() { return modalOpen; } };
+  return { open, close, rehearse, paint, paintHearts, get isOpen() { return modalOpen; } };
 }

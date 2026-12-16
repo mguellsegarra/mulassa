@@ -59,7 +59,7 @@ sheetFades();
 // the focused one (native). If the focus fell outside the open sheet (a click on its padding), the first key brings it
 // back to the sheet's first control instead of doing nothing.
 addEventListener('keydown', e => {
-  const dlg = [...document.querySelectorAll('dialog.sheet[open]')].pop(); // the topmost
+  const dlg = [...document.querySelectorAll('dialog.sheet[open]')].filter(d => !d.inert).pop(); // the topmost (inert: the gallery's rehearsal)
   if (!dlg || e.altKey || e.ctrlKey || e.metaKey) return;
   if (dlg.id === 'sync-menu' && dlg.dataset.state === 'run') return; // the running metronome: every key is a tap, arrows too (sync-sheet.js)
   const items = [...dlg.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]

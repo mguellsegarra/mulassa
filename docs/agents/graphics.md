@@ -100,6 +100,10 @@ First paints and layer changes:
   ui/reel-idle.js). The edge is gone (2026-11-18, `tests/figures/common/figures.mjs` forbids a dashed card): 3 programs,
   105-125 ms. No dashed or dotted border on a rounded box; rehearsing the change or the scroll under the page cover
   does not build these programs.
+- Six or more stroked inline SVG icons in one layer flip it too (the 1.7 home: one frame of 435-619 ms on the splash's tap).
+  One shape with `shape-rendering: crispEdges` in that layer keeps it out of MSAA (`.hs-board .hs-hd svg`, the level
+  lines of `--tiles`); a layer left in MSAA pays it on every raster, not only the first. A new home
+  screen goes in `SCREENS` (`ui/home-select-rehearsal.js`), so its first paint is under the page cover.
 - Measure at the small viewports too: a media query can hide a cost from the phone you hold.
 - Measured to nothing, so do not "fix" it without numbers: network requests (a `fetch` never blocks), the idle
   dissolve's WebGL→2D copy, steady-state CSS animations, any one camera shot, the heap collector (cutting the garbage

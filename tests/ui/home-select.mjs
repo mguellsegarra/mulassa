@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 Object.assign(globalThis, { location: { search: '' }, matchMedia: () => ({ matches: false, addEventListener() {} }) });
 
@@ -6,6 +7,8 @@ const { FIGURES, MULASSA, DRAC, BOU, INVITE, playable, rememberedLevel, remember
 const { songById, saveSongRecord } = await import('../../src/game/figure-song.js');
 const { G, setChip, setMenuSound } = await import('../../src/game/state.js');
 const { setupHomeSelect } = await import('../../src/ui/home-select.js');
+const { createHomeRehearsal } = await import('../../src/ui/home-select-rehearsal.js');
+const { rehearseSelect, selectRehearsing } = await import('../../src/ui/select-warm.js');
 const { createSongPreview } = await import('../../src/ui/home-select-preview.js');
 const {
   HS_TXT, artVars, bestOfSong, songRowHtml, songBoardHtml, summaryBarHtml,
@@ -329,11 +332,64 @@ function createHarness(opts = {}) {
   assert.equal(rehearsed.root.getAttribute('data-step'), 'level', 'the rehearsal paint under the page cover does not reset the step');
 }
 
+{ // The rehearsal under the page cover: every screen painted once, nothing told to the host, the home left as it was.
+  const seen = [], state = ['figures', 3], gal = [];
+  const r = createHomeRehearsal({ rehearse: on => gal.push(on) }, { at: () => [...state], go: (...to) => { state.splice(0, 2, ...to); }, paint: () => seen.push(state.join()) });
+  r.end(); assert.deepEqual(gal, [], 'nothing to undo before it');
+  let t = 0; rehearseSelect(t, true, true);
+  while (selectRehearsing()) { r.frame(); r.frame(); rehearseSelect(t += 1000, true, true); }
+  r.end();
+  assert.deepEqual(seen, ['songs,1', 'figures,1', 'figures,1', 'figures,2', 'figures,3'], 'each screen painted once');
+  assert.deepEqual(gal, [false, false, true, false, false, false], 'the gallery shown on its own turn only, and closed after');
+  assert.deepEqual(state, ['figures', 3], 'back where it was');
+  // No key reaches the screens under the cover.
+  const { api, win, $ } = createHarness();
+  api.visible(false); api.visible(true, true);
+  assert.equal($('hs-body').className, 'hs-body hs-lvls', 'it ends on the levels');
+  assert.equal(win.keydown('ArrowDown'), false, 'an arrow under the cover picks nothing');
+  // Six or more stroked icons flip the home's layer to MSAA unless one paint in it has no antialiasing (docs/agents/reference/dom-costs.md)
+  assert.match(readFileSync(new URL('../../src/styles/home-select.css', import.meta.url), 'utf8'), /\.hs-board \.hs-hd svg \{[^}]*shape-rendering: crispEdges/);
+  assert.match(readFileSync(new URL('../../src/styles/home-select.css', import.meta.url), 'utf8'), /--tiles: url\([^;]*shape-rendering='crispEdges'/, 'the figures\' floor too');
+}
+
+{ // Another figure chosen: the mark moves between the rows already there, and the list is not written again.
+  const { $, clickBody, api } = createHarness();
+  const row = (id, on) => { const el = new El(); el.setAttribute('data-fig-id', id); if (on) el.classList.toggle('on', true); return el; };
+  $('hs-step-hd').fire('click', { target: makeTarget({ 'data-start-by': 'figures' }) });
+  const body = $('hs-body'), rows = [row(MULASSA.id, true), row(DRAC.id)], before = body.innerHTML;
+  body.querySelectorAll = q => (q === '[data-fig-id]' ? rows : []);
+  body.querySelector = q => (q === '.hs-fig-row.on' ? rows.find(r => r.classList.contains('on')) : null);
+  clickBody({ 'data-fig-id': DRAC.id });
+  assert.equal(api.figure.id, DRAC.id);
+  assert.equal(body.innerHTML, before, 'the rows stay');
+  assert.deepEqual(rows.map(r => [r.classList.contains('on'), r.getAttribute('aria-selected'), r.tabIndex]), [[false, 'false', -1], [true, 'true', 0]]);
+}
+
 // ------------------------------------------------------------------ regression coverage (items 3-11)
 { // Item 6: ?figura=drac opens on Drac and its own song, not overwritten to Mulassa.
   const { api } = createHarness({ firstFigure: DRAC.id });
   assert.equal(api.figure.id, DRAC.id, 'firstFigure=drac stays on Drac');
   assert.equal(api.song.id, DRAC.id, 'firstFigure=drac starts on Drac song');
+}
+
+{ // The gallery opened again keeps its cards: the mark and the hearts change in them; another town writes them again.
+  let drac = 2;
+  const { $, clickBody } = createHarness({ hearts: { count: id => (id === DRAC.id ? drac : 0), mine: () => false, tap() {} } });
+  const list = $('hs-m-list'), open = () => clickBody({}, { '[data-open-all-figs]': new El() });
+  open();
+  const span = new El(), box = new El(), cards = [MULASSA, DRAC].map(f => { const el = new El(); el.setAttribute('data-modal-fig', f.id); return el; });
+  cards[1].querySelector = q => (q === '.hs-m-heart' ? box : null);
+  box.querySelector = () => span;
+  list.querySelectorAll = () => cards;
+  const close = () => $('hs-modal').fire('click', { target: makeTarget({ 'data-close-modal': '' }) });
+  close(); list.innerHTML = 'kept'; drac = 5; open();
+  assert.equal(list.innerHTML, 'kept', 'the same cards');
+  assert.equal(span.textContent, '5', 'with the hearts that came meanwhile');
+  assert(cards[0].classList.contains('on') && !cards[1].classList.contains('on'), 'the chosen figure marked');
+  $('hs-modal').fire('click', { target: makeTarget({ 'data-town-opt': DRAC.town }) });
+  assert.notEqual(list.innerHTML, 'kept', 'a town filter writes its own cards');
+  close(); list.innerHTML = 'town'; open();
+  assert.notEqual(list.innerHTML, 'town', 'and opening again brings every town back');
 }
 
 { // Item 4: modal exposes sheetOpen, Escape closes even when busy() reads sheetOpen, and focus restores to opener.
