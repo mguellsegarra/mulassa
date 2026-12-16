@@ -42,11 +42,13 @@ function audio(preparing = false) {
   }
 }
 
-// Open the output device under the loading cover. Resume and playback still belong to the gesture.
+// Open the output device and fetch the music under the loading cover: asked for on the tap, a first visit on 4G heard nothing for seconds.
+// Resume and playback still belong to the gesture. Settles once the music is ready to sound (or could not load).
 export function prepareAudio() {
   if (!ctx && on && audio(true) && ctx.state === 'running') {
     ctx.suspend().catch(e => errors.report('audio-suspend-failed', { name: errorName(e) }));
   }
+  return on ? loop?.prepare() : undefined;
 }
 export const musicOn = () => on;
 // active play keeps the context awake for card SFX even when music is off; leaving to menus with music off hushes it

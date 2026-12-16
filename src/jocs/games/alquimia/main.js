@@ -115,9 +115,11 @@ const ready = Promise.all([...fonts, art && Object.assign(new Image(), { src: ar
 // A chunk that never answers is let go after 4 s; ⚙ loads it again on its tap.
 const sheetsLoad = settings().catch(() => null);
 const sheetsCode = Promise.race([sheetsLoad, new Promise(go => setTimeout(go, 4000, null))]);
+// The music comes in under the lines too, so the tap is heard at once; on a slow network it stops holding the cover after 8 s.
+const music = Promise.race([prepareAudio(), new Promise(go => setTimeout(go, 8000))]);
 await Promise.race([ready, new Promise(r => setTimeout(r, 10e3))]);
-prepareAudio();
 await (await sheetsCode)?.warm();
+await music;
 await lines.finished();
 requestAnimationFrame(() => {
   document.documentElement.classList.add('ready');
