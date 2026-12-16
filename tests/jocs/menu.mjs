@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 const html = readFileSync('index.html', 'utf8'), main = readFileSync('tap/index.html', 'utf8');
 const ids = [...html.matchAll(/data-game="([\w-]+)"/g)].map(m => m[1]);
-assert.deepEqual(ids, ['alchemy', 'tap', 'lane', 'memory', 'pop'], 'games home card order');
+assert.deepEqual(ids, ['alchemy', 'tap', 'pop', 'memory', 'lane'], 'games home card order');
 const ribbons = [...html.matchAll(/data-game="([\w-]+)"[\s\S]*?<\/a>/g)].filter(m => m[0].includes('class="ribbon"')).map(m => m[1]);
 assert.deepEqual(ribbons, ['alchemy'], 'only Alchemy carries the Nou! ribbon');
 for (const id of ids.filter(i => !i.startsWith('aviat-'))) assert(html.includes(`<a class="game-card" href="/${id}/" data-chooses data-game="${id}"`), `${id}'s card is a real link to its page`);
