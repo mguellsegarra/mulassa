@@ -426,14 +426,14 @@ addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = 
   <section id="board-list-view">
     <div class="board-top">
       <h2 id="board-title" data-i18n="html.boardTitle">Classificació</h2>
-      <!-- the figure (src/ui/board-list.js): its portrait, name and a chevron; it opens «Tria figura» inside this sheet -->
+      <!-- the figure (src/ui/board-list.js): its portrait, name and a chevron; it opens «Tria una classificació» inside this sheet -->
       <button id="board-figure" type="button" class="btn btn-secondary board-figure" aria-expanded="false" aria-controls="board-picker"><span id="board-figure-pic" class="board-pic" aria-hidden="true"></span><span id="board-figure-name" class="board-figure-name">Mulassa</span><svg class="board-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       <p id="board-season" class="board-season"></p><!-- «Tardor 2026 · queden 23 dies», or a closed season's name -->
     </div>
-    <!-- «Tria figura»: the playable figures (board-list.js builds them), the shown one cream; Escape or × goes back to the board -->
+    <!-- «Tria una classificació»: the available boards (board-list.js builds them), the shown one cream; Escape or × goes back to the board -->
     <div id="board-picker" class="board-picker" hidden>
-      <h3 class="board-picker-title" data-i18n="html.boardPickerTitle">Tria figura</h3>
-      <div id="board-figures" class="board-figures" role="group" aria-label="Figura" data-i18n-attr="aria-label:html.boardFigures.aria"></div>
+      <h3 id="board-picker-title" class="board-picker-title" data-i18n="html.boardPickerTitle">Tria una classificació</h3>
+      <div id="board-figures" class="board-figures" role="group" aria-labelledby="board-picker-title"></div>
     </div>
     <div id="board-main" class="board-main">
     <!-- «Posició 48 de 119» (or the participants) and the one link: «Al capdamunt» / «A la meva fila» (its arrow towards it), by where the list is -->
@@ -708,11 +708,11 @@ addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = 
 <dialog id="seasons-menu" class="sheet" tabindex="-1" aria-labelledby="seasons-title">
   <button id="seasons-close" type="button" data-i18n-attr="aria-label:html.attr.close" class="sheet-x" aria-label="Tanca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <h2 id="seasons-title" data-i18n="html.seasonsTitle">Saló de la fama</h2>
-  <!-- the figure: the same dropdown as Classificació (src/ui/figure-picker.js), «Tria figura» in place of the season -->
+  <!-- the figure: the same dropdown as Classificació (src/ui/figure-picker.js), «Tria una classificació» in place of the season -->
   <button id="seasons-figure" type="button" class="btn btn-secondary board-figure" aria-expanded="false" aria-controls="seasons-picker"><span id="seasons-figure-pic" class="board-pic" aria-hidden="true"></span><span id="seasons-figure-name" class="board-figure-name">Mulassa</span><svg class="board-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   <div id="seasons-picker" class="board-picker" hidden>
-    <h3 class="board-picker-title" data-i18n="html.seasonsPickerTitle">Tria figura</h3>
-    <div id="seasons-figures" class="board-figures" role="group" aria-label="Figura" data-i18n-attr="aria-label:html.seasonsFigures.aria"></div>
+    <h3 id="seasons-picker-title" class="board-picker-title" data-i18n="html.seasonsPickerTitle">Tria una classificació</h3>
+    <div id="seasons-figures" class="board-figures" role="group" aria-labelledby="seasons-picker-title"></div>
   </div>
   <div id="seasons-main" class="seasons-box">
     <div id="seasons-list" class="seasons-list"></div>

@@ -22,6 +22,12 @@
   from the cumulative amount up to the release. A live frame leaves one 30 Hz frame for queued key events
   before a timeout becomes final. The event timestamp still determines the hit and GUAPA windows.
   See `tests/game/medley-score.mjs` for the frame-rate independence checks.
+- **Medley Nadalenc** has one public leaderboard per season, shared by all three dancers and all levels.
+  The best score per player counts. The level podiums use the same version, `medley-nadalenc-v1`.
+  The server's `figure_id` for this chart is the song id `medley-nadalenc`. Keep the actual figure for
+  gameplay, portraits and sharing. Use `boardIdForRun` for standings and new statistics. Local records
+  still use `record-song-medley-nadalenc-<level>`. Never publish earlier device records automatically
+  or upload pre-release counters keyed by dancer. Those may be from a shorter chart.
 - **FINAL ESBOJARRAT** starts at the last coda phrase (`song.finale`): the festa (fireworks, lights, chant) for everyone; double points and the «x2 PUNTS» tag only while ENCERTS ≥ 70% (`G.finale` / `G.doublePoints`).
 - Density targets (notes per 7 s): FÀCIL 6–7 flat; NORMAL 8 → 12; DIFÍCIL 13–15 → 20–25, ~30 only in the finale.
   Harder charts contain the easier ones (`check.mjs` enforces this and much more).

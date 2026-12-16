@@ -28,6 +28,11 @@ How to take a change through beta and production without waiting on the wrong ru
 
 ## First deployment and recovery
 
+The 1.7.0 Tap client needs `202612160002_medley_board.sql` before Pages switches over. It registers
+three difficulty rows for `medley-nadalenc-v1` in the existing leaderboard. An older client can stay
+open and keeps its Medley results on the device. A frontend rollback can leave these rows in place.
+Verify anonymous reads and a completed run on beta before promoting the release.
+
 The first beta release must have the function deployment token available in the beta environment (or the existing
 repository secret); Pages now waits for it on every release. Confirm the same for production before tagging.
 A function failure leaves successful migrations in place and Pages unchanged. A Pages build or upload failure leaves

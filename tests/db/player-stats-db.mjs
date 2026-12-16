@@ -1,13 +1,14 @@
 // Synthetic in-memory contracts. PGlite has one connection: concurrent quota/device
 // admission, merge-vs-delete, and merge-vs-retention need separate real-Postgres sessions.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { fixture } from '../../supabase/tests/fixture.mjs';
 import { VERSION_RULES } from '../../src/services/leaderboard-rules.js';
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 const { newStats, endRun, payload } = await import('../../src/game/stats.js');
 const { makeDanceChart } = await import('../../src/game/chart.js');
-const songs = { 'bou-tradicional-valls': JSON.parse(readFileSync(new URL('../../src/song-bou.json', import.meta.url))), 'mulassa-valls': JSON.parse(readFileSync(new URL('../../src/song-mulassa.json', import.meta.url))), 'drac-valls': JSON.parse(readFileSync(new URL('../../src/song-drac.json', import.meta.url))) };
+const { TAP_SONGS } = await import('../../src/game/figure-song.js');
+const songs = Object.fromEntries(TAP_SONGS.map(s => [s.id, s.data]));
+const dancer = r => r.figure_id === 'medley-nadalenc' ? 'drac-valls' : r.figure_id;
 const {db,q,as,player,migrate,uid,unlock} = await fixture();
 const bucket='mulassa-valls/mulassa-v3/2', other='drac-valls/drac-v1/0';
 const complete={runs:1,completed:1,collapsed:0,seconds:88,perfect:232,good:0,miss:8,
@@ -39,14 +40,14 @@ try {
     const mine=await player(null);await as(mine);await q("select public.update_alias('RealRuns')");
     for(const runs of [1,3]){ // a second device: its own first import, so the elapsed-time budget is not the subject here
       const stats=newStats();
-      for(const r of rules) for(let i=0;i<runs;i++) endRun(stats,'u',{kind:'end',date:'2026-10-20',figureId:r.figure_id,version:r.version,level:r.difficulty,
+      for(const r of rules) for(let i=0;i<runs;i++) endRun(stats,'u',{kind:'end',date:'2026-10-20',figureId:dancer(r),version:r.version,level:r.difficulty,
         seconds:songs[r.figure_id].end,counts:{perfect:r.judgments,good:0,miss:0},errors:{},guapa:r.guapa_count,guapaTotal:r.guapa_count,balloons:r.balloon_count,holds:r.hold_count,
         maxCombo:r.judgments,stars:3,score:r.max_score,quality:100});
       // the shortest real runs: a collapse a few seconds in (every judgment an error), a quit in the count-in (0 s), a tiny practice
       for(const r of rules){
-        endRun(stats,'u',{kind:'collapse',date:'2026-10-20',figureId:r.figure_id,version:r.version,level:r.difficulty,seconds:3.9,
+        endRun(stats,'u',{kind:'collapse',date:'2026-10-20',figureId:dancer(r),version:r.version,level:r.difficulty,seconds:3.9,
           counts:{perfect:0,good:1,miss:12},errors:{late:1,silent:12},guapa:0,guapaTotal:1,balloons:0,holds:0,maxCombo:0});
-        endRun(stats,'u',{kind:'quit',date:'2026-10-20',figureId:r.figure_id,version:r.version,level:r.difficulty,seconds:0});
+        endRun(stats,'u',{kind:'quit',date:'2026-10-20',figureId:dancer(r),version:r.version,level:r.difficulty,seconds:0});
       }
       endRun(stats,'u',{kind:'practice',date:'2026-10-20',seconds:180.4});
       endRun(stats,'u',{kind:'practice',date:'2026-10-20',seconds:0.3});

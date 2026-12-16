@@ -77,12 +77,21 @@ assert.deepEqual(payload(s, 'nobody').buckets, {});
   assert.deepEqual(Object.keys(q.buckets[k].best).sort(), ['good', 'maxCombo', 'miss', 'perfect', 'score']);
   assert.deepEqual(q.buckets.practice, { runs: 1, seconds: 12 });
 }
-{ // local-only song versions (Medley Nadalenc) stay in local summary but are skipped from server payload
+{ // Only new Medley runs share a public bucket. An older beta used the dancer's id and a shorter chart.
   const t = newStats();
   endRun(t, 'U', run('end', { figureId: 'mulassa-valls', version: 'mulassa-v3', level: 1 }));
-  endRun(t, 'U', run('end', { figureId: 'mulassa-valls', version: 'medley-nadalenc-v1', level: 1 }));
-  assert.deepEqual(Object.keys(payload(t, 'U').buckets), ['mulassa-valls/mulassa-v3/1'], 'medley bucket omitted from server upload');
-  assert.equal(summary(t, 'U', '2026-11-05').runs, 2, 'medley run still counts in local summary');
+  const c = t.owners.U.counters;
+  const old = 'drac-valls/medley-nadalenc-v1/1', current = 'medley-nadalenc/medley-nadalenc-v1/1';
+  c[old] = structuredClone(c['mulassa-valls/mulassa-v3/1']);
+  const historical = structuredClone(c[old]);
+  for (const figureId of ['mulassa-valls', 'drac-valls', 'bou-tradicional-valls'])
+    endRun(t, 'U', run('end', { figureId, version: 'medley-nadalenc-v1', level: 1 }));
+  const { buckets } = payload(t, 'U');
+  assert.deepEqual(Object.keys(buckets), [current, 'mulassa-valls/mulassa-v3/1']);
+  assert.equal(buckets[current].runs, 3);
+  assert.equal(buckets['mulassa-valls/mulassa-v3/1'].runs, 1);
+  assert.deepEqual(c[old], historical, 'existing device history stays untouched');
+  assert.equal(summary(t, 'U', '2026-11-05').runs, 5);
 }
 
 // summary

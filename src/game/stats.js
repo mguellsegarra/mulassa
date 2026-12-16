@@ -3,7 +3,7 @@
 // counters through payload(); it keeps the maximum per device and bucket.
 import { store } from '../platform/storage.js';
 import { FIGURES, hasBoard } from './figures.js';
-import { ONLINE_SCORE_VERSIONS } from './score-scale.js';
+import { ONLINE_SCORE_VERSIONS, boardIdForRun } from './score-scale.js';
 
 const KEY = 'stats-v1', NONE = 'none';
 const ERRORS = ['early', 'late', 'silent', 'both', 'hold', 'move'];
@@ -46,7 +46,7 @@ export function endRun(stats, owner, run) {
   stats.since ??= run.date;
   addDay(o, run.date);
   if (run.kind === 'practice') { o.practice.runs++; o.practice.seconds += whole(run.seconds); return stats; }
-  const b = bucketOf(o, `${run.figureId}/${run.version}/${run.level}`);
+  const b = bucketOf(o, `${boardIdForRun(run.figureId, run.version)}/${run.version}/${run.level}`);
   b.runs++; b.seconds += whole(run.seconds);
   if (run.kind !== 'end' && run.kind !== 'collapse') return stats;
   if (run.kind === 'end') b.completed++; else b.collapsed++;
@@ -103,6 +103,8 @@ export function payload(stats, owner) {
     const c = o.counters[key];
     const [fig, version] = key.split('/');
     if (c.runs <= 0 || DEVICE_ONLY.has(fig) || !ONLINE_SCORE_VERSIONS.has(version)) continue;
+    // Earlier betas counted the Medley under the dancer, sometimes on a shorter chart. Keep those totals local.
+    if (fig !== boardIdForRun(fig, version)) continue;
     const { quality, ...best } = c.best ?? {}; // eslint-disable-line no-unused-vars
     buckets[key] = { ...c, best: c.best ? best : null };
   }

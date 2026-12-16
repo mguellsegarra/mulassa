@@ -9,7 +9,7 @@ import { buildWorld, demoCards, bucketProblem, STAT_RULES, PREVIOUS_VERSION } fr
 import { normalizeAlias, VERSION_RULES } from '../../src/services/leaderboard-rules.js';
 
 const dir = new URL('../../supabase/migrations/', import.meta.url);
-const migrations = readdirSync(dir).filter(f => /^(20261020000[1-4]|202610210001|202610280002|202611010001)_/.test(f)).sort().map(f => readFileSync(new URL(f, dir), 'utf8')).join('\n');
+const migrations = readdirSync(dir).filter(f => /^(20261020000[1-4]|202610210001|202610280002|202611010001|202612160003)_/.test(f)).sort().map(f => readFileSync(new URL(f, dir), 'utf8')).join('\n');
 // the columns of the LAST definition of a public function, in order
 const columns = fn => {
   const defs = [...migrations.matchAll(new RegExp(`function public\\.${fn}\\([^)]*\\)\\s*returns table\\(([^)]*)\\)`, 'g'))];
@@ -37,7 +37,8 @@ const opts = o => ({ delay: 0, now, ...o });
 for (const [world, expected] of [['launch', [[0, 'mulassa-v2-short', 60], [1, 'mulassa-v3', 45], [1, 'drac-v1', 12], [1, 'bou-v1', 10]]],
   ['later', [[0, 'mulassa-v2-short', 60], [1, PREVIOUS_VERSION, 47], [1, 'mulassa-v3', 20], [1, 'drac-v1', 14], [2, 'mulassa-v3', 15], [2, 'drac-v1', 6], [2, 'bou-v1', 8]]]]) {
   const w = buildWorld({ world, now: NOW });
-  assert.deepEqual(w.boards.map(b => [b.seasonId, b.version, b.rows.length]), expected, world);
+  assert.deepEqual(w.boards.map(b => [b.seasonId, b.version, b.rows.length]),
+    [...expected, [w.open, 'medley-nadalenc-v1', 16]], world);
 }
 
 // shapes: exactly the SQL return columns (names and order), for every read and write
@@ -58,9 +59,9 @@ for (const account of ['guest', 'verified']) {
   for (const [fn, args] of [['get_leaderboard_all', { p_version: PREVIOUS_VERSION, p_period: 'all', p_offset: 0, p_limit: 50, p_season: 1 }], ['get_level_podium', { p_version: 'mulassa-v3', p_difficulty: 0 }]])
     assert.deepEqual(Object.keys((await rpc(c, `${fn}_v2`, args))[0]), columns(`${fn}_v2`), `${fn}_v2`);
   const mine = (await rpc(c, 'my_profile', {}))[0]; assert.deepEqual(Object.keys(mine), columns('my_profile'));
-  const st = (await rpc(c, 'my_stats', {}))[0]; assert.deepEqual(Object.keys(st), columns('my_stats'));
-  const who = demoCards().plain, card = (await rpc(c, 'get_player_card', { p_public_id: who.publicId }))[0];
-  assert.deepEqual(Object.keys(card), columns('get_player_card')); assert.deepEqual(Object.keys(card.podiums[0] ?? { season_id: 1, version: 1, position: 1 }), ['season_id', 'version', 'position']);
+  const st = (await rpc(c, 'my_stats_v2', {}))[0]; assert.deepEqual(Object.keys(st), columns('my_stats_v2'));
+  const who = demoCards().plain, card = (await rpc(c, 'get_player_card_v3', { p_public_id: who.publicId }))[0];
+  assert.deepEqual(Object.keys(card), columns('get_player_card_v3')); assert.deepEqual(Object.keys(card.podiums[0] ?? { season_id: 1, version: 1, position: 1 }), ['season_id', 'version', 'position']);
   const sub = await rpc(c, 'submit_result', { p_version: 'mulassa-v3', p_difficulty: 1, p_perfect: 100, p_good: 20, p_miss: 13, p_score: 60000, p_max_combo: 80, p_alias: 'Prova123' });
   assert.deepEqual(Object.keys(sub[0]), columns('submit_result'));
 }

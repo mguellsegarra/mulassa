@@ -344,19 +344,19 @@ console.log('share: captions, fallbacks, eligibility, privacy and link preview o
     assert.equal(photos.length, 2, 'stale rank does not start a new capture');
     assert(doc.getElementById('share-preview').alt.includes('Drac'));
   }
-  // Medley Nadalenc (local-only version) must not fetch or print the figure's online rank.
+  // The hero is the dancer, but the standing belongs to the Medley.
   {
     nodes.clear();
-    let standingCalls = 0;
+    const standings = [];
     const ui = setupShare({ focusIn() {}, doc, nav: phone,
       store: { get: key => key === 'share-format' ? 'feed' : 'PublicAlias', set() {} }, fonts: null,
       url: { createObjectURL: () => 'blob:card', revokeObjectURL() {} }, settle: async () => {},
       hero: async () => ({ width: 1104, height: 988 }),
-      standing: async () => { standingCalls++; return { pos: 1, total: 50 }; } });
+      standing: async id => { standings.push(id); return { pos: 1, total: 50 }; } });
     ui.results(true, run({ figureId: 'mulassa-valls', version: 'medley-nadalenc-v1', score: 15000, t: 10 }), null);
     doc.getElementById('results-share').listeners.click();
     await wait();
-    assert.equal(standingCalls, 0, 'Medley run does not fetch online standing');
+    assert.deepEqual(standings, ['medley-nadalenc']);
   }
 }
 

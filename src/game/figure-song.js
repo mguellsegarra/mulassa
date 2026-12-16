@@ -5,14 +5,14 @@ import bouSong from '../song-bou.json' with { type: 'json' };
 import medleySong from '../song-medley-nadalenc.json' with { type: 'json' };
 import { beatAtTime, timeAtBeat } from '../core/beat-grid.js';
 import { FIGURES, MULASSA, DRAC, BOU, recordKey, readFigureRecord, saveFigureRecord } from './figures.js';
-import { MEDLEY_SCORE_VERSION } from './score-scale.js';
+import { MEDLEY_BOARD_ID, MEDLEY_SCORE_VERSION } from './score-scale.js';
 import { setFigureTheme } from './figure-theme.js';
 import { traitsOf } from '../figures/index.js';
 
 const FIGURE_SONGS = { [MULASSA.id]: mulassaSong, [DRAC.id]: dracSong, [BOU.id]: bouSong };
 // Production songs shown on the home selector, newest release first (the owner's order): the Medley, then the Bou, Drac and Mulassa balls.
 export const TAP_SONGS = Object.freeze([
-  { id: 'medley-nadalenc', title: 'Medley Nadalenc', composerKey: 'ui.select.traditional', year: null,
+  { id: MEDLEY_BOARD_ID, title: 'Medley Nadalenc', composerKey: 'ui.select.traditional', year: null,
     data: medleySong, figureId: null, cover: null, version: MEDLEY_SCORE_VERSION, novelty: true,
     motif: 'nadal', hero: ['#233b72', '#141e38'], accent: '#bceaff' },
   { id: BOU.id, title: BOU.song, composer: BOU.composer, year: BOU.year,

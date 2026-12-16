@@ -50,12 +50,15 @@ dialog p, #results-actions .btn { overflow-wrap: break-word; }
 /* the season: a gold outlined pill, so it reads as the board's label rather than one more cream line */
 .board-season { margin: 4px 0 0; padding: 2px 12px; border: 1px solid #f5c518aa; border-radius: 999px; background: #f5c5181a; color: #f5c518; font-size: 15px; font-weight: 700; line-height: 1.35; text-align: center; }
 .board-season:empty::before { content: "\a0"; } /* its line from the first frame */
-/* «Tria figura»: the playable figures from the top, under its title (centred, the cards floated off the button), two to a row; the shown one cream, the others a neutral edge */
-.board-picker:not([hidden]) { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; justify-content: flex-start; gap: 10px; padding: 16px 0 12px; border-top: 1px solid #f5c51840; }
-.board-picker-title { margin: 0; color: #e8d8b8; font-size: 16px; }
-.board-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.board-option { display: flex; align-items: center; flex-direction: column; gap: 8px; min-height: 0; padding: 10px 10px 8px; border-color: #e8d8b880; font-size: 19px; }
-.board-option .board-pic { width: 100%; height: auto; aspect-ratio: 7 / 5; padding: 8% 6% 4%; border-radius: 10px; }
+/* The hall holds its previous height. Fit both rows there too, letting the pictures give way to the names. */
+.board-picker:not([hidden]) { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 10px 0; border-top: 1px solid #f5c51840; }
+.board-picker-title { margin: 0; color: #e8d8b8; font-size: 16px; text-align: center; }
+.board-figures { flex: 1 1 0; min-height: 218px; max-height: 428px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 10px; }
+.board-option { display: flex; align-items: center; flex-direction: column; gap: 6px; min-height: 0; padding: 7px; border-color: #e8d8b880; font-size: 18px; line-height: 1.05; }
+.board-option .board-pic { flex: 1 1 0; min-height: 0; width: 100%; height: auto; padding: 5px 6%; border-radius: 10px; }
+.board-option .board-pic img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.board-option-name .fig-t { font-size: max(.67em, 12px); }
+@media (max-width: 400px) { .board-option { font-size: clamp(14px, 5vw - 2px, 18px); } }
 .board-option[aria-pressed="true"] { border-color: #fff3d6; background: #fff3d6; color: #2a1a10; }
 .board-main:not([hidden]) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 /* «Posició 48 de 119» and the one link (to the top / back to the own row, by where the list is): flat, a rounded outlined pill */

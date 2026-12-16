@@ -7,9 +7,8 @@ import { byId, num, posDisc } from './sheet-kit.js';
 import { tr } from '../i18n/messages.js';
 import { appendName, playerOf } from './profile-notes.js';
 import { statsData, renderStats, icon, FIGURE_NAMES } from './stats-view.js';
-import { figureSeasons, boardName } from './seasons-ui.js';
-import { pixelSvg } from './select-strip.js';
-import { FIGURES, portraitArt, portraitPalette } from '../game/figures.js';
+import { figureSeasons, boardName, pixelOf } from './seasons-ui.js';
+import { VERSION_RULES } from '../services/leaderboard-rules.js';
 import { DIFFS } from '../game/chart.js';
 import { figureOfVersion } from '../figures/index.js';
 
@@ -29,7 +28,7 @@ export function setupCard({ focusIn, service, doc = document, now = () => Date.n
   async function podiumLines(list) {
     const out = [];
     for (const p of list) {
-      const figure = figureOfVersion(p.version);
+      const figure = VERSION_RULES[p.version]?.figureId ?? figureOfVersion(p.version);
       const e = (await figureSeasons(service, figure, now()).catch(() => [])).find(x => x.seasonId === p.seasonId && x.version === p.version);
       out.push({ position: p.position, place: num(p.position), text: tr('ui.stats.podiumAt', { season: e?.name ?? tr('ui.card.aSeason'), board: e ? boardName(figure, e) : FIGURE_NAMES[figure] }) });
     }
@@ -69,9 +68,9 @@ export function setupCard({ focusIn, service, doc = document, now = () => Date.n
   function paintFrom(f) {
     from.replaceChildren(); from.hidden = !f;
     if (!f) return;
-    const figure = FIGURES.find(x => x.id === f.figure), el = (tag, cls, text = '') => { const e = doc.createElement(tag); e.className = cls; e.textContent = text; return e; };
+    const el = (tag, cls, text = '') => { const e = doc.createElement(tag); e.className = cls; e.textContent = text; return e; };
     const pic = el('span', 'card-from-pic');
-    if (figure) pic.innerHTML = pixelSvg(portraitArt(figure), portraitPalette(figure), '#2a1a10');
+    if (FIGURE_NAMES[f.figure]) pic.innerHTML = pixelOf(f.figure);
     const v = el('span', 'card-from-v'), pos = Number(f.position), level = DIFFS[Number(f.difficulty)]?.name;
     v.append(posDisc(doc, pos), el('b', 'pts', tr('ui.card.points', { score: num(f.score) })));
     if (level) v.appendChild(el('span', `lvl lvl${Number(f.difficulty)}`, level));

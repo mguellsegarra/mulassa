@@ -14,7 +14,7 @@ import { traitsOf } from '../figures/index.js';
 
 const BOARD_CAP = 500; // rows the list shows at most (10 pages): past it, «Mostrant els 500 primers»
 
-const withArticle = f => tr(`ui.board.withArticle.${traitsOf(f.id).article}`, { name: f.name });
+const withArticle = f => tr(`ui.board.withArticle.${f.article ?? traitsOf(f.id).article}`, { name: f.name });
 const CLOUD_OFF = '<svg viewBox="0 0 24 24"><path d="M8 18h9.5a3.5 3.5 0 0 0 .4-7A6 6 0 0 0 7 9.1 4.5 4.5 0 0 0 8 18zM4 4l16 16"/></svg>';
 
 // canPublish(): a run on the results screen not yet published (with runFigure() its figure) for «Publica el teu resultat»;
@@ -29,7 +29,7 @@ export function setupBoardList({ doc, $, service, store, focusIn, minLoad, now, 
   // every level ranked by points, in pages of 50 (leaderboard.js): every rank in order, the next page as the list's end
   // comes into view (or «Carrega’n més»), at most BOARD_CAP rows. It opens at the player's own row (the first page carries
   // it with 5 neighbours each side: a row further down shows after a gap that fills as pages come); one link goes to the
-  // top or back to that row. The figure is a button over the list: «Tria figura» opens in the same sheet. A late answer
+  // top or back to that row. The board picker opens in the same sheet. A late answer
   // (or one for a closed / reopened sheet, another figure) is dropped. The sheet keeps one height throughout (index.html:
   // a fixed box holds list, loading, empty, error; the list scrolls inside it).
   const more = $('board-more'), moreStatus = $('board-more-status'), moreBtn = $('board-more-btn');
@@ -42,7 +42,7 @@ export function setupBoardList({ doc, $, service, store, focusIn, minLoad, now, 
   const figureOf = id => PICKER_FIGURES.find(f => f.id === id) ?? MULASSA;
   const canPublishNow = () => Boolean(canPublish() && !season && runFigure() === figure);
   const el = (tag, className, text) => { const e = doc.createElement(tag); e.className = className; if (text != null) e.textContent = text; return e; };
-  // «Tria figura»: the list's place in the sheet (header and links stay). A figure: its open season's board (from a closed
+  // The picker takes the list's place in the sheet (header and links stay). A pick: its open season's board (from a closed
   // season, the shown figure too: back to now; the history has its own sheet)
   const picker = setupFigurePicker({ doc, menu: boardMenu, focusIn, prefix: 'board-pick-',
     ids: { button: 'board-figure', pic: 'board-figure-pic', name: 'board-figure-name', picker: 'board-picker', list: 'board-figures', main: 'board-main' },
@@ -168,9 +168,10 @@ export function setupBoardList({ doc, $, service, store, focusIn, minLoad, now, 
   function showEmpty() {
     const f = figureOf(figure), publish = canPublishNow();
     if (season) return setBoardStatus(tr('ui.board.nobody'), { kind: 'empty', art: figurePortrait(f) });
-    const play = !publish && canPlay() ? tr('ui.board.playWith', { figure: withArticle(f) }) : ''; // the button says it: the hint doesn't repeat it
+    const song = Boolean(f.note), vars = song ? { song: withArticle(f) } : { figure: withArticle(f) };
+    const play = !publish && canPlay() ? tr(song ? 'ui.board.playSong' : 'ui.board.playWith', vars) : ''; // the button says it: the hint doesn't repeat it
     setBoardStatus(tr('ui.board.emptyTitle'), { kind: 'empty', art: figurePortrait(f), publish, play,
-      hint: tr(publish ? 'ui.board.emptyHintPublish' : play ? 'ui.board.emptyHintFirst' : 'ui.board.emptyHintPlay', { figure: withArticle(f) }) });
+      hint: tr(publish ? 'ui.board.emptyHintPublish' : play ? 'ui.board.emptyHintFirst' : song ? 'ui.board.emptyHintPlaySong' : 'ui.board.emptyHintPlay', vars) });
     previousPodium(listReq);
   }
   function render() {
@@ -274,9 +275,9 @@ export function setupBoardList({ doc, $, service, store, focusIn, minLoad, now, 
     figure = figureOf(which.figure ?? runFigure() ?? currentFigure() ?? MULASSA.id).id;
     season = which.seasonId != null && which.version ? { seasonId: which.seasonId, version: which.version, name: which.name ?? '' } : null;
     picker.show(false);
+    loadList(); // drop the previous table before showModal() measures the dialog
     if (!boardMenu.open) boardMenu.showModal();
     focusIn(boardMenu, 'board-close');
-    loadList();
   }
   $('board-retry').addEventListener('click', () => { loadList(); focusIn(boardMenu, 'board-close'); });
   $('board-close').addEventListener('click', () => { if (picker.open) picker.show(false); else boardMenu.close(); });
