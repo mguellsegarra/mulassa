@@ -46,7 +46,7 @@ save('up-hero-<id>.png', (3600, 1350), '$D/hero/<id>.jpg', 80)
 EOF
 ```
 
-Mulassa Pop's banner is the only one composed: the AI base has its right half replaced by a real board capture, blended over a 260 px left feather. Repeat that when the game itself has changed, not for teasers.
+Mulassa Pop's banner is composed: the AI base has its right half replaced by a real board capture, blended over a 260 px left feather. Repeat that when the game itself has changed, not for teasers. Alchemy's banner is not made here at all: it is its clip's first frame («The hero's clips» below).
 
 Then check the picker at the viewport set (`.agents/skills/mulassacat-validacio-visual/SKILL.md`) and hand the captures to the owner.
 
@@ -63,7 +63,9 @@ PORT=<its port> node tools/qa/record-clip.mjs tools/qa/clips/pop.mjs
 ```
 
 `tools/qa/clips/<game>.mjs` is the recipe: the URL, how to reach the scene, what to hide and each clip's viewport. Pop's are
-the dev bot's run with nothing but the board. The recorder dissolves a clip's end into its start, so the loop has no jump.
+the dev bot's run with nothing but the board. Alchemy's is no game at all: the cauldron alone, drawn by a shader over a
+painted plate (`tools/qa/clips/alchemy/`); its `hero/alchemy.jpg` is that page's first frame, `?t=0.433333` at 1920×720
+with `deviceScaleFactor` 1.875 (3600×1350). The recorder dissolves a clip's end into its start, so the loop has no jump.
 Tap Tap Dance's were recorded before this tool and have no recipe yet: their hard camera cut and their loop were
 turned into dissolves by hand (ffmpeg `xfade`), since a cut 2.5 s after the page opens read as a glitch.
 

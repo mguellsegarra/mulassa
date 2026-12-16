@@ -269,7 +269,7 @@ console.log('splash menu music contract ok');
   run('frame(5020)');
   assert.equal(run('readies'), 0, 'the cover stays while words are still queued');
   assert.equal(run('warmups.length'), queued - 1, 'under the cover: one a frame, not one per 0.25 s');
-  for (let f = 2; run('readies') === 0 && f < 60; f++) run(`frame(${5000 + f * 20})`);
+  for (let f = 2; run('readies') === 0 && f < 150; f++) run(`frame(${5000 + f * 20})`);
   assert.equal(run('readies'), 1, 'touch: then the cover lifts, once');
   assert.equal(run('warmups.length'), 0, 'every queued word painted before it did');
   run(`warmStart(); warmups.push(...Array(200).fill(() => {})); coverUp = true; coverAt = null;`); // a device too slow to finish them

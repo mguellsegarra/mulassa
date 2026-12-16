@@ -44,11 +44,11 @@ export function rankingService(game, scoreOf) {
     // the player's name on the boards (null: none), whether somebody else has it now (released: mulassa.cat renames it), and
     // their best and place here (null: not on it)
     async me() {
-      const { c, signed } = await client();
-      if (!signed) return { name: null, released: false, place: null };
+      const { c, signed, uid } = await client();
+      if (!signed) return { name: null, released: false, uid: null, place: null };
       const [profile, rows] = await Promise.all([rpc(c, 'my_profile_v2'), rpc(c, `my_${game}`)]);
       const p = profile?.[0], row = rows?.[0];
-      return { name: p && !p.released ? p.alias : null, released: !!p?.released, place: row ? { score: row.score, position: Number(row.position), public_id: p?.public_id } : null };
+      return { name: p && !p.released ? p.alias : null, released: !!p?.released, uid, place: row ? { ...row, score: row.score, position: Number(row.position), public_id: p?.public_id } : null };
     },
     // a page of the board by row index (board-pages.js); the server gives 50 at most
     async board(offset = 0, limit = 50) {
@@ -59,7 +59,7 @@ export function rankingService(game, scoreOf) {
     async player(publicId) {
       const { c } = await client();
       const row = (await rpc(c, `get_${game}_player`, { p_public_id: publicId }))?.[0];
-      return row ? { ...row, position: Number(row.position), runs: Number(row.runs) } : null;
+      return row ? { ...row, position: Number(row.position), ...(row.runs == null ? {} : { runs: Number(row.runs) }) } : null;
     },
     // → { score, best, improved, position }; throws { code }: 'noname', 'released', '<game>_rate_limited', '<game>_seed_used', 'unavailable'…
     async publish(run) {

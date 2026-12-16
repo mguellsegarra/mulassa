@@ -15,6 +15,43 @@ import { M } from '../scene/figure-springs.js';
 import { traitsByKey } from '../figures/index.js';
 const LANE_TXT = { hold: tr('hud.lane.hold'), taps: tr('hud.lane.taps'), balloon: tr('hud.lane.balloon'), pop: tr('hud.lane.pop'), mash1: tr('hud.lane.mash1'), mash2: tr('hud.lane.mash2'), mash: tr('hud.lane.mash'), streak: tr('hud.lane.streak') };
 
+// A new canvas on each tap stalls mobile GPUs. Keep the proportional widths even when drawing one digit at a time.
+function rollNumber(value, x, y, size, colour, centred, scale) {
+  const gap = size * scale * 0.05; // leave room for the next digit's dark outline
+  if (centred) {
+    x -= gap * (value.length - 1) / 2;
+    for (const ch of value) x -= textWidth(ch, size) * scale / 2;
+  }
+  for (const ch of value) {
+    text(ch, x, y, size, colour, 'left', C.dark, false, scale);
+    x += textWidth(ch, size) * scale + gap;
+  }
+}
+export function rollWarmups() {
+  // The practice has a roll even if the song has none.
+  if (G.state !== 'splash' && !G.practice && !G.balloons.length) return [];
+  const balloon = traitsByKey(figTheme.id).drumroll === 'balloon';
+  const words = [[LANE_TXT.mash, 9 * 1.08, C.gold], [LANE_TXT.mash1, 9 * 1.08, C.gold], [LANE_TXT.mash2, 9 * 1.08, C.gold]];
+  if (balloon) words.push([LANE_TXT.pop, 8, C.cream], [LANE_TXT.balloon, 8, C.cream], ['x', 20, C.gold]);
+  else words.push([LANE_TXT.taps, 8, C.cream]);
+  for (const ch of '0123456789') {
+    words.push([ch, balloon ? 28 : 20, C.cream]);
+    if (balloon) words.push([ch, 20, C.gold]);
+  }
+  // Recheck at play scale (tight charts shrink the lane). Only one new canvas per spare frame.
+  const batch = G.state === 'splash' ? 3 : 1, jobs = [];
+  for (let i = 0; i < words.length; i += batch) jobs.push(() => {
+    if (G.watch) return;
+    const { s } = lane();
+    H.scale(s, s); // drawHud saves and restores the transform around each job
+    for (let j = i; j < i + batch && j < words.length; j++) {
+      const [ch, size, col] = words[j];
+      text(ch, 0, 0, size, col);
+    }
+  });
+  return jobs;
+}
+
 const LANE_BIGS = new Float64Array(45); // x of this frame's doubles (the loop visits at most 45 notes): no garbage per frame
 export function drawLane(t) {
   const { cy, hx, s, sb, speed } = lane(), LB = LH * sb / s, top = cy - LB / 2, bottom = cy + LB / 2; // in lane units, scaled by s around the ring
@@ -80,12 +117,12 @@ export function drawLane(t) {
       balloonShape(hx, by, r, `hsl(${350 - k * 30},90%,${62 - k * 8}%)`);
     }
     if (carretilles) { // keep tapping through the whole roll: only the cumulative tap total, not the tro's threshold
-      text(String(bl.count), hx + 34, bottom + 12, 20, C.cream, 'left', C.dark, false, 0.8 * (1 + pulse(G.pumpT, 0.12) * 0.25));
+      rollNumber(String(bl.count), hx + 34, bottom + 12, 20, C.cream, false, 0.8 * (1 + pulse(G.pumpT, 0.12) * 0.25));
       text(LANE_TXT.taps, hx + 34, bottom + 26, 8, C.cream, 'left');
     } else {
-      text(String(bl.count), hx, by, 28, C.cream, 'center', C.dark, false, (9 + r * 0.55 + pulse(G.pumpT, 0.12) * 3) / 28); // the total only ever goes up; grows from one sprite per number (r < 29)
+      rollNumber(String(bl.count), hx, by, 28, C.cream, true, (9 + r * 0.55 + pulse(G.pumpT, 0.12) * 3) / 28); // the total only ever goes up; grows from cached digits (r < 29)
       const pops = Math.floor(bl.count / bl.need);
-      text(pops ? `x${pops}` : `${bl.need - bl.count}`, hx + 34, bottom + 12, 20, C.gold, 'left', C.dark, false, 0.8 * (1 + pulse(G.pumpT, 0.12) * 0.25));
+      rollNumber(pops ? `x${pops}` : `${bl.need - bl.count}`, hx + 34, bottom + 12, 20, C.gold, false, 0.8 * (1 + pulse(G.pumpT, 0.12) * 0.25));
       text(pops ? LANE_TXT.balloon : LANE_TXT.pop, hx + 34, bottom + 26, 8, C.cream, 'left');
     }
     const urge = (1 + 0.08 * Math.sin(clock * 12)) / 1.08, U = 9 * 1.08; // mirrors the counter on the other side of the balloon

@@ -3,30 +3,32 @@
 // allocating nothing. Every move starts at home (the dance frame's centre) and ends there, so the pose at any beat is
 // a pure function of that beat, seekable; only the heading may end turned, which the planner carries to the next move.
 // Frame of a move: its start heading is +z (forward), x its side; metres, radians, beats. hop is 0-1 (the figure says
-// how high), bow 0-1 (the figure says what bows), amp the figure's own sway, 1 = its usual.
+// how high), bow 0-1 (the figure says what bows), rear 0-1 (its front up, the figure says how far), amp the figure's own
+// sway, 1 = its usual. The joins between moves are eased when the dance is planned (planner.js createChoreo).
 import { TAU, smooth01 } from '../../core/math.js';
 
-const CHOREO_HOP_LEN = 0.5; // beats: a hop's up and down, landing on its beat
+const CHOREO_HOP_LEN = 1; // beats: a hop's up and down, landing on its beat (half a beat threw her up at 4 m/s from a standstill)
+const CHOREO_REAR = { up: 1.2, hold: 0.6, down: 1.4 }; // beats: the front goes all the way up by its beat, stays, comes down
 
 // Keyed move: rows [beat, x, z, yaw, bow] on a design length D, eased (smoothstep) between rows, stretched to its length.
-export const choreoKeyed = (id, D, keys, { hops = [], amp = 1 } = {}) => ({ id, kind: 'keys', D, keys, hops, amp });
+export const choreoKeyed = (id, D, keys, { hops = [], rears = [], amp = 1 } = {}) => ({ id, kind: 'keys', D, keys, hops, rears, amp });
 
 // U1 Gronxa: on the spot, the figure's sway; a hop on each of `hops`
 export const choreoSway = (amp = 1, hops = []) => choreoKeyed('sway', 8, [[0, 0, 0, 0, 0], [8, 0, 0, 0, 0]], { hops, amp });
 
-// U2 / U3 Anar i tornar, a spoke of the clock: turn `face` (rad) to its bearing, walk `dist` out, nod (bow and a hop)
+// U2 / U3 Anar i tornar, a spoke of the clock: turn `face` (rad) to its bearing, walk `dist` out, its front up
 // at the far end, come back to the centre walking backwards (it never turns its back), and end turned `face + after`
 // (the clock keeps the heading for the next spoke; the planner unturns a section's last move). 16 beats, or the short
 // 8-beat one a whole clock squeezes into when a section has no room for the long one; both give the turn time (beats).
 const CHOREO_SPOKE = {
-  16: [0, 3, 7, 8, 9, 14, 16, 7.5],
-  8: [0, 2.5, 4, 4.5, 5, 7.5, 8, 4.25],
+  16: [0, 3, 7, 9, 14, 16],
+  8: [0, 2.5, 4, 5, 7.5, 8],
 };
 export function choreoSpoke(dist, face = 0, after = -face, beats = 16) {
-  const x = dist * Math.sin(face), z = dist * Math.cos(face), [b0, b1, b2, b3, b4, b5, b6, hop] = CHOREO_SPOKE[beats];
+  const x = dist * Math.sin(face), z = dist * Math.cos(face), [b0, b1, b2, b3, b4, b5] = CHOREO_SPOKE[beats];
   return choreoKeyed(face ? 'spoke' : 'outBack', beats, [
-    [b0, 0, 0, 0, 0], [b1, 0, 0, face, 0], [b2, x, z, face, 0.2], [b3, x, z, face, 0.8], [b4, x, z, face, 0.2], [b5, 0, 0, face, 0], [b6, 0, 0, face + after, 0],
-  ], { hops: [hop] });
+    [b0, 0, 0, 0, 0], [b1, 0, 0, face, 0], [b2, x, z, face, 0], [b3, x, z, face, 0], [b4, 0, 0, face, 0], [b5, 0, 0, face + after, 0],
+  ], { rears: [b2] });
 }
 
 // U4 Volta: `turns` whole turns about the pivot (dir +1 / -1), smooth start and stop, a nod as it lands. 16 beats by design
@@ -48,11 +50,15 @@ function choreoTrap(f) {
   const a = 0.25, v = 1 / (1 - a);
   return f <= 0 ? 0 : f >= 1 ? 1 : f < a ? 0.5 * v * f * f / a : f < 1 - a ? v * (f - a / 2) : 1 - 0.5 * v * (1 - f) * (1 - f) / a;
 }
-const choreoHop = (u, at) => { const k = (u - at + CHOREO_HOP_LEN) / CHOREO_HOP_LEN; return k > 0 && k < 1 ? Math.sin(Math.PI * k) : 0; };
+export function choreoHop(u, at) {
+  const k = (u - at + CHOREO_HOP_LEN) / CHOREO_HOP_LEN;
+  return k > 0 && k < 1 ? Math.sin(Math.PI * k) ** 2 : 0; // zero speed at takeoff and landing
+}
+const choreoRear = (u, at) => smooth01((u - at) / CHOREO_REAR.up + 1) * (1 - smooth01((u - at - CHOREO_REAR.hold) / CHOREO_REAR.down));
 
-// Fills o { x, z, yaw, bow, hop, amp } for move m, u beats into it, its length len beats (the move's own frame).
+// Fills o { x, z, yaw, bow, rear, hop, amp } for move m, u beats into it, its length len beats (the move's own frame).
 export function choreoMoveAt(m, u, len, o) {
-  o.amp = m.amp; o.bow = 0; o.hop = 0;
+  o.amp = m.amp; o.bow = 0; o.rear = 0; o.hop = 0;
   if (m.kind === 'keys') {
     const keys = m.keys, b = u * m.D / len;
     let i = 0; while (i < keys.length - 2 && b >= keys[i + 1][0]) i++;
@@ -65,7 +71,8 @@ export function choreoMoveAt(m, u, len, o) {
     o.x = o.z = 0; o.yaw = m.dir * m.turns * TAU * choreoTrap(u / len);
   }
   if (m.hops) for (let i = 0; i < m.hops.length; i++) o.hop = Math.max(o.hop, choreoHop(u, m.hops[i] * len / m.D));
-  else if (u < len - 0.5) o.hop = choreoHop(u, Math.ceil(u)); // every beat
+  else o.hop = choreoHop(u, Math.ceil(u)); // every beat
+  if (m.rears) for (let i = 0; i < m.rears.length; i++) o.rear = Math.max(o.rear, choreoRear(u, m.rears[i] * len / m.D));
   return o;
 }
 

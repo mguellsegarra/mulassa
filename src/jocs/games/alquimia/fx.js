@@ -69,3 +69,7 @@ export function startFx(canvas, emberSource) {
     stop() { cancelAnimationFrame(raf); removeEventListener('resize', size); },
   };
 }
+
+// The bench and the menu cross-fade, so the bench's blurred backdrop never cuts in (owner, 15 Dec 2026)
+export const fade = (el, from, to) => (!el || matchMedia('(prefers-reduced-motion: reduce)').matches ? Promise.resolve()
+  : el.animate({ opacity: [from, to] }, { duration: 240, easing: 'ease-out' }).finished.catch(() => {}));

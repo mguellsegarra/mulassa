@@ -45,8 +45,18 @@ export const DRAC_NIGHTS = {
 };
 // a night's windows as [from, to] song seconds and the style it falls in
 export function dracNightWindows(song, night) {
-  const at = mark => song.beats[typeof mark === 'number' ? mark : song.arrangement.find(([, l]) => l === mark)[0]];
-  return night ? night.windows.map(([from, to, like]) => [at(from), to ? at(to) : Infinity, like ? DRAC_NIGHTS[like] : night]) : [];
+  const at = mark => {
+    if (typeof mark === 'number') return song.beats[mark] ?? null;
+    const row = song.arrangement?.find(([, l]) => l === mark);
+    return row ? (song.beats[row[0]] ?? null) : null;
+  };
+  if (!night) return [];
+  const out = [];
+  for (const [from, to, like] of night.windows) {
+    const a = at(from), b = to == null ? Infinity : at(to);
+    if (a != null && b != null) out.push([a, b, like ? DRAC_NIGHTS[like] : night]);
+  }
+  return out;
 }
 export function dracNightAt(windows, t) { // the window song time t is in, or null; once a frame: no closure
   for (let i = 0; i < windows.length; i++) if (t >= windows[i][0] && t < windows[i][1]) return windows[i];

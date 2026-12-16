@@ -14,7 +14,7 @@ const REQUIRED = ['index.html', 'tap/index.html', 'jocs/index.html', 'pop/index.
   'share/mulassa-valls.jpg', 'share/drac-valls.jpg', // the share card's fixed photos (share-card.js loadPhoto)
   'sfx/applause.mp3', // the crowd's applause (platform/audio.js loadApplause; tools/music/build_applause.mjs)
   'pop.webmanifest', 'pop-icon-180.png', 'pop-icon-512.png', 'jocs.webmanifest', 'jocs-icon-180.png', 'jocs-icon-512.png', 'lane.webmanifest', 'lane-icon-180.png', 'lane-icon-512.png',
-  'memory.webmanifest', 'memory-icon-180.png', 'memory-icon-512.png'];
+  'memory.webmanifest', 'memory-icon-180.png', 'memory-icon-512.png', 'alchemy.webmanifest', 'alchemy-icon-180.png', 'alchemy-icon-512.png'];
 
 // /<lang>/, /<lang>/tap/, /<lang>/pop/…: each language's copy of a public page (tools/deploy/page-variants.mjs)
 const EDITION = new RegExp(`^(?:${LANGS.map(langSegment).join('|')})/(?:(?:tap|pop|jocs|lane|memory|alchemy)/)?index\\.html$`);
@@ -56,7 +56,7 @@ export async function preparePages(directory, song) {
   if (deploy.length > 20_000) throw new Error('Pages Free file count exceeded');
   for (const name of deploy) {
     const allowed = required.includes(name)
-      || /^assets\/[\w-]+\.(js|css)$/.test(name)
+      || /^assets\/[\w-]+(\.module)?-[\w-]+\.(js|css)$/.test(name) // (three.module-<hash>.js)
       || /^assets\/[\w-]+\.mp3$/.test(name) // a home's music, imported by its page (Pop's and the games selector's: menu-music.js)
       || /^assets\/clouds-night-[\w-]+\.png$/.test(name) // Lane's night cloud atlas (src/jocs/games/lane/clouds.js)
       || /^fonts\/[\w-]+\.(woff2?|txt)$/.test(name)
@@ -64,6 +64,8 @@ export async function preparePages(directory, song) {
       || /^[a-z]{2,3}\/about\/index\.(html|md)$/.test(name) // /<lang>/about/ from tools/deploy/seo-content/<lang>.json
       || /^photo-icons\/[\w-]+\.webp$/.test(name) // free play's drawn move buttons (src/ui/photo-icons.js)
       || /^escuts\/[\w-]+\.[0-9a-f]{8}\.\d+\.png$/.test(name) // the selector pills' arms (src/ui/escuts.js, tools/ui/build-escuts.mjs)
+      || /^song-notes\/[\w-]+\.webp$/.test(name) // the song cards' covers (src/ui/home-select-render.js)
+      || name === 'fons/brasa.webp' // the phone menus' backdrop (src/ui/menu-backdrop.js)
       || EDITION.test(name)
       || EDITION_FILES.test(name) // /<lang>/index.md and /<lang>/404.html (tools/deploy/seo-pages.mjs)
       || /^jocs\/[\w-]+\/(cards|hero)\/[\w-]+\.(jpg|svg|png|webp)$/.test(name) // a mini-game's own pictures; the games menu's cards and wide heroes
@@ -86,7 +88,7 @@ export async function preparePages(directory, song) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const dist = fileURLToPath(new URL('../../dist', import.meta.url));
   const read = async name => JSON.parse(await readFile(new URL(`../../src/${name}`, import.meta.url), 'utf8'));
-  const songs = [await read('song-mulassa.json'), await read('song-drac.json')];
+  const songs = [await read('song-mulassa.json'), await read('song-drac.json'), await read('song-medley-nadalenc.json')];
   // an unreleased figure (src/figures/index.js) ships neither its song's audio nor its textures nor its share photo
   if (UNRELEASED_IDS.has('bou-tradicional-valls')) {
     for (const name of [(await read('song-bou.json')).audio.split('?')[0], 'share/bou-tradicional-valls.jpg']) await rm(resolve(dist, name), { force: true });

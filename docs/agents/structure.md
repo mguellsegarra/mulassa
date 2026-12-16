@@ -13,7 +13,7 @@ by everyone below it as `sheets.board`… (`ui/sheets.js`), so no import cycle i
   "Ajusta la sincronia" sheet, pause/confirm sheet, SALTA, the device tips (`#gpu-hint-menu`; free play's `#free-hint-menu`).
   - Its CSS is in `src/styles/*.css`, linked in this order: `base.css`, the boards' `board.css`, `share.css`,
     `feedback.css`, the selector's `select.css`, `select-cards.css`, `select-sizes.css`, `select-pending.css`,
-    `select-chrome.css`, then `profile.css`.
+    `select-chrome.css`, `home-select.css`, then `profile.css`.
   - The fonts and the `#loader` rules stay inline: they paint before any file.
 - `src/main.js` — imports the systems in start order, the keyboard/pointer glue that needs several of them, `frame()`
   (the time step, then `game/tick.js`, the animations, `ui/frame-camera.js`, the render and the HUD), `window.__dbg` for tests.
@@ -170,7 +170,10 @@ autoplay), which orchestrate `hud/`, `scene/` and `ui/`.
   `badge-art.js` (the drawings), `badge-names.js` (their names), `badge-picker.js` ("Tria insígnia", a draft until the
   server saves it), `badge-tip.js` (re-exports Plassa's `badge-tip.js`).
 - The selector:
-  - `select-ui.js` (main selector, town pills, records and inline pending information; its keys and layout measure are
+  - `home-select.js` (3-step song-first home selector: songs → figures → difficulty; its DOM shell `home-select-shell.js`,
+    "Totes les figures" modal `home-select-modal.js`, song audio preview `home-select-preview.js`, and pure HTML builders
+    `home-select-render.js`).
+  - `select-ui.js` (legacy selector, town pills, records and inline pending information; its keys and layout measure are
     `select-keys.js`, `select-layout.js`; its one paint under the page cover, so the splash's tap does not pay its GPU
     programs, is `select-warm.js`), `select-strip.js` (the strip and pills as HTML strings, the pixel portrait, the
     cards' hearts, the rows' peeking gap).

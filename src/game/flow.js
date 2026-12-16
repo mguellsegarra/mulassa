@@ -2,10 +2,10 @@
 import { tr } from '../i18n/messages.js';
 import { clearLeaderboardResult, captureLeaderboardResult } from '../services/leaderboard-result.js';
 import { makeDanceChart } from './chart.js';
-import { recordKey, readFigureRecord, saveFigureRecord, markSeen } from './figures.js';
+import { recordKey, markSeen } from './figures.js';
 import { comparableScore } from './score-scale.js';
 import { beatsRecord } from './records.js';
-import { song, selectedFigure, countInAt, startCueAt, BEATS, beatAt, FINALE_T } from './figure-song.js';
+import { song, selectedFigure, selectedSong, readSongRecord, saveSongRecord, songRecordKey, countInAt, startCueAt, BEATS, beatAt, FINALE_T } from './figure-song.js';
 import { traitsOf } from '../figures/index.js';
 import { store } from '../platform/storage.js';
 import { errors } from '../services/errors.js';
@@ -86,8 +86,8 @@ export function startGame(diff) {
   G.sel = diff;
   beginRun(diff, makeDanceChart(song, diff).filter(n => n.t >= playFrom));
   warmStart(); // already painted on the menu unless the screen changed since (sprites are per size)
-  G.recordKey = recordKey(selectedFigure, diff);
-  G.previous = readFigureRecord(store, selectedFigure, diff);
+  G.recordKey = songRecordKey(selectedSong, diff) ?? recordKey(selectedFigure, diff);
+  G.previous = readSongRecord(store, selectedSong, diff);
   const chart = G.chart;
   const wait = songWait = chip.buf ? null : loader.wait(musicLine());
   const waited = () => { loader.done(wait); if (songWait === wait) songWait = null; };
@@ -128,7 +128,7 @@ function beginRun(diff, chart) { // shared by the song and the practice: a clean
   loader.cancel(); songWait = null; // a restart drops the last run's wait (startGame makes its own)
   if (!chip) { setChip(audioEngine()); chip.unlock(); } // never start without an audio engine
   G.diff = diff;
-  G.figureId = selectedFigure.id; G.figureVersion = selectedFigure.version;
+  G.figureId = selectedFigure.id; G.figureVersion = selectedSong.version;
   chip.stop();
   chip.menu(false);
   chip.sfx('start');
@@ -153,7 +153,7 @@ function beginRun(diff, chart) { // shared by the song and the practice: a clean
   crowd.forEach(p => placeHome(p));
   sweepConfetti();
   G.audioError = null;
-  armRun(!AUTOPLAY && !FROM && STARS < 0 && !FINAL && !debugUsed);
+  armRun(!AUTOPLAY && !FROM && !Q.has('canco') && STARS < 0 && !FINAL && !debugUsed);
   analytics.runStart({ game: 'tap', level: `${G.figureId}/${G.figureVersion}/${diff}`, p: { song: traitsOf(G.figureId).key } }); // run_end carries it too
 }
 // ------------------------------------------------------------------ practice (first game)
@@ -173,6 +173,7 @@ export function startPractice(then = null) { // then: the difficulty to start af
   G.practice = { then, t0: clock, step: 0, tries: 0, fails: 0, clickK: 0, wait: null, doneT: null };
   chip.startClock(0.3, BEATS[0] - 0.3);
   practiceStep(4, BEATS[0] - 0.3); // four clicks to find the pulse
+  warmStart(); // the practice ends with a roll, including after a change of figure
 }
 function practiceStep(k0, t) { // t: song time now; the step's first note starts beyond the lane's right edge and scrolls in whole, never pops in
   const P = G.practice, step = P && stepAt(P.step);
@@ -253,8 +254,8 @@ export function finish(reason) {
   G.stars = starsFor(value);
   G.reason = reason === 'collapse' ? 'collapse' : value >= 70 ? 'clear' : 'fail';
   const recordScore = comparableScore(G.score, G.diff, G.figureVersion);
-  G.newRecord = !AUTOPLAY && !FROM && STARS < 0 && reason !== 'collapse' && beatsRecord(value, recordScore, G.previous);
-  if (G.newRecord && !FINAL) saveFigureRecord(store, selectedFigure, G.diff, value, G.score, G.maxCombo);
+  G.newRecord = !AUTOPLAY && !FROM && !Q.has('canco') && STARS < 0 && reason !== 'collapse' && beatsRecord(value, recordScore, G.previous);
+  if (G.newRecord && !FINAL) saveSongRecord(store, selectedSong, G.diff, value, G.score, G.maxCombo);
   G.state = 'results';
   G.resT = clock;
   const run = { figureId: selectedFigure.id, version: G.figureVersion, score: recordScore, pct: Math.round(value), diff: G.diff, reason: G.reason, stars: G.stars, newRecord: G.newRecord, maxCombo: G.maxCombo, t: G.resT, practice: false };

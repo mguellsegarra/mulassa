@@ -2,7 +2,7 @@
 # public/og-jocs.jpg (/jocs/), public/og-pop.jpg (/pop/) public/og-lane.jpg (/lane/), public/og-memory.jpg (/memory/) and
 # public/og-alchemy.jpg (/alchemy/).
 # Shared MULASSA lettering and gold mulassa.cat pill over each page's art. The /jocs/ preview uses the approved J1 Fila
-# layout: four text-free game icons in a row on a warm dark background, or a 2×2 grid in the square version.
+# layout: five text-free game icons in a row on a warm dark background, three over two in the square version.
 # The other pages use full-bleed art. A new game's page = one more entry in PAGES.
 #   python3 tools/social/og/build.py            HTML in output/og/, rendered by headless Chrome, JPEGs into public/
 #   python3 tools/social/og/build.py --html     only the HTML, to look at it in a browser
@@ -31,9 +31,9 @@ body{{position:relative;font-family:'Baloo 2',system-ui,sans-serif}}
   background:linear-gradient(180deg,#ffe066 0%,#f5c518 55%,#dfad13 100%);color:#2a1a10;font:800 40px/1.2 'Baloo 2';
   border:3px solid #2a1a10;box-shadow:0 5px 0 #2a1a10,0 12px 28px #000a}}
 .jocs-bg{{position:absolute;inset:0;background:radial-gradient(62% 58% at 50% 54%,#3c2414 0%,#22140c 52%,#120b07 100%)}}
-.jocs-stage{{position:absolute;left:50%;top:333.5px;translate:-50% -50%;display:flex;gap:24px;
-  align-items:center;justify-content:center;--tile:232px;--radius:52px}}
-.sq .jocs-stage{{top:638.5px;display:grid;grid-template-columns:repeat(2,var(--tile));gap:32px;--tile:288px;--radius:64px}}
+.jocs-stage{{position:absolute;left:50%;top:333.5px;translate:-50% -50%;display:flex;gap:20px;
+  align-items:center;justify-content:center;--tile:200px;--radius:44px}}
+.sq .jocs-stage{{top:638.5px;flex-wrap:wrap;width:calc(3 * var(--tile) + 56px);gap:28px;--tile:250px;--radius:56px}}
 .jocs-tile{{position:relative;overflow:hidden;flex:none;width:var(--tile);height:var(--tile);border-radius:var(--radius);
   background:#1a120d;box-shadow:0 14px 30px #000b,0 3px 0 #0b0705}}
 .jocs-tile img{{display:block;width:100%;height:100%;object-fit:cover}}
@@ -54,7 +54,7 @@ def tri(size, xs, ys):  # the three figures' share photos (public/share/), each 
 # J1 Fila source tiles, in menu order.
 JOCS_TILES = ''.join(
     f'<div class="jocs-tile"><img src="../../tools/social/og/jocs-icons/{game}-512.png" alt=""></div>'
-    for game in ('tap', 'pop', 'memory', 'lane')
+    for game in ('alchemy', 'tap', 'lane', 'memory', 'pop')
 )
 JOCS_ART = f'<div class="jocs-bg"></div><div class="jocs-stage">{JOCS_TILES}</div>'
 
@@ -68,9 +68,9 @@ PAGES = {  # name → (art, word)
     # Memory's: a board captured from the game, laid out under the logo (tools/social/og/memory-board*.jpg); no dark foot
     # on its flat board (the shade greyed the cards' names)
     'og-memory': (f"""<div class="bg" style="background-image:url(../../tools/social/og/memory-board.jpg)"></div><style>.shade{{background:linear-gradient(#000a,#0000 45%)}}</style>""", 'MEMORY'),
-    # Alchemy's: the menu's hero, full bleed; the cauldron and the Mulassa fill its height, so the lettering and pill take the
-    # bare wall on the left
-    'og-alchemy': (f"""<div class="bg" style="background-image:url({P}/jocs/menu/hero/alchemy.jpg);background-position:62% 50%"></div><style>.shade{{background:linear-gradient(90deg,#000a,#0000 45%)}}.logo{{right:auto;width:480px;top:150px}}.logo svg{{width:420px}}.pill{{left:240px}}</style>""", 'ALCHEMY'),
+    # Alchemy's: the Mulassa at her cauldron, full bleed (tools/social/og/alchemy-mulassa.jpg, the menu's hero before it became
+    # the cauldron alone); she and the cauldron fill its height, so the lettering and pill take the bare wall on the left
+    'og-alchemy': (f"""<div class="bg" style="background-image:url(../../tools/social/og/alchemy-mulassa.jpg);background-position:62% 50%"></div><style>.shade{{background:linear-gradient(90deg,#000a,#0000 45%)}}.logo{{right:auto;width:480px;top:150px}}.logo svg{{width:420px}}.pill{{left:240px}}</style>""", 'ALCHEMY'),
 }
 # Google's result thumbnail is square, cut from the middle of og:image: each page also names a 1200×1200 one in its JSON-LD
 # image
@@ -81,7 +81,7 @@ SQUARE = {
     'og-lane-1x1': (f"""<div class="bg" style="background-image:url(../../tools/social/og/lane-run-1x1.jpg)"></div>""", 'LANE'),
     'og-memory-1x1': (f"""<div class="bg" style="background-image:url(../../tools/social/og/memory-board-1x1.jpg)"></div><style>.shade{{background:linear-gradient(#000a,#0000 45%)}}</style>""", 'MEMORY'),
     # the hero lower and smaller, the whole scene under the lettering on the bench's night colour
-    'og-alchemy-1x1': (f"""<div class="bg" style="background:#1b1420 url({P}/jocs/menu/hero/alchemy.jpg) no-repeat -840px 100%/auto 800px"></div><div class="bg" style="background:linear-gradient(#1b1420 400px,#1b142000 520px)"></div><style>.shade{{display:none}}.sq .pill{{bottom:28px}}</style>""", 'ALCHEMY'),
+    'og-alchemy-1x1': (f"""<div class="bg" style="background:#1b1420 url(../../tools/social/og/alchemy-mulassa.jpg) no-repeat -840px 100%/auto 800px"></div><div class="bg" style="background:linear-gradient(#1b1420 400px,#1b142000 520px)"></div><style>.shade{{display:none}}.sq .pill{{bottom:28px}}</style>""", 'ALCHEMY'),
 }
 
 # Smaller copies of the square compositions for the in-game Novetats sheet.

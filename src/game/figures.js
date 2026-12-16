@@ -75,9 +75,10 @@ const UNKNOWN_PALETTE = { x: '#120b07' };
 export const portraitPalette = figure => FIGURE_PORTRAITS[figure.id]?.palette ?? UNKNOWN_PALETTE;
 
 // How tall each figure stands beside the others (the gegants = 1), so the selector shows them at roughly their real
-// relative size whatever zoom their pixel art was drawn at. Set by eye with ?sizes (src/dev/sizes-edit.js), not measured.
+// relative size whatever zoom their pixel art was drawn at. Set by eye with ?sizes (src/dev/sizes-edit.js), not measured;
+// the Drac and the Bou Tradicional are the Mulassa's .8 by their real heights (1.90 and ~2 m to her 2.95).
 export const STAND = {
-  'mulassa-valls': 0.8, 'drac-valls': 0.7, 'aliga-valls': 0.8, 'bou-tradicional-valls': 0.65, 'bou-valls': 0.7, 'lleo-valls': 0.6, 'gegant-calcot-valls': 1, 'gegant-campanar-valls': 1, 'os-trabucaires-valls': 0.65, 'nans-valls': 0.55,
+  'mulassa-valls': 0.8, 'drac-valls': 0.52, 'aliga-valls': 0.8, 'bou-tradicional-valls': 0.54, 'bou-valls': 0.7, 'lleo-valls': 0.6, 'gegant-calcot-valls': 1, 'gegant-campanar-valls': 1, 'os-trabucaires-valls': 0.65, 'nans-valls': 0.55,
   'gegants-ciutat-valls': 1, 'cavallets-valls': 0.55, 'basilisc-valls': 0.65, 'diables-valls': 0.8,
   'aliga-tarragona': 0.8, 'cucafera-tarragona': 0.65, 'gegants-mulassa-reus': 0.8, 'gegants-solsona': 1, 'drac-solsona': 0.8,
   'mulassa-solsona': 0.8, 'aliga-solsona': 0.8, 'gegants-bojos-solsona': 1, 'draca-solsona': 0.8, 'boja-vilanova': 0.8, 'drac-vilanova': 0.8, 'aliga-barcelona': 0.8,

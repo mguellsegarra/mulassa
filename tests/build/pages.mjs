@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { v1Song } from '../game/v1-song.mjs';
 import { readPage } from '../ui/page.mjs';
-import { mkdtemp, mkdir, writeFile, access, rm, symlink, open, readFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, access, readdir, rm, symlink, open, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { preparePages } from '../../tools/deploy/prepare-pages.mjs';
 import { LEVELS } from '../../src/jocs/games/memory/figures.js';
 import { pagesDeployNeeded } from '../../tools/deploy/pages-deploy-needed.mjs';
@@ -46,7 +47,7 @@ const files = ['index.html', '404.html', '_headers', 'favicon.ico', 'favicon.svg
   'icon-512.png', 'manifest.webmanifest', 'tap/index.html', 'jocs/index.html', 'pop/index.html', 'lane/index.html', 'memory/index.html', 'alchemy/index.html', '_redirects', 'es/index.html', 'es/tap/index.html', 'zh/lane/index.html', 'zh/about/index.html', 'about/index.md',
   // Memory's pictures stay under /jocs/memory/ though its page is /memory/
   'jocs/memory/cards/back.svg', 'jocs/memory/cards/table.jpg', ...new Set(LEVELS.flatMap(l => l.figures.map(f => `jocs/memory/cards/${f.id}.jpg`))), 'og.jpg', 'og-jocs.jpg', 'og-pop.jpg', 'og-lane.jpg', 'og-memory.jpg', 'og-alchemy.jpg', 'og-1x1.jpg', 'og-jocs-1x1.jpg', 'og-pop-1x1.jpg', 'og-lane-1x1.jpg', 'og-memory-1x1.jpg', 'og-alchemy-1x1.jpg', 'share/mulassa-valls.jpg', 'share/drac-valls.jpg', 'sfx/applause.mp3', 'pop.webmanifest', 'pop-icon-180.png', 'pop-icon-512.png', 'jocs.webmanifest', 'jocs-icon-180.png', 'jocs-icon-512.png', 'lane.webmanifest', 'lane-icon-180.png', 'lane-icon-512.png',
-  'memory.webmanifest', 'memory-icon-180.png', 'memory-icon-512.png', 'photo-icons/drac-foc.webp', 'escuts/valls.4c7844e3.44.png', 'assets/index-abc.js', 'music/main.mp3', 'music/menu.mp3',
+  'memory.webmanifest', 'memory-icon-180.png', 'memory-icon-512.png', 'alchemy.webmanifest', 'alchemy-icon-180.png', 'alchemy-icon-512.png', 'photo-icons/drac-foc.webp', 'escuts/valls.4c7844e3.44.png', 'assets/index-abc.js', 'music/main.mp3', 'music/menu.mp3',
   'music/mulassa-taiko.wav', 'music/mulassa-taiko.mid', '.DS_Store'];
 const root = await mkdtemp(join(tmpdir(), 'mulassa-pages-'));
 async function fixture(name) {
@@ -58,6 +59,13 @@ async function fixture(name) {
   return folder;
 }
 try {
+  { // Every file public/ really holds passes the allowlist: one it did not know stopped a deploy after its migrations had run.
+    const folder = await fixture('public'), src = new URL('../../public/', import.meta.url);
+    const held = (await readdir(src, { recursive: true, withFileTypes: true })).filter(e => e.isFile()).map(e => relative(fileURLToPath(src), join(e.parentPath, e.name)));
+    for (const file of [...held, 'assets/three.module-CBLQHVae.js']) { await mkdir(join(folder, file, '..'), { recursive: true }); await writeFile(join(folder, file), ''); }
+    const songs = await Promise.all(['mulassa', 'drac', 'bou', 'medley-nadalenc'].map(async n => JSON.parse(await readFile(new URL(`../../src/song-${n}.json`, import.meta.url), 'utf8'))));
+    await preparePages(folder, [song, ...songs]);
+  }
   // A client requiring a new schema must never reach Pages before its migration succeeds.
   const deployWorkflow = await readFile(new URL('../../.github/workflows/deploy-pages.yml', import.meta.url), 'utf8');
   const migrationWorkflow = await readFile(new URL('../../.github/workflows/supabase-migrations.yml', import.meta.url), 'utf8');

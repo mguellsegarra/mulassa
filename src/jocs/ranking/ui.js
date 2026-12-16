@@ -16,7 +16,11 @@ const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? 
 // game: its board's name (pop, lane); service(): its calls, loaded; body(run): what a finished run sends; raiseBest(n): this
 // device's best when the board's is higher; sub(row): what goes under a row's name; runLine(body): that run as the name step
 // shows it. askName(run nodes): the name step opening by itself after a nameless run (src/jocs/settings.js promptName)
-export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: underName = () => [], runLine: lineOf = () => [], t, focusBack, askName = () => {}, onAccount = null }) {
+export function setupRankingUI({
+  game, service, body: bodyOf, raiseBest = () => {}, sub: underName = () => [],
+  cells: cellsOf = null, cardStats = null, onBoardMe = null, syncCustom = null,
+  runLine: lineOf = () => [], t, focusBack, askName = () => {}, onAccount = null,
+}) {
   const $ = id => document.getElementById(id);
   // the server's no to the run itself (<game>-score): sent again it can never pass, so it is not kept to retry
   const REFUSED = new Set(['version', 'mismatch', 'invalid', 'too_large', `${game}_seed_used`, 'implausible']);
@@ -80,6 +84,7 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
         syncAgain = false;
         const m = await service().catch(() => null); // offline with the chunk not yet loaded: the place waits for the next visit
         if (!m) return;
+        if (syncCustom) { await syncCustom(m); continue; }
         const kept = m.pending();
         if (kept) try { await m.publish(kept); forgetSent(m, kept); } catch (e) { if (REFUSED.has(e.code)) forgetSent(m, kept); }
         const { place } = await m.me().catch(() => ({}));
@@ -97,7 +102,15 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
       if (!document.querySelector('dialog[open]')) named();
       return;
     }
-    sync();
+    sync().then(async () => {
+      if ($('board-menu').hidden) return;
+      const m = await service().catch(() => null);
+      const meState = m ? await m.me().catch(() => null) : null;
+      if (!meState || $('board-menu').hidden) return;
+      const uid = meState.uid ?? null, name = meState.name ?? null;
+      if (boardWho && boardWho.uid === uid && boardWho.name === name) return;
+      openBoard();
+    });
   }
   onAccount?.(accountChanged);
 
@@ -105,6 +118,7 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
   const lookOf = ({ badgeArtOf, CHECK_SVG }) => ({ checkSvg: CHECK_SVG, badgeOf: id => { const art = badgeArtOf(id); return art && { art, name: badgeName(id, k => t(`badge.${k}`)) }; } });
   // a row's points on the right (mulassa.cat's, src/ui/board-list.js); one number ranks
   const scoreOf = r => el('b', 'score', r.score);
+  const rowCells = r => (cellsOf ? cellsOf(r) : [scoreOf(r)]);
 
   // the home's Top 3 (a tall phone's, style.css .c-top): the board's first three rows, a tap on one opens its card, the head
   // opens the board; none yet (an empty board, offline) and it stays hidden
@@ -116,7 +130,7 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
     const look = lookOf(art);
     const total = Number(rows[0].total); // every row carries the board's size (get_<game>_board)
     if (total) $('menu-top-count').textContent = t('rank.players', { count: total, n: total.toLocaleString(document.documentElement.lang) });
-    $('menu-top-list').replaceChildren(...rows.slice(0, 3).map(r => boardRow(r, { look, onOpen: () => openCard(r.public_id), cells: [scoreOf(r)], sub: underName(r) })));
+    $('menu-top-list').replaceChildren(...rows.slice(0, 3).map(r => boardRow(r, { look, onOpen: () => openCard(r.public_id), cells: rowCells(r), sub: underName(r) })));
     $('menu-top').hidden = false;
     $('menu-top').closest('.c-hero')?.classList.add('has-top'); // Pop's figures make room (its style.css); Lane's home has no such column
   }
@@ -125,19 +139,22 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
   // list's end comes into view; the player's own row further down comes with its neighbours after a «…» whose button brings
   // the pages between (board-pages.js): nothing loads above the own row on its own, so it never moves away. It opens at the
   // own row; one link goes to the top or back to it. The sheet keeps one height (style.css). A late answer is dropped.
-  let pages = null, moreSeen = null;
+  let pages = null, moreSeen = null, boardWho = null;
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   function openBoard() {
     const list = $('board-list'), note = $('board-note'), jump = $('board-jump'), req = ++boardReq;
     list.replaceChildren(); list.scrollTop = 0;
     jump.classList.add('off'); jump.classList.remove('none'); delete jump.dataset.state; pages = null;
     note.hidden = false; note.textContent = t('rank.loading');
+    onBoardMe?.(null); // no stale sign-in prompt while loading or after an error
     $('board-menu').hidden = false;
     $('board-close').focus({ focusVisible: false });
-    service().then(m => Promise.all([m, m.me().catch(() => ({})), marks()])).then(async ([m, { place }, art]) => {
+    service().then(m => Promise.all([m, m.me().catch(() => ({})), marks()])).then(async ([m, meState, art]) => {
+      const { place } = meState;
       const s = await openPages(m.board, place);
       if (req !== boardReq) return;
-      const look = lookOf(art), li = r => boardRow(r, { look, onOpen: () => openCard(r.public_id), cells: [scoreOf(r)], sub: underName(r) });
+      boardWho = meState.uid !== undefined ? { uid: meState.uid ?? null, name: meState.name ?? null } : null;
+      const look = lookOf(art), li = r => boardRow(r, { look, onOpen: () => openCard(r.public_id), cells: rowCells(r), sub: underName(r) });
       // the top's end: «Carregant-ne més…», a retry, the cap's note; the gap: «…» and its button
       const more = el('li', 'more'), gap = el('li', 'gap'), gapBtn = el('button', 'btn-link');
       gapBtn.type = 'button'; gapBtn.addEventListener('click', loadMore);
@@ -158,6 +175,7 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
       list.scrollTop = meTop() ?? 0;
       jump.classList.toggle('none', !list.querySelector('.me')); // not on the board: no row to go back to, no link (nor its room)
       jumpLabel();
+      onBoardMe?.(meState, { refresh: openBoard });
     }).catch(() => { if (req === boardReq) note.textContent = t('rank.error'); });
   }
   function status() {
@@ -229,7 +247,7 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
     const toTop = $('board-jump').dataset.to === 'top';
     $('board-list').scrollTo({ top: toTop ? 0 : meTop() ?? 0, behavior: toTop || reduced() ? 'instant' : 'smooth' });
   }
-  function closeBoard() { boardReq++; moreSeen?.disconnect(); pages = null; $('board-menu').hidden = true; focusBack(); }
+  function closeBoard() { boardReq++; moreSeen?.disconnect(); pages = null; boardWho = null; $('board-menu').hidden = true; focusBack(); }
 
   // a player's card: their best and place here, their published runs and average
   let opener = null; // what had the focus when the card opened: it gets it back
@@ -245,7 +263,7 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
       title.replaceChildren();
       playerName(title, p, lookOf(art));
       const stat = (key, value) => { const box = el('div'); box.append(el('dt', '', t(key)), el('dd', '', value)); return box; };
-      stats.append(stat('rank.cardBest', p.best), stat('rank.cardPlace', `#${p.position}`), stat('rank.cardRuns', p.runs), stat('rank.cardAverage', p.average));
+      stats.append(...(cardStats ? cardStats(p, stat) : [stat('rank.cardBest', p.best), stat('rank.cardPlace', `#${p.position}`), stat('rank.cardRuns', p.runs), stat('rank.cardAverage', p.average)]));
     }, () => { if (req === cardReq) title.replaceChildren(t('rank.error')); });
   }
   // the card comes from a board row or the home's Top 3 (its sheet is not open then): never focus what is hidden
@@ -253,7 +271,7 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
     cardReq++;
     $('card-menu').hidden = true;
     const back = opener?.isConnected && opener !== document.body ? opener : $('board-menu').hidden ? $('menu-top-head') : $('board-close');
-    back.focus({ focusVisible: false });
+    back?.focus({ focusVisible: false }); // Alchemy has no #menu-top-head
   }
 
   $('menu-best').addEventListener('click', openBoard);

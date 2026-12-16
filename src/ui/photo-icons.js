@@ -2,7 +2,7 @@
 // follow their selector portraits; the Bou's show its snout up and its sparks.
 import { MULASSA, DRAC, BOU, FIGURES, portraitArt, portraitPalette } from '../game/figures.js';
 import { nextPhotoId } from '../game/photo-control.js';
-import { pixelSvg } from './select-ui.js';
+import { pixelSvg } from './select-strip.js';
 
 // The figures' own moves are drawn pictures (public/photo-icons/, 3x the 64 px button), the rest 48-unit
 // glyphs. The turn is one refresh arrow for every figure, the jump one arrow up, so only the figure's own moves look different.

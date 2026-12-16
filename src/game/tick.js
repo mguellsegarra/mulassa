@@ -20,7 +20,7 @@ import { trauma, setTrauma } from '../scene/manual-jump.js';
 import { headline } from '../hud/praise.js';
 
 // t: the song now; vt: what is drawn; beat: the menu loop's (or the song's before play); returns the beat the scene draws
-export function tickGame(t, vt, beat, dt) {
+export function tickGame(t, vt, beat, dt, flat = false) {
   if (G.state === 'play' && !G.paused) {
     beat = beatAt(Math.max(0, vt));
     const sec = t < playFrom ? G.sec : sectionAt(song, t);
@@ -60,7 +60,8 @@ export function tickGame(t, vt, beat, dt) {
       if (G.practice) practiceTick(t);
       else if (t > Math.min(song.tail + 1, song.duration)) finish('end'); // the Bou's tail already holds its whole fade: no extra silent second
     } else if (clock - G.collapseT > 3.5) finish('collapse');
-  } else if (G.state === 'select' && !REEL.on && !REEL_STILL.on && Math.floor(beat) !== G.lastBeat) { // demo dance on the menu (not under the selector's held shot: each figure dances there on its own)
+  } else if (G.state === 'select' && !flat && !REEL.on && !REEL_STILL.on && Math.floor(beat) !== G.lastBeat) { // (flat: no 3D to damp its springs)
+    // demo dance on the menu (not under the selector's held shot: each figure dances there on its own)
     G.lastBeat = Math.floor(beat);
     if (G.lastBeat % 2 === 0 && !Q.has('still') && !(PHOTO.on && traitsOf(PHOTO.id).springs)) act('LDRU'[(G.lastBeat / 2) % 4]);
   }

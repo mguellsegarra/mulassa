@@ -1,22 +1,4 @@
-/* The selector per screen size: the idle screen, then phones, short windows and desktops. */
-/* The showreel's idle screen (ui/reel-idle.js): untouched for a while, the selector and its corner row fade out and the
-   dance has the whole screen; any touch, move or key brings them back. Short and eased both ways (a 1.2 s fade drew
-   the eye): out in .4 s, back in .25 s (body.reel-wake, for as long as that fade lasts) */
-body.reel-idle :is(#select, #settings, #free, #music, #howto) { opacity: 0; pointer-events: none; transition: opacity .4s cubic-bezier(.4, 0, .2, 1); }
-body.reel-wake :is(#select, #settings, #free, #music, #howto) { transition: opacity .25s cubic-bezier(0, 0, .2, 1); }
-body.reel-idle #select > * { pointer-events: none; }
-/* after the fade (ui/reel-idle.js data-reel-gone): not painted nor animated at all, an iPhone's idle dance hitched under the
-   invisible layers; the auto size keeps each box as it was, so the selector's observers see nothing change */
-:is(#select, #settings, #free, #music, #howto) { contain-intrinsic-size: auto none; }
-:is(#select, #settings, #free, #music, #howto)[data-reel-gone] { content-visibility: hidden; }
-/* Safari before 18 has no content-visibility: there the rule above did nothing and an iPhone 8 (iOS 16.7) kept its idle dance
-   at 12 fps; display: none gives it 60 and the selector comes back as it was (2026-11-14, a rented phone) */
-@supports not (content-visibility: hidden) { :is(#select, #settings, #free, #music, #howto)[data-reel-gone] { display: none; } }
-/* its one control, «Mira el ball sencer» (ui/watch-ui.js): fades in with the idle screen, out at once with any wake */
-#idle-watch { background: #2a1a10e0; opacity: 0; pointer-events: none; transition: opacity .25s cubic-bezier(0, 0, .2, 1); }
-#idle-watch > svg { width: 18px; height: 18px; fill: currentColor; }
-body.reel-idle #idle-watch { opacity: 1; pointer-events: auto; transition: opacity .4s cubic-bezier(.4, 0, .2, 1); }
-@media (prefers-reduced-motion: reduce) { :is(body.reel-idle, body.reel-wake) :is(#select, #settings, #free, #music, #howto), #idle-watch { transition: none; } }
+/* The selector per screen size: phones, short windows and desktops. */
 #select[hidden] { opacity: 0; }
 @starting-style { #select { opacity: 0; } }
 /* The first opening, from the splash, comes whole with the plaça's first frame: its fade left the plaça bare for a moment

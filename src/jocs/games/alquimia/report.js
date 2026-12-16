@@ -15,17 +15,21 @@ function gotLists(ids) {
   }
   return Object.fromEntries(lists.filter(Boolean).map((list, i) => [i ? `got${i + 1}` : 'got', list]));
 }
-// stretch: { fails, repeats, valls: ids, other: ids, total: elements known now }
-export const alchemyDetail = ({ fails, repeats, valls, other, total }) => {
+// stretch: { fails, repeats, valls: ids, other: ids, total: elements known now, hints, book, wipe }
+export const alchemyDetail = ({ fails, repeats, valls, other, total, hints = 0, book = 0, wipe = false }) => {
   const hits = valls.length + other.length;
-  return { prog: total, acts: hits + fails + repeats, hits, fails, repeats, valls: valls.length, ...gotLists([...valls, ...other]) };
+  return {
+    prog: total, acts: hits + fails + repeats, hits, fails, repeats, valls: valls.length,
+    ...(hints && { hints }), ...(book && { book }), ...(wipe && { wipe: 1 }),
+    ...gotLists([...valls, ...other]),
+  };
 };
 
 export function createAlchemyReport(tracker) {
   let stretch = null;
   const begin = total => {
     if (stretch) return;
-    stretch = { fails: 0, repeats: 0, valls: [], other: [], total };
+    stretch = { fails: 0, repeats: 0, valls: [], other: [], total, hints: 0, book: 0, wipe: false };
     tracker.runStart({ game: 'alchemy' });
   };
   // record: the collection grew, so the tracker's `fails` counts stretches in a row with nothing new
@@ -46,6 +50,9 @@ export function createAlchemyReport(tracker) {
       else if (!isNew) stretch.repeats++;
       else (local ? stretch.valls : stretch.other).push(result);
     },
+    hinted() { if (stretch) stretch.hints++; },
+    bookOpened() { if (stretch) stretch.book++; },
+    wiped(total) { if (!stretch) return; stretch.wipe = true; if (total != null) stretch.total = total; },
     // once, when the page is ready. These listeners go in before the tracker's, so run_end leaves with that hide's batch
     ready(win) {
       win.document.addEventListener('visibilitychange', () => { if (win.document.visibilityState === 'hidden') end(); });

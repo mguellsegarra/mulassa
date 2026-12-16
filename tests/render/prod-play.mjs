@@ -35,36 +35,45 @@ try {
   await page.waitForFunction(() => window.__dbg.G.state === 'select', null, { timeout: 30000 });
   // an unanswered language tip must not outlive the splash: it covers the dock's button and takes its tap
   assert(await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(!document.getElementById('lang-tip')))))), 'the language tip is gone with the splash');
-  const selected = () => page.evaluate(() => document.querySelector('.sel-card[aria-selected="true"]')?.dataset.id);
-  const step = async dir => { // (force: the buttons pulse)
-    // a forced click on an arrow still disabled (select-ui.js updateArrows, until the strip is laid out) does nothing: waiting for
-    // it ended this step's timeouts, about one run in two (the disabled arrow itself was not caught in the act)
-    const was = await selected(); await page.waitForFunction(id => !document.getElementById(id).disabled, `select-${dir}`, { timeout: 10000 }); await page.click(`#select-${dir}`, { force: true });
-    await page.waitForFunction(was => document.querySelector('.sel-card[aria-selected="true"]')?.dataset.id !== was, was, { timeout: 10000 });
+  // wait for the 3-step song-first home selector to mount on step 1 (songs)
+  await page.waitForFunction(() => {
+    const el = document.getElementById('select');
+    return el?.hasAttribute('data-home-v2') && el.dataset.step === 'songs'
+      && document.querySelector('#home-select [data-song-id][aria-selected="true"]');
+  }, null, { timeout: 30000 });
+  const selectedSong = () => page.evaluate(() => document.querySelector('#home-select [data-song-id][aria-selected="true"]')?.dataset.songId);
+  const selectSong = async id => {
+    if (await selectedSong() === id) return;
+    await page.click(`#home-select [data-song-id="${id}"]`);
+    await page.waitForFunction(want => document.querySelector('#home-select [data-song-id][aria-selected="true"]')?.dataset.songId === want, id, { timeout: 10000 });
   };
   const bouPending = UNRELEASED_IDS.has('bou-tradicional-valls');
-  // a released Bou is the new figure: it leads the strip and opens the selector (figures.js isNovelty); a pending one sits two cards on
-  await page.waitForFunction(id => document.querySelector('.sel-card[aria-selected="true"]')?.dataset.id === id, bouPending ? 'mulassa-valls' : 'bou-tradicional-valls', { timeout: 30000 });
-  if (bouPending) { await step('forward'); await step('forward'); }
-  assert.equal(await selected(), 'bou-tradicional-valls', 'the Bou is in the strip');
-  assert.equal(await page.evaluate(() => document.getElementById('select-next').disabled), bouPending, 'the production selector follows the Bou release switch');
-  if (bouPending) { await step('prev'); await step('prev'); }
-  assert.equal(await selected(), bouPending ? 'mulassa-valls' : 'bou-tradicional-valls');
-  await page.waitForFunction(() => !document.getElementById('select-next').disabled, null, { timeout: 10000 });
-  // back from the pending Bou the dock slides «Tria la dificultat» up from below the screen: tap it once it rests on screen
+  assert.equal(await selectedSong(), 'medley-nadalenc', 'the song list opens on the Medley Nadalenc, first in the list');
+  assert.equal(await page.evaluate(() => document.getElementById('hs-sec').hidden), true, 'the back button is hidden on the songs step');
+  assert.equal(await page.evaluate(() => document.getElementById('hs-pri').disabled), false, 'the primary button is enabled on the songs step');
+  // the Medley opens step 2 (playable figures): the Bou appears there if and only if UNRELEASED_IDS leaves it released
+  await selectSong('medley-nadalenc');
+  await page.click('#hs-pri');
+  await page.waitForFunction(() => document.getElementById('select')?.dataset.step === 'figures', null, { timeout: 10000 });
+  assert.equal(await page.evaluate(() => document.getElementById('hs-sec').hidden), false, 'the back button is visible on the figures step');
+  assert.equal(await page.evaluate(() => Boolean(document.querySelector('#home-select [data-fig-id="bou-tradicional-valls"]'))), !bouPending, 'the production selector follows the Bou release switch');
+  await page.click('#hs-sec');
+  await page.waitForFunction(() => document.getElementById('select')?.dataset.step === 'songs', null, { timeout: 10000 });
+  const targetSong = bouPending ? 'mulassa-valls' : 'bou-tradicional-valls';
+  await selectSong(targetSong);
+  assert.equal(await selectedSong(), targetSong, 'the target song is selected');
+  // wait until the primary button rests on screen before tapping it
   await page.waitForFunction(() => {
-    const r = document.getElementById('select-next').getBoundingClientRect(), y = Math.round(r.top);
+    const b = document.getElementById('hs-pri'), r = b.getBoundingClientRect(), y = Math.round(r.top);
     const still = y === window.__nextY; window.__nextY = y;
-    return still && r.bottom <= innerHeight;
+    return !b.disabled && still && r.bottom <= innerHeight;
   }, null, { timeout: 10000, polling: 100 });
-  // a slow machine can spend the selector's 10 s untouched in the waits above: its idle screen (reel-idle.js) then takes the tap
-  await page.mouse.move(5, 5);
-  await page.waitForFunction(() => !document.body.classList.contains('reel-idle'), null, { timeout: 5000 });
-  await page.click('#select-next', { force: true }); // (force: the button pulses)
-  await page.waitForFunction(() => document.getElementById('select-next').hidden, null, { timeout: 2000 })
-    .catch(() => assert.fail('one tap on a resting «Tria la dificultat» did not open the level step'));
-  await page.locator('#select-act button:visible').first().click({ force: true });
-  await page.getByText('A BALLAR', { exact: false }).click({ force: true });
+  await page.click('#hs-pri');
+  await page.waitForFunction(() => document.getElementById('select')?.dataset.step === 'level', null, { timeout: 2000 })
+    .catch(() => assert.fail('one tap on the primary button did not open the level step'));
+  assert.equal(await page.evaluate(() => document.getElementById('hs-sec').hidden), false, 'the back button is visible on the level step');
+  await page.locator('#home-select [data-level]').first().click();
+  await page.click('#hs-pri');
   await page.waitForFunction(() => window.__dbg.G.state === 'play', null, { timeout: 30000 });
   await page.waitForTimeout(6000);
   const crowd = await page.evaluate(() => window.__dbg.crowd.map(p => [p.pos.x, p.pos.y]).flat());

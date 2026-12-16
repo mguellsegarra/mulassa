@@ -76,6 +76,8 @@ addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = 
 <meta name="twitter:image:alt" content="La Mulassa, el Drac i el Bou Tradicional de Valls amb el logotip de Mulassa Tap Tap Dance.">
 <link rel="preload" href="/fonts/baloo-2-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/jersey-10-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- phones' menu backdrop (ui/menu-backdrop.js), fetched while the loading line shows -->
+<link rel="preload" href="/fons/brasa.webp" as="image" media="(pointer: coarse)">
 <style>
   /* The loading line's own Baloo 2 (weight 800, Latin-1), inside the page: it paints with the first frame, before any font file
      can arrive (tools/deploy/gen-boot-font.py writes it). Other scripts fall through to 'Baloo 2' below. */
@@ -206,6 +208,7 @@ addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = 
 <link rel="stylesheet" href="/src/styles/select-sizes.css">
 <link rel="stylesheet" href="/src/styles/select-pending.css">
 <link rel="stylesheet" href="/src/styles/select-chrome.css">
+<link rel="stylesheet" href="/src/styles/home-select.css">
 <link rel="stylesheet" href="/src/styles/profile.css">
 </head>
 <body aria-busy="true">
@@ -287,6 +290,7 @@ addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = 
 </script>
 <canvas id="gl"></canvas>
 <canvas id="reel-fade" aria-hidden="true"></canvas>
+<div id="menu-bg" aria-hidden="true" hidden></div>
 <canvas id="hud"></canvas>
 <div id="rotate" role="alert"><div class="cover-card"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="arr" d="M24 5A19 19 0 0 1 43 24M39.5 20.5 43 24l3.5-3.5M24 43A19 19 0 0 1 5 24M8.5 27.5 5 24l-3.5 3.5"/><g class="ph"><rect x="18" y="10" width="12" height="28" rx="2.5"/><path d="M22.5 34h3"/></g></svg><h2><span class="r-play" data-i18n="html.rotate.phone">Gira el mòbil</span><span class="r-tablet" data-i18n="html.rotate.tabletTitle">Gira la tauleta</span><span class="r-photo" data-i18n="html.rotate.phone">Gira el mòbil</span></h2><b><span class="r-play" data-i18n="html.rotate.play">En vertical per jugar</span><span class="r-tablet" data-i18n="html.rotate.tablet">En horitzontal per jugar</span><span class="r-photo" data-i18n="html.rotate.photoLine">En horitzontal per ballar per la plaça</span></b><button id="rotate-exit" type="button" class="btn btn-secondary" data-i18n="html.rotateExit">Torna al menú principal</button></div></div>
 <div id="pad">
@@ -1000,8 +1004,6 @@ addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = 
 <!-- The dance demo: a label, not a button (flat, a gold strip), and its end sheet (src/ui/watch-ui.js) -->
 <p id="watch-tag" class="watch-tag" role="status" hidden><b data-i18n="html.watchTag">DEMOSTRACIÓ</b><span id="watch-song"></span></p>
 <button id="watch-walk" type="button" class="watch-walk" hidden><svg class="pad-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg><span data-i18n="html.howtoWalk">Fes un tomb</span></button>
-<!-- the selector at rest (src/ui/reel-idle.js): its only control, straight into the dance demo (src/ui/watch-ui.js) -->
-<button id="idle-watch" type="button" class="idle-watch" inert aria-label="Mira el ball sencer" data-i18n-attr="aria-label:html.idleWatch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7Z"/></svg><span data-i18n="html.idleWatch">Mira el ball sencer</span></button>
 <dialog id="watch-menu" class="sheet" tabindex="-1" aria-labelledby="watch-title" aria-describedby="watch-text">
   <button id="watch-close" type="button" data-i18n-attr="aria-label:html.attr.close" class="sheet-x" aria-label="Tanca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <h2 id="watch-title" data-i18n="html.watchTitle">Ara et toca a tu!</h2>

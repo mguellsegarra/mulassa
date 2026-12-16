@@ -35,6 +35,7 @@ import { animCrowd } from './scene/crowd.js';
 import { animFireworks, animFinaleLights } from './scene/fx.js';
 import { dracFrame } from './figures/drac/drac-show.js';
 import { bouFrame } from './figures/bou/bou-show.js';
+import { nadalFrame } from './scene/festa-nadal.js';
 import './hud/lane.js';
 import './hud/top.js';
 import './hud/warm.js';
@@ -50,6 +51,7 @@ import './ui/pad.js';
 import './ui/focus.js';
 import './ui/fullscreen.js';
 import { viewMode, steers, setView, freeDance } from './ui/controls.js';
+import { menuBackdrop } from './ui/menu-backdrop.js';
 import { debugAction } from './dev/debug.js';
 import { frameHud } from './ui/frame-hud.js';
 import { watchAudio } from './ui/pause-actions.js';
@@ -90,21 +92,20 @@ if (Q.has('sizes')) import('./dev/sizes-edit.js').then(m => m.setupSizesEdit());
 if (Q.has('vp')) import('./dev/vp-label.js').then(m => m.setupVpLabel()); // ?vp: viewport, dpr, selector zoom and pointer in a corner label (src/dev/vp-label.js)
 if (Q.has('reel')) import('./dev/reel-proposal.js').then(m => m.setupReelProposal(Q.get('reel'))); // ?reel=A: a showreel proposal (tools/dev/reel-review/proposals.js)
 if (Q.has('escala')) import('./dev/escala.js').then(m => m.setupEscala(Q.get('escala'))); // ?escala=0.85: the selector's zoom set by hand (src/dev/escala.js)
-function animateFrameScene(dt, beat, vt, live, pendingSel) {
+function animateFrameScene(dt, beat, vt, live, pendingSel, menuHeard) {
   if (PHOTO.on && !steers()) setView(false);
   animStage(dt, beat, live);
   // a pending selection hides both models; photo mode shows the existing pair without changing selection
   if (G.state === 'select' && !viewMode && pendingSel) { hideFigures(); } // (the collas with them)
   const c0 = PERF && performance.now();
-  const menuHeard = G.state === 'play' ? null : sheets.music?.beat() ?? chip?.menuBeat?.(); // on the menus what sounds: the radio's song or the menu loop
   animCrowd(dt, menuHeard ?? beat, vt, live); // the plaça claps on it
-  freeDance(menuHeard);
   if (PERF) PERF.crowd += performance.now() - c0; // ?perf: the crowd's own share of the js
   animConfetti(dt);
   animFireworks(dt);
   dracFrame(dt, vt); // the Drac's fire, red smoke and traca; nothing for the Mulassa
   bouFrame(dt, vt); // the Bou's disco night and carretilles
   animFinaleLights(beat);
+  nadalFrame(dt, beat);
 
 }
 function frame(now) {
@@ -118,14 +119,18 @@ function frame(now) {
   if (!drawn && renderer.getContext().isContextLost()) { last = null; return; } // a no-op render cannot certify readiness
   if (last === null) last = now; // no elapsed background time enters the demo or effect emitters
   watchAudio(now); // a run whose audio clock stands still pauses, so the Continua tap restarts it
-  if (!pace(now, G.state === 'play')) return; // 120 Hz screens that can't keep up: every other refresh (framePacer); never back up to 120 mid-song
+  const flat = menuBackdrop(viewMode || PHOTO.on, now); // portrait phones' menus: a painting, no 3D under it
+  if (flat && !wasFlat) monitorFrames.trial(); // its frames prove nothing about the 3D: one level back up, which the next song judges
+  wasFlat = flat;
+  // (a flat menu holds the rate too: its near-free frames would put a phone back at 120 Hz right before its song)
+  if (!pace(now, G.state === 'play' || flat)) return; // 120 Hz screens that can't keep up: every other refresh (framePacer); never back up to 120 mid-song
   const f0 = performance.now();
   clearCameraImpact();
   // The previous draw's cost belongs to this interval. Apply profile/DPR changes before drawing: resize clears both canvases.
   monitorFrames.scope(PHOTO.on); freePlayPeople(PHOTO.on); // free play's drops are its own: leaving it restores the level (a trial) and its people
   // the song's over during its closing chant (eeeh): nothing left to protect, and a step down there (a resize, every HUD
   // sprite repainted) cost a Galaxy S10 a 100 ms hitch on top of the chant's own new sprites
-  monitorFrames(now - last, qualityCost, pace, G.state === 'play',
+  monitorFrames(now - last, qualityCost, pace, G.state === 'play' || flat, // held while flat: no recovery credit for free frames
     drawn && !coverUp && !loader.covering && !renderer.getContext().isContextLost() && !(G.state === 'play' && G.eeeh), G.state === 'play' && !G.paused);
   const frameS = (now - last) / 1000, dt = G.paused ? 0 : Math.min(0.05, frameS); // frameS: real seconds since the last drawn frame
   const heard = chip?.t0 != null ? chip.now(RAWCLOCK ? undefined : now) : -1; // the song at this frame's time (de-stepped: smooth notes)
@@ -141,13 +146,14 @@ function frame(now) {
   }
   if (G.resuming != null) t = vt = setDrawT(G.resuming); // the 3, 2, 1 after a pause: the scene holds still at the pause point (the song clock is running back up to it)
   const pendingSel = sheets.select?.pending ?? sheets.select?.figure?.status === 'aviat';
-  const reelWide = frameShowreel(now, dt, heard, beat, pendingSel);
-  beat = tickGame(t, vt, beat, dt);
-  animateFrameScene(dt, beat, vt, live, pendingSel);
-
-  frameCamera(dt, now, reelWide);
+  frameShowreel(now, dt, heard, beat, pendingSel || flat); // flat: no held shot, and «Mira el ball» starts afresh
+  beat = tickGame(t, vt, beat, dt, flat);
+  const menuHeard = G.state === 'play' ? null : sheets.music?.beat() ?? chip?.menuBeat?.(); // on the menus what sounds: the radio's song or the menu loop
+  freeDance(menuHeard); // the games button, a DOM one: it dances over the painting too
+  if (!flat) animateFrameScene(dt, beat, vt, live, pendingSel, menuHeard);
+  frameCamera(dt, now); // CPU only, and flat too: it lets go of the last song's camera (CAMS.live) for the next one
   const p0 = PERF && performance.now();
-  if (PERF?.mode !== 'no3d') { reelFadeLive(renderReelFade, renderer.domElement); renderScreen(); } // (a dissolve: the outgoing shot first, live)
+  if (PERF?.mode !== 'no3d' && !flat) { reelFadeLive(renderReelFade, renderer.domElement); renderScreen(); } // (a dissolve: the outgoing shot first, live)
   if (PERF?.mode === 'sync') renderer.getContext().readPixels(0, 0, 1, 1, 6408, 5121, PERF.px ??= new Uint8Array(4)); // RGBA, UNSIGNED_BYTE
   const p1 = PERF && performance.now();
   if (PERF) { const ri = renderer.info.render; PERF.calls = ri.calls; PERF.tris = ri.triangles; } // the plaza pass only: the balloon overlay's render() resets renderer.info
@@ -155,7 +161,7 @@ function frame(now) {
   frameHud(now, vt);
   const o0 = PERF && performance.now();
   // Over the plaza, under the HUD canvas.
-  if (balloonFx && balloonFx.update(dt, balloonView, W, HH, clock) && PERF?.mode !== 'no3d') try { balloonFx.render(renderer, K); } catch (err) { console.error(err); }
+  if (!flat && balloonFx && balloonFx.update(dt, balloonView, W, HH, clock) && PERF?.mode !== 'no3d') try { balloonFx.render(renderer, K); } catch (err) { console.error(err); }
   if (PERF) PERF.ovNow = performance.now() - o0; // (perfSample adds it up)
   if (songWait) loader.status(musicLine());
   advanceFrameCover(now, frameS);
@@ -190,7 +196,7 @@ function advanceFrameCover(now, frameS) {
     if (STARS >= 0) previewResults(STARS); // only once the cover is gone
   }
 }
-let drawn = false, fontsIn = false, coverUp = true, coverAt = null, COVER_WARM = 1500, coverSmooth = 0;
+let wasFlat = false, drawn = false, fontsIn = false, coverUp = true, coverAt = null, COVER_WARM = 1500, coverSmooth = 0;
 const COVER_SMOOTH = 20, COVER_SMOOTH_MAX = 6000;
 // ?perf also logs the load: [load] <stage> <ms since navigation>.
 function loadMark(stage) { if (PERF) console.log('[load]', stage, Math.round(performance.now())); }

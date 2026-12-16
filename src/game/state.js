@@ -1,7 +1,7 @@
 // The game's shared state: G, the audio engine, the song clock, the held keys, the balloon window.
 import { store } from '../platform/storage.js';
 import { Chip } from '../platform/audio.js';
-import { song, menuSong, selectedFigure, setFigureSong } from './figure-song.js';
+import { song, menuSong, selectedFigure, selectedSong, setFigureSong, setActiveSong } from './figure-song.js';
 import { clearLeaderboardResult } from '../services/leaderboard-result.js';
 import { Q, playFrom, LEAD, pageActive } from '../core/env.js';
 import { WINDOWS } from './progress.js';
@@ -82,13 +82,24 @@ export let drawT = 0; // the song time the last frame was drawn at (tests)
 export const setDrawT = v => (drawT = v);
 
 // Selector callback. Switching during a run would mix charts and clocks, so only menu screens accept it.
-export function setSelectedFigure(value) {
+export function setSelectedFigure(value, { keepSong = false } = {}) {
   if (G.state === 'play') return false;
   const id = typeof value === 'string' ? value : value?.id;
-  if (id === selectedFigure.id) return true;
-  if (!setFigureSong(value)) return false;
-  engine?.setSong(song); // chip, when unlocked, already refers to this same engine
-  G.figureId = selectedFigure.id; G.figureVersion = selectedFigure.version;
+  if (id === selectedFigure.id && (keepSong || selectedSong.id === id)) return true;
+  if (!setFigureSong(value, { keepSong })) return false;
+  if (!keepSong) engine?.setSong(song); // chip, when unlocked, already refers to this same engine
+  G.figureId = selectedFigure.id; G.figureVersion = selectedSong.version;
+  G.shareRun = null;
+  clearLeaderboardResult();
+  return true;
+}
+export function setSelectedSong(value) {
+  if (G.state === 'play') return false;
+  const id = typeof value === 'string' ? value : value?.id;
+  if (id === selectedSong.id && song === selectedSong.data) return true;
+  if (!setActiveSong(value)) return false;
+  engine?.setSong(song);
+  G.figureVersion = selectedSong.version;
   G.shareRun = null;
   clearLeaderboardResult();
   return true;

@@ -48,7 +48,7 @@ export function demoStep(w, out, dt, beat, shy, s = 1, still = false) { // still
     const k = w.manual * w.manual * (3 - 2 * w.manual);
     for (const key in w.returnPose) if (key !== 'beat' && key !== 'practice' && key !== 'yaw') out[key] += (w.returnPose[key] - out[key]) * k;
   }
-  plant(w, out, gait(w, beat, dt, speed), s);
+  plantDracFeet(w, out, gait(w, beat, dt, speed), s);
   return out;
 }
 
@@ -70,7 +70,7 @@ function gait(w, beat, dt, speed) {
 // root will be a quarter pair later, so the body passes over the planted shoe instead of always leaving it behind.
 const SWINGS = [[0, 0.04, 0.46], [1, 0.54, 0.96]], LIFT = 0.06, STEP_LEAD = 0.29; // (model units; STEP_LEAD: of a pair)
 const RW = { x: 0, z: 0, yaw: 0 };
-function plant(w, out, phase, s, lift = 1, air = false) {
+export function plantDracFeet(w, out, phase, s, lift = 1, air = false) {
   const c = Math.cos(w.face), sn = Math.sin(w.face), bb = phase - Math.floor(phase), lead = STEP_LEAD / Math.max(w.pr, 1); // (s)
   RW.x = w.x + (c * out.x + sn * out.z) * s + w.vx * lead; RW.z = w.z + (-sn * out.x + c * out.z) * s + w.vz * lead; RW.yaw = w.face; // the root, in the world
   w.feet ??= [0, 1].map(() => ({ x: RW.x, z: RW.z, yaw: RW.yaw, fx: 0, fz: 0, fyaw: 0, up: false }));
@@ -136,7 +136,7 @@ export function manualDracStep(w, out, dt, beat, body, scale, reduced) {
   out.lift += w.swayLift;
   w.manual = 1;
   for (const key in out) w.returnPose[key] = out[key];
-  plant(w, out, phase, scale, reduced ? 0 : moving, air);
+  plantDracFeet(w, out, phase, scale, reduced ? 0 : moving, air);
   if (air) w.gb = beat;
 }
 export function resumeWalker(w, beat) {

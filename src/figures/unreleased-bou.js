@@ -3,6 +3,7 @@
 
 export const bouFrame = () => {};
 export const bou = null;
+export const bouGlow = { value: 0 };
 export const initBouModel = () => {};
 export const initBouColla = () => null;
 export const BOU_SCENE = null; // figure-scenes.js and crowd-effects.js leave a null out

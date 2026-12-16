@@ -7,6 +7,7 @@ import { renderProfile, scene } from './stage.js';
 import { smooth01 } from '../core/math.js';
 import { CALM } from '../core/env.js';
 import { M } from './figure-springs.js';
+import { glowMaterial } from '../figures/common/night.js';
 
 const CONF = renderProfile.confetti;
 // a flat sheet, lit on both faces (2 triangles a piece); the shapes come from a per-piece scale below
@@ -27,6 +28,8 @@ confetti.count = 0; confetti.visible = false; // drawn up to the last piece in u
 confetti.frustumCulled = false;
 confetti.receiveShadow = true; // in her shadow it darkens with the floor instead of glowing (no shadows: low/minimal draw none)
 confetti.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+export const confettiGlow = { value: 0 }; // a night stage lights the paper (0: plain Lambert)
+confetti.material = glowMaterial(confetti.material, confettiGlow, 'confetti-glow');
 scene.add(confetti);
 export const dummy = new THREE.Object3D();
 const flat = new THREE.Euler(-Math.PI / 2, 0, 0, 'YXZ');

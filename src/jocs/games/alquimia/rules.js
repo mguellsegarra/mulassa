@@ -19,6 +19,14 @@ export function rulesFor(recipes = RECIPES) {
       const open = recipes.filter(([a, b, r]) => found.includes(a) && found.includes(b) && !found.includes(r));
       return (open.find(([, , r]) => !VALLS.has(r)) ?? open[0])?.slice(0, 2) ?? null;
     },
+    // What finding id (already in found) completes: the milestone's key and, when the other half isn't done, what is left
+    milestone(found, id) {
+      const got = { general: found.filter(i => !VALLS.has(i)).length, valls: found.filter(i => VALLS.has(i)).length }, leftG = general.length - got.general, leftV = valls.length - got.valls;
+      if (!leftG && !leftV) return { key: 'complete' };
+      if (!VALLS.has(id)) return leftG ? null : { key: 'allGeneral', left: { key: 'missingValls', count: leftV } };
+      if (got.valls === 1) return { key: 'firstValls', count: valls.length };
+      return leftV ? null : { key: 'allValls', left: leftG ? { key: 'missingGeneral', count: leftG } : null };
+    },
     ingredientsOf: id => recipes.find(r => r[2] === id)?.slice(0, 2) ?? null,
     // Whatever localStorage holds: keep what still exists, and the base elements always.
     restore(saved) {

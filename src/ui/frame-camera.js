@@ -1,7 +1,7 @@
 // The camera's decision point each frame: which camera frames the figure (photo mode, ?view, the splash's pair or the selector,
 // play, the results), then the lens shift, the plaza props in the way, the shake and the CSS-pixel view offset.
 // It reads the selector's rect and the view mode, so it lives with the UI glue; the cameras themselves are scene/.
-import { selectedFigure, figureScale } from '../game/figure-song.js';
+import { selectedFigure, figureScale, isOwnSong } from '../game/figure-song.js';
 import { clock, G, chip } from '../game/state.js';
 import { Q, COARSE, CALM } from '../core/env.js';
 import { blocks } from '../scene/framing.js';
@@ -17,13 +17,12 @@ import { framePlayCamera, applyWatchLook, CAMS } from '../scene/play-camera.js';
 import { framePhotoCamera, releasePhotoCamera } from '../scene/photo-camera.js';
 import { FIGURE_SCENES } from '../scene/figure-scenes.js';
 import { SPLASH_SOLO } from '../scene/stage-motion.js';
-import { hud, HH, K, W, SAFE, baseFov } from '../hud/canvas.js';
+import { hud, HH, K, W, baseFov } from '../hud/canvas.js';
 import { lane, playBottom, playStage } from '../hud/layout.js';
 import { splashS, splashBand } from '../hud/title.js';
 import { viewMode, menuState, updateControls } from './controls.js';
 import { sheets } from './sheets.js';
-import { idleBand, reelIdle, REEL_IDLE_FADE_MS } from './reel-idle.js';
-import { REEL, REEL_STILL, tickReel, tickStill, setReelIdle } from '../game/showreel.js';
+import { REEL, REEL_STILL, tickReel, tickStill } from '../game/showreel.js';
 
 import { renderer, renderScreen } from '../scene/stage.js';
 import { PERF } from '../dev/perf.js';
@@ -46,7 +45,7 @@ export function propsFor(cam) {
   for (const p of plaza.props) p.mesh.visible = !blocks(p, camXYZ, focusXYZ);
   plaza.backdrop?.u.uLens.value.copy(cam.position);
 }
-export function frameCamera(dt, now, reelWide) { // reelWide: the idle selector's wide band (ui/reel-idle.js)
+export function frameCamera(dt, now) {
   // camera: during play the mulassa sits near the lane, in the free stage above the pad or
   // the bottom edge, with the crowd around her. A lens shift (view offset) puts her there without tilting the view.
   const pk = PHOTO.on ? 0 : 0.5 * PAIR.k; // the splash frames the pair; free play follows the figure driven
@@ -67,7 +66,7 @@ export function frameCamera(dt, now, reelWide) { // reelWide: the idle selector'
     const splash = G.state === 'splash'; // the pair, framed whole between the logo and the prompt (cameras.js pairShot)
     const sel = G.state === 'select', root = splash ? pairShot(SPLASH_SOLO) : sel && !PAIR.k ? figureRoot(selectedFigure.id) : null; // «QUI BALLA?» frames its figure in the free rect it measured (css px, when it opens or resizes); «mode foto» hides the selector: the whole screen
     if (sel && !sheets.select?.band) updateControls(); // the first frame after the splash: its cut needs the band, measured later in the frame, or it frames the whole screen and springs back out (5 m in 1 s)
-    shift = frameMenuCamera(dt, mx, mz, root, splash ? splashBand(SPLASH_BAND) : sel && !viewMode ? (reelWide ? idleBand(sheets.select?.band, W * K, HH * K, SAFE) : sheets.select?.band) : null, aim, REEL.on ? REEL : REEL_STILL.on ? REEL_STILL : null);
+    shift = frameMenuCamera(dt, mx, mz, root, splash ? splashBand(SPLASH_BAND) : sel && !viewMode ? sheets.select?.band : null, aim, REEL.on ? REEL : REEL_STILL.on ? REEL_STILL : null);
   } else if (watchReel) { // «Mira el ball»: the showreel's shots on the song's beat, in the demo's free stage; a drag still turns them round her
     const area = playStage(); WATCH_BAND.top = area.top * K; WATCH_BAND.bottom = area.bottom * K; WATCH_BAND.right = W * K;
     if (REEL.fresh) resetLook(look);
@@ -99,26 +98,17 @@ export function frameCamera(dt, now, reelWide) { // reelWide: the idle selector'
   if (trauma > 0) { // shake decays; quadratic so small bumps barely move it. During play only a small accent
     setTrauma(Math.max(0, trauma - dt * 1.6)); // (GUAPA, the finale), added on top: it never feeds the camera's springs
   }
-  applyCameraImpact(trauma);
+  applyCameraImpact(G.state === 'play' && !isOwnSong() ? 0 : trauma); // (a song danced by the generic engine: no shake at all, the owner got dizzy)
 }
 
-// Capture the outgoing shot before the scene advances, preserving still/reel hand-over timing.
+// Capture the outgoing shot before the scene advances, preserving «Mira el ball» cut timing.
 export function frameShowreel(now, dt, heard, beat, pendingSel) {
-  const reelWide = reelIdle(now);
-  setReelIdle(reelWide);
   const reelMay = G.state === 'select' && !viewMode && !PHOTO.on && !pendingSel && !Q.has('still');
-  const wasReel = REEL.on, wasStill = REEL_STILL.on;
   const watchBeat = G.state === 'play' && G.watch ? (heard > 0 ? beat : 0) : null;
-  tickReel(reelMay && reelWide, selectedFigure.id, chip?.menuBeat?.(), dt, CALM.matches, watchBeat);
+  tickReel(false, selectedFigure.id, chip?.menuBeat?.(), dt, CALM.matches, watchBeat);
   tickStill(reelMay, selectedFigure.id);
-  if (PERF?.mode !== 'no3d') {
-    if (wasStill && REEL.on || wasReel && REEL_STILL.on) {
-      renderScreen();
-      reelDissolve(renderer.domElement, W * K, HH * K, camera, true, REEL_IDLE_FADE_MS);
-    } else if (REEL.cut && !REEL.fresh) {
-      renderScreen();
-      reelDissolve(renderer.domElement, W * K, HH * K, camera);
-    }
+  if (PERF?.mode !== 'no3d' && REEL.cut && !REEL.fresh) {
+    renderScreen();
+    reelDissolve(renderer.domElement, W * K, HH * K, camera);
   }
-  return reelWide;
 }

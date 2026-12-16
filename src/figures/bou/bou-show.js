@@ -13,7 +13,7 @@ import { createFire } from '../common/fire.js';
 import { setConfettiDivert } from '../../scene/confetti.js';
 import { M } from '../../scene/figure-springs.js';
 import { G } from '../../game/state.js';
-import { selectedFigure, song } from '../../game/figure-song.js';
+import { selectedFigure, song, isOwnSong } from '../../game/figure-song.js';
 import { BOU } from '../../game/figures.js';
 import { PHOTO } from '../../game/photo-control.js';
 import { BOU_FX, bouTechno, bouHush, bouJetsWant, bouCarried, bouTubeOn, bouTileLight, bouTileRing, bouTileColour, bouStrobe } from './bou-correfoc.js';
@@ -25,7 +25,7 @@ export const BOU_SHOW = { night: 0, hush: false, jets: 0, t: 0, song: 0, burstAt
 // plaça to itself); the end's throw (reason 'end', the plaça's «eeeh!») is confetti, as the other figures'. The practice and
 // the menus throw as before.
 setConfettiDivert((sec, reason) => {
-  if (selectedFigure.id !== BOU.id || G.state !== 'play' || G.practice) return false;
+  if (selectedFigure.id !== BOU.id || !isOwnSong() || G.state !== 'play' || G.practice) return false;
   if (reason === 'end') return false;
   if (!BOU_SHOW.hush && !G.collapseT) BOU_SHOW.burstAt = BOU_SHOW.song;
   return true;
@@ -77,7 +77,7 @@ let bouLit = false;
 
 // once a frame; t: the song time drawn
 export function bouFrame(dt, t) {
-  const mine = selectedFigure.id === BOU.id;
+  const mine = selectedFigure.id === BOU.id && isOwnSong();
   const run = mine && G.state === 'play' && !G.practice && !!bou?.frame.visible;
   const techno = run && bouTechno(t);
   BOU_SHOW.hush = run && bouHush(t);

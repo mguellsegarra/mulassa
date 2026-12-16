@@ -31,6 +31,15 @@ const rig = (ceiling = 2) => {
   r.run(10, { miss: 4 }); assert(r.level < 2, 'a menu that cannot hold the restored level steps down again');
   r.sample.scope(false); assert(r.level < 2, 'no scope open: nothing to restore');
 }
+{ // a phone menu draws no 3D (held frames: no headroom credit): entering one tries a level back up, with the backoff
+  const r = rig(); r.run(10, { miss: 4 }); const low = r.level; assert(low < 2);
+  r.sample.trial(); assert.equal(r.level, low, 'too soon after the drop: no trial');
+  r.run(60, { hold: true }); assert.equal(r.level, low, 'held flat frames never earn a step up');
+  r.sample.trial(); assert.equal(r.level, low + 1, 'entering the flat menu tries one level up');
+  assert(r.events.some(e => e.reason === 'menu-trial'));
+  r.run(10, { miss: 4 }); assert.equal(r.level, low, 'the next song that cannot hold it steps back down');
+  r.run(20, { hold: true }); r.sample.trial(); assert.equal(r.level, low, 'and the failed trial backs off (30 s)');
+}
 {
   const r = rig(); r.run(10, { miss: 4 }); r.run(180, { cost: 12 });
   assert(r.level < 2 && !r.events.some(e => e.reason === 'headroom-trial'), '60 fps with a costly frame is not recovery evidence');

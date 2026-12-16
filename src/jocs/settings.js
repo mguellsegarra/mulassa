@@ -175,5 +175,5 @@ export async function setupSettings({ game, t }) {
   const hint = setupDeviceHint({ focusIn, store: kv, account: () => (ownerKey(kv) ? (savedName(kv).verified ? 'linked' : 'guest') : 'none'),
     confirm: back => openProfile('link', back) });
   const deviceHint = () => hint.show(() => $('play').focus({ focusVisible: false }));
-  return { openSettings, warm, openProfile, promptName, deviceHint, mockNamed, onAccount };
+  return { openSettings, warm, openAccount, openProfile, promptName, deviceHint, mockNamed, onAccount };
 }

@@ -1,51 +1,50 @@
 import { t } from './i18n.js';
-import { blip } from './sound.js';
+import { blip, setPlaying, bindMusicButton } from './sound.js';
+import { haptic } from '#plassa/haptics.js';
 import { report } from './report.js';
+import { stored, saveFound, wipeFound } from './found-store.js';
 import { rulesFor } from './rules.js';
-import { orbHtml as orb, ESCUT } from './icons.js';
+import { orbHtml as orb, ESCUT, BULB } from './icons.js';
 import { createAlchemyOverlays } from './overlays.js';
-import { startFx } from './fx.js';
-import { BACK, CAULDRON, logo, menuCauldron } from './art.js';
+import { startFx, fade } from './fx.js';
+import { centreIn, revealHinted } from './shelf.js';
+import { benchHtml, menuCauldron } from './art.js';
 import { coach } from './coach.js';
 import { LESSON, lessonStart, acceptsPick, acceptsHint, afterHint, afterDiscovery, coachTarget } from './lesson.js';
-import { restoreHints, refreshHints, requestHint, hintView, seen, endsFreeStart, MAX, EVERY } from './hints.js';
+import { restoreHints, refreshHints, requestHint, hintView, seen, endsFreeStart } from './hints.js';
 
 const NUDGE_AFTER = 4, NUDGE_AFTER_LATE = 8; // tries in a row without a discovery before the hint button glows
 const LAST_STRETCH = 12; // elements left when the nudge starts to wait longer
 const FLY_MS = 200, MIX_MS = 380, REVEAL_MS = 750;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const KEY = 'minijocs.alquimia.found';
 const HINTS_KEY = 'minijocs.alquimia.hints';
 const LESSON_KEY = 'minijocs.alquimia.lesson';
-const OLD_CATALANA_KEY = 'minijocs.alquimia.catalana'; // progress from when there were two collections
-export const stored = () => {
-  const read = k => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch { return []; } };
-  return [...new Set([...read(KEY), ...read(OLD_CATALANA_KEY)])];
-};
 const nameOf = id => t(`item.${id}`);
 const hm = (h, m) => [h && t('hours', { h }), m && t('minutes', { m })].filter(Boolean).join(' '); // «1 h 20 min»
 const center = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
 
 // The start menu: the page's #menu (index.html: the way back and ⚙ in its corners), the game drawn into root.
 // beforePlay: what the board needs first (the player's icons); the menu waits for it after the tap.
-export function start(menu, root, beforePlay = () => {}) {
+export function start(menu, root, beforePlay = () => {}, hooks = {}) {
   let game = null, stopMenu = null;
-  menu.querySelector('.alq-menu-title').innerHTML = logo(t('title'));
   const play$ = menu.querySelector('.alq-play');
   const showMenu = () => {
-    game?.stop();
+    if (game) { game.stop(); hooks.onLeave?.(); }
     game = null;
-    root.replaceChildren();
+    setPlaying(false);
     menu.hidden = false;
+    fade(root.firstElementChild, 1, 0).then(() => game || root.replaceChildren());
     stopMenu = startFx(menu.querySelector('.alq-fx'), menuCauldron).stop;
     play$.focus({ preventScroll: true, focusVisible: false });
   };
   play$.onclick = async () => {
     play$.disabled = true;
+    setPlaying(true); // inside the tap: iOS wakes the sound only in a gesture
     await beforePlay();
     play$.disabled = false;
-    stopMenu(); menu.hidden = true; game = play(root, showMenu);
+    stopMenu(); game = play(root, showMenu, hooks);
+    fade(root.firstElementChild, 0, 1).then(() => { if (game) menu.hidden = true; });
   };
   showMenu();
   return {
@@ -53,34 +52,21 @@ export function start(menu, root, beforePlay = () => {}) {
     // Escape or Android's back: an open card closes, the bench goes back to the menu; false on the menu (the page leaves)
     back() { if (!game) return false; if (!game.escape()) showMenu(); return true; },
     top: () => game?.top() ?? menu,
+    refresh: () => game?.refresh(),
   };
 }
 
-function play(root, leave) {
+function play(root, leave, hooks = {}) {
   const rules = rulesFor(), { all: ALL, hint, mix } = rules;
   const stillNew = pair => !!pair && mix(found, pair[0], pair[1]).isNew; // a hint is done once its result is found
   const load = () => rules.restore(stored());
-  root.innerHTML = `<div class="alq"><div class="alq-col">
-    <header class="alq-top">
-      <button class="alq-round alq-back" aria-label="${t('menu')}">${BACK}</button>
-      <div class="alq-title">${logo(t('title'))}<div class="alq-progress"><div class="alq-bar"><i></i><span></span></div><div class="alq-valls" role="img" hidden>${ESCUT}<span></span></div></div></div>
-      <div class="alq-tools"><button class="alq-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="#ffd76a" stroke="#7a4a10" stroke-width="1.4"/><path d="M9.8 18.2h4.4M10.4 20.6h3.2" stroke="#efdcb0" stroke-width="1.8" stroke-linecap="round"/></svg><span></span><i class="alq-wait"></i></button>
-      <button class="alq-round alq-book" aria-label="${t('book')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9.5 4.5 6.5 4 3 4v15c3.5 0 6.5.5 9 2 2.5-1.5 5.5-2 9-2V4c-3.5 0-6.5.5-9 2z" fill="#efdcb0" stroke="#7a4a10" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 6v15" stroke="#7a4a10" stroke-width="1.5"/></svg></button></div>
-    </header>
-    <section class="alq-scene">
-      <button class="alq-slot" data-slot="0" aria-label="${t('clear')}"></button>
-      <div class="alq-pot">${CAULDRON}<div class="alq-flames"></div></div>
-      <button class="alq-slot" data-slot="1" aria-label="${t('clear')}"></button>
-      <div class="alq-result" aria-live="polite"></div>
-    </section>
-    <p class="alq-msg" aria-live="polite"></p>
-    <div class="alq-shelf"><div class="alq-grid"></div></div>
-  </div><canvas class="alq-fx"></canvas><div class="overlay alq-overlay" style="display:none"></div></div>`;
+  const musicIcon = document.getElementById('menu-music')?.innerHTML ?? '';
+  root.innerHTML = benchHtml({ t, musicIcon, escut: ESCUT, bulb: BULB });
   const $ = s => root.querySelector(s);
   const hintButton = $('.alq-hint'), slots = [$('[data-slot="0"]'), $('[data-slot="1"]')], resultBox = $('.alq-result'), grid = $('.alq-grid'), overlay = $('.alq-overlay'), msg = $('.alq-msg'), pot = $('.alq-pot');
   const fx = startFx($('.alq-fx'), () => { const r = pot.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * .25, w: r.width * .6, fireY: r.bottom + 2 }; });
   let found = load(), picked = [], fails = 0, timer = 0, locked = false, hints = restoreHints(localStorage.getItem(HINTS_KEY), Date.now(), found.length);
-  const { showOverlay, closeOverlay, showFound, showBook } = createAlchemyOverlays(overlay, fx, rules, () => found);
+  const { closeOverlay, showFound, showComplete, showBook, showHints } = createAlchemyOverlays(overlay, fx, rules, () => found);
   // The guided start (lesson.js): this keeps the stage, lesson.js says what each stage allows.
   let lesson = lessonStart({ done: !!localStorage.getItem(LESSON_KEY), found: found.length, starters: rules.restore([]).length, vaporNew: mix(found, ...LESSON).isNew });
   const endLesson = () => { lesson = 'done'; localStorage.setItem(LESSON_KEY, '1'); };
@@ -95,8 +81,11 @@ function play(root, leave) {
   const fill = (el, id) => { el.innerHTML = id ? `${orb(id)}<b>${nameOf(id)}</b>` : '<span class="orb empty">?</span>'; };
   const later = (fn, ms) => { clearTimeout(timer); timer = setTimeout(fn, ms); };
 
+  const isComplete = () => found.length >= ALL.length;
   function renderGrid() {
-    const pulse = lesson === 'mix' ? [LESSON[picked.length]] : hints.pair ?? [];
+    const pulse = lesson === 'mix' ? [LESSON[picked.length]] : hints.pair ?? [], doneAll = isComplete();
+    $('.alq').classList.toggle('alq-complete', doneAll);
+    hintButton.hidden = doneAll;
     hintButton.classList.toggle('nudge', stuck());
     renderHintButton();
     // Updated in place: rebuilding would re-decode every image on each tap, and flicker.
@@ -113,6 +102,7 @@ function play(root, leave) {
       b.classList.toggle('hint', pulse.includes(id));
       b.classList.toggle('twice', pulse[0] === id && pulse[1] === id); // one pulse can't say "use it twice"
     });
+    revealHinted(grid, hints.pair, picked, reduced);
     const aim = coachTarget(lesson, { locked, picked: picked.length, pair: hints.pair });
     hand.point(aim === 'hint' ? hintButton : aim === 'book' ? $('.alq-book') : aim && grid.querySelector(`[data-id="${aim}"] .orb`), tipText());
     const got = rules.progress(found), chip = $('.alq-valls');
@@ -130,7 +120,7 @@ function play(root, leave) {
     fill(resultBox);
     resultBox.classList.remove('up');
     pot.classList.remove('boil', 'burp');
-    msg.textContent = lessonText() ?? (hints.pair ? t('hintTry', { a: nameOf(hints.pair[0]), b: nameOf(hints.pair[1]) }) : stuck() ? t('hintTip') : t('how'));
+    msg.textContent = lessonText() ?? (hints.pair ? t('hintTry', { a: nameOf(hints.pair[0]), b: nameOf(hints.pair[1]) }) : stuck() ? t('hintTip') : isComplete() ? t('allFound') : t('how'));
     if (lesson === 'done') lesson = null;
     renderGrid();
   }
@@ -144,18 +134,17 @@ function play(root, leave) {
     hintButton.setAttribute('aria-label', v.free ? t('hintFree') : waiting ? t('hintWaitLeft', { wait: waitText(v.remainingMs) }) : t('hintLeft', { count: v.credits }));
   }
   const waitText = ms => { const m = Math.ceil(ms / 60e3); return hm(Math.floor(m / 60), m % 60); };
-  // How hints come back: on a tap with none left, and once when the free start ends. Its button is the overlay's «go».
-  function showHintsCard(end) {
-    const v = hintView(hints, Date.now());
-    showOverlay(`<div class="alq-sheet alq-hints"><h2>${t('hintsTitle')}</h2>${end ? `<p>${t('hintsEnd')}</p>` : ''}<p>${t('hintsHow', { max: MAX, min: EVERY / 60e3 })}</p>
-      ${v.credits ? '' : `<p><strong>${t('hintEmpty', { wait: waitText(v.remainingMs) })}</strong></p>`}<button class="alq-btn" data-act="go">${t('hintsOk')}</button></div>`);
-  }
-  let hintsEnded = false; // the free start just ended: say so once the discovery is closed
+  const showHintsCard = end => { const v = hintView(hints, Date.now()); showHints(end, v.credits, waitText(v.remainingMs)); };
+  let hintsEnded = false, justCompleted = false; // show once the discovery card closes
   function askHint() {
     if (locked || !acceptsHint(lesson)) return;
+    hooks.onTap?.();
     const r = requestHint(hints, hint(found), Date.now(), found.length);
     hints = r.state;
     saveHints();
+    const isLessonHint = lesson === 'hint';
+    if (r.pair && r.status !== 'repeat') report.hinted();
+    if (r.status === 'spent' && !isLessonHint) hooks.onHint?.();
     if (r.pair) lesson = afterHint(lesson);
     if (r.pair) { fails = 0; clearMix(); return; }
     if (r.status === 'empty') { showHintsCard(false); return; }
@@ -178,6 +167,7 @@ function play(root, leave) {
 
   function pick(id, el) {
     if (locked || !acceptsPick(lesson, id, picked.length, hints.pair)) return;
+    hooks.onTap?.();
     if (picked.length === 2) clearMix();
     report.begin(found.length); // again after the page was hidden
     const slot = slots[picked.length];
@@ -238,38 +228,46 @@ function play(root, leave) {
     lesson = afterDiscovery(lesson);
     const pair = picked.slice();
     found.push(result);
-    localStorage.setItem(KEY, JSON.stringify(found));
+    justCompleted = isComplete();
+    saveFound(found);
+    hooks.onDiscovery?.(pair[0], pair[1], result);
     hintsEnded = endsFreeStart(hints, found.length);
     hints = seen(hints, found.length);
     saveHints();
-    localStorage.removeItem(OLD_CATALANA_KEY);
     [523, 659, 784].forEach((n, i) => setTimeout(() => blip(n, 140), i * 90));
+    haptic('hit'); // as Memory's pair; an iPhone ticks only inside a touch, so there this is Android's
     renderGrid();
-    const fresh = grid.querySelector(`[data-id="${result}"]`); // centred in the shelf; scrollIntoView can also shift the fixed page on iOS
-    grid.scrollTop += fresh.getBoundingClientRect().top - grid.getBoundingClientRect().top - (grid.clientHeight - fresh.offsetHeight) / 2;
+    centreIn(grid, grid.querySelector(`[data-id="${result}"]`));
     later(() => { locked = false; showFound(result, pair); }, REVEAL_MS);
   }
 
   hintButton.onclick = askHint;
   // Hints come back while the game is open, or in the background.
   const tick = () => { hints = refreshHints(hints, Date.now()); saveHints(); renderHintButton(); };
-  const ticker = setInterval(tick, 30e3);
+  const ticker = setInterval(tick, 15e3);
   document.addEventListener('visibilitychange', tick);
+  if (document.visibilityState === 'visible') hooks.onResume?.();
   grid.onclick = e => { const b = e.target.closest('[data-id]'); if (b) pick(b.dataset.id, b); };
   slots.forEach(s => { s.onclick = () => { if (!locked) clearMix(); }; });
+  const unbindMusic = bindMusicButton($('.alq-music'));
   $('.alq-back').onclick = leave;
-  $('.alq-book').onclick = () => { if (locked) return; if (lesson === 'book') endLesson(); showBook(); };
+  $('.alq-book').onclick = () => { if (locked) return; if (lesson === 'book') endLesson(); report.bookOpened(); showBook(); };
   overlay.onclick = e => {
     const act = e.target.closest('[data-act]')?.dataset.act;
-    if (act === 'go') { closeOverlay(); clearMix(); if (hintsEnded) { hintsEnded = false; showHintsCard(true); } }
+    if (act === 'go') {
+      closeOverlay(); clearMix();
+      if (justCompleted) { justCompleted = false; showComplete(hooks.getRank); }
+      else if (hintsEnded) { hintsEnded = false; showHintsCard(true); }
+    }
     if (act === 'arm') showBook(true);
     if (act === 'book') showBook();
     if (act === 'reset') {
-      localStorage.removeItem(KEY);
-      localStorage.removeItem(OLD_CATALANA_KEY);
+      wipeFound();
+      hooks.onReset?.();
       found = load(); fails = 0;
       hints = { ...hints, pair: null }; // the store and the end of the free start stay
       saveHints();
+      report.wiped(found.length);
       closeOverlay(); clearMix();
     }
   };
@@ -278,7 +276,8 @@ function play(root, leave) {
   report.begin(found.length);
   const open = () => overlay.style.display !== 'none';
   return {
-    stop() { report.end(); closeOverlay(); clearTimeout(timer); clearInterval(ticker); document.removeEventListener('visibilitychange', tick); fx.stop(); hand.stop(); },
+    stop() { report.end(); unbindMusic(); closeOverlay(); clearTimeout(timer); clearInterval(ticker); document.removeEventListener('visibilitychange', tick); fx.stop(); hand.stop(); },
+    refresh() { found = load(); renderGrid(); },
     // an open card closes as its own way out does: the reset question back to the book, any other card «Continua»
     escape() { if (!open()) return false; (overlay.querySelector('[data-act="book"]') ?? overlay.querySelector('[data-act="go"]'))?.click(); return true; },
     top: () => (open() ? overlay : $('.alq')),

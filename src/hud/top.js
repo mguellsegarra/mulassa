@@ -66,6 +66,7 @@ function pointsText() { // bare digits, for the fixed slots: some languages grou
 }
 const ptsGlyph = (ch, col) => text(ch, 0, 0, ENC_SIZE, col, 'center', C.dark, true);
 export const pillWarmups = () => [[0, 1, 2, 3, 4], [5, 6, 7, 8, 9]].map(ds => () => { // painted ahead: the pill appears right on the first note
+  if (!ds[0]) muleGlyph(0, 0); // cache the portrait before the selector gives way to the HUD
   setSpriteBudget(8);
   ds.forEach(d => ptsGlyph(String(d), C.score));
   for (const ch of new Set(PTS_GHOST)) { ptsGlyph(ch, PTS_GHOST_COL); ptsGlyph(ch, C.score); }

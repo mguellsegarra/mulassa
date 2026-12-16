@@ -150,6 +150,8 @@ html:not([lang="ca"]) .sel-footer :is(#select-next, #select-play, #select-figure
 
 body.view-mode #select { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s, visibility 0s .2s, display .2s allow-discrete; }
 #select { transition: opacity .2s, visibility 0s, display .2s allow-discrete; } /* return visibility immediately so the saved card can take focus */
+/* On touch, drop the selector before painting the play controls. Fading the whole carousel over them stalled the S10. */
+@media (pointer: coarse) { #select[hidden] { transition: none; } }
 /* The figure's heart count on its card: a dark pill high on the wall, top left (the heads face right). Filled heart: this player gave one. */
 .sel-card-hearts { position: absolute; z-index: 1; top: 7px; left: 7px; display: inline-flex; align-items: center; gap: .25em; padding: .34em .67em .25em .5em; border-radius: 999px; background: #1a110bd9; box-shadow: 0 0 0 1px #fff3d624; font: 700 12px/1 'Baloo 2', system-ui, sans-serif; color: #fff3d6; font-variant-numeric: tabular-nums; pointer-events: none; }
 /* Out of the layout (absolute), so its arrival moves nothing: it only fades in when the totals come, and out at zero. */

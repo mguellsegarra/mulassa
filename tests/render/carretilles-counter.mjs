@@ -2,10 +2,18 @@ import assert from 'node:assert/strict';
 
 // Exercise the real input, window and lane owners in render-quality's game harness.
 export function verifyCarretillesCounter(run) {
-  run('var counterText = [], counterOriginalText = text; text = value => counterText.push(String(value));');
+  run(`var counterText = [], counterOriginalText = text, counterReady = new Set(), counterCold = new Set();
+    var counterKey = (value, size, col) => [value, size, col].join('|');`);
   try {
     for (const figure of ['DRAC', 'MULASSA']) for (const diff of [0, 1, 2]) {
-      run(`setFigureSong(${figure}); startGame(${diff}); G.state = 'play'; G.paused = false; offsetMs = 0;`);
+      run(`setFigureSong(${figure}); startGame(${diff}); G.state = 'play'; G.paused = false; offsetMs = 0;
+        counterReady.clear(); counterCold.clear();
+        text = (value, x, y, size, col) => counterReady.add(counterKey(value, size, col));
+        for (const paint of rollWarmups()) { H.save(); paint(); H.restore(); }
+        text = (value, x, y, size, col) => {
+          if (/^x?[0-9]+$|^x$/.test(value) && !counterReady.has(counterKey(value, size, col))) counterCold.add(value);
+          counterText.push({ value: String(value), size, y });
+        };`);
       for (const ix of [0, 1]) {
         run(`var counterRoll = G.balloons[${ix}]; G.next = G.chart.indexOf(counterRoll); songNow = counterRoll.t;
           var counterNeed = counterRoll.need, counterCap = balloonTapCap(counterRoll, WIN.good, HANDOFF);`);
@@ -13,7 +21,15 @@ export function verifyCarretillesCounter(run) {
         for (const count of [0, 1, need - 1, need, need + 1, need * 2, Math.min(cap, Math.max(101, need * 3 + 1)), cap]) {
           run(`while (counterRoll.count < ${count}) press(counterRoll.count % 2 ? 'L' : 'R');
             counterText = []; drawLane(songNow);`);
-          const words = JSON.parse(run('JSON.stringify(counterText)'));
+          // The counter paints each digit separately. Read each line in drawing order, keeping the labels intact.
+          const words = [];
+          let previous;
+          for (const glyph of JSON.parse(run('JSON.stringify(counterText)'))) {
+            if (glyph.size === previous?.size && glyph.y === previous.y) words[words.length - 1] += glyph.value;
+            else words.push(glyph.value);
+            previous = glyph;
+          }
+          assert.deepEqual([...run('counterCold')], [], 'tapping a roll never requests an unprepared counter sprite');
           assert(words.includes(String(count)), `${figure}/${diff}/${ix}: total taps ${count}`);
           if (figure === 'DRAC') {
             assert.equal(words.filter(w => w === String(count)).length, 1, 'one cumulative tap total');
@@ -35,7 +51,7 @@ export function verifyCarretillesCounter(run) {
           songNow = counterRoll.end - HANDOFF; press('R');
           counterText = []; drawLane(songNow);`);
         assert.equal(run('counterRoll.count'), run('counterBefore'), 'pause and handoff do not add taps');
-        assert.equal(run('counterText.includes("TOCS")'), false, 'tap indicator ends with the active input window');
+        assert.equal(run('counterText.some(g => g.value === "TOCS")'), false, 'tap indicator ends with the active input window');
         run(`var counterBuzz = []; navigator.vibrate = p => counterBuzz.push(p);
           songNow = counterRoll.end; advance(songNow); advance(songNow + 0.01); press('L'); delete navigator.vibrate;`);
         assert.equal(run('counterBuzz.filter(Array.isArray).length'), figure === 'DRAC' ? 1 : 0, `${figure}/${diff}/${ix}: the TRO (Drac only) vibrates once`);

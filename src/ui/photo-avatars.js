@@ -2,7 +2,7 @@
 // (the selected one, else the last playable); Tab or the bar hands the plaça to another.
 import { PHOTO, setPhotoControl, clearPhotoKeys } from '../game/photo-control.js';
 import { MULASSA, DRAC, BOU, playable, portraitArt, portraitPalette } from '../game/figures.js';
-import { pixelSvg } from './select-ui.js';
+import { pixelSvg } from './select-strip.js';
 import { COARSE, isTablet } from '../core/env.js';
 import { hud } from '../hud/canvas.js';
 import { lookLocked } from './mouse-look.js';

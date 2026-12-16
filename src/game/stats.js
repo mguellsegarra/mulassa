@@ -3,6 +3,7 @@
 // counters through payload(); it keeps the maximum per device and bucket.
 import { store } from '../platform/storage.js';
 import { FIGURES, hasBoard } from './figures.js';
+import { ONLINE_SCORE_VERSIONS } from './score-scale.js';
 
 const KEY = 'stats-v1', NONE = 'none';
 const ERRORS = ['early', 'late', 'silent', 'both', 'hold', 'move'];
@@ -100,7 +101,8 @@ export function payload(stats, owner) {
   const o = stats.owners[owner || NONE] ?? emptyOwner(), buckets = {};
   for (const key of Object.keys(o.counters).sort()) {
     const c = o.counters[key];
-    if (c.runs <= 0 || DEVICE_ONLY.has(key.split('/')[0])) continue;
+    const [fig, version] = key.split('/');
+    if (c.runs <= 0 || DEVICE_ONLY.has(fig) || !ONLINE_SCORE_VERSIONS.has(version)) continue;
     const { quality, ...best } = c.best ?? {}; // eslint-disable-line no-unused-vars
     buckets[key] = { ...c, best: c.best ? best : null };
   }

@@ -16,13 +16,15 @@ export function coach(layer) {
   let target = null, raf = 0;
   const place = () => {
     const r = target.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const item = target.closest('.alq-item');
+    const handY = item ? item.getBoundingClientRect().bottom + 4 : r.top + r.height * .55; // below a shelf item's label so the name stays readable
     ring.style.translate = `${x}px ${y}px`;
-    hand.style.translate = `${x}px ${r.top + r.height * .55}px`; // the fingertip just below the centre
+    hand.style.translate = `${x}px ${handY}px`;
     if (!tip.hidden) {
       // Under the glove, so the message bar above the shelf stays readable; above the target only when there's no room below.
-      const w = tip.offsetWidth, h = tip.offsetHeight, below = r.bottom + 78 + h < innerHeight - 12;
+      const w = tip.offsetWidth, h = tip.offsetHeight, tipY = (item ? handY + 72 : r.bottom + 78), below = tipY + h < innerHeight - 12;
       const left = Math.min(Math.max(12, x - w / 2), innerWidth - 12 - w);
-      tip.style.translate = `${left}px ${below ? r.bottom + 78 : r.top - h - 14}px`;
+      tip.style.translate = `${left}px ${below ? tipY : r.top - h - 14}px`;
       tip.classList.toggle('below', below);
       tip.style.setProperty('--notch', `${Math.min(Math.max(18, x - left), w - 18)}px`);
     }

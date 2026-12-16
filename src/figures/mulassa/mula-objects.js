@@ -7,8 +7,16 @@ import { buildMulassa } from '../../scene/models.js';
 import { createCarriers } from './mula-carriers.js';
 import { createMulaColla, mulaSeatAt } from './mula-colla.js';
 import { mulaDanceYaw } from './mula-layout.js';
+import { glowMaterial } from '../common/night.js';
 
 export const mula = buildMulassa();
+export const mulaGlow = { value: 0 }; // her own light at night (scene/festa-nadal.js sets it 0-1, common/night.js glowMaterial)
+export let mulaMat = null;
+mula.root.traverse(o => { // plain voxel meshes only (mulaCarriers is added below as instanced meshes)
+  if (!o.material?.isMeshLambertMaterial || !o.material.vertexColors) return;
+  mulaMat ??= glowMaterial(o.material, mulaGlow, 'mula-glow');
+  o.material = mulaMat;
+});
 scene.add(mula.root);
 export const mulaCarriers = createCarriers(); // her four carriers' shoes and trouser cuffs, under the cloth (mula-carriers.js)
 mula.root.add(mulaCarriers.group);
