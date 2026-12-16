@@ -68,9 +68,9 @@ PAGES = {  # name → (art, word)
     # Memory's: a board captured from the game, laid out under the logo (tools/social/og/memory-board*.jpg); no dark foot
     # on its flat board (the shade greyed the cards' names)
     'og-memory': (f"""<div class="bg" style="background-image:url(../../tools/social/og/memory-board.jpg)"></div><style>.shade{{background:linear-gradient(#000a,#0000 45%)}}</style>""", 'MEMORY'),
-    # Alchemy's: the menu's hero, full bleed; the cauldron and the Mulassa fill its height, so the lettering and pill take the
-    # bare wall on the left
-    'og-alchemy': (f"""<div class="bg" style="background-image:url({P}/jocs/menu/hero/alchemy.jpg);background-position:62% 50%"></div><style>.shade{{background:linear-gradient(90deg,#000a,#0000 45%)}}.logo{{right:auto;width:480px;top:150px}}.logo svg{{width:420px}}.pill{{left:240px}}</style>""", 'ALCHEMY'),
+    # Alchemy's: the Mulassa at her cauldron, full bleed (tools/social/og/alchemy-mulassa.jpg, the menu's hero before it became
+    # the cauldron alone); she and the cauldron fill its height, so the lettering and pill take the bare wall on the left
+    'og-alchemy': (f"""<div class="bg" style="background-image:url(../../tools/social/og/alchemy-mulassa.jpg);background-position:62% 50%"></div><style>.shade{{background:linear-gradient(90deg,#000a,#0000 45%)}}.logo{{right:auto;width:480px;top:150px}}.logo svg{{width:420px}}.pill{{left:240px}}</style>""", 'ALCHEMY'),
 }
 # Google's result thumbnail is square, cut from the middle of og:image: each page also names a 1200×1200 one in its JSON-LD
 # image
@@ -81,7 +81,7 @@ SQUARE = {
     'og-lane-1x1': (f"""<div class="bg" style="background-image:url(../../tools/social/og/lane-run-1x1.jpg)"></div>""", 'LANE'),
     'og-memory-1x1': (f"""<div class="bg" style="background-image:url(../../tools/social/og/memory-board-1x1.jpg)"></div><style>.shade{{background:linear-gradient(#000a,#0000 45%)}}</style>""", 'MEMORY'),
     # the hero lower and smaller, the whole scene under the lettering on the bench's night colour
-    'og-alchemy-1x1': (f"""<div class="bg" style="background:#1b1420 url({P}/jocs/menu/hero/alchemy.jpg) no-repeat -840px 100%/auto 800px"></div><div class="bg" style="background:linear-gradient(#1b1420 400px,#1b142000 520px)"></div><style>.shade{{display:none}}.sq .pill{{bottom:28px}}</style>""", 'ALCHEMY'),
+    'og-alchemy-1x1': (f"""<div class="bg" style="background:#1b1420 url(../../tools/social/og/alchemy-mulassa.jpg) no-repeat -840px 100%/auto 800px"></div><div class="bg" style="background:linear-gradient(#1b1420 400px,#1b142000 520px)"></div><style>.shade{{display:none}}.sq .pill{{bottom:28px}}</style>""", 'ALCHEMY'),
 }
 
 # Smaller copies of the square compositions for the in-game Novetats sheet.
