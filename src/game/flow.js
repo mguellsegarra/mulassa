@@ -5,8 +5,7 @@ import { makeDanceChart } from './chart.js';
 import { recordKey, markSeen } from './figures.js';
 import { comparableScore } from './score-scale.js';
 import { beatsRecord } from './records.js';
-import { song, selectedFigure, selectedSong, readSongRecord, saveSongRecord, songRecordKey, countInAt, startCueAt, BEATS, beatAt, FINALE_T } from './figure-song.js';
-import { traitsOf } from '../figures/index.js';
+import { song, selectedFigure, selectedSong, songAnalyticsId, readSongRecord, saveSongRecord, songRecordKey, countInAt, startCueAt, BEATS, beatAt, FINALE_T } from './figure-song.js';
 import { store } from '../platform/storage.js';
 import { errors } from '../services/errors.js';
 import { analytics } from '../services/analytics.js';
@@ -154,7 +153,7 @@ function beginRun(diff, chart) { // shared by the song and the practice: a clean
   sweepConfetti();
   G.audioError = null;
   armRun(!AUTOPLAY && !FROM && !Q.has('canco') && STARS < 0 && !FINAL && !debugUsed);
-  analytics.runStart({ game: 'tap', level: `${G.figureId}/${G.figureVersion}/${diff}`, p: { song: traitsOf(G.figureId).key } }); // run_end carries it too
+  analytics.runStart({ game: 'tap', level: `${G.figureId}/${G.figureVersion}/${diff}`, p: { song: songAnalyticsId(selectedSong) } }); // run_end carries it too
 }
 // ------------------------------------------------------------------ practice (first game)
 // Five short steps (practice.js) on the real lane with the real judge and FX, over a click track on the song's

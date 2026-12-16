@@ -1,5 +1,6 @@
 import { t } from './i18n.js';
 import { iconHtml, orbHtml as orb, tintOf, ESCUT } from './icons.js';
+import { fillBook } from './book.js';
 import { CAULDRON } from './art.js';
 import { MAX, EVERY } from './hints.js';
 
@@ -10,35 +11,47 @@ export function createAlchemyOverlays(overlay, fx, rules, getFound) {
   const factOf = id => { const key = `fact.${id}`, fact = t(key); return fact === key ? '' : fact; }; // none: t() reads the key
   const recipeText = (id, r = ingredientsOf(id)) => (r ? `${nameOf(r[0])} + ${nameOf(r[1])}` : t('base'));
 
-  let recipeResize, seq = 0, burstTimers = [];
+  const bench = overlay.parentElement.querySelector('.alq-col');
+  let stopBook, opener, seq = 0, burstTimers = [];
   const clearBursts = () => { burstTimers.forEach(clearTimeout); burstTimers = []; };
-  // Wrapped flex rows keep spare width: trim the card to its longest painted text line.
-  function fitBookRecipes() {
-    const cards = [...overlay.querySelectorAll('.alq-recipe-chip')];
-    cards.forEach(card => { card.style.width = ''; });
-    const widths = cards.map(card => {
-      const left = card.getBoundingClientRect().left, range = document.createRange();
-      const text = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
-      let right = left, node;
-      while ((node = text.nextNode())) {
-        range.selectNodeContents(node);
-        for (const rect of range.getClientRects()) right = Math.max(right, rect.right);
-      }
-      return Math.min(card.getBoundingClientRect().width, Math.ceil(right - left + parseFloat(getComputedStyle(card).paddingRight)));
-    });
-    cards.forEach((card, i) => { card.style.width = `${widths[i]}px`; });
-  }
+  // The destructive action is never the default. Keep Tab inside the card, including a scrollable book.
+  overlay.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const items = [...overlay.querySelectorAll('button, [tabindex="0"]')];
+    const first = items[0], last = items.at(-1);
+    if (document.activeElement !== (e.shiftKey ? first : last)) return;
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus({ preventScroll: true });
+  });
 
   function showOverlay(html, tint = null) {
     seq++;
     clearBursts();
-    recipeResize?.disconnect();
+    stopBook?.();
+    stopBook = null;
+    if (!bench.inert) opener = bench.contains(document.activeElement) ? document.activeElement : null;
+    bench.inert = true;
     overlay.innerHTML = html;
+    overlay.setAttribute('aria-label', overlay.querySelector('h2').textContent);
     overlay.style.setProperty('--tint', tint ?? '#ffd76a');
     overlay.style.display = '';
+    const primary = overlay.querySelector('[data-act="go"], [data-act="book"]');
+    primary.setAttribute('data-keys-first', '');
+    primary.focus({ preventScroll: true });
     fx.embers(false);
   }
-  const closeOverlay = () => { seq++; clearBursts(); recipeResize?.disconnect(); overlay.style.display = 'none'; overlay.innerHTML = ''; fx.embers(true); };
+  function closeOverlay() {
+    seq++;
+    clearBursts();
+    stopBook?.();
+    stopBook = null;
+    overlay.style.display = 'none';
+    overlay.replaceChildren();
+    bench.inert = false;
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+    opener = null;
+    fx.embers(true);
+  }
 
   function showFound(id, pair) {
     const fact = factOf(id), local = rules.valls.includes(id);
@@ -50,7 +63,6 @@ export function createAlchemyOverlays(overlay, fx, rules, getFound) {
       <h2>${nameOf(id)}</h2>${orb(id)}<p class="alq-recipe">${recipeText(id, pair)}</p>
       ${milestone}${fact ? `<div class="alq-parch"><p>${fact}</p></div>` : ''}
       <button class="alq-btn" data-act="go">${t('go')}</button></div>`, tintOf(id));
-    overlay.querySelector('[data-act="go"]').focus({ preventScroll: true });
     // offsets, not rects: the card is still animating in
     const card = overlay.querySelector('.alq-found'), big = card.querySelector('.orb');
     const y = card.offsetTop + big.offsetTop + big.offsetHeight / 2;
@@ -67,7 +79,6 @@ export function createAlchemyOverlays(overlay, fx, rules, getFound) {
         <div class="alq-complete-counts"><span>${got.general}/${rules.general.length}</span><span class="alq-complete-valls">${ESCUT}${got.valls}/${rules.valls.length}</span></div>
         <p class="alq-complete-rank" hidden></p></div>
       <button class="alq-btn" data-act="go">${t('go')}</button></div>`, '#ffd76a');
-    overlay.querySelector('[data-act="go"]').focus({ preventScroll: true });
     const card = overlay.querySelector('.alq-found'), big = card.querySelector('.orb');
     const y = card.offsetTop + big.offsetTop + big.offsetHeight / 2;
     overlay.querySelector('.alq-rays').style.top = `${y}px`;
@@ -93,21 +104,20 @@ export function createAlchemyOverlays(overlay, fx, rules, getFound) {
     if (armed) return showOverlay(`<div class="alq-sheet alq-hints"><h2>${t('reset')}</h2><p>${t('resetSure')}</p>
       <div class="alq-actions"><button class="alq-btn alq-wipe" data-act="reset">${t('resetYes')}</button><button class="alq-btn" data-act="book">${t('resetNo')}</button></div></div>`);
     const got = rules.progress(getFound()), missing = rules.general.length - got.general, missingValls = rules.valls.length - got.valls;
-    const entries = getFound().map(id => {
+    const entry = id => {
       const fact = factOf(id), ingredients = ingredientsOf(id);
       const recipe = ingredients
         ? ingredients.map(i => `<span class="alq-ingredient"><span class="alq-mini">${iconHtml(i)}</span>${nameOf(i)}</span>`).join('<span class="alq-plus">+</span>')
         : t('base');
       return `<div class="alq-entry">${orb(id)}<div><strong>${nameOf(id)}</strong><span class="alq-recipe-chip${ingredients ? '' : ' base'}">${recipe}</span></div>${fact ? `<p>${fact}</p>` : ''}</div>`;
-    }).join('');
+    };
     const foot = missing || missingValls
       ? `<p class="alq-missing">${missing ? t('missing', { count: missing }) : t('missingValls', { count: missingValls })}</p>`
       : `<p class="alq-missing alq-complete-note">${t('allFound')}</p>`;
-    showOverlay(`<div class="alq-sheet"><button class="alq-corner" data-act="arm" aria-label="${t('reset')}">${RESTART}</button><h2>${t('book')}</h2><div class="alq-list">${entries}</div>
+    showOverlay(`<div class="alq-sheet"><button class="alq-corner" data-act="arm" aria-label="${t('reset')}">${RESTART}</button>
+      <h2>${t('book')}</h2><div class="alq-list" tabindex="0" role="region" aria-label="${t('book')}" data-arrows="scroll"></div>
       ${foot}<div class="alq-actions one"><button class="alq-btn" data-act="go">${t('go')}</button></div></div>`);
-    fitBookRecipes();
-    recipeResize = new ResizeObserver(fitBookRecipes);
-    recipeResize.observe(overlay);
+    stopBook = fillBook(overlay.querySelector('.alq-list'), getFound(), entry);
   }
 
   function showHints(end, credits, wait) {

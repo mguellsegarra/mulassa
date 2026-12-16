@@ -4,13 +4,16 @@
 import { song, beatAt, FINALE_T } from './figure-song.js';
 import { sectionAt } from './chart.js';
 import { judgedCount } from './progress.js';
-import { Q, playFrom, AUTOPLAY } from '../core/env.js';
+import { Q, playFrom, AUTOPLAY, JITTER } from '../core/env.js';
 import { traitsOf } from '../figures/index.js';
 import { PHOTO } from './photo-control.js';
-import { afterActive, G, chip, clock, bigPending } from './state.js';
+import { afterActive, G, chip, clock, bigPending, HANDOFF, WIN } from './state.js';
 import { REEL, REEL_STILL } from './showreel.js';
 import { figTheme } from './figure-theme.js';
-import { autoplay, advance } from './judge.js';
+import { advance, judge, pump, guapaHit, scoreByNote } from './judge.js';
+import { gradeOf } from './judge-core.js';
+import { DETAIL } from './judge-words.js';
+import { autoplayError } from '../dev/autoplay-jitter.js';
 import { practiceTick, finish } from './flow.js';
 import { spawnConfetti, burst, setConfettiSettled } from '../scene/confetti.js';
 import { firework } from '../scene/fx.js';
@@ -18,6 +21,25 @@ import { rnd } from '../scene/models.js';
 import { M, act } from '../scene/figure-springs.js';
 import { trauma, setTrauma } from '../scene/manual-jump.js';
 import { headline } from '../hud/praise.js';
+
+// autoplay judges directly so a throttled tab (sparse frames) still plays clean
+export function autoplay(t) {
+  for (let i = G.next; i < G.chart.length && G.chart[i].t <= t; i++) {
+    const n = G.chart[i];
+    if (n.hit) continue;
+    if (!n.balloon) { // both buttons on a GUAPA, and holds kept down to the end
+      if (scoreByNote()) advance(n.t);
+      const e = autoplayError(i, JITTER), kind = gradeOf(Math.abs(e), WIN); // ?jitter: a press that far off the beat
+      if (kind !== 'miss' && !n.big) act(n.input); // a GUAPA's accent comes from guapaHit
+      if (e) n.detail = Math.abs(e) > WIN.miss ? DETAIL.silent : kind === 'perfect' ? '' : e < 0 ? DETAIL.early : DETAIL.late;
+      judge(n, kind);
+      if (n.big && kind !== 'miss') guapaHit(n);
+      if (n.end && kind !== 'miss') G.hold = { n, got: n.t, pts: 0, auto: true };
+      continue;
+    }
+    while (n.count < (Math.min(t, n.end - HANDOFF) - n.t) * 12) pump(n); // mashes at a human 12 taps/s
+  }
+}
 
 // t: the song now; vt: what is drawn; beat: the menu loop's (or the song's before play); returns the beat the scene draws
 export function tickGame(t, vt, beat, dt, flat = false) {
@@ -56,7 +78,10 @@ export function tickGame(t, vt, beat, dt, flat = false) {
     G.shownE += (G.energy - G.shownE) * Math.min(1, dt * 8); // so does the ànim, a bit quicker
     if ((AUTOPLAY || G.watch) && !G.collapseT) autoplay(t);
     if (!G.collapseT) {
-      advance(t);
+      // The browser may deliver a key after the frame that covered it. Allow one 30 Hz frame for delivery
+      // before a timeout becomes final. press() still uses the event's time, with the original hit windows.
+      const live = scoreByNote() && !AUTOPLAY && !G.watch;
+      advance(t, live ? t - 1 / 30 : t);
       if (G.practice) practiceTick(t);
       else if (t > Math.min(song.tail + 1, song.duration)) finish('end'); // the Bou's tail already holds its whole fade: no extra silent second
     } else if (clock - G.collapseT > 3.5) finish('collapse');

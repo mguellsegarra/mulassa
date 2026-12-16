@@ -262,6 +262,7 @@
   "ui.select.compatBody": "Doar {owner} dansează pe „{song}”. Vrei să dansezi cu {figure}? Alege altă melodie",
   "ui.select.compatDance": "Dansează pe „{song}” cu {figure}",
   "ui.select.missingTownFigure": "Lipsește vreo figură din {town}?",
+  "ui.select.missingTownFigureElided": "Lipsește vreo figură din {town}?",
   "ui.select.missingFigure": "Lipsește figura ta?",
   "ui.select.moreRows": {
     "one": "Încă {n}",

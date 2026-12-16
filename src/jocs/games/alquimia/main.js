@@ -6,7 +6,7 @@ import { createProgressLog } from './progress-log.js';
 import { setupAccount, settings } from './account.js';
 import { setupCredits } from './credits.js';
 import { rulesFor } from './rules.js';
-import { warmIcons } from './icons.js';
+import { warmIcons, retryIcons } from './icons.js';
 import { newPlayer } from './lesson.js';
 import { store } from '#plassa/storage.js';
 import { t, applyWords } from './i18n.js';
@@ -46,18 +46,6 @@ if (Q.has('valls')) {
   localStorage.setItem('minijocs.alquimia.lesson', '1');
 }
 
-// «Juga» waits for the player's own icons (no half-drawn shelf); the boot screen comes back over it only after 300 ms.
-let icons = null;
-const beforePlay = async () => {
-  // shown again (it was taken out after the boot, its stride running unseen), then faded in on the next frame
-  let waiting = true;
-  const slow = setTimeout(() => { $('boot').hidden = false; requestAnimationFrame(() => waiting && document.documentElement.classList.remove('ready')); }, 300);
-  await icons;
-  waiting = false;
-  clearTimeout(slow);
-  document.documentElement.classList.add('ready');
-  setTimeout(() => { if (document.documentElement.classList.contains('ready')) hideBoot(); }, 400);
-};
 // (setItem throws when the browser keeps nothing: the log then plays on from memory, as found-store.js does)
 const log = createProgressLog({ getItem: store.get, setItem: (k, v) => localStorage.setItem(k, v) });
 log.syncFound(stored());
@@ -69,7 +57,7 @@ const applyMerged = mergedFound => {
   game?.refresh();
 };
 const ranking = setupAccount({ t, log, getFound: stored, applyMerged });
-game = start($('menu'), $('app'), beforePlay, {
+game = start($('menu'), $('app'), {
   onResume: () => log.resume(),
   onTap: () => log.tap(),
   onHint: () => log.recordHint(),
@@ -79,6 +67,7 @@ game = start($('menu'), $('app'), beforePlay, {
   getRank: ranking.getRank,
 });
 addEventListener('storage', e => { if (e.key === FOUND_KEY || e.key === null) game.refresh(); }); // another tab's discovery or reset
+addEventListener('online', () => retryIcons($('app')));
 const credits = setupCredits();
 const boardOpen = () => !$('board-menu').hidden || !$('card-menu').hidden || !$('credits-menu').hidden;
 const topCover = () => (!$('card-menu').hidden ? $('card-menu') : !$('board-menu').hidden ? $('board-menu') : !$('credits-menu').hidden ? $('credits-menu') : null);
@@ -118,7 +107,7 @@ const sheetsCode = Promise.race([sheetsLoad, new Promise(go => setTimeout(go, 40
 // The music comes in under the lines too, so the tap is heard at once; on a slow network it stops holding the cover after 8 s.
 const music = Promise.race([prepareAudio(), new Promise(go => setTimeout(go, 8000))]);
 await Promise.race([ready, new Promise(r => setTimeout(r, 10e3))]);
-await (await sheetsCode)?.warm();
+await Promise.all([game.warm(), sheetsCode.then(sheets => sheets?.warm())]);
 await music;
 await lines.finished();
 requestAnimationFrame(() => {
@@ -126,11 +115,11 @@ requestAnimationFrame(() => {
   setTimeout(hideBoot, 400); // as Pop's and Memory's: faded out, then out of the page's paint, its animations stopped
   errors.start();
   report.ready(window);
-  icons = warmIcons(stored());
+  warmIcons(stored());
   // the tap the music needs (tap-start.js), as Memory's: the logo and button over the painting; then the rest fades in
   waitForTap({
     label: t('home.tap'),
-    onGo: unlock,
+    onGo: () => { unlock(); $('play').disabled = false; },
     into: document.querySelector('.alq-menu-actions'),
     title: document.querySelector('.alq-title-logo'),
     onIn: () => {

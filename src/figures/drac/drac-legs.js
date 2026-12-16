@@ -94,13 +94,14 @@ function normals(g) {
   }
   g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true;
 }
-function prepare(leg) {
-  const mesh = leg.pants.children[0], old = mesh.geometry, geometry = subdivide(old), source = geometry.attributes.position.array.slice();
-  mesh.geometry = geometry; mesh.frustumCulled = false; delete mesh.userData.boxes; mesh.userData.carrierCloth = true; old.dispose();
+// Build the skin off the scene. The original mesh stays intact until its first pose.
+export function prepareCarrierLeg(leg) {
+  if (leg.cloth) return leg.cloth;
+  const mesh = leg.pants.children[0], geometry = subdivide(mesh.geometry), source = geometry.attributes.position.array.slice();
   const values = [...new Set(Array.from({ length: source.length / 3 }, (_, i) => +((source[i * 3 + 1] - Y0) / SPAN).toFixed(7)))].sort((a, b) => a - b);
   const levelOf = new Map(values.map((u, i) => [u, i])), levelIndex = new Uint16Array(source.length / 3);
   for (let i = 0; i < levelIndex.length; i++) levelIndex[i] = levelOf.get(+((source[i * 3 + 1] - Y0) / SPAN).toFixed(7));
-  const s = { mesh, source, levels: Float64Array.from(values), levelIndex, frames: new Float64Array(values.length * 9),
+  const s = { mesh, pending: geometry, source, levels: Float64Array.from(values), levelIndex, frames: new Float64Array(values.length * 9),
     ankle: new THREE.Vector3(), knee: new THREE.Vector3(), hip: new THREE.Vector3(), cuff: new THREE.Vector3(), collar: new THREE.Vector3(), top: new THREE.Vector3(),
     vertical: new THREE.Vector3(0, SPAN, 0), lower: new THREE.Vector3(), upper: new THREE.Vector3(), shoeYaw: 0, pelvisYaw: 0, chainLength: 0, bend: 0,
     sample(u, out) { centre(this, u, out, T); return out; },
@@ -112,7 +113,13 @@ function prepare(leg) {
 }
 
 export function poseCarrierLeg(leg, hip, pelvisYaw) {
-  const s = leg.cloth || prepare(leg), { shoe, pants } = leg;
+  const s = leg.cloth || prepareCarrierLeg(leg), { shoe, pants } = leg;
+  if (s.pending) {
+    const mesh = s.mesh, old = mesh.geometry;
+    mesh.geometry = s.pending; mesh.frustumCulled = false; delete mesh.userData.boxes; mesh.userData.carrierCloth = true;
+    s.pending = null;
+    old.dispose();
+  }
   // Coordinates are already root-local, so the cloth group must not inherit poseDrac's old straight-prism fitting.
   pants.position.set(0, 0, 0); pants.rotation.set(0, 0, 0); pants.scale.set(1, 1, 1);
   s.ankle.copy(shoe.position); s.ankle.y += ANKLE; s.hip.copy(hip);

@@ -45,7 +45,10 @@ function audio(preparing = false) {
 // Open the output device and fetch the music under the loading cover: asked for on the tap, a first visit on 4G heard nothing for 6 s.
 // Resume and playback still belong to the gesture. Settles once the music is ready to sound (or could not load).
 export function prepareAudio() {
-  if (!ctx && on && audio(true) && ctx.state === 'running') {
+  // Effects use the same device even with music off. Prime it under the cover, except on a silent
+  // audio session: on iOS opening the output there can interrupt another app's music.
+  const prime = on || !navigator.audioSession;
+  if (!ctx && prime && audio(true) && ctx.state === 'running') {
     ctx.suspend().catch(e => errors.report('audio-suspend-failed', { name: errorName(e) }));
   }
   return on ? loop?.prepare() : undefined;

@@ -5,7 +5,7 @@ import { dracWarm } from '../figures/drac/drac-show.js';
 import { heroQuadMake } from './share-capture.js';
 
 // Every program up front, and (quad) the sRGB pass the GLOBUS stills are read back through (balloon.js; the share photo
-// is a file now, public/share/, never rendered on the device). Run again after a quality step (screen only): the shadow
+// is a file now, public/share/, never rendered on the device). Run again on a shadow or context change (screen only): the shadow
 // map on/off changes every program, and the hidden ones (confetti, fireworks) would otherwise compile on their first
 // appearance mid-song (a GLOBUS pop, the finale). Never throws; resolves when ready.
 // A linked program is not a drawn one: on its first draw the GPU still builds its pipeline (Metal: 121-365 ms frames on an

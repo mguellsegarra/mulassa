@@ -263,6 +263,7 @@
   "ui.select.compatBody": "Під «{song}» танцює лише {owner}. Хочеш танцювати з фігурою «{figure}»? Обери іншу пісню",
   "ui.select.compatDance": "Танцювати під «{song}» з фігурою «{figure}»",
   "ui.select.missingTownFigure": "Бракує фігури з міста {town}?",
+  "ui.select.missingTownFigureElided": "Бракує фігури з міста {town}?",
   "ui.select.missingFigure": "Бракує твоєї фігури?",
   "ui.select.moreRows": {
     "one": "Ще {n}",

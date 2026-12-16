@@ -22,17 +22,12 @@ export function bindHomeSelectClicks({ ui, sel, modal, preview, hearts, sfx, onH
       sfx('menu'); ui.closeCompat(); return;
     }
     const useSong = e.target.closest?.('[data-compat-use-song]');
-    if (useSong) {
-      const target = songById(useSong.dataset.compatUseSong);
-      if (target) sel.useSong(target, true);
-      sfx('menu'); ui.closeCompat(); sel.refresh();
-      return;
-    }
     const altSong = e.target.closest?.('[data-compat-alt-song]');
-    if (altSong) {
-      const target = songById(altSong.dataset.compatAltSong);
-      if (target) sel.useSong(target);
+    if (useSong || altSong) {
+      const target = songById(useSong?.dataset.compatUseSong ?? altSong.dataset.compatAltSong);
+      if (target) sel.useSong(target, Boolean(useSong));
       sfx('menu'); ui.closeCompat(); sel.refresh();
+      ui.focusCurrent(sel.view()); // the locked row that opened the sheet can be gone
     }
   });
   bodyEl.addEventListener('click', e => {

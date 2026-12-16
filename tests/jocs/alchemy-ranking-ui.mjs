@@ -139,32 +139,42 @@ assert.deepEqual(shelf, ['foc'], 'another account on this browser: the shelf fol
 adopted = false;
 
 // Item 6: accountChanged() while board is open does NOT reopen when uid and name are unchanged.
-const flush = () => new Promise(r => setTimeout(r, 40));
+// The first board also loads badge art through Vite. Its import can span several event-loop turns.
+async function untilBoard(ready) {
+  const deadline = performance.now() + 3000;
+  while (!ready()) {
+    assert.ok(performance.now() < deadline, `board did not settle: ${els['board-note']?.textContent}, ${boardCalls} loads`);
+    await new Promise(resolve => setImmediate(resolve));
+  }
+}
+const rendered = () => els['board-note'].hidden && els['board-list'].firstChild;
 ui.openBoard();
-await flush();
+await untilBoard(rendered);
 assert.equal(boardCalls, 1, 'initial openBoard loaded board once');
 assert.equal(els['board-menu'].hidden, false);
 
+const firstRow = els['board-list'].firstChild, previousCalls = meCalls;
 ui.accountChanged();
-await flush();
+await untilBoard(() => meCalls >= previousCalls + 2); // sync, then the open board checks its owner
 assert.equal(boardCalls, 1, 'same uid + name on tab focus does NOT reopen board');
+assert.equal(els['board-list'].firstChild, firstRow, 'unchanged owner keeps the visible row');
 
 // When name actually changes, accountChanged() DOES reopen the board.
 globalThis.__state.me = async () => ({ uid: 'uid-1', name: 'NouNom', released: false, place: null });
 ui.accountChanged();
-await flush();
+await untilBoard(() => rendered() && els['board-list'].firstChild !== firstRow);
 assert.equal(boardCalls, 2, 'changed name reopens board');
 
 // Item 14: if me() fails (uid === undefined), #board-signin stays hidden.
 globalThis.__state.me = async () => { throw new Error('offline'); };
 ui.openBoard();
-await flush();
+await untilBoard(rendered);
 assert.equal(els['board-signin'].hidden, true, 'failed me() hides sign-in prompt');
 
 // Signed out (uid === null, name === null) shows #board-signin.
 globalThis.__state.me = async () => ({ uid: null, name: null, released: false, place: null });
 ui.openBoard();
-await flush();
+await untilBoard(rendered);
 assert.equal(els['board-signin'].hidden, false, 'signed-out me() shows sign-in prompt');
 
 console.log('alchemy ranking ui: ok');

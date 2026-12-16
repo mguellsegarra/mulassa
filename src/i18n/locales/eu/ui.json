@@ -261,6 +261,7 @@
   "ui.select.compatBody": "«{song}» dantzatzeko eskubidea {owner} figurak bakarrik du. {figure} figurarekin dantzatu nahi? Aukeratu beste abesti bat",
   "ui.select.compatDance": "Dantzatu «{song}» {figure} figurarekin",
   "ui.select.missingTownFigure": "{town} herriko figuraren bat falta da?",
+  "ui.select.missingTownFigureElided": "{town} herriko figuraren bat falta da?",
   "ui.select.missingFigure": "Zure figura falta da?",
   "ui.select.moreRows": {
     "one": "Beste {n}",

@@ -7,6 +7,7 @@ import { newDracPose } from './dance-drac.js';
 import { poseAt, REF_END } from './drac-pose.js';
 import { feetAt } from './drac-steps.js';
 import { placeDance } from './drac-layout.js';
+import { prepareCarrierLeg } from './drac-legs.js';
 import { poseCarrier } from './drac-rig.js';
 import { dracFx, dracCrema } from './drac-show.js';
 import { placeDracClip, DRAC_CLIP_END } from './drac-clip.js';
@@ -17,6 +18,12 @@ let shareOpacity = 1;
 export const DRAC_SCENE = {
   id: 'drac-valls',
   root: () => drac.root,
+  async prepare() {
+    for (const leg of drac.legs) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      prepareCarrierLeg(leg);
+    }
+  },
   band: 'cobla',
   show(on) { drac.root.visible = on; },
   collaTick: dracColla, collaSpots: COLLA_SPOTS, colla: () => colla,

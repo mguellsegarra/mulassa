@@ -125,9 +125,9 @@ export function drawResults() {
   const win = G.reason !== 'collapse' && !others && !e.both && !e.hold, ty = rowBottom + extra + gap;
   text(win ? RES.congrats : RES.advice, W / 2, ty + 5, 7.5, win ? C.gold : '#5fd4c8');
   tipChip(hint, W / 2, ty + 14 + tipH / 2, pw - 8, win, tipH);
-  // continue: a real button, fading in after a second
+  // Space activates the focused HTML button (input.js). Only offer it as a shortcut when it returns.
   const since = clock - G.resT;
-  if (since > 1) {
+  if (since > 1 && (COARSE.matches || document.activeElement?.tagName !== 'BUTTON')) {
     const b = Math.sin(clock * 3), s = RES.back[COARSE.matches ? 0 : 1];
     const bw = textWidth(s, 10.5) + 40, cy = ty + 14 + tipH + gap * 1.4 + btnH / 2;
     H.globalAlpha = Math.min(1, (since - 1) * 4);

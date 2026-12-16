@@ -56,6 +56,7 @@ for (const diff of [0, 1, 2]) {
   assert.equal(run('G.counts.perfect + G.counts.good'), run('G.chart.length + G.chart.filter(n => n.end && !n.balloon).length'), 'a hold counts head + tail');
 }
 // The old reference also runs through the actual judge/pump/hold code, preserving the old chart's finale.
+run(`var savedFinale = FINALE_T; FINALE_T = ${v1Song.finale};`);
 for (const diff of [0, 1, 2]) {
   run(`beginRun(${diff}, makeDanceChart(${JSON.stringify(v1Song)}, ${diff})); G.state = 'play'; offsetMs = 0;
     for (let x = G.chart[0].t - 0.5; x < ${v1Song.end} + 0.5; x += 1 / 30) {
@@ -65,6 +66,7 @@ for (const diff of [0, 1, 2]) {
   const oldLoss = referenceScore(v1Song, diff) - run('G.score');
   assert(oldLoss >= 0 && oldLoss <= run('G.chart.filter(n => n.end && !n.balloon).length'), `legacy reference vs real scoring ${diff}: ${oldLoss} points of hold rounding`);
 }
+run('FINALE_T = savedFinale;');
 console.log('autoplay GUAPA and hold contracts ok');
 
 // Practice (first game): the real lane, judge and FX on five small charts over a click track. Picking a

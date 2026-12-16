@@ -260,6 +260,7 @@
   "ui.select.compatBody": "「{song}」を踊れるのは{owner}だけ。{figure}と踊りたい？別の曲を選んでね",
   "ui.select.compatDance": "{figure}と「{song}」を踊る",
   "ui.select.missingTownFigure": "{town}の仲間が足りない？",
+  "ui.select.missingTownFigureElided": "{town}の仲間が足りない？",
   "ui.select.missingFigure": "君の仲間がいない？",
   "ui.select.moreRows": {
     "other": "あと{n}件"

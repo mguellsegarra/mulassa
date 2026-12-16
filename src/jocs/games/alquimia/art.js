@@ -33,7 +33,7 @@ export const benchHtml = ({ t, musicIcon, escut, bulb }) => `<div class="alq"><d
     </section>
     <p class="alq-msg" aria-live="polite"></p>
     <div class="alq-shelf"><div class="alq-grid"></div></div>
-  </div><canvas class="alq-fx"></canvas><div class="overlay alq-overlay" style="display:none"></div></div>`;
+  </div><canvas class="alq-fx"></canvas><div class="overlay alq-overlay" role="dialog" aria-modal="true" style="display:none"></div></div>`;
 
 // Where the painted cauldron is, wherever the art ends up. Sizes and positions as in the CSS.
 export function menuCauldron() {

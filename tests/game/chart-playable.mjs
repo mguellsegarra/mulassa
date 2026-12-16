@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { makeDanceChart } from '../../src/game/chart.js';
 
 const MIN_GAP = [0.39, 0.39, 0.19]; // s per level: today's shortest (0.395, 0.395, 0.197 on the Mulassa), nothing denser
-const TAP_RATE = 12; // taps/s a person keeps up for a few seconds; the same rate autoplay mashes at (judge.js)
+const TAP_RATE = 12; // taps/s a person keeps up for a few seconds; the same rate autoplay mashes at (tick.js)
 const HANDOFF = 0.06; // a balloon takes taps until this long before its end (state.js)
 const problems = (chart, diff) => {
   const out = [];

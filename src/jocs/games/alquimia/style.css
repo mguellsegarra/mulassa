@@ -23,20 +23,23 @@
 .alq-top .alq-progress { grid-area: 2 / 2; justify-self: center; width: min(100%, 480px); display: flex; flex-direction: column; align-items: center; gap: 6px; } /* on a wide screen it would run far from the logo */
 .alq-top .alq-bar { align-self: stretch; margin: 0; }
 .alq-top .alq-progress, .alq-top .alq-hint { align-self: start; } .alq-top .alq-progress { padding-top: 9px; } /* the bar centred on the bulb; the Valls chip hangs under it */
-.alq-valls { flex: none; display: flex; align-items: center; gap: 5px; height: 22px; padding: 0 10px 0 6px; border-radius: 11px; background: #120d18; box-shadow: inset 0 1px 3px #000, 0 0 0 1.5px #8a6a2c; font: 800 13px/1 'Baloo 2', sans-serif; color: #fff; text-shadow: 0 1px 2px #000; }
+.alq-valls { flex: none; display: flex; align-items: center; gap: 5px; height: 22px; padding: 0 10px 0 6px; border-radius: 11px; background: linear-gradient(#060409, #120d18 4px); box-shadow: 0 0 0 1.5px #8a6a2c; font: 800 13px/1 'Baloo 2', sans-serif; color: #fff; text-shadow: 0 1px 2px #000; }
 .alq-valls[hidden] { display: none; }
 .alq-valls svg { width: 14px; height: 15px; display: block; }
-.alq-round { display: flex; align-items: center; justify-content: center; width: 56px; height: 44px; padding: 0; border-radius: 22px; background: radial-gradient(circle at 35% 30%, #5a4569, #241b2c 75%); box-shadow: 0 0 0 2px var(--brass), 0 3px 6px #0009; font-size: 22px; line-height: 1; color: #fff2d5; }
-.alq-hint { display: flex; align-items: center; justify-content: center; width: 56px; height: 44px; padding: 0 8px 0 4px; border-radius: 22px; background: radial-gradient(circle at 35% 30%, #5a4569, #241b2c 75%); box-shadow: 0 0 0 2px var(--brass), 0 3px 6px #0009; font: 800 18px/1 'Baloo 2', sans-serif; color: #ffd76a; }
+.alq-round, .alq-hint { display: flex; align-items: center; justify-content: center; width: 56px; height: 44px; padding: 0; border-radius: 22px;
+  background: radial-gradient(circle at 35% 30%, #5a4569, #241b2c 75%); box-shadow: 0 0 0 2px var(--brass), 0 4px 0 #0006; font-size: 22px; line-height: 1; color: #fff2d5; }
+.alq-hint { padding: 0 8px 0 4px; font: 800 18px/1 'Baloo 2', sans-serif; color: #ffd76a; }
 .alq-hint svg { flex: none; width: 26px; height: 26px; }
 .alq-hint:active { transform: scale(.94); }
-.alq-hint.nudge { animation: alq-nudge 1s ease-in-out infinite; }
-@keyframes alq-nudge { 50% { box-shadow: 0 0 0 2px var(--gold), 0 0 14px 4px rgba(255, 215, 106, .85); } }
-@media (prefers-reduced-motion: reduce) { .alq-hint.nudge { animation: none; box-shadow: 0 0 0 2px var(--gold), 0 0 14px 4px rgba(255, 215, 106, .85); } }
+/* Paint the halo once. Only its opacity and the medallion's scale change during the pulse. */
+.alq-hint.nudge::after, .alq-item.hint .orb::after { content: ''; pointer-events: none; position: absolute; inset: -2px; border-radius: inherit;
+  box-shadow: 0 0 0 2px var(--gold), 0 0 16px 5px #ffd76ad9; animation: alq-glow 1s ease-in-out infinite; }
+@keyframes alq-glow { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .alq-hint.nudge::after, .alq-item.hint .orb::after { animation: none; } }
 .alq-book svg { display: block; width: 26px; height: 26px; }
 .alq-back svg, .alq-music svg { display: block; width: 24px; height: 24px; }
 .alq-round:active { transform: scale(.94); }
-.alq-bar { position: relative; height: 26px; margin-top: 4px; border-radius: 13px; background: #120d18; box-shadow: inset 0 1px 3px #000, 0 0 0 1.5px #8a6a2c; overflow: hidden; }
+.alq-bar { position: relative; height: 26px; margin-top: 4px; border-radius: 13px; background: linear-gradient(#060409, #120d18 4px); box-shadow: 0 0 0 1.5px #8a6a2c; overflow: hidden; }
 .alq-bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#ffd76a, #d98a1f); transition: width .4s; }
 .alq-bar span { position: relative; display: block; text-align: center; font-size: 15px; line-height: 26px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #000; }
 .alq-complete .alq-bar { box-shadow: inset 0 1px 3px #000, 0 0 0 2px var(--gold), 0 0 12px rgba(255, 215, 106, .45); }
@@ -82,8 +85,10 @@
 
 /* Warm dark plum-burgundy velvet tray in a double brass frame with filigree corners (matches the room's warm wine palette) */
 .alq-shelf { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 18px 18px 0 0; border: 2px solid #c9a24b; border-bottom: 0;
-  box-shadow: 0 -1px 0 rgba(255, 228, 150, .42), 0 -6px 18px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 232, 165, .32), inset 0 12px 24px rgba(10, 4, 8, .7), inset 16px 0 26px rgba(10, 4, 8, .48), inset -16px 0 26px rgba(10, 4, 8, .48);
-  background: radial-gradient(ellipse 84% 62% at 50% 22%, rgba(112, 46, 78, .34) 0%, rgba(68, 26, 48, .18) 48%, transparent 80%),
+  box-shadow: 0 -1px 0 rgba(255, 228, 150, .42), inset 0 1px 0 rgba(255, 232, 165, .32);
+  background: linear-gradient(#0a0408a6, transparent 32px),
+    linear-gradient(90deg, #0a04087a, transparent 40px, transparent calc(100% - 40px), #0a04087a),
+    radial-gradient(ellipse 84% 62% at 50% 22%, rgba(112, 46, 78, .34) 0%, rgba(68, 26, 48, .18) 48%, transparent 80%),
     linear-gradient(135deg, rgba(255, 210, 160, .03) 0%, transparent 40%, rgba(0, 0, 0, .18) 76%, rgba(180, 124, 255, .025) 100%),
     linear-gradient(180deg, #281421 0%, #1d0e18 48%, #150a12 100%); }
 .alq-shelf::before { content: ''; position: absolute; inset: 6px 6px 0; border-radius: 11px 11px 0 0; border: 1px solid rgba(227, 191, 98, .52); border-bottom: 0; pointer-events: none; z-index: 2; }
@@ -98,17 +103,19 @@
 .alq-item:active .orb { transform: scale(.92); }
 @media (hover: hover) { .alq-item:hover .orb { transform: scale(1.06); } }
 .alq-item.on .orb { box-shadow: 0 0 0 2px #8a6a2c, 0 0 0 3.5px var(--gold), 0 0 16px 4px rgba(255, 215, 106, .7); }
-.alq-item.hint .orb { animation: alq-pulse 1s ease-in-out infinite; }
+.alq-item.hint .orb { position: relative; animation: alq-pulse 1s ease-in-out infinite; }
 .alq-item.twice::after { content: '×2'; position: absolute; top: -4px; right: calc(50% - var(--orb, 56px) / 2 - 10px); min-width: 30px; padding: 0 6px; border-radius: 12px; font: 800 15px/24px 'Baloo 2', sans-serif; color: #3a2008; background: linear-gradient(#ffe07a, #e9a92c); box-shadow: 0 2px 0 #94610f, 0 3px 6px #0009; pointer-events: none; }
 @media (max-width: 340px) { .alq-shelf::after { --filigree: 28px; } .alq-grid { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 12px 6px; padding: 15px 18px max(15px, env(safe-area-inset-bottom)); } .alq-item b { font-size: 12px; } }
 /* The tutorial's coach (coach.js), under the overlays: a glove tapping, a ring where it lands, a parchment bubble */
 .alq-hand, .alq-ring, .alq-tip { position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; }
+/* The steam drifts across the book hint on short screens. Keep the text above it until a sheet opens. */
+.alq-col:not([inert]) ~ .alq-tip { z-index: 6; }
 .alq-hand span { display: block; width: 48px; margin-left: -17px; filter: drop-shadow(0 4px 5px #000b); transform-origin: 40% 0; animation: alq-tap 1.2s ease-in-out infinite; }
 .alq-hand svg { display: block; width: 100%; height: auto; }
 .alq-ring::before { content: ''; position: absolute; width: 64px; height: 64px; margin: -32px; border-radius: 50%; box-shadow: 0 0 0 3px var(--gold), 0 0 14px 4px rgba(255, 215, 106, .6); opacity: 0; animation: alq-ring 1.2s ease-out infinite; }
 @keyframes alq-tap { 0%, 100% { transform: translate(6px, 18px) rotate(-8deg); } 40% { transform: translate(0, 0) rotate(0deg) scale(.94); } 55% { transform: translate(0, 0) rotate(0deg) scale(.94); } }
 @keyframes alq-ring { 0%, 38% { opacity: 0; transform: scale(.5); } 45% { opacity: 1; } 100% { opacity: 0; transform: scale(1.35); } }
-.alq-tip { width: max-content; max-width: min(280px, 100vw - 24px); padding: 10px 14px; border-radius: 12px; color: var(--ink); background: var(--parch); box-shadow: inset 0 0 14px rgba(122, 74, 16, .3), 0 0 0 2px #8a6a2c, 0 6px 14px #000a; animation: alq-tip-in .25s ease-out; }
+.alq-tip { box-sizing: border-box; width: max-content; max-width: min(308px, 100vw - 24px); padding: 10px 14px; border-radius: 12px; color: var(--ink); background: var(--parch); box-shadow: inset 0 0 14px rgba(122, 74, 16, .3), 0 0 0 2px #8a6a2c, 0 6px 14px #000a; animation: alq-tip-in .25s ease-out; }
 .alq-tip p { margin: 0; font: 700 17px/1.3 'Baloo 2', sans-serif; text-align: center; text-wrap: balance; }
 .alq-tip i { position: absolute; left: var(--notch, 50%); bottom: -8px; width: 16px; height: 16px; margin-left: -8px; background: var(--parch); box-shadow: 2px 2px 0 #8a6a2c; rotate: 45deg; }
 .alq-tip.below i { bottom: auto; top: -8px; box-shadow: -2px -2px 0 #8a6a2c; }
@@ -144,10 +151,11 @@
 .alq-sheet h2 { margin: 0; text-align: center; font: 800 clamp(20px, 5.6vw, 26px)/1.15 'Baloo 2', sans-serif; color: #7a2a18; }
 .alq-list { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; display: flex; flex-direction: column; scrollbar-width: none; -webkit-mask-image: linear-gradient(#000 calc(100% - 16px), transparent); mask-image: linear-gradient(#000 calc(100% - 16px), transparent); } /* no bar; the fading last row says there is more */
 .alq-list::-webkit-scrollbar { display: none; }
-.alq-entry { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 8px 12px; padding: 10px 4px 12px; border-bottom: 1px solid rgba(90, 55, 28, .3); }
+.alq-entry { flex: none; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 8px 12px; padding: 10px 4px 12px; border-bottom: 1px solid rgba(90, 55, 28, .3); }
 .alq-entry .orb { --orb: 48px; margin: 2px; }
 .alq-entry strong { display: block; font-size: 18px; font-weight: 800; line-height: 1.15; }
-.alq-recipe-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; max-width: 100%; margin-top: 4px; padding: 6px 8px; border-radius: 8px; font-size: 14px; color: #5a3a1c; background: rgba(90, 55, 28, .12); }
+.alq-entry { overflow-wrap: anywhere; }
+.alq-recipe-chip { display: inline-flex; box-sizing: border-box; flex-wrap: wrap; align-items: center; gap: 4px; max-width: 100%; margin-top: 4px; padding: 6px 8px; border-radius: 8px; font-size: 14px; color: #5a3a1c; background: rgba(90, 55, 28, .12); }
 .alq-ingredient { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
 .alq-plus { color: #8a6a46; }
 .alq-mini { flex: none; width: 22px; height: 22px; padding: 2px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #5d4a70, #241b2c 72%); }
@@ -165,13 +173,14 @@
 .alq-actions.one { grid-template-columns: 1fr; }
 /* Starting over: quiet, in the book's corner, the parchment's own tint rather than a button colour */
 .alq-corner { position: absolute; top: 12px; left: 12px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; padding: 0; border-radius: 50%; color: #5a3a1c; background: rgba(90, 55, 28, .12); opacity: .7; }
+.alq-corner::before { content: ''; position: absolute; inset: -4px; border-radius: inherit; }
 .alq-corner svg { width: 20px; height: 20px; }
 .alq-corner + h2 { padding: 0 38px; } /* both sides, so the title stays centred clear of the button */
 .alq-corner:active { opacity: 1; }
 .alq-wipe { color: #7a2a18; background: rgba(90, 55, 28, .14); box-shadow: inset 0 0 0 1.5px rgba(122, 42, 24, .35); }
 .alq-wipe:active { box-shadow: inset 0 0 0 1.5px rgba(122, 42, 24, .35); }
 
-@keyframes alq-pulse { 50% { box-shadow: 0 0 0 2px #8a6a2c, 0 0 0 4px var(--gold), 0 0 20px 7px rgba(255, 215, 106, .9); transform: scale(1.08); } }
+@keyframes alq-pulse { 50% { transform: scale(1.08); } }
 @keyframes alq-flicker { to { transform: scale(1.08, 1.4); opacity: .72; } }
 @keyframes alq-bub { 50% { transform: translateY(-3px); opacity: .4; } }
 @keyframes alq-wobble { from { transform: rotate(-2.5deg); } to { transform: rotate(2.500deg); } }
@@ -179,7 +188,7 @@
 @keyframes alq-rise { from { transform: translate(var(--tx, -50%), 40px) scale(.4); opacity: 0; } }
 @keyframes alq-spin { to { transform: rotate(360deg); } }
 .alq-found { --tx: 0; }
-@media (prefers-reduced-motion: reduce) { .alq-flames, .alq-pot .bub, .alq-pot.boil, .alq-pot.burp, .alq-rays, .alq-result.up, .alq-found { animation: none; } .alq-slot.into .orb { transition: none; } .alq-item.hint .orb { animation: none; box-shadow: 0 0 0 2px #8a6a2c, 0 0 0 4px var(--gold), 0 0 20px 7px rgba(255, 215, 106, .9); } }
+@media (prefers-reduced-motion: reduce) { .alq-flames, .alq-pot .bub, .alq-pot.boil, .alq-pot.burp, .alq-rays, .alq-result.up, .alq-found { animation: none; } .alq-slot.into .orb { transition: none; } .alq-item.hint .orb { animation: none; } }
 
 /* Start menu */
 .alq-menu { isolation: isolate; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(max(16px, env(safe-area-inset-top)) + var(--round-size, 44px) + 20px) 24px max(32px, env(safe-area-inset-bottom)); background: url(/jocs/alchemy/cards/menu-mobil.jpg) center / cover, #2e1519; text-align: center; }

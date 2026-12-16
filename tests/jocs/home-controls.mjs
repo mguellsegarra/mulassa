@@ -6,6 +6,8 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { LEVELS } from '../../src/jocs/games/memory/figures.js';
+import { compactControls } from '../ui/compact-controls.mjs';
+import { lock } from '../../tools/qa/capture-lib.mjs';
 
 // At 320 px a guest profile used to reserve room for hidden statistics, and an empty
 // leaderboard left a hidden pagination row taking up the middle of the sheet.
@@ -49,7 +51,9 @@ if (!JOCS_URL || !PW_PROJECT || !CHROME_MIN) {
   const launcher = join(homedir(), '.agents/skills/chrome/scripts/sandboxed-browser.mjs');
   const { withSandboxedBrowser } = await import(pathToFileURL(launcher));
   const dice = readFileSync(new URL('../../packages/plassa/src/dice-icon.html', import.meta.url), 'utf8');
+  await lock();
   await withSandboxedBrowser({ playwrightFrom: PW_PROJECT, minimumChromeVersion: CHROME_MIN }, async browser => {
+    await compactControls(browser, JOCS_URL);
     const failures = [];
     const agents = ['iPhone Version/18.0 Mobile Safari/604.1', 'Android 14; wv) Instagram'];
     for (const userAgent of agents) for (const lang of ['ca', 'de', 'ja']) {

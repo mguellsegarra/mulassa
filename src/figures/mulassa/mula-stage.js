@@ -8,8 +8,8 @@ import { PHOTO } from '../../game/photo-control.js';
 import { mulaDance, makeMulaDance, mulaComic, mulaRise, MULA_COMIC } from './mula-dance.js';
 import { menuSong, song, isOwnSong } from '../../game/figure-song.js';
 import { smoothBeatAtTime } from '../../core/beat-grid.js';
-import { createChoreo, newChoreoPose } from '../../game/choreo/planner.js';
-import { BEAST_VOCAB } from '../common/dance-vocab.js';
+import { newChoreoPose } from '../../game/choreo/planner.js';
+import { danceForSong } from '../common/song-path.js';
 import { mulaToWorld, placeMulaDance } from './mula-layout.js';
 import { createStepper, SUPPORT_LAYOUT } from './mula-supports.js';
 import { tickColla } from '../common/colla.js';
@@ -21,18 +21,10 @@ import { collaRun } from '../common/colla-run.js';
 // `pos` (a Vector2, the plaça's m) and returns her world heading.
 const AT = { x: 0, z: 0 }, CHOREO_P = newChoreoPose(), CHOREO_COMIC = { lift: 0, roll: 0, pitch: 0 };
 const MULA_DANCE = FESTA ? mulaDance : makeMulaDance(menuSong, { festive: false }); // (menuSong: the Mulassa's)
-let mulaChoreoSong = null, mulaChoreo = null;
 const CHOREO_BODY = { rear: 0.34, bow: 0.28, hop: 0.12 }; // rad her front goes up and down, m a hop (her own dance's sizes, mula-figures.js)
-function mulaChoreoFor(s) {
-  if (s !== mulaChoreoSong) {
-    mulaChoreoSong = s;
-    mulaChoreo = createChoreo(s, BEAST_VOCAB);
-  }
-  return mulaChoreo;
-}
 export function danceMula(pose, t, beat, practice, pos) {
   if (!practice && !isOwnSong()) {
-    const ch = mulaChoreoFor(song);
+    const ch = danceForSong(song);
     ch.pose(smoothBeatAtTime(song.beats, t), CHOREO_P);
     const c = Math.cos(FRONT), s = Math.sin(FRONT);
     pos.set(CHOREO_P.x * c + CHOREO_P.z * s, -CHOREO_P.x * s + CHOREO_P.z * c);

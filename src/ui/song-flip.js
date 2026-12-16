@@ -6,6 +6,7 @@ const MS = 340, MAX_STEP = 34; // a slow frame delays the motion, it does not sk
 const ease = t => 1 - (1 - t ** 1.4) ** 3; // leaves gently, lands slowly
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const EDGE = 32; // the open row stays clear of the list's edge fades
+const GUTTER = 6; // .hs-body leaves room for the focus outline
 const idOf = el => el.dataset.songId || el.dataset.lockedSong;
 
 // onSettled: the list is in its final layout (before the motion, to read it, and after)
@@ -14,7 +15,7 @@ export function createSongFlip(win, bodyEl, { onFrame, onSettled }) {
 
   const rowsOf = () => [...bodyEl.querySelectorAll('.hs-song')];
   // Under CSS zoom, getBoundingClientRect() returns screen px while style.height, scrollTop and clientHeight use CSS px.
-  const zoomOf = () => (bodyEl.offsetWidth > 0 ? bodyEl.getBoundingClientRect().width / bodyEl.offsetWidth : 1) || 1;
+  const zoomOf = (box = bodyEl.getBoundingClientRect()) => (bodyEl.offsetWidth > 0 ? box.width / bodyEl.offsetWidth : 1) || 1;
 
   // Before a repaint: where every row is now, even halfway through a motion
   function capture() {
@@ -30,7 +31,13 @@ export function createSongFlip(win, bodyEl, { onFrame, onSettled }) {
   function finalScroll(open, y0, z) {
     const box = bodyEl.getBoundingClientRect(), r = open.getBoundingClientRect(), view = bodyEl.clientHeight;
     const offset = (r.top - box.top) / z + bodyEl.scrollTop, h = r.height / z, pad = clamp((view - h) / 2, 2, EDGE);
-    return clamp(offset - clamp(y0, pad, Math.max(pad, view - h - pad)), 0, Math.max(0, bodyEl.scrollHeight - view));
+    const scroll = clamp(offset - clamp(y0, pad, Math.max(pad, view - h - pad)), 0, Math.max(0, bodyEl.scrollHeight - view));
+    // When just the previous title would be clipped, give it the spare room below the open card.
+    const previous = open.previousElementSibling;
+    if (!previous) return scroll;
+    const top = (previous.getBoundingClientRect().top - box.top) / z + bodyEl.scrollTop;
+    if (scroll <= top || scroll > top + EDGE) return scroll;
+    return clamp(offset + h + GUTTER - view, Math.max(0, top - GUTTER), scroll);
   }
 
   function frame() {
@@ -112,5 +119,5 @@ export function createSongFlip(win, bodyEl, { onFrame, onSettled }) {
   const release = () => { if (run) run.steer = false; }; // the player scrolls: the list is theirs
   for (const type of ['wheel', 'touchmove']) bodyEl.addEventListener(type, release, { passive: true });
 
-  return { capture, start, stop, release, get running() { return Boolean(run); } };
+  return { capture, start, stop, release, zoomOf, get running() { return Boolean(run); } };
 }
