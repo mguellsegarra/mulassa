@@ -8,10 +8,10 @@ import { rulesFor } from './rules.js';
 import { orbHtml as orb, ESCUT, BULB, retryIcons } from './icons.js';
 import { createAlchemyOverlays } from './overlays.js';
 import { startFx, fade } from './fx.js';
-import { centreIn, revealHinted, updateShelf } from './shelf.js';
-import { benchHtml, menuCauldron } from './art.js';
+import { centreIn, rehearseShelf, revealHinted, updateShelf } from './shelf.js';
+import { benchHtml, EMPTY_ORB, menuCauldron } from './art.js';
 import { coach } from './coach.js';
-import { LESSON, lessonStart, acceptsPick, acceptsHint, afterHint, afterDiscovery, coachTarget } from './lesson.js';
+import { LESSON, lessonStart, acceptsPick, acceptsHint, afterHint, afterDiscovery } from './lesson.js';
 import { restoreHints, refreshHints, requestHint, hintView, seen, endsFreeStart } from './hints.js';
 
 const NUDGE_AFTER = 4, NUDGE_AFTER_LATE = 8; // tries in a row without a discovery before the hint button glows
@@ -21,6 +21,9 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const HINTS_KEY = 'minijocs.alquimia.hints';
 const LESSON_KEY = 'minijocs.alquimia.lesson';
+const initialLesson = (rules, found) => lessonStart({
+  done: !!store.get(LESSON_KEY), found: found.length, starters: rules.restore([]).length, vaporNew: rules.mix(found, ...LESSON).isNew,
+});
 const nameOf = id => t(`item.${id}`);
 const hm = (h, m) => [h && t('hours', { h }), m && t('minutes', { m })].filter(Boolean).join(' '); // «1 h 20 min»
 const center = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
@@ -62,10 +65,9 @@ export function start(menu, root, hooks = {}) {
   return {
     // Paint the real shelf once under the boot cover, without starting a run or its timers.
     async warm() {
-      prepared = build();
-      updateShelf(prepared.querySelector('.alq-grid'), rulesFor().restore(stored()));
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      prepared.remove();
+      const rules = rulesFor(), found = rules.restore(stored()), bench = build();
+      await rehearseShelf(bench, found, initialLesson(rules, found));
+      prepared = bench;
     },
     get mode() { return game ? 'play' : 'menu'; },
     // Escape or Android's back: an open card closes, the bench goes back to the menu; false on the menu (the page leaves)
@@ -85,17 +87,15 @@ function play(root, leave, hooks = {}) {
   let found = load(), picked = [], fails = 0, timer = 0, locked = false, hints = restoreHints(store.get(HINTS_KEY), Date.now(), found.length);
   const { closeOverlay, showFound, showComplete, showBook, showHints } = createAlchemyOverlays(overlay, fx, rules, () => found);
   // The guided start (lesson.js): this keeps the stage, lesson.js says what each stage allows.
-  let lesson = lessonStart({ done: !!store.get(LESSON_KEY), found: found.length, starters: rules.restore([]).length, vaporNew: mix(found, ...LESSON).isNew });
+  let lesson = initialLesson(rules, found);
   const endLesson = () => { lesson = 'done'; store.set(LESSON_KEY, '1'); };
   const lessonText = () => ({ mix: t('lesson.1', { name: nameOf(LESSON[0]) }), hint: t('lessonHint'), book: t('lessonBook'), done: t('lessonDone') })[lesson];
   const hand = coach($('.alq'));
-  // What the bubble says at each step: what the thing is, not only what to tap.
-  const tipText = () => ({ mix: (picked.length < 2 ? t(`tip.${picked.length + 1}`, { name: nameOf(LESSON[picked.length]) }) : undefined), hint: t('tipHint'), follow: t('tipFollow'), book: t('tipBook') })[lesson];
   const stuck = () => fails >= (ALL.length - found.length <= LAST_STRETCH ? NUDGE_AFTER_LATE : NUDGE_AFTER) && !hints.pair && !lesson && found.length < ALL.length;
   const saveHints = () => { if (!stillNew(hints.pair)) hints = { ...hints, pair: null }; store.set(HINTS_KEY, JSON.stringify(hints)); };
   saveHints();
 
-  const fill = (el, id) => { el.innerHTML = id ? `${orb(id)}<b>${nameOf(id)}</b>` : '<span class="orb empty">?</span>'; };
+  const fill = (el, id) => { el.innerHTML = id ? `${orb(id)}<b>${nameOf(id)}</b>` : EMPTY_ORB; };
   const later = (fn, ms) => { clearTimeout(timer); timer = setTimeout(fn, ms); };
 
   const isComplete = () => found.length >= ALL.length;
@@ -107,8 +107,7 @@ function play(root, leave, hooks = {}) {
     renderHintButton();
     updateShelf(grid, found, picked, pulse);
     revealHinted(grid, hints.pair, picked, reduced);
-    const aim = coachTarget(lesson, { locked, picked: picked.length, pair: hints.pair });
-    hand.point(aim === 'hint' ? hintButton : aim === 'book' ? $('.alq-book') : aim && grid.querySelector(`[data-id="${aim}"] .orb`), tipText());
+    hand.point(lesson, { locked, picked: picked.length, pair: hints.pair });
     const got = rules.progress(found), chip = $('.alq-valls');
     $('.alq-bar span').textContent = t('count', { a: got.general, b: rules.general.length });
     $('.alq-bar i').style.width = `${got.general / rules.general.length * 100}%`;

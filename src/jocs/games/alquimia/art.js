@@ -16,7 +16,9 @@ export const BOOK = `<svg viewBox="0 0 24 24" aria-hidden="true">
   <path d="M12 6v15" stroke="#7a4a10" stroke-width="1.5"/>
 </svg>`;
 
-// Stateless bench shell rendered when play starts.
+export const EMPTY_ORB = '<span class="orb empty">?</span>';
+
+// Draw the slots with their rings on the first paint, under the boot cover.
 export const benchHtml = ({ t, musicIcon, escut, bulb }) => `<div class="alq"><div class="alq-col">
     <header class="alq-top">
       <button class="alq-round alq-back" aria-label="${t('menu')}">${BACK}</button>
@@ -26,10 +28,10 @@ export const benchHtml = ({ t, musicIcon, escut, bulb }) => `<div class="alq"><d
       <button class="alq-round alq-book" aria-label="${t('book')}">${BOOK}</button></div>
     </header>
     <section class="alq-scene">
-      <button class="alq-slot" data-slot="0" aria-label="${t('clear')}"></button>
+      <button class="alq-slot" data-slot="0" aria-label="${t('clear')}">${EMPTY_ORB}</button>
       <div class="alq-pot">${CAULDRON}<div class="alq-flames"></div></div>
-      <button class="alq-slot" data-slot="1" aria-label="${t('clear')}"></button>
-      <div class="alq-result" aria-live="polite"></div>
+      <button class="alq-slot" data-slot="1" aria-label="${t('clear')}">${EMPTY_ORB}</button>
+      <div class="alq-result" aria-live="polite">${EMPTY_ORB}</div>
     </section>
     <p class="alq-msg" aria-live="polite"></p>
     <div class="alq-shelf"><div class="alq-grid"></div></div>

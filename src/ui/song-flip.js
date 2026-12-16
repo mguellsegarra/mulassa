@@ -119,5 +119,5 @@ export function createSongFlip(win, bodyEl, { onFrame, onSettled }) {
   const release = () => { if (run) run.steer = false; }; // the player scrolls: the list is theirs
   for (const type of ['wheel', 'touchmove']) bodyEl.addEventListener(type, release, { passive: true });
 
-  return { capture, start, stop, release, zoomOf, get running() { return Boolean(run); } };
+  return { capture, start, stop, release, zoomOf, finalScroll, get running() { return Boolean(run); } };
 }

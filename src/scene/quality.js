@@ -18,14 +18,24 @@ export let bandLineup = 'banda'; // who plays: the figure on show's, null in fre
 let qualityTransition = null;
 const qualityInstances = new WeakMap(), qualityMatrix = new THREE.Matrix4(), qualityVector = new THREE.Vector3();
 const QUALITY_FADE = 0.4; // s: short, so nobody is seen shrinking (2 s read as people slowly deflating; one skinned mesh: no per-person fade)
+// One representative mesh per material, for both the boot warm-up and the live shadow switch.
+export function shadowReceivers() {
+  const receivers = new Map();
+  scene.traverse(o => {
+    if (!o.receiveShadow || !o.material) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (!receivers.has(m)) receivers.set(m, o);
+    }
+  });
+  return receivers;
+}
+
 // Shadow support is a shader variant in three.js. Mark receivers when switching it; otherwise a
 // cached shadow program can sample the released map and darken the whole plaza, not just its shadows.
 function qualityShadowMap(size) {
   const enabled = size > 0, changed = renderer.shadowMap.enabled !== enabled;
   if (changed) {
-    const materials = new Set();
-    scene.traverse(o => { if (o.receiveShadow && o.material) for (const m of (Array.isArray(o.material) ? o.material : [o.material])) materials.add(m); });
-    for (const m of materials) m.needsUpdate = true;
+    for (const m of shadowReceivers().keys()) m.needsUpdate = true;
   }
   renderer.shadowMap.enabled = enabled;
   if (!enabled || sun.shadow.mapSize.x !== size) {

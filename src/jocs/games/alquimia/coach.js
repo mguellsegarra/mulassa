@@ -1,3 +1,6 @@
+import { t } from './i18n.js';
+import { coachTarget } from './lesson.js';
+
 // The tutorial's coach: a drawn glove that taps whatever the player should touch next, a ring where it lands, and a
 // parchment bubble saying what that thing is. Follow the shelf on scroll and layout changes, even as the fonts come in.
 // Pixel art, like the MULASSA letters of the logo: cream on a dark outline, a gold cuff. 14×18 pixels, the fingertip at x 5.
@@ -35,7 +38,13 @@ export function coach(layer) {
   const resize = new ResizeObserver(place);
   shelf.addEventListener('scroll', place, { passive: true });
   return {
-    point(el, text) {
+    point(lesson, state) {
+      const aim = coachTarget(lesson, state);
+      const el = aim === 'hint' ? layer.querySelector('.alq-hint') : aim === 'book' ? layer.querySelector('.alq-book')
+        : aim && shelf.querySelector(`[data-id="${aim}"] .orb`);
+      // The bubble explains the item under the glove as well as what to tap.
+      const text = el && (lesson === 'mix' ? t(`tip.${state.picked + 1}`, { name: t(`item.${aim}`) })
+        : { hint: t('tipHint'), follow: t('tipFollow'), book: t('tipBook') }[lesson]);
       tip.hidden = !el || !text;
       if (text) tip.firstChild.textContent = text;
       resize.disconnect();

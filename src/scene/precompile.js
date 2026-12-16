@@ -1,13 +1,21 @@
 import * as THREE from 'three';
 import { renderer, scene, camera } from './stage.js';
+import { shadowReceivers } from './quality.js';
 import { balloonFx } from '../hud/balloon.js';
 import { dracWarm } from '../figures/drac/drac-show.js';
 import { heroQuadMake } from './share-capture.js';
 
-// Every program up front, and (quad) the sRGB pass the GLOBUS stills are read back through (balloon.js; the share photo
-// is a file now, public/share/, never rendered on the device). Run again on a shadow or context change (screen only): the shadow
-// map on/off changes every program, and the hidden ones (confetti, fireworks) would otherwise compile on their first
-// appearance mid-song (a GLOBUS pop, the finale). Never throws; resolves when ready.
+// The low profile releases its shadow map only at the end of the fade. Compiling at the start
+// would warm the old shaders. Queue the receivers' other variant first, under the boot cover.
+function warmShadowless() {
+  if (!renderer.shadowMap?.enabled) return;
+  renderer.shadowMap.enabled = false;
+  try {
+    for (const mesh of new Set(shadowReceivers().values())) renderer.compile(mesh, camera, scene);
+  } catch { /* the first shadowless draw can retry; the normal pass still needs its programs */ }
+  finally { renderer.shadowMap.enabled = true; }
+}
+
 // A linked program is not a drawn one: on its first draw the GPU still builds its pipeline (Metal: 121-365 ms frames on an
 // iPhone 8 where the Bou's rave first showed, mid-song). At boot, under the page's cover, everything in
 // the scene is drawn once (hidden objects shown, empty instanced meshes given one instance, nothing culled), then put
@@ -27,16 +35,18 @@ export function warmDraw() {
     for (const o of culled) o.frustumCulled = true;
   }
 }
+// Compile the screen, including hidden effects. At boot also warm the sRGB pass used by GLOBUS stills.
 export function precompile(quad = false) {
   const jobs = [], prev = renderer.getRenderTarget?.() ?? null;
   let rt = null;
   try {
     // Cache the driver's limit under the loader: the Bou's first image otherwise queries it during entry.
     renderer.capabilities.getMaxAnisotropy();
+    if (quad) warmShadowless();
     jobs.push(renderer.compileAsync(scene, camera)); // three.js traverses hidden meshes too, including the Drac and its flames
     if (balloonFx) jobs.push(balloonFx.warm(renderer));
     dracWarm(renderer); // its glow texture (the Drac's meshes are in the scene, compiled above)
-    if (quad) {
+    if (quad && renderer.setRenderTarget) {
       renderer.setRenderTarget(rt = new THREE.WebGLRenderTarget(1, 1));
       jobs.push(renderer.compileAsync(heroQuadMake().scene, heroQuadMake().cam));
     }
