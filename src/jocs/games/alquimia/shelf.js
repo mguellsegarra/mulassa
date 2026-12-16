@@ -1,5 +1,20 @@
 import { orbHtml } from './icons.js';
 import { t } from './i18n.js';
+import { coach } from './coach.js';
+import { LESSON } from './lesson.js';
+
+// Pay for the first glow and glove under the cover too. Never leave an observer or shelf running on the menu.
+export async function rehearseShelf(layer, found, lesson) {
+  const hand = lesson && coach(layer);
+  try {
+    updateShelf(layer.querySelector('.alq-grid'), found, [], lesson === 'mix' ? [LESSON[0]] : []);
+    hand?.point(lesson, { locked: false, picked: 0 });
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  } finally {
+    hand?.stop();
+    layer.remove();
+  }
+}
 
 // Keep existing buttons, including focus and decoded art. Only sort when the collection changes.
 export function updateShelf(grid, found, picked = [], pulse = []) {

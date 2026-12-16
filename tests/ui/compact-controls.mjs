@@ -43,12 +43,25 @@ async function previousSongTitle(page, origin) {
   await page.setViewportSize({ width: 402, height: 714 });
   await openSelector(page, origin);
   await chooseBou(page);
+  await tapPreviousTitle(page);
+  await chooseBou(page);
+  await page.locator('#hs-pri').tap();
+  await page.locator('.hs-lvl.on').waitFor();
+  await page.locator('#hs-sec').tap();
+  await page.locator('[data-song-id="bou-tradicional-valls"][aria-selected="true"]').waitFor();
+  await tapPreviousTitle(page);
+}
+
+async function tapPreviousTitle(page) {
   const [list, title, card] = await Promise.all(['#hs-body', '[data-song-id="medley-nadalenc"] .hs-title-line', '.hs-song.on']
     .map(selector => page.locator(selector).boundingBox()));
   assert(title.y >= list.y, 'the previous song title stays above the fold and fully visible');
   assert(card.y + card.height <= list.y + list.height, 'the selected card still fits');
   await page.touchscreen.tap(title.x + title.width / 2 - 1, title.y + title.height / 2 - 2);
-  await page.locator('[data-song-id="medley-nadalenc"][aria-selected="true"]').waitFor();
+  await page.waitForFunction(() => {
+    const open = document.querySelector('.hs-song.on');
+    return open?.dataset.songId === 'medley-nadalenc' && !open.style.height;
+  });
 }
 
 async function selectTown(page, origin) {
@@ -87,11 +100,30 @@ async function selectTown(page, origin) {
 }
 
 async function openBench(page, origin) {
+  await page.addInitScript(() => {
+    const rehearsal = new MutationObserver(() => {
+      const bench = document.querySelector('#app[inert] > .alq');
+      if (!bench) return;
+      window.firstShelf = {
+        ready: document.documentElement.classList.contains('ready'),
+        slots: bench.querySelectorAll('.alq-slot .orb.empty').length,
+        target: bench.querySelector('.alq-item.hint')?.dataset.id,
+        tip: bench.querySelector('.alq-tip:not([hidden])')?.textContent,
+      };
+      rehearsal.disconnect();
+    });
+    rehearsal.observe(document, { childList: true, subtree: true });
+  });
   await page.goto(origin + '/alchemy/?mute&mock&lang=ca', { waitUntil: 'domcontentloaded' });
   await page.locator('#tap-start:not([inert])').press('Enter');
   await page.locator('body:not(.sp-home):not(.sp-in)').waitFor();
+  assert.equal(await page.locator('#app .alq').count(), 0, 'no hidden bench or running tutorial left behind the menu');
   await page.locator('#play').press('Enter');
   await page.locator('.alq-grid .alq-item').first().waitFor({ timeout: 5000 });
+  const warm = await page.evaluate(() => window.firstShelf);
+  assert(warm && !warm.ready && warm.slots === 2, 'paint the two empty slots before removing the cover');
+  assert.equal(await page.locator('.alq-tip').count(), 1, 'only one coach remains during play');
+  return warm;
 }
 
 async function readBook(page, origin) {
@@ -100,7 +132,8 @@ async function readBook(page, origin) {
     localStorage.setItem('minijocs.alquimia.found', JSON.stringify(ids));
     localStorage.setItem('minijocs.alquimia.lesson', '1');
   }, all);
-  await openBench(page, origin);
+  const warm = await openBench(page, origin);
+  assert(!warm.tip && !warm.target, 'a completed collection skips the tutorial rehearsal');
   const book = page.locator('.alq-book'), list = page.locator('.alq-list');
   await book.press('Enter');
   await list.waitFor();
@@ -143,11 +176,13 @@ async function missingArt(page, origin) {
   await page.route('**/cards/foc.png', async route => { await stalled; await route.continue(); });
   await page.route('**/cards/terra.png', route => offline ? route.fulfill({ status: 404 }) : route.continue());
   try {
-    await openBench(page, origin);
+    const warm = await openBench(page, origin);
     await page.waitForFunction(() => window.effects?.state === 'running');
     assert.deepEqual(music, [], 'muting the menu still allows effects, without loading the music');
     const tip = page.locator('.alq-tip:visible');
     await tip.waitFor();
+    assert.equal(warm.target, 'foc');
+    assert.equal(warm.tip, await tip.textContent(), 'the real opening tip was painted under the cover');
     assert(await tip.evaluate(el => {
       // Both ignore taps. Include them in hit testing to check the actual paint order over the cauldron.
       const smoke = el.parentElement.querySelector('.alq-fx');

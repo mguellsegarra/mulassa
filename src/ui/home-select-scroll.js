@@ -62,7 +62,12 @@ export function createHomeScroll(win, bodyEl, scrollWrap, moreBtn) {
     if (!row) return;
     const box = bodyEl.getBoundingClientRect(), r = row.getBoundingClientRect();
     const zoom = flip.zoomOf(box), pad = Math.max(0, Math.min(28 * zoom, (box.height - r.height) / 2));
-    if (r.top < box.top + pad || r.height > box.height) bodyEl.scrollTop += (r.top - box.top - pad) / zoom;
+    // Back from difficulty must leave the same titles in reach as opening the song.
+    if (row.dataset?.songId && r.height <= box.height) {
+      const top = flip.finalScroll(row, (r.top - box.top) / zoom, zoom);
+      if (Math.abs(bodyEl.scrollTop - top) < 0.5) return;
+      bodyEl.scrollTop = top;
+    } else if (r.top < box.top + pad || r.height > box.height) bodyEl.scrollTop += (r.top - box.top - pad) / zoom;
     else if (r.bottom > box.bottom - pad) bodyEl.scrollTop += (r.bottom - box.bottom + pad) / zoom;
     else return;
     updateScrollHints();

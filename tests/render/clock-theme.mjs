@@ -185,13 +185,25 @@ import { vm, THREE, chart, practice, energy, dance, errors, windowHandlers, docu
   context.localStorage = { getItem: k => saved[k] ?? null, setItem: (k, v) => writes.push([k, v]), removeItem: k => writes.push([k]) };
   run(`G.state = 'select'; G.paused = false; chip = null;
     qualityLevel = peopleLevel = 1; applyRenderQuality(); devicePixelRatio = 3;
+    var warmReceivers = [], receiverMaterials = new Set();
+    scene.traverse(o => { if (o.receiveShadow && o.material) [o.material].flat().forEach(m => receiverMaterials.add(m)); });
+    renderer.setRenderTarget = () => {};
+    renderer.compile = mesh => { if (!renderer.shadowMap.enabled) warmReceivers.push(mesh); };
+    renderer.compileAsync = () => Promise.resolve();
+    precompile(true);
+    delete renderer.setRenderTarget;
+    var warmedMaterials = new Set(warmReceivers.flatMap(o => o.material));`);
+  assert(run('receiverMaterials.size > 0 && warmReceivers.every(o => o.receiveShadow)'), 'only receivers need another shader');
+  assert(run('[...receiverMaterials].every(m => warmedMaterials.has(m))'), 'warm every shadow receiver before play');
+  assert(run('new Set(warmReceivers).size === warmReceivers.length'), 'do not compile a mesh twice');
+  run(`delete renderer.compile;
     var qualityCompiles = 0;
     renderer.compileAsync = () => { qualityCompiles++; return Promise.resolve(); };
     for (let i = 0; i < 400 && qualityLevel > -1; i++) monitorFrames(1000 / 20, 10, pace, false);`); // (until the floor: a menu that stays as slow there gets its level back, adaptive-quality.mjs)
   assert.equal(run('qualityLevel'), -1, 'slow frames reach the minimal floor');
   assert.equal(run('renderProfile.name'), 'minimal', 'the scene profile follows the downgrade');
   assert.equal(run('renderer.getPixelRatio()'), run('renderDpr(renderProfile, sizedW, sizedH, devicePixelRatio)'), 'resize applies the lower DPR');
-  assert.equal(run('qualityCompiles'), 1, 'warm the change from shadows to no shadows');
+  assert.equal(run('qualityCompiles'), 0, 'a visible shadow fade must not compile the whole scene again');
   assert.deepEqual(writes, [], 'adaptive drops do not write or clear stored preferences');
   const rendererBefore = run('renderer');
   document.hidden = true;

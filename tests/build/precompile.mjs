@@ -42,3 +42,24 @@ assert.notEqual(calls[0], 'driver-query', 'the old warmup leaves the synchronous
   assert.match(readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8'), /linkPrograms\(renderer\.info\.programs, \{[^}]*\}\); \}\)\.then\(\(\) => \{ if \(loader\.covering\) warmDraw\(\); \}\)/, 'the boot draws it after linking, and only under the cover');
   console.log('precompile: the boot warm-up draws the whole scene once and restores it ok');
 }
+
+// An optional variant must never leave the normal render pass without shadows, even if a driver rejects it.
+{
+  const passes = [], scene = {}, camera = {}, mesh = {};
+  const r = {
+    ...renderer, shadowMap: { enabled: true }, setRenderTarget() {},
+    compile(object, view, target) {
+      passes.push([object === mesh, view === camera, target === scene, this.shadowMap.enabled]);
+      throw new Error('driver rejected a variant');
+    },
+    compileAsync(object) { if (object === scene) passes.push(['scene', this.shadowMap.enabled]); return Promise.resolve(); },
+  };
+  const c = vm.createContext({ renderer: r, scene, camera, balloonFx: null, dracWarm() {}, Promise,
+    shadowReceivers: () => new Map([[{}, mesh]]), THREE: { WebGLRenderTarget: class { dispose() {} } }, heroQuadMake: () => ({}) });
+  vm.runInContext(source, c);
+  await vm.runInContext('precompile(true)', c);
+  assert.deepEqual(passes, [[true, true, true, false], ['scene', true]]);
+  r.shadowMap.enabled = false;
+  await vm.runInContext('precompile(true)', c);
+  assert.deepEqual(passes.slice(2), [['scene', false]], 'a shadowless boot has no extra variants');
+}

@@ -71,13 +71,13 @@ const monitorFrames = adaptiveQuality({
   change: changeRenderQuality,
 });
 function changeRenderQuality(level, reason) {
-  const previous = renderProfile, restored = reason === 'context-lost';
+  const restored = reason === 'context-lost';
   setQualityLevel(level);
   stepPeople(level, G.state === 'splash', reason === 'scope-end');
   applyRenderQuality({ transition: !loader.covering });
   resize({ reuseBuffers: !restored });
-  // Low and minimal share their programs. Walking even the hidden meshes here can stall a song.
-  if (restored || previous.shadow || renderProfile.shadow) precompile();
+  // The boot cover already warmed the shadowless receivers. A full walk here stalls the song.
+  if (restored || renderProfile.shadow) precompile(restored);
 }
 let glName; // crash reports' context, read only when one is sent
 errors.context(() => ({ state: G.state, diff: G.diff, practice: !!G.practice, paused: G.paused, quality: renderProfile.name, softwareGl,
