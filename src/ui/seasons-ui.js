@@ -9,10 +9,9 @@ import { fmtDate, fmtDateRange } from '../i18n/format.js';
 import { mulaSpinner } from './loader.js';
 import { appendName, playerOf } from './profile-notes.js';
 import { FIGURE_NAMES } from './stats-view.js';
-import { FIGURES, MULASSA, portraitArt, portraitPalette } from '../game/figures.js';
-import { pixelSvg } from './select-strip.js';
+import { MULASSA } from '../game/figures.js';
 import { SELECTOR_PORTRAITS } from './selector-portraits.js';
-import { setupFigurePicker } from './figure-picker.js';
+import { setupFigurePicker, PICKER_FIGURES, figurePortrait } from './figure-picker.js';
 
 const DAY = 864e5, SEASON_NAMES = [0, 1, 2, 3].map(i => tr(`ui.seasons.name.${i}`));
 // Europe/Madrid's offset at `t` (ms): seasons turn at 00:00 Catalan time
@@ -76,11 +75,18 @@ export const closedSeasons = (list, now = Date.now()) => list.filter(e => e.ends
 // --- the drawn pieces (static SVG strings, never data): the estendard, the figures
 // the figure's selector drawing as a flat silhouette (a CSS mask over currentColor), kept once per figure
 const figMasks = new Map();
-const figMask = id => figMasks.get(id) ?? figMasks.set(id, `url('data:image/svg+xml,${encodeURIComponent(SELECTOR_PORTRAITS[id] ?? '').replace(/'/g, '%27')}')`).get(id);
+function figMask(id) {
+  if (!figMasks.has(id)) {
+    const note = PICKER_FIGURES.find(f => f.id === id)?.note;
+    const src = note ?? `data:image/svg+xml,${encodeURIComponent(SELECTOR_PORTRAITS[id] ?? '').replace(/'/g, '%27')}`;
+    figMasks.set(id, `url('${src}')`);
+  }
+  return figMasks.get(id);
+}
 const figHtml = id => `<i class="fig-mask" aria-hidden="true" style="--m:${figMask(id)}"></i>`;
 // the small estendard hung from a gold rod (a decorative exception to the colour roles, AGENTS.md); dashed while still to come
 const ESTENDARD_SVG = '<svg viewBox="0 0 64 90" aria-hidden="true"><path class="cord" d="M5 8 Q32 -3 59 8"/><path class="cloth" d="M10 9h44v72l-22-11-22 11z"/><path class="inner" d="M14 13h36v61l-18-9-18 9z"/><path class="rod" d="M4 8.5h56"/><circle class="knob" cx="4" cy="8.5" r="2.6"/><circle class="knob" cx="60" cy="8.5" r="2.6"/></svg>';
-export const pixelOf = id => { const f = FIGURES.find(x => x.id === id) ?? MULASSA; return pixelSvg(portraitArt(f), portraitPalette(f), '#2a1a10'); };
+export const pixelOf = id => figurePortrait(PICKER_FIGURES.find(f => f.id === id) ?? MULASSA);
 export const nestSvg = (svg, x, y, w, h) => svg.replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${h}" `);
 const LIST_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg>';
 const BACK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -128,7 +134,7 @@ export function setupSeasons({ focusIn, service, onBoard = () => {}, onCard = ()
   // desktop (profile.css): the sheet hugs its view; a change of view keeps the last one's height until the next is drawn
   const hold = () => { if (!menu.style.getPropertyValue('--hall-h')) menu.style.setProperty('--hall-h', `${menu.offsetHeight}px`); };
   const fit = () => menu.style.removeProperty('--hall-h');
-  menu.addEventListener('click', e => { if (e.target.closest('#seasons-figure')) hold(); }, true); // «Tria figura»: before the picker swaps the view
+  menu.addEventListener('click', e => { if (e.target.closest('#seasons-figure')) hold(); }, true); // before the picker swaps the view
   const button = (cls, text, id, svg = '') => { const b = htmlEl(doc, 'button', cls, svg); b.type = 'button'; b.append(text); if (id) b.id = id; return b; };
   function estendard(empty = false) { const e = htmlEl(doc, 'span', `estendard${empty ? ' empty' : ''}`, ESTENDARD_SVG + figHtml(figure)); return e; }
   // a three-step podium: read 1, 2, 3; drawn 2, 1, 3 (profile.css places each column by its step)

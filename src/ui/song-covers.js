@@ -1,6 +1,6 @@
 // Kawaii mascot note covers per song motif for the home selector (WebP assets with SVG fallback).
 
-const NOTE_ASSETS = Object.freeze({
+export const NOTE_ASSETS = Object.freeze({
   mulassa: '/song-notes/mulassa.webp',
   drac: '/song-notes/drac.webp',
   bou: '/song-notes/bou.webp',

@@ -2,7 +2,8 @@
 import { ownerKey } from '../services/leaderboard-identity.js';
 import { DIFFS } from '../game/chart.js';
 import { readSongRecord } from '../game/figure-song.js';
-import { DEMO_RECS, DEMO_SONG_BOARD } from './home-select-demo.js';
+import { ONLINE_SCORE_VERSIONS } from '../game/score-scale.js';
+import { DEMO_RECS } from './home-select-demo.js';
 
 export function createSongStandings({ store, demo, ranked, standing, update }) {
   const seen = new Map();
@@ -10,19 +11,14 @@ export function createSongStandings({ store, demo, ranked, standing, update }) {
   let request = 0;
 
   function loadStanding(entry) {
-    if (demo && !entry.figureId) {
-      seen.set(keyOf(entry), DEMO_SONG_BOARD);
-      update(entry, DEMO_SONG_BOARD);
-      return;
-    }
-    if (!ranked || !entry.figureId) return;
+    if (!ranked || !ONLINE_SCORE_VERSIONS.has(entry.version)) return;
     const key = keyOf(entry), mine = ++request;
     const done = rows => {
       if (mine !== request || key !== keyOf(entry)) return;
       seen.set(key, rows || false);
       update(entry, rows || false);
     };
-    standing(entry.figureId).then(done, () => done(false));
+    standing(entry.id).then(done, () => done(false));
   }
 
   return {

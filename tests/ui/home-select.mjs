@@ -23,7 +23,7 @@ const bouSong = songById(BOU.id);
 const medleySong = songById('medley-nadalenc');
 
 // ------------------------------------------------------------------ pure render helpers
-{ // Own-dance songs expose "Mira el ball" and online board; Medley Nadalenc has neither.
+{ // All four songs have a board. Only a fixed dance can be watched.
   for (const entry of [mulassaSong, dracSong, bouSong]) {
     const html = songRowHtml(entry, { selected: true, isNew: false, best: null, standing: null, ranked: true });
     assert(html.includes(`data-watch-song="${entry.id}"`), `${entry.id}: selected own-dance song renders "Mira el ball"`);
@@ -32,14 +32,14 @@ const medleySong = songById('medley-nadalenc');
   }
   const medleyHtml = songRowHtml(medleySong, { selected: true, isNew: true, best: null, standing: null, ranked: true });
   assert(!medleyHtml.includes('data-watch-song'), 'Medley Nadalenc has no "Mira el ball" button');
-  assert(!medleyHtml.includes('data-open-board'), 'Medley Nadalenc has no online board button');
-  assert(medleyHtml.includes(HS_TXT.localOnly), 'Medley Nadalenc shows local-only record label');
+  assert(medleyHtml.includes('data-open-board'), 'Medley Nadalenc has a public board before a dancer is chosen');
+  assert(!medleyHtml.includes(HS_TXT.localOnly));
   assert(medleyHtml.includes('hs-chip-new'), 'unplayed novelty song renders the new badge');
 
-  const boardLocal = songBoardHtml(medleySong, null, null, { ranked: true });
+  const boardLocal = songBoardHtml(medleySong, null, null, { ranked: false });
   assert(!boardLocal.includes('data-open-board') && boardLocal.includes(HS_TXT.localOnly));
   assert.equal(boardLocal.match(/hs-tr-own/g)?.length, 3, 'with no ranking, the three rows tell the own record per level: every open card is as tall');
-  const own = songBoardHtml(medleySong, null, [null, { score: 1234, quality: 80 }, null], { ranked: true });
+  const own = songBoardHtml(medleySong, null, [null, { score: 1234, quality: 80 }, null], { ranked: false });
   assert(own.split('hs-tr-own')[2].includes('hs-stars') && own.split('hs-tr-own')[1].includes('none'), 'a level never played shows a dash');
 }
 
@@ -643,8 +643,7 @@ for (const native of [true, false]) {
 }
 
 { // Item 10: failed/null standing() replaces skeleton with loadFailed message.
-  const { $, clickBody } = createHarness({ ranked: true, standing: () => Promise.resolve(null) });
-  clickBody({ 'data-song-id': MULASSA.id }); // the Medley opens first and has no online board
+  const { $ } = createHarness({ ranked: true, standing: () => Promise.resolve(null) });
   await new Promise(r => setTimeout(r, 0));
   assert(!$('hs-body').innerHTML.includes('hs-sk'), 'failed standing does not leave skeleton forever');
   assert($('hs-body').innerHTML.includes(tr('ui.standings.loadFailed')), 'shows standings loadFailed message');
@@ -653,10 +652,13 @@ for (const native of [true, false]) {
 { // Item 11: taps inside .hs-open do not advance step, while [data-open-board] still opens board.
   const { root, events, clickBody } = createHarness({ ranked: true });
   assert.equal(root.getAttribute('data-step'), 'songs');
+  clickBody({ 'data-open-board': '' }, { '.hs-open': {} });
+  assert.deepEqual(events.boards, [medleySong.id]);
+  clickBody({ 'data-song-id': MULASSA.id });
   clickBody({ 'data-song-id': MULASSA.id }, { '.hs-open': {} });
   assert.equal(root.getAttribute('data-step'), 'songs', 'tap inside .hs-open does not advance step');
   clickBody({ 'data-open-board': '' }, { '.hs-open': {} });
-  assert.deepEqual(events.boards, [MULASSA.id], 'board button inside .hs-open still opens board');
+  assert.deepEqual(events.boards, [medleySong.id, MULASSA.id], 'each song opens its own board');
 }
 
 console.log('home selector flow, render helpers, modal, keyboard, preview, hearts and standings ok');

@@ -26,8 +26,7 @@ export function setupBoard({ focusIn, store = defaultStore, service = leaderboar
   canPrompt = () => true, onRecover = null, // onRecover: «Recupera’l» on the publish sheet (main.js → src/ui/profile-ui.js)
   onConfirm = null, // «Confirma el correu» under a guest's «Publicat!» ({ place }: Comparteix after it)
   onCard = () => {}, onSeasons = () => {}, // a name tapped (src/ui/player-card.js); «Temporades anteriors» (src/ui/seasons-ui.js) for a figure
-  runBoard = () => true, // false: the run's song has no board yet (the Medley), and the figure's would be another song's
-  currentFigure = () => null, // the selector's figure: the board opens on it when no run is on the results screen
+  currentFigure = () => null, // the selected board, also for a song with a free choice of dancer
   canPlay = () => false, onPlay = () => {}, // an empty open board over the bare selector: «Juga amb …» leaves that figure selected there
   acceptStats = () => {}, // a publication showed the statistics note (src/services/stats-sync.js may send them now)
   online = () => globalThis.navigator?.onLine !== false, promptDelay = 900, now = () => Date.now(), minLoad = 1200,
@@ -109,7 +108,7 @@ export function setupBoard({ focusIn, store = defaultStore, service = leaderboar
     // The row (#results-actions) itself is src/ui/share-ui.js's: Comparteix is there even offline; these are its buttons.
     results(show) {
       const offBoard = FIGURES.some(f => f.id === currentFigure() && !hasBoard(f)); // a figure whose server board is not enabled
-      const key = !show || !service.configured || offBoard || !runBoard() ? 0 : canWrite && runs.snapshot && runs.published !== runs.snapshot ? 2 : 1;
+      const key = !show || !service.configured || offBoard ? 0 : canWrite && runs.snapshot && runs.published !== runs.snapshot ? 2 : 1;
       if (key === shown) return;
       if (doc.activeElement === resultsPublish || doc.activeElement === resultsBoard) doc.activeElement.blur?.(); // no focus on a hidden button
       shown = key;

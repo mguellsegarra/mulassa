@@ -217,7 +217,7 @@ await assert.rejects(absent.listAll(),{code:'disabled'});
   const PID = '0f9c6a52-8d1e-4b7a-9c3d-2a5e7b1f4c60';
   answer = [{ alias: 'Timbaler', verified: false, released: true, totals: { 'mulassa-valls/mulassa-v3/1': { runs: 3 } }, podiums: [{ season_id: 1, version: 'mulassa-v3', position: 2 }] }];
   assert.deepEqual(await svc.playerCard(PID), { alias: 'Timbaler', verified: false, released: true, badgeId: null, totals: { 'mulassa-valls/mulassa-v3/1': { runs: 3 } }, podiums: [{ seasonId: 1, version: 'mulassa-v3', position: 2 }] });
-  assert.deepEqual(last(), ['get_player_card_v2', { p_public_id: PID }]);
+  assert.deepEqual(last(), ['get_player_card_v3', { p_public_id: PID }]);
   for (const bad of ['Timbaler', '', null, 'Timbaler#3821', '0f9c6a52-8d1e-4b7a-9c3d']) await assert.rejects(svc.playerCard(bad), { code: 'invalid' }, 'a name is no key');
   answer = []; assert.equal(await svc.playerCard(PID), null);
   // statistics
@@ -225,6 +225,7 @@ await assert.rejects(absent.listAll(),{code:'disabled'});
   assert.deepEqual(last(), ['merge_stats', { p_device: 'd-1', p_buckets: { practice: { runs: 1, seconds: 30 } }, p_days: ['2026-11-06'], p_owner: 'u-1' }]);
   answer = [{ buckets: { practice: { runs: 1, seconds: 30 } }, days: ['2026-11-06'], days_played: 1, current_streak: 1, longest_streak: 4 }];
   assert.deepEqual(await svc.myStats(), { buckets: { practice: { runs: 1, seconds: 30 } }, days: ['2026-11-06'], daysPlayed: 1, currentStreak: 1, longestStreak: 4 });
+  assert.equal(last()[0], 'my_stats_v2', 'my_stats hides the Medley from 1.6.x');
   for (const [message, code] of [['leaderboard_rate_limit', 'rate_limit'], ['leaderboard_device_limit', 'device'], ['leaderboard_invalid_stats', 'stats'], ['leaderboard_invalid_bucket', 'stats'],
     ['leaderboard_stats_decreased', 'stats'], ['leaderboard_stats_time_limit', 'stats_time'], ['leaderboard_invalid_day', 'stats'], ['leaderboard_auth_profile_missing', 'gone'],
     ['leaderboard_season_closed', 'season'], ['leaderboard_invalid_season', 'board'], ['leaderboard_invalid_version', 'board'], ['leaderboard_invalid_period', 'board']]) {

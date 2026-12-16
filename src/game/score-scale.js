@@ -8,10 +8,13 @@ export const SHORT_SCORE_VERSION = 'mulassa-v2-short';
 export const DRAC_SCORE_VERSION = 'drac-v1';
 export const BOU_SCORE_VERSION = 'bou-v1'; // records and online board share the unchanged chart
 export const MEDLEY_SCORE_VERSION = 'medley-nadalenc-v1';
+export const MEDLEY_BOARD_ID = 'medley-nadalenc';
 export const LEGACY_SCORE_VERSION = 'mulassa-v1';
 export const ONLINE_SCORE_VERSIONS = Object.freeze(new Set([
-  LEGACY_SCORE_VERSION, SHORT_SCORE_VERSION, CURRENT_SCORE_VERSION, DRAC_SCORE_VERSION, BOU_SCORE_VERSION,
+  LEGACY_SCORE_VERSION, SHORT_SCORE_VERSION, CURRENT_SCORE_VERSION, DRAC_SCORE_VERSION, BOU_SCORE_VERSION, MEDLEY_SCORE_VERSION,
 ]));
+// A free-choice song has one board for its chart, whichever figure danced it.
+export const boardIdForRun = (figureId, version) => version === MEDLEY_SCORE_VERSION ? MEDLEY_BOARD_ID : figureId;
 export const FULL_SCORE_ANCHORS = Object.freeze([96572, 113940, 196572]);
 export const SHORT_SCORE_ANCHORS = Object.freeze([69350, 83540, 149972]);
 

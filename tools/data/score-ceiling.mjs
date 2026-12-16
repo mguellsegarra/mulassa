@@ -10,7 +10,7 @@
 //     order the judgments come in);
 //   * GUAPA pairs count twice (guapaHit adds the note's points again);
 //   * the FINAL ESBOJARRAT doubles everything judged from `song.finale` on; to be safe, from FINALE_SLACK before it
-//     (the x2 flag is set per frame and a press is judged at its event time, up to 0.5 s old);
+//     (keep the conservative allowance for older clients that set the x2 flag per frame);
 //   * each hold's trickle: 400 (x2 in the finale);
 //   * balloons: every tap scores 50 and every `need` taps pop it for 300 x need, over the whole window the balloon
 //     takes taps (from WIN.good before it to HANDOFF before its end), at TAP_RATE taps a second.
@@ -61,7 +61,8 @@ export const ceilings = (song = loadSong(), rate = TAP_RATE) => [0, 1, 2].map(d 
 export const extrasCeilings = (song = loadSong(), rate = TAP_RATE) => [0, 1, 2].map(d => ceilingOf(perfectMax(song, d, { rate }).extras));
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  for (const [name, song] of [['mulassa-v3', loadSong()], ['drac-v1', loadDracSong()]]) for (const d of [0, 1, 2]) {
+  const { TAP_SONGS } = await import('../../src/game/figure-song.js');
+  for (const { version: name, data: song } of TAP_SONGS) for (const d of [0, 1, 2]) {
     const r = perfectMax(song, d);
     console.log(`${name} level ${d}: ${r.judgments} judgments, perfect max ${r.max} (balloons ${r.balloons}), ceiling ${ceilingOf(r.max)}, extras_max ${ceilingOf(r.extras)}`);
   }

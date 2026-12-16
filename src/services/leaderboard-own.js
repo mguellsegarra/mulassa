@@ -7,7 +7,7 @@ export function ownRecords({ publishingEnabled, client, signedIn, rpc, player })
   return {
     // Statistics (docs/rankings/strategy.md §7), through src/services/stats-sync.js. syncStats({ device, buckets, days }) is
     // merge_stats: cumulative counters of this device per bucket, and the played days (YYYY-MM-DD); at most once a minute
-    // per profile (rate_limit). myStats() is my_stats, the sum over all devices:
+    // per profile (rate_limit). myStats() is my_stats_v2 (my_stats hides the Medley from 1.6.x), the sum over all devices:
     // { buckets (as playerCard totals, plus 'practice': { runs, seconds }), days, daysPlayed, currentStreak, longestStreak } or null.
     // owner: the user id these counters belong to, required: another session (an account switched in another tab) means nothing is
     // sent. The check here can pass and the SDK still sign the request with a newer session, so the server gets the owner too
@@ -25,7 +25,7 @@ export function ownRecords({ publishingEnabled, client, signedIn, rpc, player })
       try {
         const c = await client();
         if (!(await signedIn(c))) return null;
-        const r = (await rpc(c, 'my_stats'))?.[0]; // not player(): a session with no profile yet is no reason to forget anything
+        const r = (await rpc(c, 'my_stats_v2'))?.[0]; // not player(): a session with no profile yet is no reason to forget anything
         return r ? { buckets: r.buckets ?? {}, days: r.days ?? [], daysPlayed: Number(r.days_played), currentStreak: r.current_streak, longestStreak: r.longest_streak } : null;
       } catch (error) { const t = translated(error); if (t.code === 'gone') return null; throw t; }
     },

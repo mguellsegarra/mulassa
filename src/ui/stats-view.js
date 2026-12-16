@@ -4,16 +4,16 @@
 // errors per kind or dates (decision 18).
 import { summary } from '../game/stats.js';
 import { FIGURE_VERSIONS } from '../services/leaderboard.js';
-import { MULASSA, DRAC, BOU } from '../game/figures.js';
+import { PICKER_FIGURES } from './figure-picker.js';
 import { num, posDisc } from './sheet-kit.js';
 import { tr } from '../i18n/messages.js';
 
-const SHORT = { [MULASSA.id]: MULASSA.name, [DRAC.id]: DRAC.name, [BOU.id]: BOU.name };
-export const FIGURE_NAMES = Object.freeze({ [MULASSA.id]: MULASSA.fullName, [DRAC.id]: DRAC.fullName, [BOU.id]: BOU.fullName }); // with the town: other towns' Mulasses and Dracs will come
+const SHORT = Object.fromEntries(PICKER_FIGURES.map(f => [f.id, f.name]));
+export const FIGURE_NAMES = Object.freeze(Object.fromEntries(PICKER_FIGURES.map(f => [f.id, f.fullName])));
 const COUNTS = ['runs', 'completed', 'collapsed', 'seconds', 'perfect', 'good', 'miss', 'guapa', 'guapaTotal', 'balloons', 'holds', 'bestCombo', 'bestStars'];
 // the judge's own words for each kind of error (judge.js, results.js)
 const ERROR_NAMES = Object.fromEntries(['early', 'late', 'silent', 'move', 'both', 'hold'].map(k => [k, tr(`ui.stats.error.${k}`)]));
-const STARS_MAX = Object.keys(FIGURE_VERSIONS).length * 3 * 3; // every level of every figure's current dance: 27
+const STARS_MAX = Object.keys(FIGURE_VERSIONS).length * 3 * 3; // three stars per level and dance
 
 // «3 h 12 min», «45 min», «menys d’1 min»: the total only (decision 19), never when
 export function playTime(seconds) {
@@ -39,7 +39,7 @@ export function statsData(buckets = {}, days = []) {
     const figure = key.split('/')[0];
     byFigure[figure] = (byFigure[figure] || 0) + counters[key].runs;
     for (const k of Object.keys(errors)) errors[k] += Number(c.errors?.[k]) || 0;
-    if ([...current].some(p => key.startsWith(p))) stars += counters[key].bestStars; // a dance replaced: its stars stay out of the 27
+    if ([...current].some(p => key.startsWith(p))) stars += counters[key].bestStars;
   }
   const s = summary({ since: null, owners: { x: { counters, days: [...days], practice: buckets.practice ?? { runs: 0, seconds: 0 } } } }, 'x');
   return { ...s, byFigure, errors, stars, starsMax: STARS_MAX };

@@ -425,6 +425,8 @@ create table leaderboard_private.player_days (
 --   Valida l'estat resultant, no nomes el que arriba (vegeu sota). Dies: insert ... on conflict do nothing.
 -- my_stats(): suma per bucket de tots els dispositius, dies jugats i dies seguits. Privat.
 -- get_player_card(p_public_id uuid): totals publics d'aquest perfil (202610280002), si te resultats publicats. Lectura per a anon i authenticated. Mai user_id, device_id, dates ni dies.
+-- Des de 202612160003, get_player_card (i el seu _v2) i my_stats amaguen els podis i buckets del Medley als clients 1.6.x,
+-- que els anomenarien Mulassa. El client 1.7.0 llegeix get_player_card_v3 i my_stats_v2, amb tot.
 ```
 
 Cada dispositiu envia els seus totals acumulats per a aquell perfil. El servidor guarda el màxim per dispositiu i

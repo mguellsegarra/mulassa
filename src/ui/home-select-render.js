@@ -8,8 +8,9 @@ import { SELECTOR_PORTRAITS, pendingSilhouette } from './selector-portraits.js';
 import { silhouetteBox } from './pending-silhouettes.js';
 import { entityHtml, cardEntityHtml } from './figure-entities.js';
 import { escutImg } from './escuts.js';
-import { escapeHtml, pixelSvg } from './select-strip.js';
+import { escapeHtml, pixelSvg, svgImg } from './select-strip.js';
 import { rankText } from './select-standings.js';
+import { ONLINE_SCORE_VERSIONS } from '../game/score-scale.js';
 import { songNoteSvg } from './song-covers.js';
 import { num } from './sheet-kit.js';
 import { tr } from '../i18n/messages.js';
@@ -107,8 +108,8 @@ function songOriginHtml(fig) {
 export function songBoardHtml(entry, standing, records, { ranked = false } = {}) {
   const recs = Array.isArray(records) ? records : [];
   const { best } = Array.isArray(records) ? bestOfSong(recs) : { best: records };
-  const hasOnline = (ranked && Boolean(entry.figureId)) || Boolean(standing?.rows?.length); // a songless board: only ?demo's made-up one
-  const opens = hasOnline && Boolean(entry.figureId); // the full board exists only per figure
+  const opens = ranked && ONLINE_SCORE_VERSIONS.has(entry.version);
+  const hasOnline = opens || Boolean(standing?.rows?.length);
   const failed = standing === false;
   const rows = standing?.rows?.slice(0, 3) ?? [];
   const total = standing?.total ?? rows.length;
@@ -221,14 +222,10 @@ export function compatModalHtml(songEntry, currentFig, songFig, altSong) {
     + `<div class="sheet-actions">${switchFigBtn}${altSongBtn}</div>`;
 }
 
-const svgImg = svg => svg.startsWith('<svg')
-  ? `<img class="hs-por-svg" src="data:image/svg+xml,${encodeURIComponent(svg.includes('xmlns=') ? svg : svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'))}" alt="" decoding="async">`
-  : svg;
-
 export function figureArtHtml(f) {
-  if (SELECTOR_PORTRAITS[f.id]) return svgImg(SELECTOR_PORTRAITS[f.id]);
+  if (SELECTOR_PORTRAITS[f.id]) return svgImg(SELECTOR_PORTRAITS[f.id], 'hs-por-svg');
   if (f.thumbnail) return `<img class="hs-por-img" src="${escapeHtml(f.thumbnail)}" alt="" loading="lazy" decoding="async">`;
-  return playable(f) ? pixelSvg(portraitArt(f), portraitPalette(f), '#2a1a10') : svgImg(pendingSilhouette(portraitArt(f)));
+  return playable(f) ? pixelSvg(portraitArt(f), portraitPalette(f), '#2a1a10') : svgImg(pendingSilhouette(portraitArt(f)), 'hs-por-svg');
 }
 
 // Each portrait at its real size beside the others, standing on one floor (production's strip did the same, select-cards.css).

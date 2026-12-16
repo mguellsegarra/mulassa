@@ -224,8 +224,7 @@ export function setupHomeSelect({
       (walk ? onWalk : onWatch)();
     },
     openBoard() {
-      const fig = FIGURES.find(f => f.id === songEntry.figureId) ?? lastPlayable;
-      if (!busy()) onBoard(fig);
+      if (!busy()) onBoard(songEntry);
     },
     refresh() { paint(); measure(); },
   };
@@ -274,14 +273,12 @@ export function setupHomeSelect({
     },
     toLevels() { if (playable(figure)) goStep(3); },
     show(id) {
-      const found = FIGURES.find(f => f.id === id);
-      if (!shown || !found) return;
+      const entry = songById(id);
+      if (!shown || !entry) return;
       preview.stop(false);
-      const ownSong = songById(found.id);
-      if (ownSong) switchSong(ownSong);
-      figure = found;
-      if (playable(figure)) { lastPlayable = figure; onSelect(figure); }
-      stepIndex = ownSong?.figureId ? 1 : 2;
+      switchSong(entry);
+      ensurePlayableFigure(entry);
+      stepIndex = startBy === 'figures' && !entry.figureId ? 2 : 1;
       paintStep(false);
       if (keyboard()) ui.focusCurrent(viewOf());
     },
