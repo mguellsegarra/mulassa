@@ -6,7 +6,6 @@ import { DIFFS } from '../game/chart.js';
 import { ownerKey } from '../services/leaderboard-identity.js';
 import { analytics } from '../services/analytics.js';
 import { Q } from '../core/env.js';
-import { figureGroups } from './home-select-gallery.js';
 import { mountHomeSelectShell } from './home-select-shell.js';
 import { setupHomeSelectModal } from './home-select-modal.js';
 import { createSongPreview } from './home-select-preview.js';
@@ -23,7 +22,6 @@ export function setupHomeSelect({
   const DEMO = demo && Boolean((import.meta.env ?? {}).DEV);
   const root = doc.getElementById('select');
   root.setAttribute('data-home-v2', '');
-  const groups = figureGroups();
   const live = FIGURES.filter(playable);
 
   const ui = mountHomeSelectShell(doc, win, root);
@@ -65,7 +63,7 @@ export function setupHomeSelect({
   });
 
   const modal = setupHomeSelectModal({
-    doc, win, groups, initialFigure: figure, keyboard, hearts, sfx, onWrite,
+    doc, win, initialFigure: figure, keyboard, hearts, sfx, onWrite,
     onPick(f) {
       if (stepIndex === 1) {
         const own = songById(f.id);
@@ -260,6 +258,8 @@ export function setupHomeSelect({
     visible(on, rehearsal = false) {
       ui.setError(getError() ?? '');
       if (on === shown && rehearsal === rehearsing) return;
+      // left for a run, a demo or the results: back on the first step of the chosen tab, the picks kept; not after the splash's rehearsal (?step=level)
+      if (!on && shown && !rehearsing) { stepIndex = 1; bodyEl.scrollTop = 0; }
       shown = on; rehearsing = rehearsal;
       root.hidden = !on; root.inert = !on || rehearsal;
       root.toggleAttribute('data-shown', on);

@@ -309,6 +309,26 @@ function createHarness(opts = {}) {
   assert(!$('hs-body').innerHTML.includes('hs-chip-new'), 'novelty badge disappears once Medley has a local record');
 }
 
+{ // Back from a run: the first step of the tab the player chose, the picks kept; the splash's rehearsal keeps ?step=level.
+  const { api, root, $, clickBody } = createHarness();
+  clickBody({ 'data-song-id': DRAC.id });
+  $('hs-pri').click();
+  assert.equal(root.getAttribute('data-step'), 'level');
+  api.visible(false); api.visible(true);
+  assert.equal(root.getAttribute('data-step'), 'songs', 'a run left from the levels comes back to the song list');
+  assert.equal(api.song.id, DRAC.id, 'the played song stays picked');
+  $('hs-step-hd').fire('click', { target: makeTarget({ 'data-start-by': 'figures' }) });
+  $('hs-pri').click();
+  assert.equal(root.getAttribute('data-step'), 'songs', 'figure tab: step 2 is the song list');
+  api.visible(false); api.visible(true);
+  assert.equal(root.getAttribute('data-step'), 'figures', 'the figure tab comes back on its own first step');
+  const rehearsed = createHarness();
+  rehearsed.clickBody({ 'data-song-id': DRAC.id });
+  rehearsed.$('hs-pri').click();
+  rehearsed.api.visible(true, true); rehearsed.api.visible(false); rehearsed.api.visible(true);
+  assert.equal(rehearsed.root.getAttribute('data-step'), 'level', 'the rehearsal paint under the page cover does not reset the step');
+}
+
 // ------------------------------------------------------------------ regression coverage (items 3-11)
 { // Item 6: ?figura=drac opens on Drac and its own song, not overwritten to Mulassa.
   const { api } = createHarness({ firstFigure: DRAC.id });

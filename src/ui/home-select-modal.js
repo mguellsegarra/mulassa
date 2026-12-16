@@ -4,15 +4,16 @@ import { FIGURES, INVITE, playable, heartCall, heartThanks } from '../game/figur
 import { escutImg, escutFallback } from './escuts.js';
 import { escapeHtml } from './select-strip.js';
 import { HS_TXT } from './home-select-render.js';
-import { allFiguresModalListHtml, modalDetailHtml } from './home-select-gallery.js';
+import { allFiguresModalListHtml, modalDetailHtml, figureGroups } from './home-select-gallery.js';
 
 const MODAL_CLOSE_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const MODAL_CHEV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
 export function setupHomeSelectModal({
-  doc = document, win = globalThis, groups, initialFigure,
+  doc = document, win = globalThis, initialFigure,
   keyboard = () => false, hearts, sfx = () => {}, onPick = () => {}, onWrite = () => {},
 }) {
+  const groups = figureGroups();
   const towns = escapeHtml(tr('html.selectTowns.aria'));
   const modalEl = doc.createElement('dialog');
   modalEl.id = 'hs-modal';
