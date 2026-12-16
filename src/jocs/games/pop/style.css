@@ -31,7 +31,7 @@ body.slow::after { opacity: 1; transition-duration: .15s; animation: chill-in .5
 .logo { display: block; flex: none; width: min(300px, 80vw); height: auto; overflow: visible; }
 :root:not(.ready) #menu { visibility: hidden; } /* whole under the boot screen when it fades: a fading blur shows the board sharp */
 
-/* The home (the Mulassa Games hero, after mulassa.cat's games sheet): logo, pitch, Juga and the record, the red Mulassa big.
+/* The home (the launcher hero, after mulassa.cat's games sheet): logo, pitch, Juga and the record, the red Mulassa big.
    The figures are in «Com es juga?» (help.js), not on the home (the owner's call, 10 Nov 2026). */
 .home { --m: 16px; --g: clamp(12px, 2.4dvh, 24px); --no: #ff8a7a; --gold: #f5c518;
   position: fixed; z-index: 3; inset: 0; box-sizing: border-box; display: grid; grid-template-rows: 1fr; gap: var(--g);

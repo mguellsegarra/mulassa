@@ -4,7 +4,7 @@
   `tools/deploy/seo-content/`: edit those files, never the generated output. `npm run build:pages` runs it after `vite build`.
   Plain files in `public/`: `robots.txt`, `sitemap.xml`, `llms.txt` (list a new public page in the sitemap and llms.txt), `captures/`
   (screenshots), `videos/` (1080p promo MP4s, each < 25 MB: the Pages file limit; the originals are not in the repo).
-- **Addresses.** `/` is Mulassa Games (`index.html`, its words `pages.jocs`), Tap Tap Dance is `/tap/` (`tap/index.html`), the
+- **Addresses.** `/` is the launcher (`index.html`, its words `pages.jocs`), Tap Tap Dance is `/tap/` (`tap/index.html`), the
   mini-games `/pop/`, `/lane/`, `/memory/`; each its own canonical. `/jocs/` is a byte copy of the launcher (`vite.config.js`
   `launcherCopy`; installed Games icons and the app open it), canonical `/`, not in the sitemap, never redirected. Every released
   language has its copies under `/<segment>/` (the code, except `zh-Hans` at `/zh/`: `locale.js` `URL_SEGMENTS`; `lang` and
@@ -30,7 +30,7 @@
 - The game's own page carries only an `sr-only` H1/summary, JSON-LD and `rel="alternate"` for crawlers: no visible SEO text in the game. Catalan is the source language, with translated pages per released language.
   Always use "Marc Güell Segarra" (both surnames), and no jargon (no engine or genre names). `tests/build/seo.mjs` checks the output.
 - Link previews (og:image, 1200×630 JPEG under 300 KB, absolute `https://mulassa.cat/…` URLs: the beta deploy rewrites og:url, og:image and
-  twitter:image to beta by `sed`). `public/og.jpg` (the main game) is a one-off capture. `tools/social/og/build.py` renders the mini-games' previews with the MULASSA logo
+  twitter:image to beta by `sed`). `tools/social/og/build.py` renders every preview: `public/og.jpg` (the main game, TAP TAP DANCE over the menu's night hero `public/jocs/menu/hero/tap.jpg`) and the mini-games' with the MULASSA logo
   above each composition and the gold mulassa.cat pill below it. The owner's J1 Fila layout for `public/og-jocs.jpg` (the launcher, `/`) puts the
   four text-free icons from `tools/social/og/jocs-icons/` in a row on a warm dark background. Its square twin uses a 2×2 grid.
   `public/og-pop.jpg` (/pop/) uses the Pop still from `public/jocs/menu/` full bleed, with POP under the logo.

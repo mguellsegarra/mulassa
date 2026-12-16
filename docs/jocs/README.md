@@ -1,6 +1,6 @@
 # Mini-games plan (release 1.3.0)
 
-Status: 1.3.0 ships only Mulassa Pop (mulassa.cat/pop: page `pop/index.html`, code in `src/jocs/games/pop/`, source project `pica-la-mulassa`). The other games were taken out of this branch before release; each one waits on its own `jocs/<id>` branch, at the state it had here (7e0e749), until its release (table below). The selector's gamepad opens Mulassa Games, the games' own page (`/jocs/`).
+Status: 1.3.0 ships only Mulassa Pop (mulassa.cat/pop: page `pop/index.html`, code in `src/jocs/games/pop/`, source project `pica-la-mulassa`). The other games were taken out of this branch before release; each one waits on its own `jocs/<id>` branch, at the state it had here (7e0e749), until its release (table below). The selector's gamepad opens the launcher, the games' own page (`/jocs/`).
 
 Research, in Catalan, copied from `mulassa-minijocs/notes/` on 2026-11-01 (that project may have moved on since):
 - `research/cataleg-jocs.md`: the catalogue of game ideas.
@@ -12,7 +12,7 @@ Research, in Catalan, copied from `mulassa-minijocs/notes/` on 2026-11-01 (that 
 
 - 1.3.0 is the release that brings the mini-games into mulassa.cat.
 - Fes el castell is out of the plan. It still appears in the research notes, which are left as written.
-- Mulassa Games, the games' selector, is its own light page at `/jocs/` (`jocs/index.html`, `src/jocs/menu/`, on Plassa; the owner's call on 10 Nov 2026, reversing the earlier sheet inside the main game): nothing of Mulassa Tap Tap Dance loads behind it. The selector's gamepad button (`#free`) and a game's way back go there with `location.replace('/jocs/')`; «Juga» on the Tap Tap Dance card goes to `/`. An old `/#jocs` link is sent on by `index.html`. It has its own music, the menu tune as lo-fi (`tools/music/build_games_menu.py` → `src/jocs/menu/music.mp3`), on Plassa's one music switch.
+- The launcher, the games' selector, is its own light page at `/jocs/` (`jocs/index.html`, `src/jocs/menu/`, on Plassa; the owner's call on 10 Nov 2026, reversing the earlier sheet inside the main game): nothing of Mulassa Tap Tap Dance loads behind it. The selector's gamepad button (`#free`) and a game's way back go there with `location.replace('/jocs/')`; «Juga» on the Tap Tap Dance card goes to `/`. An old `/#jocs` link is sent on by `index.html`. It has its own music, the menu tune as lo-fi (`tools/music/build_games_menu.py` → `src/jocs/menu/music.mp3`), on Plassa's one music switch.
 - Free play is not a card on that page: it is a button in the main game's help sheet (`#howto-walk`). A mini-game is still its own page, so opening one and coming back reloads the main game.
 - The URL must not say `minijocs`.
 
@@ -48,7 +48,7 @@ Separate pages on the same domain, in the same tab. Only a full page navigation 
 cannot be unloaded, and hand-releasing three.js, audio and canvas caches is fragile.
 
 ```
-/                menu (Mulassa Games); /jocs/ is a copy, for installed icons and the app
+/                menu (the launcher); /jocs/ is a copy, for installed icons and the app
 /tap/            Tap Tap Dance
 /pop/            Mulassa Pop
 /lane/           Mulassa Lane
@@ -71,7 +71,7 @@ cannot be unloaded, and hand-releasing three.js, audio and canvas caches is frag
 ## Code layout
 
 ```
-jocs/index.html                   menu (Mulassa Games); its code is src/jocs/menu/
+jocs/index.html                   menu (the launcher); its code is src/jocs/menu/
 jocs/<game>/index.html            loads only its game
 packages/plassa/src/                  only what at least two games use
 src/jocs/games/<game>/            a game never imports from another game
@@ -107,7 +107,7 @@ The how-to is `.agents/skills/mulassacat-minijoc/SKILL.md`; the wider account an
 - A home's music from a rendered file: `menu-music.js` (Pop's home and the selector).
 - Words and state: `music-pref.js` (Plassa's one music switch, mulassa.cat's `menu-music` key), `words.js` (a game's `locales/*.json`) over `locale.js` (the saved language), `lang-suggest.js` (the first visit's language suggestion, once across every page), `storage.js`, `best.js`,
   `haptics.js`, `countdown.js`.
-- The way back: `exit.js` (a game's a.exit to Mulassa Games, its «Més jocs!» bubble kept clear of the corner row).
+- The way back: `exit.js` (a game's a.exit to the launcher, its «Més jocs!» bubble kept clear of the corner row).
 - Boards: `board.js` (a board's row and a player's name with its badge, as mulassa.cat's; the game brings the art, the words
   and its own cells) over `badge-tip.js`.
 - Settings and account (one account everywhere, inventari §2): `sheets.css` (the modal sheets' corner × and scrolling body,

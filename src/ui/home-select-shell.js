@@ -1,13 +1,12 @@
 // DOM shell, step painting, FLIP transitions, scroll fade, focus and 3D stage band measurement for the 3-step home selector.
-import { num } from './sheet-kit.js';
 import { tr } from '../i18n/messages.js';
 import { playable } from '../game/figures.js';
 import { TAP_SONGS } from '../game/figure-song.js';
 import { escutFallback } from './escuts.js';
-import { createSongFlip } from './song-flip.js';
+import { createHomeScroll } from './home-select-scroll.js';
 import {
   HS_TXT, bestOfSong, songRowHtml, songBoardHtml, startSwitchHtml,
-  figureRowsHtml, levelCardsHtml, markPicked, summaryBarHtml,
+  figureRowsHtml, levelCardsHtml, summaryBarHtml,
 } from './home-select-render.js';
 
 const SHELL_PLAY_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
@@ -18,6 +17,16 @@ const CHEV_DOWN_ICO = '<svg class="stroke" viewBox="0 0 24 24" aria-hidden="true
 export function viewAt(startBy, step) {
   if (step === 3) return 'level';
   return (startBy === 'figures') === (step === 1) ? 'figures' : 'songs';
+}
+
+// Another row chosen in a list already painted: only its mark moves (writing the whole list again restyles and repaints every row). False: no such row.
+export function markPicked(listEl, attr, id) {
+  const rows = [...listEl.querySelectorAll?.(`[${attr}]`) ?? []], picked = rows.find(r => r.getAttribute(attr) === id);
+  for (const r of picked ? rows : []) if (r.getAttribute('aria-selected') !== String(r === picked)) {
+    r.classList.toggle('on', r === picked);
+    r.setAttribute('aria-selected', String(r === picked));
+  }
+  return picked ?? null;
 }
 
 export function mountHomeSelectShell(doc, win, root) {
@@ -61,47 +70,11 @@ export function mountHomeSelectShell(doc, win, root) {
 
   const $ = id => doc.getElementById(id);
   const topEl = $('hs-top'), stepHdEl = $('hs-step-hd'), scrollWrap = $('hs-scroll-wrap');
-  const bodyEl = $('hs-body'), moreBtn = $('hs-more'), moreSpan = moreBtn.querySelector('span');
+  const bodyEl = $('hs-body');
   const secBtn = $('hs-sec'), priBtn = $('hs-pri'), stageEl = $('hs-stage'), errEl = $('hs-error');
 
   let lastSongKey = '', lastFigKey = '';
-  const flip = createSongFlip(win, bodyEl, { onFrame: updateFades, onSettled: updateScrollHints });
-
-  // Each fade is as deep as what is left to scroll on its side: it grows and goes with the list instead of popping
-  function updateFades() {
-    const above = bodyEl.scrollTop, below = bodyEl.scrollHeight - bodyEl.clientHeight - above;
-    for (const [side, left, max] of [['top', above, 22], ['bot', below, 28]]) {
-      scrollWrap.toggleAttribute(`data-fade-${side}`, left > 1);
-      scrollWrap.style.setProperty(`--hs-fade-${side}`, `${Math.max(0, Math.min(max, left))}px`);
-    }
-    return below;
-  }
-
-  function updateScrollHints() {
-    const below = updateFades();
-    if (flip.running) return; // the moving rows would miscount
-    if (!(below > 8)) { moreBtn.hidden = true; return; }
-    const bRect = bodyEl.getBoundingClientRect();
-    let hiddenBelow = 0;
-    for (const child of bodyEl.children) {
-      const r = child.getBoundingClientRect();
-      // a row cut off at the fold counts; the open card does not, its board is not «more» to scroll to
-      if (r.height > 0 && !child.classList.contains('on') && r.bottom > bRect.bottom + 18) hiddenBelow++;
-    }
-    if (hiddenBelow > 0) {
-      moreSpan.textContent = tr('ui.select.moreRows', { count: hiddenBelow, n: num(hiddenBelow) });
-      moreBtn.hidden = false;
-    } else {
-      moreBtn.hidden = true;
-    }
-  }
-
-  bodyEl.addEventListener('scroll', updateScrollHints, { passive: true });
-  moreBtn.addEventListener('click', () => {
-    flip.release();
-    const step = Math.max(140, Math.round(bodyEl.clientHeight * 0.55));
-    bodyEl.scrollBy({ top: step, behavior: win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'auto' : 'smooth' });
-  });
+  const { flip, updateScrollHints, revealCurrent } = createHomeScroll(win, bodyEl, scrollWrap, $('hs-more'));
 
   function paintFooter(stepIndex, view, songEntry, figure, startBy) {
     if (stepIndex === 1) {
@@ -145,7 +118,7 @@ export function mountHomeSelectShell(doc, win, root) {
 
   function paint({
     stepIndex, view, startBy = 'songs', songEntry, figure, level, live,
-    recordsOf, isSongNew, standingOf, ranked, previewSongId, previewProgress = 0, hearts, isSongLocked = () => false,
+    recordsOf, standingOf, ranked, previewSongId, previewProgress = 0, hearts, isSongLocked = () => false,
   }) {
     const figKey = view === 'figures' ? `${stepIndex}:${stepIndex === 1 ? '' : songEntry.id}` : '';
     const was = figKey && figKey === lastFigKey ? bodyEl.querySelector('.hs-fig-row.on') : null;
@@ -177,12 +150,12 @@ export function mountHomeSelectShell(doc, win, root) {
       bodyEl.className = 'hs-body hs-song-list';
       bodyEl.setAttribute('role', 'listbox');
       bodyEl.setAttribute('aria-label', HS_TXT.songsTitle);
-      const ordered = TAP_SONGS.map((entry, idx) => ({ entry, idx, locked: isSongLocked(entry) }));
+      const ordered = TAP_SONGS.map(entry => ({ entry, locked: isSongLocked(entry) }));
       ordered.sort((a, b) => Number(a.locked) - Number(b.locked));
-      bodyEl.innerHTML = ordered.map(({ entry, idx, locked }) => {
-        const recs = recordsOf(entry, idx), { best } = bestOfSong(recs);
+      bodyEl.innerHTML = ordered.map(({ entry, locked }) => {
+        const recs = recordsOf(entry), { best } = bestOfSong(recs);
         return songRowHtml(entry, {
-          selected: !locked && entry.id === songEntry.id, isNew: isSongNew(entry, idx),
+          selected: !locked && entry.id === songEntry.id, isNew: Boolean(entry.novelty) && recs.every(r => !r),
           best, records: recs, standing: standingOf(entry), ranked,
           playing: previewSongId === entry.id,
           previewProgress: previewSongId === entry.id ? previewProgress : 0,
@@ -201,7 +174,7 @@ export function mountHomeSelectShell(doc, win, root) {
       bodyEl.className = 'hs-body hs-lvls';
       bodyEl.setAttribute('role', 'group');
       bodyEl.setAttribute('aria-label', HS_TXT.levelTitle);
-      bodyEl.innerHTML = levelCardsHtml(recordsOf(songEntry, TAP_SONGS.indexOf(songEntry)), level);
+      bodyEl.innerHTML = levelCardsHtml(recordsOf(songEntry), level);
     }
     lastFigKey = figKey;
     lastSongKey = root.inert ? '' : songKey; // (the list rehearsed under the page cover is not one to animate from)
@@ -257,6 +230,7 @@ export function mountHomeSelectShell(doc, win, root) {
     const sel = view === 'songs' ? bodyEl.querySelector('.hs-song.on')
       : view === 'figures' ? bodyEl.querySelector('.hs-fig-row.on')
       : bodyEl.querySelector('.hs-lvl.on');
+    revealCurrent();
     sel?.focus({ preventScroll: true });
   }
 
@@ -281,6 +255,6 @@ export function mountHomeSelectShell(doc, win, root) {
     topEl, stepHdEl, bodyEl, secBtn, priBtn, compatEl,
     paint, paintBoard, paintHearts, setPreviewProgress, openCompat, closeCompat,
     get compatOpen() { return compatEl.open; },
-    focusCurrent, measure, setError,
+    focusCurrent, revealCurrent, measure, setError,
   };
 }

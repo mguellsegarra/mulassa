@@ -1,5 +1,5 @@
 /* The shell every mini-game page shares, after base.css: the fonts, the page, the covers (pause, end, boards) over the
-   board, the boot screen and its running Mulassa, the 3, 2, 1, the end sheet's numbers, the way back to Mulassa Games,
+   board, the boot screen and its running Mulassa, the 3, 2, 1, the end sheet's numbers, the way back to the launcher,
    the boards and a player's card, the turn-the-device cover. Colours come from the tokens a game sets (base.css :root, and
    --page-bg for the page behind everything). A game adds its own screens in its own CSS, never these selectors again. */
 /* Fonts served from this site, the main game's (index.html), with its subsets' ranges: latin, latin-ext, and for uk and ru
@@ -53,7 +53,7 @@ a.round-btn { box-sizing: border-box; display: inline-flex; align-items: center;
 #count b { font: 800 min(42vw, 32dvh)/1 'Baloo 2', system-ui, sans-serif; color: var(--accent); -webkit-text-stroke: .15em var(--ink); paint-order: stroke fill; animation: count-pop .6s ease-out both; } /* flow.js EACH */
 @keyframes count-pop { 0% { scale: 1.8; opacity: 0; } 18% { scale: .92; opacity: 1; } 30% { scale: 1.04; } 45%, 80% { scale: 1; opacity: 1; } 100% { scale: .85; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #count b { animation: none; } }
-/* The way back to Mulassa Games (/): the site's games icon, round as the music button, and a bubble that pops in
+/* The way back to the launcher (/): the site's games icon, round as the music button, and a bubble that pops in
    once the home is up and comes back every few seconds (hover holds it). Without the selector behind (main.js: .more)
    the bubble invites, «Més jocs!». */
 /* the corner row's size: 44 px on a phone, up to 72 on a tall screen (2560×1440); a game may raise the floor */
@@ -221,7 +221,7 @@ div.mula-load{display:flex;align-items:center;justify-content:center;container-t
 @keyframes ml-sad-sigh{0%,100%{transform:rotate(12deg)}42%{transform:rotate(9deg)}65%{transform:rotate(13deg)}}
 @keyframes ml-tear{0%{opacity:0;transform:translate(0,0) scale(.45)}10%{opacity:1;transform:translate(0,1px) scale(.85)}26%{opacity:1;transform:translate(2px,7px) scale(1)}48%{opacity:1;transform:translate(5px,19px) scale(.95,1.08)}60%{opacity:.8;transform:translate(7px,28px) scale(.9,1.12)}72%,100%{opacity:0;transform:translate(9px,37px) scale(.8,1.15)}}
 @media (prefers-reduced-motion: reduce){.mula-load *{animation:none!important}}
-/* a title's word popping letter by letter now and then (Mulassa Games' GAMES; Pop's POP, Memory's MEMORY and Lane's LANE: .logo-word) */
+/* a title's word popping letter by letter now and then (the launcher's GAMES; Pop's POP, Memory's MEMORY and Lane's LANE: .logo-word) */
 @keyframes games-pop { 0%, 20%, 100% { translate: 0 0; scale: 1; } 8% { translate: 0 -.28em; scale: 1.18; } 14% { translate: 0 .04em; scale: .97; } }
 /* MULASSA's glint (Pop's home, the games menu): mulassa.cat's splash glint (src/hud/title.js glint, logo-motion.js GLINT),
    its numbers in CSS: a white copy of the letters through a band leaning 0.3 × the letters' size, a soft wide part (.22) and

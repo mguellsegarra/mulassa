@@ -185,14 +185,13 @@ import { vm, THREE, chart, practice, energy, dance, errors, windowHandlers, docu
   context.localStorage = { getItem: k => saved[k] ?? null, setItem: (k, v) => writes.push([k, v]), removeItem: k => writes.push([k]) };
   run(`G.state = 'select'; G.paused = false; chip = null;
     qualityLevel = peopleLevel = 1; applyRenderQuality(); devicePixelRatio = 3;
-    var qualityCompiles = 0, qualityDpr = 0;
+    var qualityCompiles = 0;
     renderer.compileAsync = () => { qualityCompiles++; return Promise.resolve(); };
-    renderer.setPixelRatio = dpr => { qualityDpr = dpr; };
     for (let i = 0; i < 400 && qualityLevel > -1; i++) monitorFrames(1000 / 20, 10, pace, false);`); // (until the floor: a menu that stays as slow there gets its level back, adaptive-quality.mjs)
   assert.equal(run('qualityLevel'), -1, 'slow frames reach the minimal floor');
   assert.equal(run('renderProfile.name'), 'minimal', 'the scene profile follows the downgrade');
-  assert.equal(run('qualityDpr'), run('renderDpr(renderProfile, sizedW, sizedH, devicePixelRatio)'), 'resize applies the lower DPR');
-  assert(run('qualityCompiles > 0'), 'the downgraded scene is precompiled');
+  assert.equal(run('renderer.getPixelRatio()'), run('renderDpr(renderProfile, sizedW, sizedH, devicePixelRatio)'), 'resize applies the lower DPR');
+  assert.equal(run('qualityCompiles'), 1, 'warm the change from shadows to no shadows');
   assert.deepEqual(writes, [], 'adaptive drops do not write or clear stored preferences');
   const rendererBefore = run('renderer');
   document.hidden = true;
@@ -203,8 +202,23 @@ import { vm, THREE, chart, practice, energy, dance, errors, windowHandlers, docu
   assert.equal(run('qualityLevel'), -1, 'visibility and BFCache resume retain the session level');
   assert.equal(run('renderer'), rendererBefore, 'resume does not recreate the WebGL context');
   context.localStorage = new Proxy({}, { get() { throw new Error('storage blocked'); } });
-  run('qualityLevel = 1; for (let i = 0; i < 400 && qualityLevel > -1; i++) monitorFrames(1000 / 20, 10, pace, false);');
+  run(`qualityLevel = 0; applyRenderQuality(); resize(); qualityCompiles = 0;
+    for (let i = 0; i < 400 && qualityLevel > -1; i++) monitorFrames(1000 / 20, 10, pace, false);`);
   assert.equal(run('qualityLevel'), -1, 'adaptation also works with blocked storage');
+  assert.equal(run('qualityCompiles'), 0, 'low and minimal share their shaders, including the hidden effects');
+  assert.equal(run('renderer.getPixelRatio()'), run('renderDpr(renderProfile, sizedW, sizedH, devicePixelRatio)'), 'a large screen still changes resolution');
+  const { innerWidth, innerHeight } = context;
+  Object.assign(context, { innerWidth: 375, innerHeight: 548 });
+  run("changeRenderQuality(0, 'headroom-trial')");
+  const phoneSizes = run('renderer.sizes');
+  run("changeRenderQuality(-1, 'overload')");
+  assert.equal(run('renderer.sizes'), phoneSizes, 'both profiles fit the same 375 × 548 buffer');
+  assert.equal(run('qualityCompiles'), 0, 'no precompile in either direction');
+  run("changeRenderQuality(0, 'headroom-trial'); changeRenderQuality(-1, 'context-lost')");
+  assert.equal(run('renderer.sizes'), phoneSizes + 1, 'a context restore always resets the buffer');
+  assert.equal(run('qualityCompiles'), 1, 'a restored context needs its programs even with the same shadows');
+  Object.assign(context, { innerWidth, innerHeight });
+  run('resize()');
   console.log('session-only quality recovery ok');
 }
 

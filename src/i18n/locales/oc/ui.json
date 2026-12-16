@@ -261,6 +261,7 @@
   "ui.select.compatBody": "Sonque {owner} balhe «{song}». Vòs balhar damb {figure}? Triga ua auta cançon",
   "ui.select.compatDance": "Balha «{song}» damb {figure}",
   "ui.select.missingTownFigure": "I manque bèra figura de {town}?",
+  "ui.select.missingTownFigureElided": "I manque bèra figura d’{town}?",
   "ui.select.missingFigure": "I manque era tua figura?",
   "ui.select.moreRows": {
     "one": "{n} mès",

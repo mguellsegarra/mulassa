@@ -129,7 +129,7 @@ async function notFoundPage(c, code) {
   const put = (re, value) => { if (!re.test(html)) throw new Error(`public/404.html: no ${re.source}`); html = html.replace(re, (_, a, b) => a + value + b); };
   const two = /^([^!?.]{1,20}[!?])\s+(.+)$/.exec(nf.title);
   put(/(<html lang=")ca(")/, c.lang);
-  put(/(<title>)[^<]*(<\/title>)/, `${esc(nf.title)} · Mulassa Games`);
+  put(/(<title>)[^<]*(<\/title>)/, `${esc(nf.title)} · Mulassa`);
   put(/(<h1>)[\s\S]*?(<\/h1>)/, two ? `${esc(two[1])}<span>${esc(two[2])}</span>` : esc(nf.title));
   put(/(<p>)[^<]*(<\/p>)/, esc(nf.text));
   put(/(<a class="btn btn-primary" href=")[^"]*">[^<]*()/, `${base(code)}/">${esc(nf.home)}`);

@@ -1,5 +1,5 @@
 /* The hint sheets (mulassa.cat's index.html: the device tips, «Instal·la l'app»'s steps, free play's): their own file, as
-   Mulassa Pop and Mulassa Games show the install steps and the in-app tip too (packages/plassa/src/main-sheets.js) */
+   Mulassa Pop and the launcher show the install steps and the in-app tip too (packages/plassa/src/main-sheets.js) */
 /* the device tips (src/ui/device-hint.js): an icon over the title, the round × beside it; the bold is the step to take */
 .sheet.hint-menu { width: min(360px, calc(100vw - 32px - var(--sal) - var(--sar))); padding: 12px 20px 18px; text-align: center; } /* the icon art sits ~6 px inside its box: equal margins to what shows */
 .hint-icon { display: block; width: 44px; height: 44px; margin: 0 auto 8px; fill: none; stroke: var(--accent, #f5c518); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

@@ -260,6 +260,7 @@
   "ui.select.compatBody": "「{song}」에 맞춰 춤출 수 있는 건 {owner}뿐이에요. {figure} 캐릭터와 춤추고 싶다면 다른 곡을 골라 주세요",
   "ui.select.compatDance": "{figure} 캐릭터와 「{song}」에 맞춰 춤추기",
   "ui.select.missingTownFigure": "{town} 마을에서 빠진 캐릭터가 있나요?",
+  "ui.select.missingTownFigureElided": "{town} 마을에서 빠진 캐릭터가 있나요?",
   "ui.select.missingFigure": "내 캐릭터가 빠졌나요?",
   "ui.select.moreRows": {
     "other": "{n}개 더"

@@ -16,12 +16,12 @@
     "notFound": {
       "title": "找不到页面",
       "text": "这个页面不存在或已移动",
-      "home": "返回Mulassa Games"
+      "home": "返回游戏列表"
     }
   },
   "projecte": {
-    "title": "关于Mulassa Games",
-    "description": "了解Mulassa Games：人人都能轻松体验的加泰罗尼亚民俗文化免费网页游戏合集。开源项目，含玩法介绍、游戏截图、视频与制作名单。",
+    "title": "关于Mulassa项目",
+    "description": "认识Mulassa，一套以加泰罗尼亚民俗文化为主题的免费网页游戏合集。这里有玩法介绍、游戏截图、视频、制作名单和开源代码。",
     "captures": [
       [
         "/captures/joc.jpg",
@@ -63,7 +63,7 @@
       [
         "这是什么项目",
         [
-          "Mulassa Games是一套关于加泰罗尼亚民俗文化的免费电子游戏合集，让任何人都能通过游玩走近这份文化。游戏主角是Mulassa、Drac、Bou Tradicional和其他节庆兽偶与巡游偶人，用手机、平板或电脑的浏览器就能玩，不用安装，也不用注册，支持16种语言。",
+          "Mulassa是一套免费电子游戏合集，让每个人都能在游戏中了解加泰罗尼亚民俗文化。游戏主角是Mulassa、Drac、Bou Tradicional和其他节庆兽偶与巡游偶人，用手机、平板或电脑的浏览器就能玩，不用安装，也不用注册，支持16种语言。",
           "项目从在Valls为Fira de Santa Úrsula制作的Mulassa Tap Tap Dance起步，并陆续加入了更多游戏，把加泰罗尼亚民俗文化带到世界各地。我让这些兽偶更疯一点，也把它们的旋律带进了电子游戏的世界，风格更轻松：方块风格的画面，每支舞里都藏着一个惊喜。"
         ]
       ],
@@ -118,12 +118,12 @@
       "summary": "Mulassa Tap Tap Dance是一款关于加泰罗尼亚民俗文化的免费节奏电子游戏，由Mulassa、Drac和Bou Tradicional领衔登场。音符到达圆环时点击GUA和PA两个按钮（Drac为CRE和MA），遇到双音符GUAPA!时同时按下，并在三个难度中挑战长音与连击鼓点。用手机、平板或电脑的浏览器就能直接免费游玩，无需安装或注册，支持16种语言。"
     },
     "jocs": {
-      "title": "Mulassa Games | 加泰罗尼亚民俗文化电子游戏",
-      "description": "有空吗？Mulassa也有。在Mulassa Games边玩边探索加泰罗尼亚民俗文化：浏览器免费畅玩，随时随地开局。",
-      "ogTitle": "Mulassa Games · 加泰罗尼亚民俗文化电子游戏",
-      "ogDescription": "有空吗？Mulassa也有。在Mulassa Games边玩边探索加泰罗尼亚民俗文化：浏览器免费畅玩，随时随地开局。",
+      "title": "Mulassa | 加泰罗尼亚民俗文化电子游戏",
+      "description": "有空吗？Mulassa也有。来mulassa.cat边玩游戏边了解加泰罗尼亚民俗文化吧。无论身在何处，打开浏览器就能免费玩。",
+      "ogTitle": "Mulassa · 加泰罗尼亚民俗文化电子游戏",
+      "ogDescription": "有空吗？Mulassa也有。来mulassa.cat边玩游戏边了解加泰罗尼亚民俗文化吧。无论身在何处，打开浏览器就能免费玩。",
       "ogImageAlt": "Mulassa标志位于五个游戏图标上方（俯身看着热气腾腾的大锅的Mulassa、青色背景上的Mulassa、巨人前的Mulassa、两张Bou卡牌和Mulassa与Drac）。下方为金色mulassa.cat徽章。",
-      "summary": "Mulassa Games是一套关于加泰罗尼亚民俗文化的免费电子游戏合集，让每个人都能在游玩中了解这份文化。挑选一款马上开玩：在Mulassa Tap Tap Dance中随节奏起舞，在Mulassa Pop里考验反应，在Mulassa Lane中躲避障碍，或在Mulassa Memory里配对偶人卡牌。用手机、平板或电脑的浏览器就能直接免费游玩，无需安装或注册，支持16种语言。"
+      "summary": "在mulassa.cat，你可以通过免费电子游戏了解加泰罗尼亚民俗文化。挑选一款马上开玩：在Mulassa Tap Tap Dance中随节奏起舞，在Mulassa Pop里考验反应，在Mulassa Lane中躲避障碍，或在Mulassa Memory里配对偶人卡牌。用手机、平板或电脑的浏览器就能直接免费游玩，无需安装或注册，支持16种语言。"
     },
     "pop": {
       "title": "Mulassa Pop | 考验你的反应力",

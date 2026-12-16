@@ -150,6 +150,27 @@ try {
   await as(null, 'anon');
   assert.deepEqual((await board()).map(r => r.alias), ['Biel', 'Clara']);
 
+  // An old tab shares the device id of the 1.7 tab. Only a new discovery loses the hint count.
+  const ona = await player('Ona');
+  await as(null, 'service_role');
+  await record(ona, DEV_A, batch(0, 1), 4000, true, 1, null, 1);
+  const duplicate = await record(ona, DEV_A, batch(0, 1), null, false, 0);
+  assert.deepEqual([duplicate.improved, duplicate.hints, duplicate.play_ms], [false, 1, 4000]);
+  const sameDevice = await record(ona, DEV_A, batch(0, 2), null, false);
+  assert.deepEqual([sameDevice.best, sameDevice.hints, sameDevice.play_ms], [6, null, 4000]);
+  const timedAgain = await record(ona, DEV_A, batch(0, 3), 5000, true, 1, null, 2);
+  assert.deepEqual([timedAgain.hints, timedAgain.play_ms], [null, 5000]);
+  const otherDevice = await record(ona, DEV_B, batch(3, 1), 2500);
+  assert.deepEqual([otherDevice.best, otherDevice.hints, otherDevice.play_ms], [8, null, 7500]);
+  const pau = await player('Pau');
+  await as(null, 'service_role');
+  await record(pau, DEV_A, batch(0, 4), 11000, true, 4, null, 3);
+  await as(ona);
+  const tie = (await board()).filter(r => ['Pau', 'Ona'].includes(r.alias));
+  assert.deepEqual(tie.map(r => [r.alias, r.score, r.hints]), [['Pau', 8, 3], ['Ona', 8, null]]);
+  assert.equal((await mine())[0].hints, null);
+  assert.equal((await card(tie[1].public_id)).hints, null);
+
   console.log('alchemy board db ok');
 } finally {
   await db.close();

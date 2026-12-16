@@ -24,6 +24,17 @@ assert(drawnText.includes('100%') && !drawnText.includes('—'), 'the first judg
 drawnText.length = 0;
 run(`G.counts = { perfect: 0, good: 0, miss: 0 }; G.state = 'results'; G.reason = 'fail'; G.resT = clock - 2; drawHud(0);`);
 assert(drawnText.includes('—') && !drawnText.includes('0%'), 'results with nothing judged show —');
+{
+  const previous = document.activeElement, touch = run('COARSE.matches');
+  for (const [coarse, tag, hint] of [[false, 'BODY', 'ESPAI PER TORNAR'], [false, 'BUTTON', null], [true, 'BUTTON', 'TOCA PER TORNAR']]) {
+    drawnText.length = 0;
+    document.activeElement = { tagName: tag };
+    run(`COARSE.matches = ${coarse}; drawHud(0);`);
+    assert.deepEqual(drawnText.filter(s => s.endsWith('PER TORNAR')), hint ? [hint] : [], 'Space belongs to the focused button');
+  }
+  document.activeElement = previous;
+  run(`COARSE.matches = ${touch};`);
+}
 console.log('quality placeholder contracts ok');
 // Song progress (drawTop): 0 through the count-in up to the first note, 1 from the last note on.
 // Its ring is a halo round #pause (drawProgressRing): inside the screen and the safe area, clear of the panel, the lane (and its

@@ -16,12 +16,12 @@
     "notFound": {
       "title": "Orria ez da aurkitu",
       "text": "Orri hau ez da existitzen edo lekuz aldatu da",
-      "home": "Itzuli Mulassa Games-era"
+      "home": "Jokoetara itzuli"
     }
   },
   "projecte": {
-    "title": "Mulassa Games proiektuari buruz",
-    "description": "Ezagutu Mulassa Games: Kataluniako herri-kulturako doako bideojokoak nabigatzailean jolasteko. Kode irekia, nola jokatu, irudiak, bideoak eta kredituak.",
+    "title": "Mulassa proiektua",
+    "description": "Ezagutu Mulassa eta Kataluniako herri-kulturari buruzko doako nabigatzaile-jokoak. Argibideak, pantaila-argazkiak, bideoak, kredituak eta kode irekia.",
     "captures": [
       [
         "/captures/joc.jpg",
@@ -63,7 +63,7 @@
       [
         "Zer da",
         [
-          "Mulassa Games Kataluniako herri-kulturako doako bideojokoen bilduma bat da, edonork jolastuz ezagutzeko pentsatua. Mulassa, Drac, Bou Tradicional eta jaietako bestiarioko zein segizioko beste figura batzuk dira protagonistak, eta nabigatzailean bertan jokatzen da, mugikorrean, tabletan edo ordenagailuan, ezer instalatu edo erregistratu gabe eta 16 hizkuntzatan.",
+          "Mulassa doako bideojokoen bilduma da, edonork Kataluniako herri-kultura jolastuz ezagutzeko sortua. Mulassa, Drac, Bou Tradicional eta jaietako bestiarioko zein segizioko beste figura batzuk dira protagonistak, eta nabigatzailean bertan jokatzen da, mugikorrean, tabletan edo ordenagailuan, ezer instalatu edo erregistratu gabe eta 16 hizkuntzatan.",
           "Proiektua Vallsen jaio zen Fira de Santa Úrsula ospakizunerako Mulassa Tap Tap Dance jokoarekin, eta joko berriekin hazten joan da herri-kultura edonora hurbiltzeko. Figurak eroago samar egiteko eta haien doinuak bideojokoen lurraldera eramateko askatasuna hartu dut, aire arin batekin, bloke-estetikarekin eta dantza bakoitzean ezkutatutako ezusteko batekin."
         ]
       ],
@@ -118,12 +118,12 @@
       "summary": "Mulassa Tap Tap Dance Kataluniako herri-kulturako doako erritmo-bideojokoa da, Mulassa, Drac eta Bou Tradicional protagonistatzat dituena. Ukitu bi botoiak, GUA eta PA (edo CRE eta MA Drac-ekin), notak zirkulura iristean, sakatu biak batera GUAPA! nota bikoitzetan eta gainditu nota luzeak zein arranbladak hiru zailtasun-mailatan. Nabigatzailean bertan jokatzen da mugikorrean, tabletan edo ordenagailuan, ezer instalatu edo erregistratu gabe, eta 16 hizkuntzatan dago eskuragarri."
     },
     "jocs": {
-      "title": "Mulassa Games | Kataluniako herri-kulturako bideojokoak",
-      "description": "Tarte bat daukazu? Mulassak ere bai. Ezagutu Kataluniako herri-kultura Mulassa Games-en jolastuz: doako bideojokoak nabigatzailean, edonondik.",
-      "ogTitle": "Mulassa Games · Kataluniako herri-kulturako bideojokoak",
-      "ogDescription": "Tarte bat daukazu? Mulassak ere bai. Ezagutu Kataluniako herri-kultura Mulassa Games-en jolastuz: doako bideojokoak nabigatzailean, edonondik.",
+      "title": "Mulassa | Kataluniako herri-kulturako bideojokoak",
+      "description": "Tarte bat daukazu? Mulassak ere bai. Ezagutu Kataluniako herri-kultura mulassa.cat webguneko jokoekin. Jokatu doan nabigatzailean, zauden tokian zaudela.",
+      "ogTitle": "Mulassa · Kataluniako herri-kulturako bideojokoak",
+      "ogDescription": "Tarte bat daukazu? Mulassak ere bai. Ezagutu Kataluniako herri-kultura mulassa.cat webguneko jokoekin. Jokatu doan nabigatzailean, zauden tokian zaudela.",
       "ogImageAlt": "Mulassa logotipoa bost joko-ikonoen gainean (Mulassa lurruna darion pertz baten gainera makurtuta, Mulassa hondo zianaren gainean, Mulassa Erraldoien aurrean, Bou-ren bi karta eta Mulassa Drac-ekin). Behean, mulassa.cat urrezko bereizgarria.",
-      "summary": "Mulassa Games Kataluniako herri-kulturako doako bideojokoen bilduma da, edonork jolastuz ezagutu ahal izateko. Aukeratu joko bat eta hasi berehala: dantzatu musikaren erritmoan Mulassa Tap Tap Dance-n, probatu erreflexuak Mulassa Pop-en, saihestu oztopoak Mulassa Lane-n edo elkartu figuren bikoteak Mulassa Memory-n. Nabigatzailean bertan jokatzen da mugikorrean, tabletan edo ordenagailuan, ezer instalatu edo erregistratu gabe, eta 16 hizkuntzatan dago eskuragarri."
+      "summary": "Kataluniako herri-kultura ezagutzeko doako bideojokoak aurkituko dituzu mulassa.cat webgunean. Aukeratu joko bat eta hasi berehala: dantzatu musikaren erritmoan Mulassa Tap Tap Dance-n, probatu erreflexuak Mulassa Pop-en, saihestu oztopoak Mulassa Lane-n edo elkartu figuren bikoteak Mulassa Memory-n. Nabigatzailean bertan jokatzen da mugikorrean, tabletan edo ordenagailuan, ezer instalatu edo erregistratu gabe, eta 16 hizkuntzatan dago eskuragarri."
     },
     "pop": {
       "title": "Mulassa Pop | Probatu zure erreflexuak",

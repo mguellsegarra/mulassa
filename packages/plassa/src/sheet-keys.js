@@ -1,5 +1,6 @@
 // The keyboard works in every sheet: ↑↓ (and ←→ outside text fields and a sheet's own row, data-arrows="row") move
-// between its controls, and Enter/Space act on the focused one (native). If the focus fell outside the open sheet (a click
+// between its controls, and Enter/Space act on the focused one (native). A focused data-arrows="scroll" region
+// keeps ↑↓ while it can scroll in that direction. If the focus fell outside the open sheet (a click
 // on its padding), the first key brings it back to the sheet's first control ([data-keys-first] if it has one) instead
 // of doing nothing. top() names the open layer (null: none); skip(layer) leaves every key to it.
 import { uiSound } from './ui-sound.js';
@@ -22,6 +23,11 @@ export function setupSheetKeys({ top, skip = () => false }) {
       return;
     }
     if (!step || (typing && document.activeElement.tagName !== 'INPUT')) return; // a textarea/select keeps its own arrows
+    const active = items[at];
+    if (active.dataset.arrows === 'scroll' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      const room = step > 0 ? active.scrollHeight - active.clientHeight - active.scrollTop : active.scrollTop;
+      if (room > 1) { e.stopImmediatePropagation(); return; } // native scrolling, without sending a game key
+    }
     e.preventDefault(); e.stopImmediatePropagation(); // not a game key while a sheet is up
     const target = items[(at + step + items.length) % items.length], previous = document.activeElement;
     target.focus();

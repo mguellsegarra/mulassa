@@ -7,7 +7,7 @@ import { analytics } from './services/analytics.js';
 import { sessionToken } from './services/supabase-client.js';
 import { loadStats } from './game/stats.js';
 import './services/update.js';
-import { song, selectedFigure, beatAt, BEAT } from './game/figure-song.js';
+import { song, selectedFigure, beatAt, BEAT, TAP_SONGS } from './game/figure-song.js';
 import { adaptiveQuality } from './platform/adaptive-quality.js';
 import { waitForWarmup, linkPrograms } from './platform/boot.js';
 import { markLeaderboardDebugUse } from './services/leaderboard-result.js';
@@ -16,6 +16,7 @@ import { FINAL } from './dev/final-test.js';
 import { pace, RAWCLOCK, viewClock } from './core/timing.js';
 import { glc, qualityLevel, renderProfile, softwareGl, stepPeople, freePlayPeople, GPU, renderer, camera, plaza, scene, setQualityLevel, renderScreen } from './scene/stage.js';
 import { initFigureObjects, hideFigures } from './figures/objects.js';
+import { prepareFeaturedDance } from './figures/common/song-path.js';
 import { prepareFigureScenes } from './scene/figure-scenes.js';
 import { G, chip, clock, songTime, drawT, audioEngine, setClock, setDrawT, offsetMs, menuMusic, startMenuAudio } from './game/state.js';
 import { audioFailureTags } from './platform/audio-load.js';
@@ -45,7 +46,7 @@ import { clearCameraImpact } from './scene/cameras.js';
 import { PERF, perfSample, perfReset, qualitySample, showPerfLine } from './dev/perf.js';
 import { renderHero } from './scene/share-capture.js';
 import { precompile, warmDraw } from './scene/precompile.js';
-import { autoplay, collapse, judge, press } from './game/judge.js';
+import { collapse, judge, press } from './game/judge.js';
 import { finish, songWait, musicLine, startFinal, previewResults, startPractice, endPractice, choose } from './game/flow.js';
 import './ui/pad.js';
 import './ui/focus.js';
@@ -65,9 +66,19 @@ import { tickGame } from './game/tick.js';
 window.__mulassaSetBootPhase?.('init');
 initFigureObjects(); // both rigs exist before shader warmup and the first frame
 
-const monitorFrames = adaptiveQuality({ ceiling: qualityLevel, level: () => qualityLevel, report: qualitySample, canvas: glc, halve: on => { pace.cap = on; },
-  change: (level, reason) => { setQualityLevel(level); stepPeople(level, G.state === 'splash', reason === 'scope-end'); applyRenderQuality({ transition: !loader.covering }); resize(); precompile(); },
+const monitorFrames = adaptiveQuality({
+  ceiling: qualityLevel, level: () => qualityLevel, report: qualitySample, canvas: glc, halve: on => { pace.cap = on; },
+  change: changeRenderQuality,
 });
+function changeRenderQuality(level, reason) {
+  const previous = renderProfile, restored = reason === 'context-lost';
+  setQualityLevel(level);
+  stepPeople(level, G.state === 'splash', reason === 'scope-end');
+  applyRenderQuality({ transition: !loader.covering });
+  resize({ reuseBuffers: !restored });
+  // Low and minimal share their programs. Walking even the hidden meshes here can stall a song.
+  if (restored || previous.shadow || renderProfile.shadow) precompile();
+}
 let glName; // crash reports' context, read only when one is sent
 errors.context(() => ({ state: G.state, diff: G.diff, practice: !!G.practice, paused: G.paused, quality: renderProfile.name, softwareGl,
   gl: glName ??= GPU.renderer ? GPU.renderer.slice(0, 120) : (() => { try { const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info');
@@ -211,7 +222,7 @@ requestAnimationFrame(() => setTimeout(() => { // one paint first: that line sho
   const warmProgress = () => warmSteps + (renderer.info.programs ?? []).reduce((n, p) => n + (p.isReady() ? 1 : 0), 0);
   const warmup = () => localPeopleReady.then(() => { warmSteps++; return precompile(true); })
     .then(() => { warmSteps++; return linkPrograms(renderer.info.programs, { onSlice: () => warmSteps++ }); }).then(() => { if (loader.covering) warmDraw(); });
-  Promise.all([prepareFigureScenes(), waitForWarmup(warmup, { progress: warmProgress, cap: 8000 })]).then(([, result]) => {
+  Promise.all([prepareFigureScenes(), waitForWarmup(warmup, { progress: warmProgress, cap: 8000 }), prepareFeaturedDance(TAP_SONGS)]).then(([, result]) => {
     if (window.__mulassaBootFailure) return;
     window.__mulassaSetBootPhase?.('frame');
     loadMark(result === 'ready' ? 'shaders' : 'shaders fallback');

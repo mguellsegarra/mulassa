@@ -1,7 +1,7 @@
 {
   "id": "/jocs/",
-  "name": "Mulassa Games",
-  "short_name": "Mulassa Games",
+  "name": "Mulassa",
+  "short_name": "Mulassa",
   "start_url": "/jocs/",
   "scope": "/",
   "display": "fullscreen",

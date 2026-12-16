@@ -4,7 +4,7 @@
 // it reads get_seasons (service.seasons).
 import { DIFFS } from '../game/chart.js';
 import { byId, num, posDisc } from './sheet-kit.js';
-import { tr } from '../i18n/messages.js';
+import { tr, elidesDe } from '../i18n/messages.js';
 import { fmtDate, fmtDateRange } from '../i18n/format.js';
 import { mulaSpinner } from './loader.js';
 import { appendName, playerOf } from './profile-notes.js';
@@ -35,7 +35,7 @@ export function seasonLine({ name, endsAt }, now = Date.now()) {
   return tr('ui.seasons.line', { name, rest: days <= 1 ? tr('ui.seasons.endsToday') : tr('ui.seasons.daysLeft', { days }) });
 }
 // «d’Estrena 2026», «d’Hivern 2027», «de Tardor 2026»: «de» before a season's name, elided before a vowel or h
-export const ofSeason = name => tr(/^[aeiouàèéíïòóúüh]/i.test(name) ? 'ui.seasons.ofElided' : 'ui.seasons.of', { name });
+export const ofSeason = name => tr(elidesDe(name) ? 'ui.seasons.ofElided' : 'ui.seasons.of', { name });
 // a board's name in the history: «Mulassa», or «Mulassa (ball anterior)» when a newer dance shares the season (decision 29)
 export const boardName = (figure, e) => e.previousDance ? tr('ui.seasons.boardPrevious', { figure: FIGURE_NAMES[figure] ?? figure }) : FIGURE_NAMES[figure] ?? figure;
 

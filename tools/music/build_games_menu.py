@@ -1,4 +1,4 @@
-"""Mulassa Games' music (the games selector): mulassa.cat's menu tune (build_taiko.py's AMBIENT loop, the call and answer
+"""The launcher's music (the games selector): mulassa.cat's menu tune (build_taiko.py's AMBIENT loop, the call and answer
 both homes play) as lo-fi: slow (78, not 152), the tune on a felt piano, muted electric-piano sevenths, a soft dry beat. The
 owner's pick among several styles (10 Nov 2026), without the vinyl dust it had. Rendered once to an MP3.
 

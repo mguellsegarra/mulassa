@@ -60,7 +60,7 @@ body[data-home-shown] :is(#free, #music, #settings) { zoom: 1 !important; }
 @media (max-width: 899px) and (min-width: 360px) and (min-height: 700px) {
   #select[data-home-v2] { --hs-gut: 16px; --hs-head-top: calc(66px + env(safe-area-inset-top)); }
 }
-@media (max-width: 359px) {
+@media (max-width: 359px), (max-width: 759px) and (max-height: 620px) {
   #select[data-home-v2] { --hs-gut: 12px; --hs-gap: 8px; --hs-r: 14px; --hs-r-in: 8px; --hs-head-top: calc(62px + env(safe-area-inset-top)); }
 }
 
@@ -247,7 +247,7 @@ body[data-home-shown] :is(#free, #music, #settings) { zoom: 1 !important; }
 }
 .hs-sw-btn:focus-visible { outline: 2px solid #f5c518; outline-offset: 2px; }
 @media (pointer: coarse) {
-  .hs-sw-btn { min-height: 40px; }
+  .hs-sw-btn { min-height: 44px; }
 }
 
 /* Scroll container with dynamic top/bottom edge fades and "N més" pill */
@@ -268,24 +268,28 @@ body[data-home-shown] :is(#free, #music, #settings) { zoom: 1 !important; }
   -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
-  justify-content: safe center; /* the owner's choice: a short list sits centred in the space */
   gap: 8px;
   padding: 6px var(--hs-gut); /* room for the 3px + 2px focus ring and open card shadow so overflow:auto does not clip them */
   margin: -6px calc(-1 * var(--hs-gut));
   scrollbar-width: none;
 }
+/* Centre short lists only. Before Safari 17.6, safe center could put the first song above scrollTop 0. */
+.hs-body > :first-child { margin-top: auto; }
+.hs-body > :last-child { margin-bottom: auto; }
 .hs-body::-webkit-scrollbar { display: none; }
 .hs-scroll-wrap:is([data-fade-top], [data-fade-bot]) .hs-body {
   --hs-fade: linear-gradient(180deg, transparent 0, #000 var(--hs-fade-top, 0px), #000 calc(100% - var(--hs-fade-bot, 0px)), transparent 100%);
   -webkit-mask-image: var(--hs-fade);
   mask-image: var(--hs-fade);
 }
+/* The 44px target has its own strip between the last visible row and the footer. */
+.hs-scroll-wrap[data-overflow] { padding-bottom: calc(48px - var(--hs-gap)); }
 .hs-more-btn {
   position: absolute;
   inset-inline: 0;
   width: fit-content;
   margin-inline: auto; /* centred: on the right it covered the half-hidden card's play button */
-  bottom: calc(2px - var(--hs-gap)); /* into the gap over the button: inside the list it hid the last row's score */
+  bottom: calc(9px - var(--hs-gap));
   z-index: 4;
   display: inline-flex;
   align-items: center;
@@ -302,9 +306,20 @@ body[data-home-shown] :is(#free, #music, #settings) { zoom: 1 !important; }
   box-shadow: 0 4px 12px #0009;
   cursor: pointer;
 }
+.hs-more-btn::before { content: ''; position: absolute; inset: -9px -2px; }
 .hs-more-btn[hidden] { display: none; }
 .hs-more-btn svg { width: 14px; height: 14px; fill: none; stroke: #f5c518; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .hs-more-btn:focus-visible { outline: 2px solid #f5c518; outline-offset: 2px; }
+/* With a figure already chosen there is room next to the heading, but none below the song on short phones. */
+@media (max-width: 759px) and (max-height: 640px) {
+  #select[data-step="songs"] .hs-top:not([hidden]) + .hs-step-hd { min-height: 30px; }
+  #select[data-step="songs"] .hs-top:not([hidden]) + .hs-step-hd h1 { white-space: normal; max-width: 62%; }
+  #select[data-step="songs"] .hs-top:not([hidden]) ~ .hs-scroll-wrap { padding-bottom: 0; }
+  #select[data-step="songs"] .hs-top:not([hidden]) ~ .hs-scroll-wrap .hs-more-btn {
+    bottom: calc(100% + var(--hs-gap));
+    margin-inline-end: 0;
+  }
+}
 
 /* Meta row & stars */
 .hs-meta {
@@ -379,7 +394,7 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   justify-content: center;
   padding: 10px 0;
 }
-.hs-title-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.hs-title-line { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; min-width: 0; }
 .hs-song .t { font-size: 20px; font-weight: 800; line-height: 1.08; display: block; color: #f5c518; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hs-credit {
   display: flex;
@@ -396,6 +411,7 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   height: 13px;
   flex: none;
   fill: var(--hs-accent, #f5c518);
+  stroke: var(--hs-accent, #f5c518);
   transform: translateY(1px);
 }
 .hs-credit-t { min-width: 0; }
@@ -651,7 +667,7 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
 
 /* a phone's author wraps to two lines: every row as tall as that, so the square covers match */
 @media (max-width: 899px) { #select[data-home-v2] { --hs-row-h: 107px; } }
-@media (max-width: 359px) {
+@media (max-width: 359px), (max-width: 759px) and (max-height: 620px) {
   #select[data-home-v2] { --hs-row-h: 95px; }
   .hs-song-head { gap: 10px; padding-right: 10px; }
   .hs-song-info { padding: 8px 0; }
@@ -770,8 +786,8 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   .hs-mine .muted { font-size: inherit; }
   .hs-mine-rt { gap: 5px; }
 }
-@media (max-width: 359px) {
-  .hs-song-hero { min-height: 104px; }
+@media (max-width: 359px), (max-width: 759px) and (max-height: 620px) {
+  .hs-song-hero { min-height: 98px; padding-block: 8px; }
   .hs-open .hs-board { padding: 4px 10px 6px; }
   .hs-hd { font-size: 13.5px; min-height: 30px; }
   .hs-hd .r { font-size: 11px; max-width: none; }
@@ -779,7 +795,7 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   .hs-tr { font-size: 13.5px; height: 28px; gap: 6px; }
   .hs-tr-lvl { font-size: 11.5px; }
   .hs-sk { height: 84px; }
-  .hs-mine { font-size: 12px; }
+  .hs-mine { font-size: 12px; margin-top: 4px; padding-top: 4px; }
   .hs-mine-rt { gap: 5px; }
   .hs-mine-rt .hs-stars { font-size: 11px; }
 }
@@ -796,9 +812,20 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
 .hs-tr-own .hs-stars { font-size: 13px; letter-spacing: 0.5px; }
 .hs-tr-own .s { min-width: 62px; text-align: right; }
 .hs-tr-own .s.none { grid-column: 3; color: var(--hs-muted); }
-@media (max-width: 359px) {
+@media (max-width: 359px), (max-width: 759px) and (max-height: 620px) {
   .hs-bare .hs-hd { min-height: calc(30px + var(--hs-bare-end)); }
   .hs-bare .hs-tr { height: calc(28px + var(--hs-bare-tr)); }
+  .hs-bare .hs-mine { padding-block: 4px; }
+}
+/* Safari with both bars up on the SE. Keep all three results and the player's record above the fold. */
+@media (max-width: 759px) and (max-height: 560px) {
+  #select[data-home-v2] { --hs-body-gap: 6px; }
+  .hs-song-hero { min-height: 92px; padding-block: 6px; }
+  .hs-song-body { padding-block: 6px; }
+  .hs-tr { height: 26px; }
+  .hs-bare .hs-tr { height: calc(26px + var(--hs-bare-tr)); }
+  .hs-board-body { min-height: 78px; }
+  .hs-sk { height: 78px; }
 }
 
 /* Top summary bar (Steps 2 & 3) */
@@ -965,7 +992,7 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: var(--hs-r-in);
   border: 1.5px solid var(--hs-edge);
@@ -1019,7 +1046,7 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
 .hs-foot .btn svg { position: static; width: 20px; height: 20px; flex: none; fill: currentColor; }
 .hs-foot .btn svg.stroke { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 
-@media (max-width: 359px) {
+@media (max-width: 359px), (max-width: 759px) and (max-height: 560px) {
   .hs-foot { gap: 8px; }
   .hs-foot .btn { min-height: 50px; }
   .hs-foot .hs-sec { flex: 0 0 50px; width: 50px; min-width: 50px; padding: 0; }
@@ -1097,7 +1124,7 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   line-height: 1.2;
   min-width: 0;
 }
-.hs-fig-row-entity > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hs-fig-row-entity > span { min-width: 0; text-wrap: balance; }
 .hs-fig-row-entity svg { width: 13px; height: 14px; flex: none; fill: #ff5a6e; }
 .hs-fig-row-entity .sel-entity-part { display: inline-flex; align-items: center; gap: 4px; }
 #select[data-home-v2] .hs-row-heart {
@@ -1166,9 +1193,8 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   font-size: clamp(20px, 3vw, 26px);
   line-height: 1.1;
   color: #f5c518;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 .hs-m-hd-rt {
   flex: none;
@@ -1257,8 +1283,15 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
 #hs-modal .hs-m-topt:hover { background: #2d1e14; filter: none; }
 #hs-modal .hs-m-topt.on { background: #fff3d6; color: #2a1a10; }
 .hs-m-topt .escut { width: 16px; height: 16px; object-fit: contain; flex: none; }
-.hs-m-topt span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hs-m-topt span { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
 .hs-m-topt small { font-size: 12px; opacity: .72; font-variant-numeric: tabular-nums; }
+@media (pointer: coarse) {
+  #hs-modal .hs-m-topt { min-height: 44px; }
+  .hs-m-town-pop { scroll-padding-top: 48px; max-height: min(336px, 55dvh); }
+}
+@media (pointer: coarse) and (max-height: 610px) {
+  .hs-m-town-pop { max-height: min(290px, 55dvh); }
+}
 
 .hs-m-body {
   position: relative;
@@ -1313,6 +1346,8 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   cursor: pointer;
 }
 #hs-modal .hs-m-card:hover { border-color: #f5c51888; filter: none; }
+#hs-modal :is(.hs-m-card, .hs-m-live-grid, .hs-m-pend-grid)[hidden] { display: none; }
+#hs-modal .hs-m-card.pend .hs-m-card-art { content-visibility: auto; }
 #hs-modal .hs-m-card:active { transform: none; }
 #hs-modal .hs-m-card.on {
   border-color: #fff3d6;
@@ -1423,7 +1458,7 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
 }
 #hs-modal .hs-m-inv-btn {
   width: auto;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   font-size: 14px;
 }
@@ -1468,7 +1503,7 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   align-items: flex-start;
   gap: 6px;
 }
-.hs-m-song-info .hs-auth-note { flex: none; width: 15px; height: 17px; fill: #f5c518; transform: none; }
+.hs-m-song-info .hs-auth-note { flex: none; width: 15px; height: 17px; fill: #f5c518; stroke: #f5c518; transform: none; }
 .hs-m-song-info b { display: block; font-size: 14.5px; color: #fff3d6; line-height: 1.2; }
 .hs-m-song-info span { display: block; font-size: 12.5px; color: #c8b698; line-height: 1.25; }
 
@@ -1512,13 +1547,17 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   #hs-modal .hs-m-hd { padding: 10px 12px; gap: 8px; }
   #hs-modal .hs-m-hd h2 { font-size: 19px; }
   .hs-m-town-btn { max-width: 132px; padding: 0 10px; font-size: 13px; }
+  /* The button leaves room for the close control. Anchor the list to the whole header. */
+  .hs-m-town-wrap { position: static; }
+  .hs-m-town-pop { inset-inline: 12px; width: auto; top: 100%; }
   .hs-m-body { grid-template-columns: minmax(0, 1fr); }
   .hs-m-list { border-right: 0; padding: 12px; gap: 10px; }
-  .hs-m-live-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  #hs-modal .hs-m-card.live { flex-direction: row; align-items: stretch; }
-  #hs-modal .hs-m-card.live .hs-m-card-art { width: 92px; flex: none; aspect-ratio: auto; min-height: 74px; --full: .6; --st: 11px; --hz: 26px; }
-  #hs-modal .hs-m-card.live .hs-m-card-ft { flex: 1; min-width: 0; justify-content: center; padding: 10px 12px; }
   .hs-m-pend-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  /* With only one match, use a full row so the town's invitation fits below it. */
+  .hs-m-live-grid, .hs-m-pend-grid[data-single] { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  #hs-modal :is(.hs-m-live-grid, [data-single]) .hs-m-card { flex-direction: row; align-items: stretch; }
+  #hs-modal :is(.hs-m-live-grid, [data-single]) .hs-m-card-art { width: 92px; flex: none; aspect-ratio: auto; min-height: 74px; --full: .6; --st: 11px; --hz: 26px; }
+  #hs-modal :is(.hs-m-live-grid, [data-single]) .hs-m-card-ft { flex: 1; min-width: 0; justify-content: center; padding: 10px 12px; }
 
   /* The detail: a strip of the modal itself, the same height for every figure, so choosing one moves nothing */
   .hs-m-body { grid-template-rows: minmax(0, 1fr) 248px; }

@@ -3,11 +3,19 @@
 // for a 404 until its timeout, and the menu half drawn. (The boot screen itself is Plassa's: tests/jocs/shared-base.mjs.)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import tints from '../../src/jocs/games/alquimia/tints.json' with { type: 'json' };
 
 const html = readFileSync('alchemy/index.html', 'utf8'), css = readFileSync('src/jocs/games/alquimia/style.css', 'utf8');
 const preloaded = [...html.matchAll(/<link rel="preload" href="([^"]+)" as="image"/g)].map(m => m[1]);
 const menuArt = [...css.matchAll(/\.alq-menu \{[^}]*url\(([^)]+)\)/g)].map(m => m[1]);
+
+test('discovery lights cover all the card art without a canvas readback', () => {
+  const cards = readdirSync('public/jocs/alchemy/cards').filter(f => f.endsWith('.png')).map(f => f.slice(0, -4));
+  assert.deepEqual(Object.keys(tints).sort(), cards.sort(), 'regenerate with tools/jocs/alchemy-tints.py');
+  for (const tint of Object.values(tints)) assert.match(tint, /^#[0-9a-f]{6}$/);
+  assert.equal(tints.vapor, '#dfe8f2', 'pale light for grey or white art');
+});
 
 test("every menu painting is preloaded, and every preload exists", () => {
   assert.equal(menuArt.length, 2, 'portrait and landscape');

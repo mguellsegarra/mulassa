@@ -1,4 +1,4 @@
-// Mulassa Games' card row (src/jocs/menu/carousel.js): a touch only chooses (double-tap.js's detail-0 click included),
+// The launcher's card row (src/jocs/menu/carousel.js): a touch only chooses (double-tap.js's detail-0 click included),
 // Enter launches only under keyboard navigation, a mouse drag is only the primary button's and always ends, a slower
 // earlier picture never overwrites the later one, a blend cut short never puts its game, a still without decode() drops the
 // blended poster, and a burst of scroll events costs one sync a frame. Where the row scrolls: a move chooses its card at once,

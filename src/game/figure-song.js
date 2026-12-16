@@ -26,6 +26,8 @@ export const TAP_SONGS = Object.freeze([
     motif: 'mulassa', hero: ['#6e1e2b', '#3a1319'], accent: '#ffcf4f' },
 ]);
 export const songById = id => TAP_SONGS.find(s => s.id === id) ?? null;
+// Keep the short ids in the published analytics history. Independent songs have their own id.
+export const songAnalyticsId = entry => entry.figureId ? traitsOf(entry.figureId).key : entry.id;
 export const menuSong = mulassaSong; // the menu loop, whoever is selected
 export const figureSong = id => FIGURE_SONGS[id]; // any figure's song, selected or not (free mode's radio)
 export let selectedFigure = MULASSA;

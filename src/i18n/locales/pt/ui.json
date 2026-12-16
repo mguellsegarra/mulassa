@@ -261,6 +261,7 @@
   "ui.select.compatBody": "Só {owner} dança «{song}». Queres dançar com {figure}? Escolhe outra canção",
   "ui.select.compatDance": "Dança «{song}» com {figure}",
   "ui.select.missingTownFigure": "Falta alguma figura de {town}?",
+  "ui.select.missingTownFigureElided": "Falta alguma figura de {town}?",
   "ui.select.missingFigure": "Falta a tua figura?",
   "ui.select.moreRows": {
     "one": "Mais {n}",

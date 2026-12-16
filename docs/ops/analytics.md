@@ -30,10 +30,13 @@ an idle moment, never the frame loop; offline, everything waits for the page to 
 | `pick` | | `p.what`, `p.id`, `p.step` | Tap's selector, Pop's level step |
 
   `pick`: `step` is `viewed` (the option became the focused one; once per option each time the selector opens, never on
-  scroll) or `chosen` (confirmed: on to the next step, or playing). Fired today: `figure` (Tap, coming-soon figures too)
-  and `difficulty` (Tap, 0 to 2), `pop_level` (0 to 2). `song`, `pop_song` and `runner` are accepted but never sent: Tap
-  has no song step yet, and Pop's tune and Lane's runner take turns by themselves. The Tap song id is the figure's short
-  name (`mulassa`, `drac`, `bou`).
+  scroll) or `chosen` (confirmed by moving forward or playing). Tap sends `song`, `figure` and `difficulty` (0 to 2)
+  in the order confirmed. A dance with a fixed figure shows that figure on its song card and confirms both
+  choices together when starting by song. Accepting a switch of figure in the compatibility sheet also
+  counts as a view and a choice of that new figure. Keeping the original figure does not count it twice.
+  Going back confirms nothing. Tap uses the same song id for picks, run_start and run_end (`mulassa`, `drac`,
+  `bou` or `medley-nadalenc`), independent of the figure dancing the Medley. The stats bucket in `level` is unchanged.
+  Pop sends `pop_level` (0 to 2). `pop_song` and `runner` are accepted but never sent.
 
   The native app's launcher sends nothing.
 - With each batch: a random install id, a session id (30 idle minutes), build, language, platform (web, pwa, ios-app,

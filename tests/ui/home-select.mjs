@@ -7,6 +7,7 @@ const { FIGURES, MULASSA, DRAC, BOU, INVITE, playable, rememberedLevel, remember
 const { songById, saveSongRecord } = await import('../../src/game/figure-song.js');
 const { G, setChip, setMenuSound } = await import('../../src/game/state.js');
 const { setupHomeSelect } = await import('../../src/ui/home-select.js');
+const { createHomeScroll } = await import('../../src/ui/home-select-scroll.js');
 const { createHomeRehearsal } = await import('../../src/ui/home-select-rehearsal.js');
 const { rehearseSelect, selectRehearsing } = await import('../../src/ui/select-warm.js');
 const { createSongPreview } = await import('../../src/ui/home-select-preview.js');
@@ -225,6 +226,40 @@ function createHarness(opts = {}) {
   return { api, root, doc, win, store, events, $, clickBody, clickTop };
 }
 
+{ // Desktop zoom changes screen coordinates, not scrollTop. The 6px focus gutters fit without a «more» strip.
+  const list = new El('list'), wrap = new El('wrap'), more = new El('more'), zoom = 1.22;
+  const bounds = (top, height) => ({ top: top * zoom, bottom: (top + height) * zoom, height: height * zoom, width: 400 * zoom });
+  wrap.clientHeight = 288;
+  Object.assign(list, { offsetWidth: 400, clientHeight: 300, scrollHeight: 306 });
+  list.getBoundingClientRect = () => bounds(0, 300);
+  list.querySelector = () => ({ getBoundingClientRect: () => bounds(132 - list.scrollTop, 200) });
+  const scroll = createHomeScroll({}, list, wrap, more);
+  scroll.updateScrollHints();
+  assert(!wrap.hasAttribute('data-overflow'), 'no strip for six spare pixels of scroll');
+  list.scrollHeight = 500;
+  scroll.revealCurrent();
+  assert(Math.abs(list.scrollTop - 60) < 0.01, 'leaves 28 CSS px under the selected row');
+  assert(wrap.hasAttribute('data-overflow'), 'actual overflow reserves the strip');
+  list.scrollTop = 42;
+  scroll.updateScrollHints();
+  assert(Math.abs(parseFloat(wrap.style['--hs-fade-bot']) - 10) < 0.01, 'the fade stops before the last 10 CSS px');
+}
+
+{ // On iPhone SE only 33 px remain below the last figure. Never animate beyond the last hit target.
+  const { $, win } = createHarness();
+  const list = $('hs-body'), calls = [];
+  Object.assign(list, {
+    clientHeight: 280, scrollHeight: 356, scrollTop: 43,
+    scrollBy({ top, behavior }) { calls.push([this.scrollTop + top, behavior]); },
+    scrollTo({ top, behavior }) { calls.push([top, behavior]); },
+  });
+  $('hs-more').click();
+  list.scrollHeight = 1040;
+  win.matchMedia = () => ({ matches: true });
+  $('hs-more').click();
+  assert.deepEqual(calls, [[76, 'smooth'], [197, 'auto']]);
+}
+
 { // Songs with their own dance (Mulassa, Drac, Bou): step 1 -> step 3 directly with fixed figure, back -> step 1.
   const { api, root, win, $, clickBody } = createHarness();
   assert.equal(root.getAttribute('data-step'), 'songs', 'opens on step 1 (songs)');
@@ -254,6 +289,49 @@ function createHarness(opts = {}) {
     win.keydown('Escape');
     assert.equal(root.getAttribute('data-step'), 'songs', `${fig.id}: Escape from level returns straight to songs`);
   }
+}
+
+{ // Only forward confirmations are choices, including the owner skipped by an own-dance song.
+  const { analytics } = await import('../../src/services/analytics.js');
+  const original = analytics.pick;
+  try {
+    for (const first of ['songs', 'figures']) for (const song of [medleySong, bouSong]) {
+      const log = [];
+      analytics.pick = (what, id, step) => log.push([what, id, step]);
+      const { api, root, events, $, clickBody } = createHarness();
+      if (first === 'figures') $('hs-step-hd').fire('click', { target: makeTarget({ 'data-start-by': first }) });
+      for (let i = 0; i < 3; i++) {
+        const view = root.getAttribute('data-step');
+        if (view === 'figures' && api.figure !== BOU) clickBody({ 'data-fig-id': BOU.id });
+        if (view === 'songs' && api.song !== song) clickBody({ 'data-song-id': song.id });
+        $('hs-pri').click();
+        if (view === 'level') break;
+      }
+      const id = song === medleySong ? 'medley-nadalenc' : 'bou';
+      const choices = [['song', id, 'chosen'], ['figure', BOU.id, 'chosen']];
+      if (first === 'figures') choices.reverse();
+      choices.push(['difficulty', events.plays[0].level, 'chosen']);
+      $('hs-sec').click();
+      assert.deepEqual(log.filter(x => x[2] === 'chosen'), choices, `${first} first, ${id}, including Back`);
+      for (const [kind, value] of choices) {
+        const index = step => log.findIndex(([k, v, s]) => k === kind && value === v && s === step);
+        assert(index('viewed') >= 0 && index('viewed') < index('chosen'), `${kind} ${value} viewed before confirmation`);
+      }
+      log.length = 0;
+      api.visible(false); api.visible(true, true);
+      assert.deepEqual(log, [], 'no rehearsal visits');
+    }
+    const picks = [];
+    analytics.pick = (...p) => picks.push(p);
+    const { $, clickBody } = createHarness();
+    $('hs-step-hd').fire('click', { target: makeTarget({ 'data-start-by': 'figures' }) });
+    $('hs-pri').click();
+    clickBody({ 'data-locked-song': DRAC.id });
+    $('hs-compat-modal').fire('click', { target: makeTarget({ 'data-compat-use-song': DRAC.id }) });
+    $('hs-pri').click();
+    assert.deepEqual(picks.filter(([what, id]) => what === 'figure' && id === DRAC.id).map(p => p[2]), ['viewed', 'chosen']);
+    assert.deepEqual(picks.filter(([what, , step]) => what === 'song' && step === 'chosen'), [['song', 'drac', 'chosen']]);
+  } finally { analytics.pick = original; }
 }
 
 { // Medley Nadalenc (figureId === null): requires choosing a figure (step 1 -> 2 -> 3), back returns 3 -> 2 -> 1.
@@ -372,24 +450,44 @@ function createHarness(opts = {}) {
   assert.equal(api.song.id, DRAC.id, 'firstFigure=drac starts on Drac song');
 }
 
-{ // The gallery opened again keeps its cards: the mark and the hearts change in them; another town writes them again.
+{ // The gallery keeps its rehearsed cards and their hearts, even while filtering by town.
   let drac = 2;
   const { $, clickBody } = createHarness({ hearts: { count: id => (id === DRAC.id ? drac : 0), mine: () => false, tap() {} } });
   const list = $('hs-m-list'), open = () => clickBody({}, { '[data-open-all-figs]': new El() });
   open();
-  const span = new El(), box = new El(), cards = [MULASSA, DRAC].map(f => { const el = new El(); el.setAttribute('data-modal-fig', f.id); return el; });
+  const andratx = FIGURES.find(f => f.town === 'andratx');
+  const live = new El(), pending = new El(), prompt = new El(), span = new El(), box = new El();
+  const cards = [MULASSA, DRAC, andratx].map(f => {
+    const el = new El();
+    el.setAttribute('data-modal-fig', f.id);
+    el.dataset.figTown = f.town;
+    return el;
+  });
+  live.append(cards[0], cards[1]);
+  pending.append(cards[2]);
   cards[1].querySelector = q => (q === '.hs-m-heart' ? box : null);
   box.querySelector = () => span;
-  list.querySelectorAll = () => cards;
+  list.querySelector = q => q === '.hs-m-invite-bar > span' ? prompt : null;
+  list.querySelectorAll = q => q.includes('grid') ? [live, pending] : cards;
   const close = () => $('hs-modal').fire('click', { target: makeTarget({ 'data-close-modal': '' }) });
   close(); list.innerHTML = 'kept'; drac = 5; open();
   assert.equal(list.innerHTML, 'kept', 'the same cards');
   assert.equal(span.textContent, '5', 'with the hearts that came meanwhile');
   assert(cards[0].classList.contains('on') && !cards[1].classList.contains('on'), 'the chosen figure marked');
-  $('hs-modal').fire('click', { target: makeTarget({ 'data-town-opt': DRAC.town }) });
-  assert.notEqual(list.innerHTML, 'kept', 'a town filter writes its own cards');
-  close(); list.innerHTML = 'town'; open();
-  assert.notEqual(list.innerHTML, 'town', 'and opening again brings every town back');
+  const choose = id => $('hs-modal').fire('click', { target: makeTarget({ 'data-town-opt': id }) });
+  choose(DRAC.town);
+  assert.deepEqual(cards.map(c => c.hidden), [false, false, true]);
+  assert(pending.hidden && !live.hidden);
+  choose(andratx.town);
+  assert(live.hidden && !pending.hidden && pending.hasAttribute('data-single'));
+  assert.deepEqual(cards.map(c => c.hidden), [true, true, false]);
+  assert.match(prompt.textContent, /d[’']Andratx/);
+  assert.equal(list.innerHTML, 'kept');
+  assert.equal($('hs-m-town-btn').focused, 2, 'return to the town button after each selection');
+  close(); open();
+  assert.equal(list.innerHTML, 'kept');
+  assert(!live.hidden && !pending.hidden && cards.every(c => !c.hidden), 'opening again brings every town back');
+  assert(!prompt.textContent.includes('Andratx'));
 }
 
 { // A song the chosen figure cannot dance: its notice is a modal dialog (focus stays in it), counted as an open sheet, closed by Escape.
@@ -400,6 +498,40 @@ function createHarness(opts = {}) {
   assert(notice.open && api.sheetOpen);
   win.keydown('Escape');
   assert(!notice.open && !api.sheetOpen, 'Escape closes it');
+}
+for (const [key, choice] of [['Enter', 'data-compat-use-song'], [' ', 'data-compat-alt-song']]) {
+  const { api, root, doc, win, clickBody, $ } = createHarness({ keyboard: () => true });
+  $('hs-step-hd').fire('click', { target: makeTarget({ 'data-start-by': 'figures' }) });
+  $('hs-pri').click();
+  const locked = new El('locked', 'div', doc), selected = new El('active', 'div', doc);
+  locked.matches = sel => sel === '[data-locked-song]';
+  locked.click = () => clickBody({ 'data-locked-song': DRAC.id });
+  root.append(locked);
+  locked.focus();
+  assert(win.keydown(key, { repeat: true }) && !api.sheetOpen, 'holding the key cannot reopen a sheet');
+  assert(win.keydown(key) && api.sheetOpen, 'the focused locked song opens its notice');
+  $('hs-body').querySelector = q => q === '.hs-song.on' ? selected : null;
+  const own = choice === 'data-compat-use-song';
+  $('hs-compat-modal').fire('click', { target: makeTarget({ [choice]: own ? DRAC.id : medleySong.id }) });
+  assert.equal(api.song.id, own ? DRAC.id : medleySong.id);
+  assert.equal(api.figure.id, own ? DRAC.id : MULASSA.id);
+  assert(!api.sheetOpen && doc.activeElement === selected, 'the chosen song gets focus after the rows move');
+}
+for (const native of [true, false]) {
+  const { api, doc, win, $, clickBody } = createHarness({ keyboard: () => true });
+  const opener = new El('all', 'button', doc);
+  clickBody({}, { '[data-open-all-figs]': opener });
+  const modal = $('hs-modal'), town = $('hs-m-town-btn');
+  modal.fire('click', { target: makeTarget({}, { '#hs-m-town-btn': town }) });
+  assert.equal(town.getAttribute('aria-expanded'), 'true');
+  const escape = () => native ? modal.fire('cancel', {}) : win.keydown('Escape');
+  escape();
+  assert(api.sheetOpen && modal.open && $('hs-m-town-pop').hidden, 'the first Escape only dismisses towns');
+  assert.equal(doc.activeElement, town);
+  assert(win.keydown('Escape', { repeat: true }) && modal.open);
+  escape();
+  assert(!api.sheetOpen && !modal.open, 'the second Escape closes the gallery');
+  assert.equal(doc.activeElement, opener);
 }
 { // Item 4: modal exposes sheetOpen, Escape closes even when busy() reads sheetOpen, and focus restores to opener.
   let apiRef = null;

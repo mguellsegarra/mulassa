@@ -15,7 +15,8 @@
   at most `SPRITES_NEW` new text sprites a frame (the rest drawn directly that frame); big words share one outline sprite
   per word/size (`bigWord` rim) and words needed on a beat are painted ahead (`warmStart`, `warmups`; on the splash the logo first). Every program,
   hidden objects and the GLOBUS stills' sRGB pass included, is compiled up front (`precompile`), and again
-  (screen only) after a quality step. Never share one material between plain and skinned/instanced meshes.
+  (screen only) after a quality step with shadows or a restored context. Low and minimal share the same shader variants.
+  Never share one material between plain and skinned/instanced meshes.
 - Mobile GPUs: respect `render-quality.js` profiles; don't raise DPR or shadow cost casually.
 
 ## Performance rules

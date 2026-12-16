@@ -16,7 +16,7 @@ import * as mulaEffects from '/src/jocs/games/lane/sound.js?check=mula-effects';
 import * as bouEffects from '/src/jocs/games/lane/sound.js?check=bou-effects';
 
 const Audio = window.AudioContext || window.webkitAudioContext;
-const menu = 'Mulassa Games';
+const menu = 'Mulassa';
 const memory = 'Mulassa Memory';
 const lane = 'Mulassa Lane';
 const laneRunGain = 1.02 * .545;

@@ -411,6 +411,8 @@ console.log('practice/game input routing: keyboard, mouse/touch pad and bubbling
   assert(!tap(button, 11000), 'a slow tap is untouched');
   assert(!tap(field, 11100), 'a text field keeps its own taps');
   assert(!tap(button, 12000) && tap(button, 12200, [{}]) && clicks === 2, 'a quick tap while another finger rests is no zoom either (two thumbs drumming)');
+  const option = { closest: sel => (sel.includes('[role="option"]') ? { click() { clicks++; } } : null) };
+  assert(tap(option, 12315) && clicks === 3, 'a quick tap on a song or figure still activates its list option once');
   let pinch = false; for (const f of handlers.gesturestart || []) f({ preventDefault() { pinch = true; } });
   assert(pinch, "Safari's pinch never zooms the page");
   console.log('double-tap zoom guard ok');

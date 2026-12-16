@@ -1,7 +1,7 @@
-// Judging: hits, GUAPA pairs, holds, balloons and the collapse, plus the autoplay and advance ticks.
+// Judging: hits, GUAPA pairs, holds, balloons and the collapse, plus the advance tick.
 import { tr } from '../i18n/messages.js';
 import { quality, eventAge } from './progress.js';
-import { gradeOf, pressTarget, noteOnTime, pairWindow, isPartnerPress, pairClosed, HOLD_GRACE, holdVerdict, balloonVerdict, balloonTapCap, isOverdue } from './judge-core.js';
+import { pressTarget, noteOnTime, isPartnerPress, pairClosed, holdVerdict, balloonVerdict, balloonTapCap, isOverdue } from './judge-core.js';
 import { pick } from '../scene/models.js';
 import { CELEBRATE } from './bubble-rules.js';
 import { drain, warnings } from './energy.js';
@@ -15,8 +15,7 @@ import { trf, figTheme } from './figure-theme.js';
 import { grooveHit, GROOVE, settleGroove, shoveRing } from '../scene/crowd-mood.js';
 import { M, act, stumble } from '../scene/figure-springs.js';
 import { trauma, setTrauma } from '../scene/manual-jump.js';
-import { CALM, AUTOPLAY, JITTER } from '../core/env.js';
-import { autoplayError } from '../dev/autoplay-jitter.js';
+import { CALM, AUTOPLAY } from '../core/env.js';
 import { PRAISE, headline } from '../hud/praise.js';
 import { burst } from '../scene/confetti.js';
 import { balloonFx } from '../hud/balloon.js';
@@ -24,8 +23,15 @@ import { syncPad } from '../ui/pad.js';
 import { haptic } from '../platform/haptics.js';
 import { dracPump, dracEndTraca } from '../figures/drac/drac-show.js';
 import { sceneOf } from '../scene/figure-scenes.js';
-import { selectedFigure } from './figure-song.js';
+import { FINALE_T, selectedFigure } from './figure-song.js';
 import { traitsByKey } from '../figures/index.js';
+
+// Every real song follows chart time, independent of frame rate. Practice has no finale or records.
+export const scoreByNote = () => !G.practice;
+function pointsFactor(at) {
+  const double = scoreByNote() ? at >= FINALE_T && G.guapo >= 70 : G.doublePoints;
+  return double ? 2 : 1;
+}
 
 export function collapse() {
   G.collapseT = clock;
@@ -87,7 +93,8 @@ function landed(n, kind) {
   G.streak = 0;
   G.combo++;
   G.maxCombo = Math.max(G.maxCombo, G.combo);
-  n.pts = ((kind === 'perfect' ? 300 : 100) + Math.min(G.combo, 100) * 2) * (G.doublePoints ? 2 : 1); // x2 in the finale, from 70%
+  const at = n.balloon ? n.end : n.tailOf?.end ?? n.t;
+  n.pts = ((kind === 'perfect' ? 300 : 100) + Math.min(G.combo, 100) * 2) * pointsFactor(at);
   G.score += n.pts;
   G.flash = clock;
   if (n.big || n.input === 'B' || PRAISE[G.combo]) M.biteT = clock; // she bites on the big moments only (every hit read as chewing)
@@ -114,14 +121,15 @@ function cheer(n, kind) {
   if (warnings(G.energy, G.energyWarn).length) G.energyWarnT = clock; // same thresholds, a quiet meter pulse
   if (G.energy <= 0) collapse();
 }
-function pump(n) {
+export function pump(n) {
   n.count++;
   G.pumpT = clock;
   balloonFx?.pump(n.count % 2 ? 1 : -1);
   ringSparks(3, n.count % 2 ? C.gua : C.pa, 30); // a few sparks off the ring in the tapped side's colour
   act(n.count % 2 ? 'L' : 'R');
   grooveHit(n.count % n.need ? GROOVE.pump : GROOVE.big); // each pump a small nod, the pop a GUAPA's
-  G.score += 50 * (G.doublePoints ? 2 : 1);
+  const factor = pointsFactor(n.end);
+  G.score += 50 * factor;
   const k = (n.count % n.need || n.need) / n.need, t0 = chip.ctx.currentTime, bell = traitsByKey(figTheme.id).drumroll === 'esquellot', traca = dracPump(n) || bell; // the Drac: a traca's petard (and the TRO) instead; the Bou: its esquellot rings
   if (bell) bellRing(t0, k, !(n.count % n.need));
   if (!traca) chip.blip(t0, 300 + k * 700, 500 + k * 900, 0.06, 0.05, 'triangle'); // rising pitch as it fills
@@ -133,7 +141,7 @@ function pump(n) {
   G.popT = clock; G.holdDone = { t0: clock, dir: 'B' }; // the pop hits the lane too: a gold shockwave runs along it, the ring and the bar punch (below)
   setTrauma(Math.min(1, trauma + 0.22));
   if (G.practice) headline(G.pop.word, 3, 3, 0.9);
-  G.score += 300 * n.need * (G.doublePoints ? 2 : 1);
+  G.score += 300 * n.need * factor;
   act('B'); // the pop: the bounded GUAPA lift
   if (!traca) {
     chip.noiseHit(t0, 0.08, 0.55, 'bandpass', 1800, 0.7); // the pop: a short bright burst of air
@@ -151,7 +159,6 @@ function bellRing(t0, k, big) {
   chip.blip(t0, f, f * 0.98, len, amp); chip.blip(t0, f * 1.48, f * 1.46, len * 0.7, amp * 0.6); chip.noiseHit(t0, 0.02, big ? 0.25 : 0.12, 'bandpass', 1900, 1.4);
 }
 function endBalloon(n) { // time's up: any pop is perfect, half-inflated still good
-  if (dracEndTraca(n)) haptic('big'); // the TRO lands on the song clock, not on a tap: Android's sticky activation still lets it vibrate
   n.detail = n.count >= n.need ? tr('game.detail.taps', { count: n.count }) : n.count ? DETAIL.faster : DETAIL.silent;
   judge(n, balloonVerdict(n.count, n.need));
   if (G.practice && n.count) headline(tr('game.pop.taps', { count: n.count }), n.count >= n.need * 2 ? 2 : n.count >= n.need ? 1 : 0, 3, 1.4, 0.5); // the tally wins over its own PAM!
@@ -160,7 +167,7 @@ function endBalloon(n) { // time's up: any pop is perfect, half-inflated still g
 // first (Space is both): double points and the GUAPA! burst, timing judged on the first press. One button alone
 // is an ERROR once the window closes. FÀCIL just gets a wider window. The partner press is always
 // swallowed so it cannot eat the next note.
-function guapaHit(n) {
+export function guapaHit(n) {
   n.gran = true;
   act('B');
   G.score += n.pts;
@@ -190,9 +197,17 @@ export function settleHold(t) {
   if (!h) return;
   const n = h.n, len = n.end - n.t, held = h.auto || isDown(n.input);
   const upTo = Math.min(Math.max(t, n.t), n.end);
-  if (held && upTo > h.got) { // steady trickle while held
-    h.pts += (upTo - h.got) / len * 400 * (G.doublePoints ? 2 : 1);
-    const whole = Math.floor(h.pts); G.score += whole; h.pts -= whole;
+  const byNote = scoreByNote();
+  if ((held && upTo > h.got) || (byNote && !held)) {
+    if (byNote) {
+      // On release the input is already up. Include its last interval, rounding the total just once.
+      const earned = Math.floor((upTo - n.t) / len * 400 * pointsFactor(n.end));
+      G.score += earned - h.pts;
+      h.pts = earned;
+    } else {
+      h.pts += (upTo - h.got) / len * 400 * (G.doublePoints ? 2 : 1);
+      const whole = Math.floor(h.pts); G.score += whole; h.pts -= whole;
+    }
     h.got = upTo;
     if (clock - (h.sparkT ?? -9) > 0.05) { h.sparkT = clock; ringSparks(3, Math.random() < 0.4 ? C.gold : Math.random() < 0.5 ? DIRC[n.input] : DIRLT[n.input], 26); }
   }
@@ -210,9 +225,13 @@ export function press(dir, e) {
   if (G.state !== 'play' || G.collapseT || G.paused || G.watch) return; // the dance demo plays itself
   const t = songTime(eventAt(e)), bl = balloonAt(t);
   G.tapT = clock;
-  settleBig(t);
+  const byNote = scoreByNote();
+  if (byNote) {
+    advance(t); // expire earlier misses, pairs and tails even if no frame ran before this press
+    if (G.collapseT) return;
+  } else settleBig(t);
   const bp = bigPending;
-  if (bl && !isPartnerPress(bp, dir) && !noteOnTime(G.chart, G.next, t, WIN, bp?.n, dir)) { // never a wrong move
+  if (bl && (!byNote || !bl.hit) && !isPartnerPress(bp, dir) && !noteOnTime(G.chart, G.next, t, WIN, bp?.n, dir)) { // never a wrong move
     if (bl.count < balloonTapCap(bl, WIN.good, HANDOFF)) pump(bl); // past the cap a tap counts for nothing
     return;
   }
@@ -224,6 +243,12 @@ export function press(dir, e) {
   const hitNote = pressTarget(G.chart, G.next, t, WIN, bp?.n);
   if (hitNote) {
     const { n, kind } = hitNote, detail = kind === 'perfect' ? '' : hitNote.early ? DETAIL.early : DETAIL.late;
+    // At a shared beat, count the balloon first even for an early GUAPA. The TRO still waits for the beat.
+    const previous = G.chart[G.next];
+    if (byNote && previous?.balloon && !previous.hit && previous.end <= n.t) {
+      endBalloon(previous);
+      if (G.collapseT) return;
+    }
     n.dt = t - n.t; // analytics only (run-detail.js): nothing judges on it
     if (n.big) {
       if (kind === 'miss' || dir === 'P') { // a timing miss or Space: judged right away
@@ -250,31 +275,17 @@ export function press(dir, e) {
   }
   // free-style presses with no note nearby are not punished
 }
-// autoplay judges directly so a throttled tab (sparse frames) still plays clean
-export function autoplay(t) {
-  for (let i = G.next; i < G.chart.length && G.chart[i].t <= t; i++) {
-    const n = G.chart[i];
-    if (n.hit) continue;
-    if (!n.balloon) { // both buttons on a GUAPA, and holds kept down to the end
-      const e = autoplayError(i, JITTER), kind = gradeOf(Math.abs(e), WIN); // ?jitter: a press that far off the beat
-      if (kind !== 'miss' && !n.big) act(n.input); // a GUAPA's accent comes from guapaHit
-      if (e) n.detail = Math.abs(e) > WIN.miss ? DETAIL.silent : kind === 'perfect' ? '' : e < 0 ? DETAIL.early : DETAIL.late;
-      judge(n, kind);
-      if (n.big && kind !== 'miss') guapaHit(n);
-      if (n.end && kind !== 'miss') G.hold = { n, got: n.t, pts: 0, auto: true };
-      continue;
-    }
-    while (n.count < (Math.min(t, n.end - HANDOFF) - n.t) * 12) pump(n); // mashes at a human 12 taps/s
-  }
-}
-export function advance(t) { // time moves on: close GUAPA pairs and holds, judge what went by untouched
-  settleBig(t);
-  settleHold(t);
+export function advance(t, deadline = t) { // time moves on: close GUAPA pairs and holds, judge what went by untouched
+  settleBig(deadline);
+  settleHold(deadline);
   while (G.next < G.chart.length) {
     const n = G.chart[G.next];
     if (n === bigPending?.n) break; // still waiting for its second button
-    if (!n.hit && n.balloon && t >= n.end) endBalloon(n);
-    else if (!n.hit && !n.balloon && isOverdue(n, t, WIN)) { n.detail = DETAIL.silent; judge(n, 'miss'); }
+    if (n.balloon) {
+      if (t < n.end) break;
+      if (dracEndTraca(n)) haptic('big');
+      if (!n.hit) endBalloon(n);
+    } else if (!n.hit && isOverdue(n, deadline, WIN)) { n.detail = DETAIL.silent; judge(n, 'miss'); }
     if (n.hit) G.next++; else break;
   }
 }

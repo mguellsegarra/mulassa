@@ -45,7 +45,6 @@ export const HS_TXT = Object.freeze({
   tempo: n => tr('ui.select.tempo', { n }),
 });
 
-// Classic eighth note (corxera, ♪): tilted oval notehead, stem and curved flag
 export const HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9a4.8 4.8 0 0 1 6.8-6.8l1 1 1-1a4.8 4.8 0 0 1 6.8 6.8z"/></svg>';
 const BOARD_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V12h5v8M9 20V6h6v14M15 20v-6h5v6"/></svg>';
 const PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg>';
@@ -59,7 +58,8 @@ const HELP_SVG = '<svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><ci
 const CLOSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const LOCK_SVG = '<svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const RING_SVG = '<svg class="hs-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="hs-ring-bg" cx="20" cy="20" r="18"/><circle class="hs-ring-fg" cx="20" cy="20" r="18"/></svg>';
-export const NOTE_MINI_SVG = '<svg class="hs-auth-note" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v11.5A3.5 3.5 0 1 0 11 18V8h7V4z"/></svg>';
+export const NOTE_MINI_SVG = '<svg class="hs-auth-note" viewBox="0 0 24 24" aria-hidden="true">'
+  + '<path d="M9 18V6l10-2v12" fill="none" stroke-width="2.4"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="16" r="2.8"/></svg>';
 
 export const formatDur = sec => {
   const s = Math.max(0, Math.round(sec || 0));
@@ -261,13 +261,6 @@ export function figureRowsHtml(liveFigs, { selectedId, hearts }) {
       + '</div>';
   }).join('');
   return `${rows}${allFiguresBtnHtml()}`;
-}
-
-// Another row chosen in a list already painted: only its mark moves (writing the whole list again restyles and repaints every row). False: no such row.
-export function markPicked(listEl, attr, id) {
-  const rows = [...listEl.querySelectorAll?.(`[${attr}]`) ?? []], picked = rows.find(r => r.getAttribute(attr) === id);
-  for (const r of picked ? rows : []) { r.classList.toggle('on', r === picked); r.setAttribute('aria-selected', String(r === picked)); }
-  return picked ?? null;
 }
 
 export function levelCardsHtml(records, selectedLevel) {

@@ -15,7 +15,7 @@ at its real size.
 | --- | --- | --- |
 | **Google Flow** in Chrome (owner's Google AI Ultra account, Image · Nano Banana 3) | Default for agent work: one-offs and batches of a few dozen | 0 credits on Ultra |
 | Gemini API (`@google/genai`, `google-genai`, curl) | Scripted pipelines, masks, layer decomposition, SVG, upscaling in code | Paid key only; ~$0.034 per 1K image. No key in the `Agents` vault yet: ask the owner |
-| Codex imagegen | Mulassa Games picker images (`docs/ui/games-menu-images.md`) | — |
+| Codex imagegen | Launcher picker images (`docs/ui/games-menu-images.md`) | — |
 
 Flow also does layer extraction, layered SVG export, batch edit of up to 5 images, Style Packs and upscaling to 8K, so
 most API recipes below have a button there. Drive Flow through the browser tools (`browsermcp` on mac-studio), check the

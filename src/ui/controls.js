@@ -113,7 +113,7 @@ export function freeDance(b) {
   if (Math.abs(drift) > 40) freeStep.currentTime = want; // a loop, a seek or a new song: back on the beat
 }
 export function enterFree() { if (sheets.freeGate?.ask()) return; curtain(() => { setView(true); if (viewMode) sheets.music?.playFigure(G.figureId); }); } // the figure's own song (a pending selection: the last playable one, the one she drives)
-// Mulassa Games is its own page (index.html, the site's home): replace, so bfcache does not keep the game frozen in memory (docs/jocs/README.md)
+// The launcher is its own page (index.html, the site's home): replace, so bfcache does not keep the game frozen in memory (docs/jocs/README.md)
 export const openGames = () => location.replace(localHref('/'));
 freeEl.addEventListener('click', () => { if (G.state === 'select') openGames(); });
 document.getElementById('rotate-exit').addEventListener('click', () => curtain(() => setView(false)));

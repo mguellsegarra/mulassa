@@ -1,4 +1,4 @@
-// One MULASSA logo across the family: the selector, Mulassa Games, Pop, the canvas splash and the apps' launcher draw the
+// One MULASSA logo across the family: the selector, the launcher, Pop, the canvas splash and the apps' launcher draw the
 // same generated shapes (tools/brand/logo.py: red letters in a cream ring, a black line and volume), so no page keeps an
 // old lettering or a stale copy of the paths.
 import assert from 'node:assert/strict';

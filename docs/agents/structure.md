@@ -8,7 +8,7 @@ by everyone below it as `sheets.board`… (`ui/sheets.js`), so no import cycle i
 
 ## The page and its root
 
-- `index.html` — Mulassa Games, the site's home (docs/jocs/README.md); also served as `/jocs/`.
+- `index.html` — the launcher, the site's home (docs/jocs/README.md); also served as `/jocs/`.
 - `tap/index.html` — Tap Tap Dance's DOM: touch pad (GUA | PA), ⚙ `#settings` → "Configuració" sheet, "Com es juga" pill + sheet,
   "Ajusta la sincronia" sheet, pause/confirm sheet, SALTA, the device tips (`#gpu-hint-menu`; free play's `#free-hint-menu`).
   - Its CSS is in `src/styles/*.css`, linked in this order: `base.css`, the boards' `board.css`, `share.css`,
@@ -38,7 +38,7 @@ The rules, no drawing, except `flow.js`, `judge.js` and `tick.js` (one frame of 
 autoplay), which orchestrate `hud/`, `scene/` and `ui/`.
 
 - `state.js` (`G` and who owns each field, `chip`, `clock`, the song clock, held keys), `flow.js` (splash → select →
-  run/practice → finish → final), `judge.js` (hits, GUAPA pairs, holds, balloons, collapse, autoplay/advance).
+  run/practice → finish → final), `judge.js` (hits, GUAPA pairs, holds, balloons, collapse, advance).
 - The pure logic: `chart.js` (`makeDanceChart`, `DIFFS`, `BALLOONS`), `progress.js` (quality %, stars, `WINDOWS`),
   `energy.js` ("l'ànim de la plaça"), `practice.js` (first-game `STEPS`), `calibration.js`, `dance.js` (the old beat
   choreography and the dance factories). The Mulassa's reference-led dance is `figures/mulassa/mula-*.js`.
@@ -171,7 +171,7 @@ autoplay), which orchestrate `hud/`, `scene/` and `ui/`.
   server saves it), `badge-tip.js` (re-exports Plassa's `badge-tip.js`).
 - The selector:
   - `home-select.js` (3-step song-first home selector: songs → figures → difficulty; its DOM shell `home-select-shell.js`,
-    "Totes les figures" modal `home-select-modal.js`, song audio preview `home-select-preview.js`, and pure HTML builders
+    "Totes les figures" modal `home-select-modal.js`, standings `home-select-standings.js`, audio preview `home-select-preview.js`, and pure HTML builders
     `home-select-render.js`).
   - `select-ui.js` (legacy selector, town pills, records and inline pending information; its keys and layout measure are
     `select-keys.js`, `select-layout.js`; its one paint under the page cover, so the splash's tap does not pay its GPU
@@ -233,7 +233,7 @@ autoplay), which orchestrate `hud/`, `scene/` and `ui/`.
 
 ## The mini-games
 
-- `src/jocs/menu/` — Mulassa Games, the games' selector, its own page at `jocs/index.html` (mulassa.cat/jocs), on Plassa:
+- `src/jocs/menu/` — the launcher, the games' selector, its own page at `jocs/index.html` (mulassa.cat/jocs), on Plassa:
   `main.js` (composition root: the cards' navigation, the speaker), `carousel.js` (the row and the hero),
   `hero-video.js` (the chosen game's clip), `music.js` + `music.mp3`/`music.json` (its lo-fi loop,
   `tools/music/build_games_menu.py`), `i18n.js` (its words), `install.js` ("Instal·la l'app": a chunk of its own, the
@@ -251,7 +251,7 @@ autoplay), which orchestrate `hud/`, `scene/` and `ui/`.
   its own copy, which its server replay needs). Lane plays them: `games/lane/music.js` (the player: tempo and voices rise with
   her speed, a level enters on a phrase) through `games/lane/band.js` (the voices); `games/lane/sound.js` `music` binds it to
   the page (one tune a run, the ♪ switch, `?mute`). `tools/music/render_lane_run.mjs` renders a run's music to listen to.
-- `src/jocs/games/alquimia/` — Mulassa Alchemy, at `alchemy/index.html` (mulassa.cat/alchemy): `main.js` (composition root), `game.js` (menu and bench), `rules.js` + `recipes.js` + `other-ways.js` (content, pure), `hints.js`, `lesson.js`, `overlays.js` (discovery and book), `coach.js`, `fx.js`, `icons.js`, `art.js`, `sound.js`, `settings.js` (⚙), `sources.js` (each fact's source), `locales/`.
+- `src/jocs/games/alquimia/` — Mulassa Alchemy, at `alchemy/index.html` (mulassa.cat/alchemy): `main.js` (composition root), `game.js` (menu and bench), `rules.js` + `recipes.js` + `other-ways.js` (content, pure), `hints.js`, `lesson.js`, `shelf.js` (element buttons), `overlays.js` (discovery and book), `book.js` (incremental layout), `coach.js`, `fx.js`, `icons.js`, `art.js`, `sound.js`, `settings.js` (⚙), `sources.js` (each fact's source), `locales/`.
 - `src/jocs/games/<id>/` — a mini-game, its own page and its own code (docs/jocs/README.md). `pop/` is Mulassa Pop, at
   `pop/index.html` (mulassa.cat/pop):
   - `main.js` (composition root), `rules.js` (no drawing), `board.js` (the 3D board), `board-sparks.js`, `board-blast.js` (the game-over blast: its
@@ -306,6 +306,9 @@ Nothing in it may be imported statically unless it is tiny: the published game d
     dance parts).
 
 ## Generated files and generators
+
+- `src/jocs/games/alquimia/tints.json` — the discovery light for each card. After changing art in
+  `public/jocs/alchemy/cards/`, run `uv run --with pillow --with numpy python tools/jocs/alchemy-tints.py` from the root.
 
 - `src/brand/` (`logo.js`, `mulassa.svg`, `m.svg`, `mulassa-<game>.svg`) — **generated** by `tools/brand/logo.py` (never hand-edit): the
   MULASSA logo from Baloo's own outlines; it also rewrites the logo in `tap/index.html`, `index.html`, `pop/index.html`, the apps'

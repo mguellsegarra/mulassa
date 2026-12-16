@@ -6,7 +6,7 @@ export function bindHomeSelectKeys({ win, doc, root, ui, sel, modal, busy, sfx }
   win.addEventListener('keydown', e => {
     if (!sel.shown || e.altKey || e.ctrlKey || e.metaKey) return;
     if (modal.isOpen) {
-      if (e.key === 'Escape') { e.preventDefault(); sfx('menu'); modal.close(); }
+      if (e.key === 'Escape') { e.preventDefault(); if (!e.repeat) modal.dismiss(); }
       return;
     }
     if (ui.compatOpen) {
@@ -14,6 +14,11 @@ export function bindHomeSelectKeys({ win, doc, root, ui, sel, modal, busy, sfx }
       return;
     }
     if (busy()) return;
+    if ((e.key === 'Enter' || e.key === ' ') && root.contains(doc.activeElement) && doc.activeElement.matches?.('[data-locked-song]')) {
+      e.preventDefault();
+      if (!e.repeat) doc.activeElement.click();
+      return;
+    }
     if (e.key === 'Escape' && sel.stepIndex > 1) { e.preventDefault(); sel.goStep(sel.stepIndex - 1); return; }
     const v = sel.view();
     if (v === 'songs' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {

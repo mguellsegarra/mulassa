@@ -261,6 +261,7 @@
   "ui.select.compatBody": "Only {owner} gets to dance to “{song}”. Want to dance with {figure}? Pick another song",
   "ui.select.compatDance": "Dance to “{song}” with {figure}",
   "ui.select.missingTownFigure": "Is a figure from {town} missing?",
+  "ui.select.missingTownFigureElided": "Is a figure from {town} missing?",
   "ui.select.missingFigure": "Is your figure missing?",
   "ui.select.moreRows": {
     "one": "{n} more",

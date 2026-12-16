@@ -4,7 +4,7 @@
 #   iOS     Assets.xcassets/AppIcon.appiconset (light, dark, tinted) and AppIcon.icon/Assets/M.svg (Icon Composer: its
 #           sky is icon.json's gradient)
 #   Android mipmap-*: legacy and round icons, the adaptive icon's foreground, background and monochrome
-#   web     public/jocs-icon-180.png and -512.png (Mulassa Games installed from the browser)
+#   web     public/jocs-icon-180.png and -512.png (the launcher installed from the browser)
 #   uv run --with resvg-py --with pillow python tools/brand/icons.py           (--preview: only output/icons/)
 import io, pathlib, random, re, sys
 import resvg_py

@@ -76,8 +76,8 @@ class Renderer {
   capabilities = { getMaxAnisotropy: () => 8 };
   constructor() { this.shadowMap = {}; this.lost = false; }
   getContext() { return { isContextLost: () => this.lost }; }
-  setPixelRatio() {}
-  setSize() {}
+  getPixelRatio() { return this.dpr; }
+  setDrawingBufferSize(w, h, dpr) { this.dpr = dpr; this.sizes = (this.sizes ?? 0) + 1; }
   render() {}
 }
 const context = vm.createContext({

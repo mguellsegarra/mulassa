@@ -21,7 +21,7 @@ function uiScale(m, coarse) {
   return coarse ? Math.max(2, Math.min(2.9, 2 * m / 768)) : Math.max(2, Math.min(2.9, 2 + (m - 800) / 600));
 }
 let resizedFov = camera.fov; // the lens resize() last gave the camera
-export function resize() {
+export function resize({ reuseBuffers = false } = {}) {
   try {
     const st = getComputedStyle(document.documentElement);
     SAFE.t = parseFloat(st.getPropertyValue('--sat')) || 0; SAFE.r = parseFloat(st.getPropertyValue('--sar')) || 0; SAFE.l = parseFloat(st.getPropertyValue('--sal')) || 0; SAFE.b = parseFloat(st.getPropertyValue('--sab')) || 0;
@@ -32,14 +32,18 @@ export function resize() {
     document.documentElement.style.setProperty('--app-gap', `${innerHeight - ch}px`);
   } catch { /* no DOM styles (tests) */ }
   const DPR = hudScale(cw, ch, devicePixelRatio, HUD_BUDGET()); // crisp text, within a pixel budget (render-quality.js)
+  const ratio = renderDpr(renderProfile, cw, ch, devicePixelRatio);
+  // setPixelRatio also calls setSize. Allocate once and leave an unchanged buffer alone on a live quality step.
+  if (!reuseBuffers || cw !== sizedW || ch !== sizedH || ratio !== renderer.getPixelRatio()) {
+    renderer.setDrawingBufferSize(cw, ch, ratio);
+  }
   sizedW = cw; sizedH = ch; sizedDpr = devicePixelRatio; padTop = null;
   K = uiScale(Math.min(cw, ch), COARSE.matches); // the HUD's scale (css px per HUD unit)
   try { document.documentElement.style.setProperty('--ui', K / 2); } catch { /* no DOM styles (tests) */ } // the pad follows (index.html)
-  renderer.setPixelRatio(renderDpr(renderProfile, cw, ch, devicePixelRatio));
-  renderer.setSize(cw, ch, false);
   camera.aspect = cw / ch;
-  hud.width = Math.ceil(cw * DPR);
-  hud.height = Math.ceil(ch * DPR);
+  const width = Math.ceil(cw * DPR), height = Math.ceil(ch * DPR);
+  if (!reuseBuffers || hud.width !== width) hud.width = width;
+  if (!reuseBuffers || hud.height !== height) hud.height = height;
   // Scale to the rounded-up backing size, not DPR: a fractional DPR (tablets) left its last pixel row unpainted, a line under the foot
   H.setTransform(K * hud.width / cw, 0, 0, K * hud.height / ch, 0, 0);
   PXU = K * DPR;

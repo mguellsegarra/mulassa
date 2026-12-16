@@ -1,0 +1,44 @@
+// The first playable frame must reuse the work done under the loader. Viewers can still start cold.
+import assert from 'node:assert/strict';
+import medley from '../../../src/song-medley-nadalenc.json' with { type: 'json' };
+import { danceForSong, makeSongPath, prepareFeaturedDance } from '../../../src/figures/common/song-path.js';
+import { buildDrac } from '../../../src/figures/drac/drac.js';
+import { newDracPose } from '../../../src/figures/drac/dance-drac.js';
+import { prepareCarrierLeg } from '../../../src/figures/drac/drac-legs.js';
+import { poseCarrier } from '../../../src/figures/drac/drac-rig.js';
+import { newFeet, feetAt } from '../../../src/figures/drac/drac-steps.js';
+
+const fixed = { figureId: 'owner' };
+assert.equal(await prepareFeaturedDance([fixed]), undefined);
+let reads = 0;
+const song = { ...medley, get notes() { reads++; return medley.notes; } };
+const dance = await prepareFeaturedDance([fixed, { figureId: null, data: song }]);
+assert(reads > 0, 'plan built during preparation');
+const prepared = reads;
+const first = makeSongPath(), second = makeSongPath();
+const a = first(song, 18), b = second(song, 18);
+assert.notEqual(a, b, 'walkers never share moving state');
+assert.deepEqual(a, b);
+first(song, 0);
+assert.deepEqual(first(song, 18), b);
+assert.equal(danceForSong(song), dance);
+assert.equal(reads, prepared, 'no planner work on first use, figure changes or seeks');
+
+const rig = buildDrac();
+rig.feet = newFeet();
+const [warm, cold] = rig.legs, mesh = warm.pants.children[0], original = mesh.geometry;
+let disposed = 0;
+original.addEventListener('dispose', () => disposed++);
+const cloth = prepareCarrierLeg(warm);
+assert.equal(prepareCarrierLeg(warm), cloth);
+assert.equal(mesh.geometry, original, 'the loader leaves the live geometry alone');
+assert.equal(disposed, 0);
+const ready = cloth.pending;
+const pose = newDracPose();
+poseCarrier(rig, pose, feetAt);
+assert.equal(mesh.geometry, ready, 'first pose installs the prepared geometry');
+assert(cold.cloth && !cold.cloth.pending, 'a cold leg is ready on first use too');
+poseCarrier(rig, pose, feetAt);
+assert.equal(mesh.geometry, ready);
+assert.equal(disposed, 1, 'release the old geometry once');
+console.log('Shared dance preparation and carrier geometry reuse ok');

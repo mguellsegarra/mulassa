@@ -11,6 +11,9 @@ let catalog = mergeCatalog(ACTIVE_CATALOG.parts), rules = pluralRules(ACTIVE_CAT
 
 export function setCatalog(next, intl = 'ca') { catalog = next; rules = pluralRules(intl); }
 
+// Catalan and Occitan elide «de» before a vowel or h. Each catalogue supplies the corresponding form.
+export const elidesDe = name => /^[aeiouàèéíïòóúüh]/i.test(name);
+
 export function tr(key, params = {}) {
   let msg = catalog[key];
   if (msg === undefined) throw new Error(`i18n: missing key ${key}`);

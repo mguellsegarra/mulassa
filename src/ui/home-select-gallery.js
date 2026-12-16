@@ -5,7 +5,7 @@ import { entityHtml } from './figure-entities.js';
 import { escutImg } from './escuts.js';
 import { escapeHtml } from './select-strip.js';
 import { HS_TXT, HEART_SVG, NOTE_MINI_SVG, figureArtHtml, artVars, figHeroVars } from './home-select-render.js';
-import { tr } from '../i18n/messages.js';
+import { tr, elidesDe } from '../i18n/messages.js';
 
 const GALLERY_GH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2'
   + 'c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 '
@@ -19,10 +19,14 @@ export function figureGroups() {
   return groups;
 }
 
-export function allFiguresModalListHtml(groups, { selectedId, hearts, townId = 'all' }) {
+export function galleryInvite(town) {
+  if (!town) return tr('ui.select.missingFigure');
+  return tr(elidesDe(town.name) ? 'ui.select.missingTownFigureElided' : 'ui.select.missingTownFigure', { town: town.name });
+}
+
+export function allFiguresModalListHtml(groups, { selectedId, hearts }) {
   const allFigs = [];
   for (const { town, figs } of groups) {
-    if (townId !== 'all' && town.id !== townId) continue;
     for (const f of figs) allFigs.push({ f, town });
   }
   const live = allFigs.filter(({ f }) => playable(f));
@@ -33,7 +37,7 @@ export function allFiguresModalListHtml(groups, { selectedId, hearts, townId = '
     const count = hearts?.count(f.id) ?? 0, mine = hearts?.mine(f.id) ?? false;
     const heart = `<span class="hs-m-heart${mine ? ' mine' : ''}${count > 0 ? ' has' : ''}">${HEART_SVG}${count > 0 ? `<span>${count}</span>` : ''}</span>`;
     return `<button type="button" class="hs-m-card${isLive ? ' live' : ' pend'}${on ? ' on' : ''}" data-modal-fig="${escapeHtml(f.id)}"`
-      + ` aria-selected="${on}" style="--town:${town.color || '#c8202f'}">`
+      + ` data-fig-town="${escapeHtml(town.id)}" aria-selected="${on}" style="--town:${town.color || '#c8202f'}">`
       + `<span class="hs-m-card-art" style="${artVars(f, isLive)}${isLive ? `;${figHeroVars(f)}` : ''}">${figureArtHtml(f)}</span>`
       + `<span class="hs-m-card-ft">`
       + `<b class="hs-m-card-name">${escapeHtml(f.name)}</b>`
@@ -45,11 +49,7 @@ export function allFiguresModalListHtml(groups, { selectedId, hearts, townId = '
   if (live.length) html += `<div class="hs-m-live-grid">${live.map(x => cardHtml(x, true)).join('')}</div>`;
   if (pend.length) html += `<div class="hs-m-pend-grid">${pend.map(x => cardHtml(x, false)).join('')}</div>`;
 
-  const activeTown = townId !== 'all' ? groups.find(g => g.town.id === townId)?.town : null;
-  const prompt = activeTown
-    ? tr('ui.select.missingTownFigure', { town: activeTown.name })
-    : tr('ui.select.missingFigure');
-  html += `<div class="hs-m-invite-bar"><span>${escapeHtml(prompt)}</span>`
+  html += `<div class="hs-m-invite-bar"><span>${escapeHtml(galleryInvite())}</span>`
     + `<button type="button" class="btn btn-secondary hs-m-inv-btn" data-pend-propose>${escapeHtml(tr('figures.invite.action'))}</button></div>`;
   return html;
 }

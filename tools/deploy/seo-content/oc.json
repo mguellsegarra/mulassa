@@ -16,12 +16,12 @@
     "notFound": {
       "title": "Pagina non trobada",
       "text": "Aguesta pagina non existís o s’a mògut",
-      "home": "Torna a Mulassa Games"
+      "home": "Torna as jòcs"
     }
   },
   "projecte": {
-    "title": "Sus Mulassa Games",
-    "description": "Descobrís Mulassa Games: vidèojòcs gratuïts de cultura popular catalana entà jogar en navegador. Còdi dubèrt, com se jògue, captures, vidèos e crèdits.",
+    "title": "Eth projècte Mulassa",
+    "description": "Descobrís Mulassa, un recuelh de vidèojòcs gratuïts de cultura popular catalana entà jogar en navegador. Com se jògue, captures, vidèos, crèdits e còdi dubèrt.",
     "captures": [
       [
         "/captures/joc.jpg",
@@ -63,7 +63,7 @@
       [
         "Qué ei",
         [
-          "Mulassa Games ei un recuelh de vidèojòcs gratuïts de cultura popular catalana, pensat entà que quinsevolh persona pogue descobrir-la en tot jogar. Es partides es protagonizen era Mulassa, eth Drac, eth Bou Tradicional e autes figures deth bestiari e deth seguici festiu, e s’i jògue des deth navegador, en mobil, en tauleta o en ordenador, sense installar arren ne registrar-se e en 16 lengües.",
+          "Mulassa ei un recuelh de vidèojòcs gratuïts entà que toti poguen descobrir era cultura popular catalana en tot jogar. Es partides es protagonizen era Mulassa, eth Drac, eth Bou Tradicional e autes figures deth bestiari e deth seguici festiu, e s’i jògue des deth navegador, en mobil, en tauleta o en ordenador, sense installar arren ne registrar-se e en 16 lengües.",
           "Eth projècte neishec en Valls damb Mulassa Tap Tap Dance pera Fira de Santa Úrsula e a anat creishent damb jòcs naus entà apropar era cultura popular pertot. M’è pres era libertat de hèr es figures un shinhau mès hòles e de portar es sues melodies en terren des vidèojòcs, damb un aire desenfadat, ua estetica de blòcs e ua suspresa amagada en cada balh."
         ]
       ],
@@ -118,12 +118,12 @@
       "summary": "Mulassa Tap Tap Dance ei un vidèojòc gratuït de ritme e cultura popular catalana protagonizat pera Mulassa, eth Drac e eth Bou Tradicional. Tòca es dus botons, GUA e PA (o CRE e MA damb eth Drac), quan es nòtes arriben ath cercle, prème-les ath còp enes nòtes dobles GUAPA! e supera nòtes longues e redoblaments en tres nivèus de dificultat. Se jògue dirèctaments en navegador des deth mobil, era tauleta o er ordenador, sense installar arren ne registrar-se, e ei disponible en 16 lengües."
     },
     "jocs": {
-      "title": "Mulassa Games | Vidèojòcs de cultura popular catalana",
-      "description": "As ua estona? Era Mulassa tanben. Descobrís era cultura popular catalana en tot jogar a Mulassa Games: vidèojòcs gratuïts en navegador, des d'a on sigues.",
-      "ogTitle": "Mulassa Games · Vidèojòcs de cultura popular catalana",
-      "ogDescription": "As ua estona? Era Mulassa tanben. Descobrís era cultura popular catalana en tot jogar a Mulassa Games: vidèojòcs gratuïts en navegador, des d'a on sigues.",
+      "title": "Mulassa | Vidèojòcs de cultura popular catalana",
+      "description": "As ua estona? Era Mulassa tanben. Descobrís era cultura popular catalana damb es jòcs de mulassa.cat. Jòga de franc en navegador, sigues a on sigues.",
+      "ogTitle": "Mulassa · Vidèojòcs de cultura popular catalana",
+      "ogDescription": "As ua estona? Era Mulassa tanben. Descobrís era cultura popular catalana damb es jòcs de mulassa.cat. Jòga de franc en navegador, sigues a on sigues.",
       "ogImageAlt": "Logotip de Mulassa sus es cinc icònes des jòcs (era Mulassa inclinada sus un caudèr que trè vapor, era Mulassa sus hons cian, era Mulassa deuant des Gigants, dues cartes deth Bou e era Mulassa damb eth Drac). Jos, un distintiu daurat de mulassa.cat.",
-      "summary": "Mulassa Games ei un recuelh de vidèojòcs gratuïts de cultura popular catalana, pensat entà que toti poguen descobrir-la en tot jogar. Escuelh ua partida e intra-i ath moment: balha ath compàs dera musica en Mulassa Tap Tap Dance, pòs a pròva es reflèxes en Mulassa Pop, esquiva obstacles en Mulassa Lane o hè parelhs de figures en Mulassa Memory. Se jògue dirèctaments en navegador des deth mobil, era tauleta o er ordenador, sense installar arren ne registrar-se, e ei disponible en 16 lengües."
+      "summary": "En mulassa.cat trobaràs vidèojòcs gratuïts entà descobrir era cultura popular catalana. Escuelh ua partida e intra-i ath moment: balha ath compàs dera musica en Mulassa Tap Tap Dance, pòs a pròva es reflèxes en Mulassa Pop, esquiva obstacles en Mulassa Lane o hè parelhs de figures en Mulassa Memory. Se jògue dirèctaments en navegador des deth mobil, era tauleta o er ordenador, sense installar arren ne registrar-se, e ei disponible en 16 lengües."
     },
     "pop": {
       "title": "Mulassa Pop | Pòs a pròva es reflèxes",

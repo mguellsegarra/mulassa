@@ -5,10 +5,10 @@ import { report } from './report.js';
 import { stored, saveFound, wipeFound } from './found-store.js';
 import { store } from '#plassa/storage.js';
 import { rulesFor } from './rules.js';
-import { orbHtml as orb, ESCUT, BULB } from './icons.js';
+import { orbHtml as orb, ESCUT, BULB, retryIcons } from './icons.js';
 import { createAlchemyOverlays } from './overlays.js';
 import { startFx, fade } from './fx.js';
-import { centreIn, revealHinted } from './shelf.js';
+import { centreIn, revealHinted, updateShelf } from './shelf.js';
 import { benchHtml, menuCauldron } from './art.js';
 import { coach } from './coach.js';
 import { LESSON, lessonStart, acceptsPick, acceptsHint, afterHint, afterDiscovery, coachTarget } from './lesson.js';
@@ -26,29 +26,47 @@ const hm = (h, m) => [h && t('hours', { h }), m && t('minutes', { m })].filter(B
 const center = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
 
 // The start menu: the page's #menu (index.html: the way back and ⚙ in its corners), the game drawn into root.
-// beforePlay: what the board needs first (the player's icons); the menu waits for it after the tap.
-export function start(menu, root, beforePlay = () => {}, hooks = {}) {
-  let game = null, stopMenu = null;
+export function start(menu, root, hooks = {}) {
+  let game = null, stopMenu = null, prepared = null;
   const play$ = menu.querySelector('.alq-play');
+  play$.disabled = true; // the keyboard can reach the menu under the cover
+  const build = () => {
+    const musicIcon = document.getElementById('menu-music')?.innerHTML ?? '';
+    root.innerHTML = benchHtml({ t, musicIcon, escut: ESCUT, bulb: BULB });
+    return root.firstElementChild;
+  };
   const showMenu = () => {
     if (game) { game.stop(); hooks.onLeave?.(); }
     game = null;
     setPlaying(false);
-    menu.hidden = false;
-    fade(root.firstElementChild, 1, 0).then(() => game || root.replaceChildren());
+    const old = root.firstElementChild;
+    root.inert = true;
+    menu.hidden = menu.inert = false;
+    if (old) fade(old, 1, 0).then(() => old.remove());
     stopMenu = startFx(menu.querySelector('.alq-fx'), menuCauldron).stop;
-    play$.focus({ preventScroll: true, focusVisible: false });
+    if (!play$.disabled) play$.focus({ preventScroll: true, focusVisible: false });
   };
-  play$.onclick = async () => {
-    play$.disabled = true;
+  play$.onclick = () => {
+    if (game) return;
     setPlaying(true); // inside the tap: iOS wakes the sound only in a gesture
-    await beforePlay();
-    play$.disabled = false;
-    stopMenu(); game = play(root, showMenu, hooks);
-    fade(root.firstElementChild, 0, 1).then(() => { if (game) menu.hidden = true; });
+    stopMenu();
+    menu.inert = true;
+    if (prepared) { root.replaceChildren(prepared); prepared = null; retryIcons(root); }
+    else build();
+    root.inert = false;
+    game = play(root, showMenu, hooks);
+    const bench = root.firstElementChild;
+    fade(bench, 0, 1).then(() => { if (game && bench.isConnected) menu.hidden = true; });
   };
   showMenu();
   return {
+    // Paint the real shelf once under the boot cover, without starting a run or its timers.
+    async warm() {
+      prepared = build();
+      updateShelf(prepared.querySelector('.alq-grid'), rulesFor().restore(stored()));
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      prepared.remove();
+    },
     get mode() { return game ? 'play' : 'menu'; },
     // Escape or Android's back: an open card closes, the bench goes back to the menu; false on the menu (the page leaves)
     back() { if (!game) return false; if (!game.escape()) showMenu(); return true; },
@@ -61,8 +79,6 @@ function play(root, leave, hooks = {}) {
   const rules = rulesFor(), { all: ALL, hint, mix } = rules;
   const stillNew = pair => !!pair && pair.every(id => found.includes(id)) && mix(found, pair[0], pair[1]).isNew; // a hint is done once its result is found
   const load = () => rules.restore(stored());
-  const musicIcon = document.getElementById('menu-music')?.innerHTML ?? '';
-  root.innerHTML = benchHtml({ t, musicIcon, escut: ESCUT, bulb: BULB });
   const $ = s => root.querySelector(s);
   const hintButton = $('.alq-hint'), slots = [$('[data-slot="0"]'), $('[data-slot="1"]')], resultBox = $('.alq-result'), grid = $('.alq-grid'), overlay = $('.alq-overlay'), msg = $('.alq-msg'), pot = $('.alq-pot');
   const fx = startFx($('.alq-fx'), () => { const r = pot.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * .25, w: r.width * .6, fireY: r.bottom + 2 }; });
@@ -89,20 +105,7 @@ function play(root, leave, hooks = {}) {
     hintButton.hidden = doneAll;
     hintButton.classList.toggle('nudge', stuck());
     renderHintButton();
-    // Updated in place: rebuilding would re-decode every image on each tap, and flicker.
-    for (const b of [...grid.children]) if (!found.includes(b.dataset.id)) b.remove();
-    // Alphabetical: a new one goes in its place, the rest stay put.
-    [...found].sort((x, y) => nameOf(x).localeCompare(nameOf(y), 'ca')).forEach((id, i) => {
-      let b = grid.querySelector(`[data-id="${id}"]`);
-      if (!b) {
-        b = Object.assign(document.createElement('button'), { className: 'alq-item', innerHTML: `${orb(id)}<b>${nameOf(id)}</b>` });
-        b.dataset.id = id;
-        grid.insertBefore(b, grid.children[i] ?? null);
-      }
-      b.classList.toggle('on', picked.includes(id));
-      b.classList.toggle('hint', pulse.includes(id));
-      b.classList.toggle('twice', pulse[0] === id && pulse[1] === id); // one pulse can't say "use it twice"
-    });
+    updateShelf(grid, found, picked, pulse);
     revealHinted(grid, hints.pair, picked, reduced);
     const aim = coachTarget(lesson, { locked, picked: picked.length, pair: hints.pair });
     hand.point(aim === 'hint' ? hintButton : aim === 'book' ? $('.alq-book') : aim && grid.querySelector(`[data-id="${aim}"] .orb`), tipText());
