@@ -4,7 +4,7 @@
   `tools/deploy/seo-content/`: edit those files, never the generated output. `npm run build:pages` runs it after `vite build`.
   Plain files in `public/`: `robots.txt`, `sitemap.xml`, `llms.txt` (list a new public page in the sitemap and llms.txt), `captures/`
   (screenshots), `videos/` (1080p promo MP4s, each < 25 MB: the Pages file limit; the originals are not in the repo).
-- **Addresses.** `/` is Mulassa Games (`index.html`, its words `pages.jocs`), Tap Tap Dance is `/tap/` (`tap/index.html`), the
+- **Addresses.** `/` is the launcher (`index.html`, its words `pages.jocs`), Tap Tap Dance is `/tap/` (`tap/index.html`), the
   mini-games `/pop/`, `/lane/`, `/memory/`; each its own canonical. `/jocs/` is a byte copy of the launcher (`vite.config.js`
   `launcherCopy`; installed Games icons and the app open it), canonical `/`, not in the sitemap, never redirected. Every released
   language has its copies under `/<segment>/` (the code, except `zh-Hans` at `/zh/`: `locale.js` `URL_SEGMENTS`; `lang` and

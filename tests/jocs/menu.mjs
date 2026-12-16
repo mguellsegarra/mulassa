@@ -1,4 +1,4 @@
-// Mulassa Games (index.html): its own page, every card with its picture and its game's page; nothing of it left in the
+// The launcher (index.html): its own page, every card with its picture and its game's page; nothing of it left in the
 // main game, whose gamepad and old links lead there.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -63,4 +63,4 @@ assert(readFileSync('pop/index.html', 'utf8').includes('<a id="back" class="exit
 assert(/link\.addEventListener\('click'[\s\S]*?exitGame\(link\.href\)/.test(readFileSync('packages/plassa/src/exit.js', 'utf8')), '…replacing the game\'s page as the selector does, so the history does not grow');
 assert(/setupExit\(\$\('back'\)/.test(readFileSync('src/jocs/games/pop/main.js', 'utf8')), 'Pop\'s way back goes through the shared exit');
 assert(!existsSync('public/jocs/index.html'), 'no redirect stub over the built page');
-console.log(`Mulassa Games: ${ids.length} cards with their pictures and pages, on Plassa, the main game leads there ok`);
+console.log(`launcher: ${ids.length} cards with their pictures and pages, on Plassa, the main game leads there ok`);

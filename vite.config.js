@@ -25,7 +25,7 @@ const https = process.env.DEV_HTTPS ? { key: readFileSync('.cert/dev.key'), cert
 const buildStamp = { name: 'build-stamp', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ build }) }); },
   transformIndexHtml: html => html.replace("'__MULASSA_BUILD__'", JSON.stringify(build)) };
 // One page per mini-game (docs/jocs/README.md): a full navigation is what frees the main game's memory.
-// index.html is Mulassa Games, the site's home; each game has its folder at the root (a new one adds its line here).
+// index.html is the launcher, the site's home; each game has its folder at the root (a new one adds its line here).
 const pages = ['index.html', 'tap/index.html', 'pop/index.html', 'lane/index.html', 'memory/index.html', 'alchemy/index.html'];
 // A game page's boot watchdog must run even when its module fails to load: inlined as a classic script, never bundled.
 // Its boot screen's running Mulassa is painted before any script: one copy for every game (packages/plassa/src/mula-load.html).
@@ -53,7 +53,7 @@ const jocsPage = { name: 'jocs-page', transformIndexHtml: { order: 'pre', handle
   .replace(WATCHDOG, () => `<script id="boot-watchdog">${readFileSync('packages/plassa/src/boot-watchdog.js', 'utf8')}</script>`)
   .replace('<!-- mula-load -->', () => readFileSync('packages/plassa/src/mula-load.html', 'utf8').trim())
   .replaceAll(/<!-- (music-icon|dice-icon) -->/g, (_, icon) => readFileSync(`packages/plassa/src/${icon}.html`, 'utf8').trim()) } }; // every game's ♫ button, one copy
-// /jocs/ stays the launcher, byte for byte: installed Mulassa Games icons start there and the app opens /jocs/index.html.
+// /jocs/ stays the launcher, byte for byte: installed launcher icons start there and the app opens /jocs/index.html.
 const launcherCopy = { name: 'launcher-copy', enforce: 'post', generateBundle(_, bundle) { this.emitFile({ type: 'asset', fileName: 'jocs/index.html', source: bundle['index.html'].source }); } };
 // The dev server answers /jocs/ and /<lang>/… with the page they copy; the build writes real files (tools/deploy/page-variants.mjs).
 const editionPaths = { name: 'edition-paths', configureServer: server => { server.middlewares.use((req, _, next) => {

@@ -8,7 +8,7 @@ by everyone below it as `sheets.board`… (`ui/sheets.js`), so no import cycle i
 
 ## The page and its root
 
-- `index.html` — Mulassa Games, the site's home (docs/jocs/README.md); also served as `/jocs/`.
+- `index.html` — the launcher, the site's home (docs/jocs/README.md); also served as `/jocs/`.
 - `tap/index.html` — Tap Tap Dance's DOM: touch pad (GUA | PA), ⚙ `#settings` → "Configuració" sheet, "Com es juga" pill + sheet,
   "Ajusta la sincronia" sheet, pause/confirm sheet, SALTA, the device tips (`#gpu-hint-menu`; free play's `#free-hint-menu`).
   - Its CSS is in `src/styles/*.css`, linked in this order: `base.css`, the boards' `board.css`, `share.css`,
@@ -233,7 +233,7 @@ autoplay), which orchestrate `hud/`, `scene/` and `ui/`.
 
 ## The mini-games
 
-- `src/jocs/menu/` — Mulassa Games, the games' selector, its own page at `jocs/index.html` (mulassa.cat/jocs), on Plassa:
+- `src/jocs/menu/` — the launcher, the games' selector, its own page at `jocs/index.html` (mulassa.cat/jocs), on Plassa:
   `main.js` (composition root: the cards' navigation, the speaker), `carousel.js` (the row and the hero),
   `hero-video.js` (the chosen game's clip), `music.js` + `music.mp3`/`music.json` (its lo-fi loop,
   `tools/music/build_games_menu.py`), `i18n.js` (its words), `install.js` ("Instal·la l'app": a chunk of its own, the

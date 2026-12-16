@@ -1,4 +1,4 @@
-/* Mulassa Games (jocs/index.html, main.js, carousel.js): the whole screen, the chosen game in the hero, the row of cards under it. */
+/* The launcher (jocs/index.html, main.js, carousel.js): the whole screen, the chosen game in the hero, the row of cards under it. */
 :root { --page-edge: #120b07; --page-bg: #120b07; }
 #games-menu { --logo: clamp(200px, 27vw, 380px); --row: min(33dvh, 66vw); --card-w: calc(var(--row) * .8); --bottom: var(--sab); /* the row's foot clears the home indicator */ position: fixed; inset: 0; width: 100vw; height: 100dvh; overflow: hidden; background: #120b07; outline: 0; }
 /* shown whole, once its words and the chosen game are in (main.js): the hero's text jumped into place under the fade */

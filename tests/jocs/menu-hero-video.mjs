@@ -1,4 +1,4 @@
-// Mulassa Games' hero clip: at once, only a live game's, the right shape for the screen, kept through moves, picture hidden while it loads.
+// The launcher's hero clip: at once, only a live game's, the right shape for the screen, kept through moves, picture hidden while it loads.
 import assert from 'node:assert/strict';
 import { setupHeroVideo } from '../../src/jocs/menu/hero-video.js';
 

@@ -1,6 +1,6 @@
-# Mulassa Games picker images
+# Launcher picker images
 
-Each game in the Mulassa Games picker (`#games-menu` in `jocs/index.html`) has two pictures:
+Each game in the launcher picker (`#games-menu` in `jocs/index.html`) has two pictures:
 
 | File | Shape | Final size | JPEG |
 | --- | --- | --- | --- |

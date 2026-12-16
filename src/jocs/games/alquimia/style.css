@@ -183,7 +183,7 @@
 
 /* Start menu */
 .alq-menu { isolation: isolate; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(max(16px, env(safe-area-inset-top)) + var(--round-size, 44px) + 20px) 24px max(32px, env(safe-area-inset-bottom)); background: url(/jocs/alchemy/cards/menu-mobil.jpg) center / cover, #2e1519; text-align: center; }
-/* The way out to Mulassa Games (the base's a.exit, its bubble «Torna als jocs») and the corner row (⚙), on the painting */
+/* The way out to the launcher (the base's a.exit, its bubble «Torna als jocs») and the corner row (⚙), on the painting */
 .alq-menu .exit { top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); z-index: 6; }
 .alq-menu .corner-row { position: absolute; z-index: 6; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); display: flex; gap: 8px; }
 @media (orientation: landscape) { .alq-menu .exit { top: max(16px, env(safe-area-inset-top)); left: max(20px, env(safe-area-inset-left)); } .alq-menu .corner-row { top: max(16px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right)); } }

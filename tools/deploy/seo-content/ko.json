@@ -16,12 +16,12 @@
     "notFound": {
       "title": "페이지를 찾을 수 없어요",
       "text": "없는 페이지이거나 주소가 바뀌었어요",
-      "home": "Mulassa Games로 돌아가기"
+      "home": "게임 목록으로 돌아가기"
     }
   },
   "projecte": {
-    "title": "Mulassa Games 소개",
-    "description": "누구나 놀며 즐기는 카탈루냐 전통 대중문화 무료 브라우저 비디오 게임 모음, Mulassa Games를 소개해요. 오픈 소스, 게임 방법, 스크린샷, 영상과 크레딧을 볼 수 있어요.",
+    "title": "Mulassa 프로젝트 소개",
+    "description": "카탈루냐의 전통 대중문화를 담은 무료 브라우저 게임 모음인 Mulassa를 소개해요. 게임 방법, 스크린샷, 영상, 크레딧과 오픈 소스 코드를 확인해 보세요.",
     "captures": [
       [
         "/captures/joc.jpg",
@@ -63,7 +63,7 @@
       [
         "어떤 프로젝트인가요",
         [
-          "Mulassa Games는 누구나 놀면서 카탈루냐의 전통 대중문화를 발견할 수 있도록 만든 무료 비디오 게임 모음이에요. Mulassa, Drac, Bou Tradicional을 비롯한 축제 동물과 행렬 조형물이 주인공이며, 휴대폰, 태블릿, 컴퓨터의 브라우저에서 설치나 가입 없이 16개 언어로 즐길 수 있어요.",
+          "Mulassa는 누구나 즐기면서 카탈루냐의 전통 대중문화를 접할 수 있도록 만든 무료 비디오 게임 모음이에요. Mulassa, Drac, Bou Tradicional을 비롯한 축제 동물과 행렬 조형물이 주인공이며, 휴대폰, 태블릿, 컴퓨터의 브라우저에서 설치나 가입 없이 16개 언어로 즐길 수 있어요.",
           "Valls에서 Fira de Santa Úrsula에 맞춰 만든 Mulassa Tap Tap Dance로 시작해, 카탈루냐 대중문화를 어디에나 전하려 새 게임들을 하나씩 더해 왔어요. 조형물을 조금 더 엉뚱하게 만들고, 멜로디도 가볍고 게임답게 바꿨어요. 블록 스타일에, 춤마다 깜짝 장면을 숨겨뒀어요."
         ]
       ],
@@ -118,12 +118,12 @@
       "summary": "Mulassa Tap Tap Dance는 Mulassa, Drac, Bou Tradicional이 등장하는 카탈루냐 대중문화의 무료 리듬 비디오 게임이에요. 노트가 원에 올 때 GUA와 PA 두 버튼(Drac에서는 CRE와 MA)을 누르고, 이중 노트 GUAPA!는 함께 누르며, 세 가지 난이도에서 긴 노트와 연타 구간을 넘겨요. 휴대폰, 태블릿, 컴퓨터의 브라우저에서 설치나 가입 없이 16개 언어로 바로 즐길 수 있어요."
     },
     "jocs": {
-      "title": "Mulassa Games | 카탈루냐 전통 대중문화 비디오 게임",
-      "description": "잠깐 시간 있나요? Mulassa도 있어요. Mulassa Games에서 놀면서 카탈루냐 전통 대중문화를 만나 보세요. 브라우저에서 무료로, 어디서나 즐길 수 있어요.",
-      "ogTitle": "Mulassa Games · 카탈루냐 전통 대중문화 비디오 게임",
-      "ogDescription": "잠깐 시간 있나요? Mulassa도 있어요. Mulassa Games에서 놀면서 카탈루냐 전통 대중문화를 만나 보세요. 브라우저에서 무료로, 어디서나 즐길 수 있어요.",
+      "title": "Mulassa | 카탈루냐 전통 대중문화 비디오 게임",
+      "description": "잠깐 시간 있나요? Mulassa도 있어요. mulassa.cat의 게임으로 카탈루냐의 전통 대중문화를 만나 보세요. 어디서나 브라우저에서 무료로 즐길 수 있어요.",
+      "ogTitle": "Mulassa · 카탈루냐 전통 대중문화 비디오 게임",
+      "ogDescription": "잠깐 시간 있나요? Mulassa도 있어요. mulassa.cat의 게임으로 카탈루냐의 전통 대중문화를 만나 보세요. 어디서나 브라우저에서 무료로 즐길 수 있어요.",
       "ogImageAlt": "게임 아이콘 다섯 개(김이 오르는 가마솥을 들여다보는 Mulassa, 청록색 배경의 Mulassa, 거인들 앞의 Mulassa, Bou 카드 두 장, Drac과 함께한 Mulassa) 위의 Mulassa 로고. 아래에 금색 mulassa.cat 배지.",
-      "summary": "Mulassa Games는 누구나 놀면서 카탈루냐의 전통 대중문화를 발견할 수 있는 무료 비디오 게임 모음이에요. 원하는 게임을 골라 바로 시작해 보세요: Mulassa Tap Tap Dance에서 음악에 맞춰 춤추고, Mulassa Pop에서 순발력을 시험하고, Mulassa Lane에서 장애물을 피해 달리고, Mulassa Memory에서 조형물 짝을 맞춰요. 휴대폰, 태블릿, 컴퓨터의 브라우저에서 설치나 가입 없이 16개 언어로 바로 즐길 수 있어요."
+      "summary": "mulassa.cat에서는 무료 비디오 게임으로 카탈루냐의 전통 대중문화를 만나 볼 수 있어요. 원하는 게임을 골라 바로 시작해 보세요: Mulassa Tap Tap Dance에서 음악에 맞춰 춤추고, Mulassa Pop에서 순발력을 시험하고, Mulassa Lane에서 장애물을 피해 달리고, Mulassa Memory에서 조형물 짝을 맞춰요. 휴대폰, 태블릿, 컴퓨터의 브라우저에서 설치나 가입 없이 16개 언어로 바로 즐길 수 있어요."
     },
     "pop": {
       "title": "Mulassa Pop | 순발력을 시험해 보세요",

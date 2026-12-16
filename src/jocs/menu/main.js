@@ -1,4 +1,4 @@
-// Mulassa Games, mulassa.cat/ (index.html): the games' selector, a page of its own on Plassa, so nothing of a game
+// The launcher, mulassa.cat/ (index.html): the games' selector, a page of its own on Plassa, so nothing of a game
 // loads behind it. A game is its own page too: replace, so bfcache keeps neither frozen in memory (docs/jocs/README.md).
 import { hideBoot } from '#plassa/boot.js';
 import { focusIn } from '#plassa/focus.js'; // keyboard vs pointer: <html data-keys> while keys drive the page

@@ -16,12 +16,12 @@
     "notFound": {
       "title": "ページが見つかりません",
       "text": "このページは存在しないか移動しました",
-      "home": "Mulassa Gamesへ戻る"
+      "home": "ゲーム一覧に戻る"
     }
   },
   "projecte": {
-    "title": "Mulassa Gamesについて",
-    "description": "カタルーニャの庶民文化を遊びながら知れる無料ブラウザービデオゲーム集、Mulassa Gamesの紹介ページ。遊び方、画面写真、動画、クレジット、オープンソース情報。",
+    "title": "Mulassaプロジェクトについて",
+    "description": "Mulassaは、カタルーニャの庶民文化を楽しめる無料のブラウザーゲーム集です。遊び方、画面写真、動画、クレジット、オープンソース情報を紹介します。",
     "captures": [
       [
         "/captures/joc.jpg",
@@ -63,7 +63,7 @@
       [
         "どんなプロジェクト？",
         [
-          "Mulassa Gamesは、誰でも遊びながらカタルーニャの庶民文化を知れる無料ビデオゲーム集です。Mulassa、Drac、Bou Tradicionalをはじめとする祭りの獣や行列のフィギュアが登場し、スマホ、タブレット、パソコンのブラウザーで、インストールも登録も不要、16言語で遊べます。",
+          "Mulassaは、誰でも遊びながらカタルーニャの庶民文化に触れられる無料のビデオゲーム集です。Mulassa、Drac、Bou Tradicionalをはじめとする祭りの獣や行列のフィギュアが登場し、スマホ、タブレット、パソコンのブラウザーで、インストールも登録も不要、16言語で遊べます。",
           "このプロジェクトはVallsでFira de Santa Úrsulaに合わせて作ったMulassa Tap Tap Danceから始まり、カタルーニャの庶民文化をどこへでも届けるため新しいゲームが増えてきました。フィギュアを少しはじけた感じにして、メロディーもゲーム寄りに、気楽な雰囲気でアレンジしました。ブロック風の見た目で、どの踊りにもサプライズを隠しています。"
         ]
       ],
@@ -118,12 +118,12 @@
       "summary": "Mulassa Tap Tap Danceは、Mulassa、Drac、Bou Tradicionalが登場するカタルーニャの庶民文化の無料リズムビデオゲームです。ノーツが輪に来たらGUAとPA（DracではCREとMA）の2つのボタンを叩き、ダブルノーツのGUAPA!は同時押し、長いノーツや連打パートも3つの難易度で楽しめます。スマホ、タブレット、パソコンのブラウザーで、インストールも登録も不要、16言語で遊べます。"
     },
     "jocs": {
-      "title": "Mulassa Games | カタルーニャの庶民文化ビデオゲーム",
-      "description": "ちょっと時間ある？Mulassaも空いてるよ。Mulassa Gamesで遊びながらカタルーニャの庶民文化を発見しよう。ブラウザーで無料、どこからでも。",
-      "ogTitle": "Mulassa Games · カタルーニャの庶民文化ビデオゲーム",
-      "ogDescription": "ちょっと時間ある？Mulassaも空いてるよ。Mulassa Gamesで遊びながらカタルーニャの庶民文化を発見しよう。ブラウザーで無料、どこからでも。",
+      "title": "Mulassa | カタルーニャの庶民文化ビデオゲーム",
+      "description": "ちょっと時間ある？Mulassaも空いてるよ。mulassa.catのゲームでカタルーニャの庶民文化に触れてみよう。どこからでもブラウザーで無料で遊べるよ。",
+      "ogTitle": "Mulassa · カタルーニャの庶民文化ビデオゲーム",
+      "ogDescription": "ちょっと時間ある？Mulassaも空いてるよ。mulassa.catのゲームでカタルーニャの庶民文化に触れてみよう。どこからでもブラウザーで無料で遊べるよ。",
       "ogImageAlt": "5つのゲームアイコン（湯気の立つ大鍋をのぞき込むMulassa、シアンの背景のMulassa、巨人たちの前のMulassa、Bouのカード2枚、MulassaとDrac）の上にMulassaロゴ。下に金色のmulassa.catバッジ。",
-      "summary": "Mulassa Gamesは、誰でも遊びながらカタルーニャの庶民文化を発見できる無料ビデオゲーム集です。好きなゲームを選んでそのままスタートでき、Mulassa Tap Tap Danceでリズムに合わせて踊ったり、Mulassa Popで反射神経を試したり、Mulassa Laneで障害物をよけて走ったり、Mulassa Memoryでフィギュアの絵合わせを楽しめます。スマホ、タブレット、パソコンのブラウザーで、インストールも登録も不要、16言語で遊べます。"
+      "summary": "mulassa.catでは、無料のビデオゲームでカタルーニャの庶民文化に触れられます。好きなゲームを選んでそのままスタートでき、Mulassa Tap Tap Danceでリズムに合わせて踊ったり、Mulassa Popで反射神経を試したり、Mulassa Laneで障害物をよけて走ったり、Mulassa Memoryでフィギュアの絵合わせを楽しめます。スマホ、タブレット、パソコンのブラウザーで、インストールも登録も不要、16言語で遊べます。"
     },
     "pop": {
       "title": "Mulassa Pop | 反射神経を試そう",

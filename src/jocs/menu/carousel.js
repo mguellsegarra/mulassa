@@ -1,4 +1,4 @@
-// Mulassa Games' row of cards: the chosen card fills the hero above (on a phone, the one on the left). Touching a card only
+// The launcher's row of cards: the chosen card fills the hero above (on a phone, the one on the left). Touching a card only
 // chooses it, so nobody starts a game by accident; «Juga» in the hero plays (main.js, with chosen()).
 import { setupHeroVideo } from './hero-video.js';
 import { keyboardNav } from '#plassa/focus.js';

@@ -59,7 +59,7 @@ export async function checkLiveUpdate(updater = liveUpdater, base = LIVE_UPDATE_
   const manifest = there.manifest.map(f => ({ ...f, download_url: `${base}/${encodeURI(f.file_name)}` }));
   return (await updater.download({ url: `${base}/app-bundle.json`, version: there.build, manifest })).id; // url: required, unused
 }
-// set() reloads the web view at the app's start (Android) or at the root, which index.html sends on to Mulassa Games: the
+// set() reloads the web view at the app's start (Android) or at the root, which index.html sends on to the launcher: the
 // first plassa page to load goes back to the page that applied the update.
 const LIVE_RETURN_KEY = 'live-update-return', liveReturn = store.get(LIVE_RETURN_KEY);
 store.remove(LIVE_RETURN_KEY);

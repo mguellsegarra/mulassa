@@ -1,4 +1,4 @@
-// A game's way back to Mulassa Games: the corner's a.exit (game.css) and its bubble. From Mulassa Games (location.replace keeps
+// A game's way back to the launcher: the corner's a.exit (game.css) and its bubble. From the launcher (location.replace keeps
 // the referrer) the bubble says «Torna als jocs»; a shared link, a typed address or a reload (which keeps the first referrer, the
 // selector no longer behind) gets an invitation, `more` («Més jocs!») and a dot. The app always has its launcher behind (and iOS's
 // capacitor:// sends no referrer). First in Pop's main.js.

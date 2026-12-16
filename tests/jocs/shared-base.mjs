@@ -73,7 +73,7 @@ for (const id of games) {
   assert(main.includes("import '#plassa/focus.js'"), `${dir}/main.js: import '#plassa/focus.js' (keyboard vs pointer)`);
 }
 
-// Mulassa Games' selector (index.html) is a Plassa page too: the shell, the boot screen with the shared watchdog (a failed module
+// The launcher's selector (index.html) is a Plassa page too: the shell, the boot screen with the shared watchdog (a failed module
 // left a black page on a real iPhone), the keyboard/pointer module and the UI sound; its CSS never redefines a base selector either
 {
   const page = read('index.html'), links = [...page.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map(m => m[1]);

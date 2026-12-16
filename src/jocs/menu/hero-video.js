@@ -1,4 +1,4 @@
-// Mulassa Games' hero comes alive: the chosen game's clip (data-video, a live game's only) starts loading and playing as soon as
+// The launcher's hero comes alive: the chosen game's clip (data-video, a live game's only) starts loading and playing as soon as
 // its card is shown, and takes over from its poster once its first frame is on screen; moves never stop it. A big screen plays
 // the wide clip where the wide still is, a phone the upright one (data-video-tall) as its backdrop (style.css); never with
 // reduced motion or data saving. Until then the hero's still is the clip's own first frame (poster(), beside it as .jpg):

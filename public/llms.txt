@@ -1,10 +1,10 @@
-# Mulassa Games
+# Mulassa
 
-> Mulassa Games és un recull de videojocs gratuïts de cultura popular catalana per jugar al navegador, protagonitzats per la Mulassa de Valls i altres figures del bestiari i el seguici festiu, com el Drac, el Bou Tradicional, els Nans de la Ciutat, els Gegants i els Gegantons. Disponible en 16 llengües, amb el català com a llengua principal, sense instal·lar res ni registrar-se. Projecte de codi obert de Marc Güell Segarra, nascut per la Fira de Santa Úrsula de Valls amb la col·laboració de la Unió Anelles de la Flama. Tothom hi pot col·laborar i portar-hi figures del seu poble, amb la seva música, el seu ball i la seva festa.
+> Mulassa és un recull de videojocs gratuïts de cultura popular catalana per jugar al navegador, protagonitzats per la Mulassa de Valls i altres figures del bestiari i el seguici festiu, com el Drac, el Bou Tradicional, els Nans de la Ciutat, els Gegants i els Gegantons. Disponible en 16 llengües, amb el català com a llengua principal, sense instal·lar res ni registrar-se. Projecte de codi obert de Marc Güell Segarra, nascut per la Fira de Santa Úrsula de Valls amb la col·laboració de la Unió Anelles de la Flama. Tothom hi pot col·laborar i portar-hi figures del seu poble, amb la seva música, el seu ball i la seva festa.
 
 ## Jocs
 
-- [Mulassa Games](https://mulassa.cat/index.md): selecció de tots els jocs gratuïts de la Mulassa de Valls.
+- [Mulassa](https://mulassa.cat/index.md): selecció de tots els jocs gratuïts de la Mulassa de Valls.
 - [Mulassa Tap Tap Dance](https://mulassa.cat/tap/index.md): fes ballar la Mulassa, el Drac i el Bou Tradicional de Valls al compàs de la música tocant dos botons.
 - [Mulassa Pop](https://mulassa.cat/pop/): toca les Mulasses vermelles, evita els Dracs i desactiva les bombes per posar a prova els reflexos.
 - [Mulassa Lane](https://mulassa.cat/lane/): cursa cap a Valls alternant la Mulassa i el Bou Tradicional mentre esquives els Nans de la Ciutat, els Gegants i els Gegantons.

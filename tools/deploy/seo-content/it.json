@@ -16,12 +16,12 @@
     "notFound": {
       "title": "Pagina non trovata",
       "text": "Questa pagina non esiste o è stata spostata",
-      "home": "Torna a Mulassa Games"
+      "home": "Torna ai giochi"
     }
   },
   "projecte": {
-    "title": "Il progetto Mulassa Games",
-    "description": "Scopri Mulassa Games: videogiochi gratuiti di cultura popolare catalana da giocare nel browser. Codice aperto, come si gioca, schermate, video e crediti.",
+    "title": "Il progetto Mulassa",
+    "description": "Scopri Mulassa e i suoi giochi gratuiti per browser sulla cultura popolare catalana. Istruzioni, schermate, video, crediti e codice open source.",
     "captures": [
       [
         "/captures/joc.jpg",
@@ -63,7 +63,7 @@
       [
         "Cos’è",
         [
-          "Mulassa Games è una raccolta di videogiochi gratuiti di cultura popolare catalana, pensata perché chiunque possa scoprirla giocando. Le partite vedono protagoniste la Mulassa, il Drac, il Bou Tradicional e altre figure del bestiario e del corteo festivo, e si gioca dal browser, su telefono, tablet o computer, senza installare nulla né registrarsi e in 16 lingue.",
+          "Mulassa è una raccolta di videogiochi gratuiti che permette a chiunque di scoprire la cultura popolare catalana giocando. Le partite vedono protagoniste la Mulassa, il Drac, il Bou Tradicional e altre figure del bestiario e del corteo festivo, e si gioca dal browser, su telefono, tablet o computer, senza installare nulla né registrarsi e in 16 lingue.",
           "Il progetto è nato a Valls con Mulassa Tap Tap Dance per la Fira de Santa Úrsula ed è cresciuto con nuovi giochi per portare la cultura popolare ovunque. Mi sono preso la libertà di rendere le figure un po’ più scatenate e di portare le loro melodie nel mondo dei videogiochi, con un tono spensierato, un’estetica a blocchi e una sorpresa nascosta in ogni ballo."
         ]
       ],
@@ -118,12 +118,12 @@
       "summary": "Mulassa Tap Tap Dance è un videogioco gratuito di ritmo e cultura popolare catalana con la Mulassa, il Drac e il Bou Tradicional. Tocca i due pulsanti, GUA e PA (o CRE e MA con il Drac), quando le note arrivano al cerchio, premili insieme sulle note doppie GUAPA! e supera note lunghe e rulli in tre livelli di difficoltà. Si gioca direttamente dal browser su telefono, tablet o computer, senza installare nulla né registrarsi, in 16 lingue."
     },
     "jocs": {
-      "title": "Mulassa Games | Videogiochi di cultura popolare catalana",
-      "description": "Hai un momento? Anche la Mulassa. Scopri la cultura popolare catalana giocando a Mulassa Games: videogiochi gratuiti nel browser, ovunque tu sia.",
-      "ogTitle": "Mulassa Games · Videogiochi di cultura popolare catalana",
-      "ogDescription": "Hai un momento? Anche la Mulassa. Scopri la cultura popolare catalana giocando a Mulassa Games: videogiochi gratuiti nel browser, ovunque tu sia.",
+      "title": "Mulassa | Videogiochi di cultura popolare catalana",
+      "description": "Hai un momento? Anche la Mulassa. Scopri la cultura popolare catalana con i giochi di mulassa.cat. Gioca gratis nel browser, ovunque tu sia.",
+      "ogTitle": "Mulassa · Videogiochi di cultura popolare catalana",
+      "ogDescription": "Hai un momento? Anche la Mulassa. Scopri la cultura popolare catalana con i giochi di mulassa.cat. Gioca gratis nel browser, ovunque tu sia.",
       "ogImageAlt": "Logo di Mulassa sopra le cinque icone dei giochi (la Mulassa china su un calderone fumante, la Mulassa su sfondo ciano, la Mulassa davanti ai Giganti, due carte del Bou e la Mulassa con il Drac). In basso, un badge dorato di mulassa.cat.",
-      "summary": "Mulassa Games è una raccolta di videogiochi gratuiti di cultura popolare catalana, pensata perché tutti possano scoprirla giocando. Scegli un gioco e inizia subito: balla a tempo di musica in Mulassa Tap Tap Dance, metti alla prova i riflessi in Mulassa Pop, schiva gli ostacoli in Mulassa Lane o abbina le figure in Mulassa Memory. Si gioca direttamente dal browser su telefono, tablet o computer, senza installare nulla né registrarsi, in 16 lingue."
+      "summary": "Su mulassa.cat trovi videogiochi gratuiti per scoprire la cultura popolare catalana. Scegli un gioco e inizia subito: balla a tempo di musica in Mulassa Tap Tap Dance, metti alla prova i riflessi in Mulassa Pop, schiva gli ostacoli in Mulassa Lane o abbina le figure in Mulassa Memory. Si gioca direttamente dal browser su telefono, tablet o computer, senza installare nulla né registrarsi, in 16 lingue."
     },
     "pop": {
       "title": "Mulassa Pop | Metti alla prova i riflessi",
