@@ -8,7 +8,7 @@ const { G, setChip, setMenuSound } = await import('../../src/game/state.js');
 const { setupHomeSelect } = await import('../../src/ui/home-select.js');
 const { createSongPreview } = await import('../../src/ui/home-select-preview.js');
 const {
-  HS_TXT, bestOfSong, songRowHtml, songBoardHtml, summaryBarHtml,
+  HS_TXT, artVars, bestOfSong, songRowHtml, songBoardHtml, summaryBarHtml,
 } = await import('../../src/ui/home-select-render.js');
 const { figureGroups, allFiguresModalListHtml } = await import('../../src/ui/home-select-gallery.js');
 const { tr } = await import('../../src/i18n/messages.js');
@@ -59,6 +59,16 @@ const medleySong = songById('medley-nadalenc');
   assert.equal(best.score, 85000);
   assert.equal(best.level, 1);
   assert.equal(stars, 3);
+}
+
+{ // Portraits keep their real relative size (drawing heights, not card-filling ones), in both lists.
+  const height = (f, body, w) => Number(artVars(f, true).match(/--fw:([\d.]+)/)[1]) * body / w;
+  const [mula, drac, bou] = [MULASSA, DRAC, BOU].map(f => height(f, 100, 160));
+  assert(Math.abs(mula - 1) < .01, 'the Mulassa fills the playable cards');
+  assert(Math.abs(drac - 1.9 / 2.95) < .02 && Math.abs(bou - 2 / 2.95) < .02, 'the Drac and the Bou stand at their real heights beside her');
+  const pend = id => Number(artVars(FIGURES.find(f => f.id === id), false).match(/--fw:([\d.]+)/)[1]);
+  assert(pend('gegants-ciutat-valls') > pend('aliga-valls') && pend('aliga-valls') > pend('cavallets-valls'), 'gegants > Àliga > Cavallets');
+  for (const f of FIGURES) assert.match(artVars(f, playable(f)), /^--fw:\d+\.\d+;--foot:0\.\d+$/, `${f.id}: sized`);
 }
 
 { // "All figures" gallery order: playable figures first, then pending ones grouped by town; the invitation is a closing bar.

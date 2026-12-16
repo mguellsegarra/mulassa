@@ -1,4 +1,4 @@
-// "Totes les figures" gallery modal for the 3-step home selector (Fable 1 gallery + town picker + mobile bottom sheet).
+// "Totes les figures" gallery modal for the 3-step home selector (Fable 1 gallery + town picker; the detail sits beside the list, on phones in a fixed-height strip under it).
 import { tr } from '../i18n/messages.js';
 import { FIGURES, INVITE, playable, heartCall, heartThanks } from '../game/figures.js';
 import { escutImg, escutFallback } from './escuts.js';
@@ -20,7 +20,6 @@ export function setupHomeSelectModal({
   modalEl.tabIndex = -1;
   modalEl.hidden = true;
   modalEl.setAttribute('aria-labelledby', 'hs-m-title');
-  modalEl.setAttribute('data-modal-view', 'list');
   modalEl.innerHTML = `<header class="hs-m-hd">
       <h2 id="hs-m-title">${HS_TXT.allFigsTitle}</h2>
       <div class="hs-m-hd-rt">
@@ -42,7 +41,6 @@ export function setupHomeSelectModal({
   doc.body.append(modalEl);
 
   const modalListEl = doc.getElementById('hs-m-list');
-  const modalDetailWrap = doc.getElementById('hs-m-detail-wrap');
   const modalDetailEl = doc.getElementById('hs-m-detail');
   const townBtn = doc.getElementById('hs-m-town-btn');
   const townLbl = doc.getElementById('hs-m-town-lbl');
@@ -81,8 +79,7 @@ export function setupHomeSelectModal({
   }
 
   function paintDetail() {
-    const closeSheetBtn = `<button type="button" class="sheet-x hs-m-sheet-x" data-modal-back aria-label="${HS_TXT.close}">${MODAL_CLOSE_ICO}</button>`;
-    modalDetailEl.innerHTML = closeSheetBtn + modalDetailHtml(modalFig, hearts);
+    modalDetailEl.innerHTML = modalDetailHtml(modalFig, hearts);
     escutFallback(modalDetailEl);
   }
 
@@ -128,7 +125,7 @@ export function setupHomeSelectModal({
       btn.classList?.toggle('btn-primary', !on);
     }
     const span = btn.querySelector?.('span');
-    if (span) span.textContent = playable(modalFig) ? `${n > 0 ? `${n} · ` : ''}${loveBtn}` : loveBtn;
+    if (span) span.textContent = loveBtn;
     const line = modalDetailEl.querySelector?.('.hs-love-line');
     if (line) line.innerHTML = n ? `<span class="hs-love-n">${n}</span> ${thanks.sub}` : call.title;
   }
@@ -139,7 +136,6 @@ export function setupHomeSelectModal({
     townId = 'all';
     setTownMenu(false);
     modalOpen = true;
-    modalEl.setAttribute('data-modal-view', 'list');
     modalEl.hidden = false;
     if (modalEl.showModal && !modalEl.open) modalEl.showModal();
     paint();
@@ -193,20 +189,11 @@ export function setupHomeSelectModal({
     e.preventDefault?.();
     sfx('menu');
     if (townMenuOpen) { setTownMenu(false); return; }
-    if (win.innerWidth < 760 && modalEl.getAttribute('data-modal-view') === 'detail') {
-      modalEl.setAttribute('data-modal-view', 'list');
-      return;
-    }
     close();
   });
   modalEl.addEventListener('close', () => { if (modalOpen) close(); });
   modalEl.addEventListener('click', e => {
     if (onBackdrop(e) || e.target.closest?.('[data-close-modal]')) { sfx('menu'); close(); return; }
-    if (e.target === modalDetailWrap || e.target.closest?.('[data-modal-back]')) {
-      sfx('menu');
-      modalEl.setAttribute('data-modal-view', 'list');
-      return;
-    }
     if (e.target.closest?.('#hs-m-town-btn')) {
       sfx('menu');
       setTownMenu(!townMenuOpen);
@@ -238,8 +225,11 @@ export function setupHomeSelectModal({
       if (next) {
         sfx('menu');
         modalFig = next;
-        paint();
-        if (win.innerWidth < 760) modalEl.setAttribute('data-modal-view', 'detail');
+        for (const row of modalListEl.querySelectorAll?.('[data-modal-fig]') ?? []) { // not paint(): the list stays put
+          row.classList?.toggle('on', row === card);
+          row.setAttribute?.('aria-selected', String(row === card));
+        }
+        paintDetail();
       }
     }
   });

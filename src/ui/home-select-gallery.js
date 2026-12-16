@@ -4,7 +4,7 @@ import { MATERIALS, progressOf } from '../game/figure-progress.js';
 import { entityHtml } from './figure-entities.js';
 import { escutImg } from './escuts.js';
 import { escapeHtml } from './select-strip.js';
-import { HS_TXT, HEART_SVG, NOTE_MINI_SVG, figureArtHtml } from './home-select-render.js';
+import { HS_TXT, HEART_SVG, NOTE_MINI_SVG, figureArtHtml, artVars } from './home-select-render.js';
 import { tr } from '../i18n/messages.js';
 
 const GALLERY_GH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2'
@@ -34,7 +34,7 @@ export function allFiguresModalListHtml(groups, { selectedId, hearts, townId = '
     const heart = `<span class="hs-m-heart${mine ? ' mine' : ''}${count > 0 ? ' has' : ''}">${HEART_SVG}${count > 0 ? `<span>${count}</span>` : ''}</span>`;
     return `<button type="button" class="hs-m-card${isLive ? ' live' : ' pend'}${on ? ' on' : ''}" data-modal-fig="${escapeHtml(f.id)}"`
       + ` aria-selected="${on}" style="--town:${town.color || '#c8202f'}">`
-      + `<span class="hs-m-card-art">${figureArtHtml(f)}</span>`
+      + `<span class="hs-m-card-art" style="${artVars(f, isLive)}">${figureArtHtml(f)}</span>`
       + `<span class="hs-m-card-ft">`
       + `<b class="hs-m-card-name">${escapeHtml(f.name)}</b>`
       + `<span class="hs-m-card-meta"><span class="hs-m-card-town">${escutImg(town.id)}<span>${escapeHtml(town.name)}</span></span>${heart}</span>`
@@ -65,20 +65,20 @@ export function modalDetailHtml(f, hearts) {
       + `${f.composer ? `<span>${escapeHtml(f.composer)}${f.year ? ` ${escapeHtml(String(f.year))}` : ''}</span>` : ''}</div></div>`
     : '';
   return `<div class="hs-pend-panel big hs-live-detail" style="--town:${town?.color || '#c8202f'}">`
-    + `<div class="hs-pend-hero live">${figureArtHtml(f)}</div>`
     + pendHeadHtml(f, where)
     + songLine
     + `<div class="hs-pend-love"><div class="sheet-actions hs-pend-acts">`
     + `<button type="button" class="btn btn-primary" data-pick-modal-fig="${escapeHtml(f.id)}"><span>${HS_TXT.selectFig}</span></button>`
     + `<button type="button" class="btn btn-secondary${on ? ' hs-liked' : ''}" data-heart-id="${escapeHtml(f.id)}" aria-pressed="${on}">`
-    + `${HEART_SVG}<span>${n > 0 ? `${n} · ` : ''}${escapeHtml(loveBtn)}</span></button>`
+    + `${HEART_SVG}<span>${escapeHtml(loveBtn)}</span></button>`
     + '</div></div></div>';
 }
 
 const pendHeadHtml = (f, where) => {
   const town = townOf(f);
   return `<div class="hs-pend-head"><h2>${escapeHtml(f.fullName || f.name)}</h2>`
-    + `<div class="hs-pend-meta">${where && town ? `<span class="hs-pend-where">${escutImg(town.id)}${escapeHtml(where)}</span>` : ''}<span class="sel-entity">${entityHtml(f)}</span></div></div>`;
+    + `<div class="hs-pend-meta">${where && town ? `<span class="hs-pend-where">${escutImg(town.id)}${escapeHtml(where)}</span>` : ''}`
+    + `<span class="hs-fig-row-entity${f.owner && f.manager ? ' hs-two-ents' : ''}">${entityHtml(f)}</span></div></div>`;
 };
 
 export function pendingPanelHtml(f, hearts, { big = false } = {}) {
@@ -108,7 +108,6 @@ export function pendingPanelHtml(f, hearts, { big = false } = {}) {
         + `${GALLERY_GH_SVG}<span>${escapeHtml(tr('html.aviatCode'))}</span></a>`
       : '';
   return `<div class="hs-pend-panel${big ? ' big' : ''}">`
-    + (big ? `<div class="hs-pend-hero pend">${figureArtHtml(f)}</div>` : '')
     + pendHeadHtml(f, where)
     + `<div class="hs-pend-state"><p class="hs-pend-status">${escapeHtml(pendingStatus(f, status))}</p>${checkHtml}</div>`
     + `<div class="hs-pend-love"><p class="hs-love-line">${loveLine}</p><div class="sheet-actions hs-pend-acts">`

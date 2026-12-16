@@ -1,9 +1,10 @@
 // Pure HTML builders for the 3-step home selector (Cançons | Figures -> next -> Dificultat).
-import { FIGURES, townOf, locationOf, playable, portraitArt, portraitPalette } from '../game/figures.js';
+import { FIGURES, MULASSA, townOf, locationOf, playable, portraitArt, portraitPalette, portraitStand } from '../game/figures.js';
 import { traitsOf } from '../figures/index.js';
 import { DIFFS } from '../game/chart.js';
 import { starsFor } from '../game/progress.js';
 import { SELECTOR_PORTRAITS, pendingSilhouette } from './selector-portraits.js';
+import { silhouetteBox } from './pending-silhouettes.js';
 import { entityHtml, cardEntityHtml } from './figure-entities.js';
 import { escutImg } from './escuts.js';
 import { escapeHtml, pixelSvg } from './select-strip.js';
@@ -226,6 +227,16 @@ export function figureArtHtml(f) {
   return playable(f) ? pixelSvg(portraitArt(f), portraitPalette(f), '#2a1a10') : svgImg(pendingSilhouette(portraitArt(f)));
 }
 
+// Each portrait at its real size beside the others, standing on one floor (production's strip did the same, select-cards.css).
+// --fw: the drawing's width over the height of a figure that fills the card; --foot: the share of it below the soles.
+// The playable row fills with the Mulassa, its tallest; the pending grid with the gegants.
+export function artVars(f, isLive) {
+  const art = portraitArt(f), grid = silhouetteBox(f.id) ?? (SELECTOR_PORTRAITS[f.id] ? null : [art[0].length + 2, art.length + 2]);
+  const [w, body, foot] = grid ? [grid[0], grid[1] - 2, 1] : [160, 100, 8];
+  const stand = isLive ? portraitStand(f) / portraitStand(MULASSA) : portraitStand(f);
+  return `--fw:${(stand * w / body).toFixed(3)};--foot:${(foot / w).toFixed(3)}`;
+}
+
 export function allFiguresBtnHtml() {
   return `<button type="button" class="hs-all-toggle" data-open-all-figs><span>${HS_TXT.allFigsBtn}</span><span class="hs-all-chev" aria-hidden="true">›</span></button>`;
 }
@@ -240,7 +251,7 @@ export function figureRowsHtml(liveFigs, { selectedId, hearts }) {
     const entHtml = `<div class="hs-fig-row-entity">${entityHtml(f)}</div>`;
     return `<div class="hs-fig-row${on ? ' on' : ''}" role="option" tabindex="${on ? 0 : -1}" aria-selected="${on}" data-fig-id="${escapeHtml(f.id)}"`
       + ` style="--town:${town?.color || '#c8202f'}">`
-      + `<div class="hs-fig-row-art">${figureArtHtml(f)}</div>`
+      + `<div class="hs-fig-row-art" style="${artVars(f, true)}">${figureArtHtml(f)}</div>`
       + `<div class="hs-fig-row-info"><b class="t">${escapeHtml(f.fullName || f.name)}</b><div class="hs-fig-row-town">${townHtml}</div>${entHtml}</div>`
       + `<div class="hs-rt">${heartBtn}</div>`
       + '</div>';
