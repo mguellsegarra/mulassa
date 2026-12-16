@@ -20,7 +20,16 @@
   --hs-bare-tr: 10px; /* what each ranking row gets of that room in a card without it */
   zoom: 1;
 }
-body[data-home-shown] :is(#free, #music, #settings) { zoom: 1; }
+body[data-home-shown] :is(#free, #music, #settings) { zoom: 1 !important; }
+/* Large desktops: scale the selector and corner controls together up to a cap so big monitors do not leave a tiny column. */
+@media (min-width: 1700px) and (min-height: 920px) {
+  #select[data-home-v2] { zoom: 1.1; }
+  body[data-home-shown] :is(#free, #music, #settings) { zoom: 1.1 !important; }
+}
+@media (min-width: 2200px) and (min-height: 1120px) {
+  #select[data-home-v2] { zoom: 1.22; }
+  body[data-home-shown] :is(#free, #music, #settings) { zoom: 1.22 !important; }
+}
 
 /* Hide legacy selector nodes while home-v2 owns #select. On mobile (<900px) keep the top-left .sel-logo inline with corner buttons; on desktop/tablet show our big .hs-logo inside .hs-col. */
 #select[data-home-v2] > :is(#select-towns, #select-info, #select-pending, #select-bottom, .sel-logo-line) { display: none !important; }
@@ -31,7 +40,7 @@ body[data-home-shown] :is(#free, #music, #settings) { zoom: 1; }
 /* Smooth eased scrim over the live 3D plaça (no sharp stop jumps or vertical seam). */
 #select[data-home-v2]::before {
   content: '';
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
@@ -61,17 +70,21 @@ body[data-home-shown] :is(#free, #music, #settings) { zoom: 1; }
     --hs-gut: 20px;
     --hs-gap: 14px;
     --hs-head-top: calc(16px + env(safe-area-inset-top));
+    --hs-col-w: clamp(420px, 36vw, 540px);
   }
   #select[data-home-v2]::before {
+    right: auto;
+    width: min(100%, calc(max(var(--hs-gut), env(safe-area-inset-left)) + var(--hs-col-w) + 320px));
     background: linear-gradient(90deg,
       rgba(20, 12, 7, 0.94) 0%,
-      rgba(20, 12, 7, 0.90) 18%,
-      rgba(20, 12, 7, 0.80) 32%,
-      rgba(20, 12, 7, 0.60) 44%,
-      rgba(20, 12, 7, 0.36) 56%,
-      rgba(20, 12, 7, 0.16) 68%,
-      rgba(20, 12, 7, 0.05) 80%,
-      rgba(20, 12, 7, 0) 92%
+      rgba(20, 12, 7, 0.90) 25%,
+      rgba(20, 12, 7, 0.80) 45%,
+      rgba(20, 12, 7, 0.64) 58%,
+      rgba(20, 12, 7, 0.42) 70%,
+      rgba(20, 12, 7, 0.22) 80%,
+      rgba(20, 12, 7, 0.09) 88%,
+      rgba(20, 12, 7, 0.02) 95%,
+      rgba(20, 12, 7, 0) 100%
     );
   }
 }
@@ -124,7 +137,7 @@ body[data-home-shown] :is(#free, #music, #settings) { zoom: 1; }
 @media (min-width: 900px) and (min-height: 600px) {
   .hs-wrap { flex-direction: row; align-items: stretch; gap: 32px; }
   .hs-col {
-    flex: 0 0 clamp(420px, 36vw, 540px);
+    flex: 0 0 var(--hs-col-w);
     max-width: 540px;
     height: 100%;
   }
@@ -257,8 +270,8 @@ body[data-home-shown] :is(#free, #music, #settings) { zoom: 1; }
   flex-direction: column;
   justify-content: safe center; /* the owner's choice: a short list sits centred in the space */
   gap: 8px;
-  padding: 2px var(--hs-gut); /* out to the gutter: the scroll box would cut the open card's shadow in a straight line */
-  margin: -2px calc(-1 * var(--hs-gut));
+  padding: 6px var(--hs-gut); /* room for the 3px + 2px focus ring and open card shadow so overflow:auto does not clip them */
+  margin: -6px calc(-1 * var(--hs-gut));
   scrollbar-width: none;
 }
 .hs-body::-webkit-scrollbar { display: none; }

@@ -308,6 +308,14 @@
 .alq-entity { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: #fff3d6; color: #2a1a10; font-size: 11px; font-weight: 700; line-height: 16px; white-space: nowrap; }
 .alq-entity svg, .alq-entity img.escut { flex: none; width: auto; height: 14px; fill: #e73449; }
 .alq-entity svg.pessigolla { --jester: #1b171c; aspect-ratio: 845 / 628; }
+/* the loop's two tunes side by side, as Lane's: a hairline over and between them; the note, the name, the composer under it */
+.alq-tunes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 8px; border-top: 1px solid #fff3d61c; }
+.alq-tune + .alq-tune { border-left: 1px solid #fff3d61c; }
+.alq-home-credits p.alq-tune { padding: 0 8px; font-size: 12px; line-height: 18px; font-weight: 400; }
+.alq-tune svg { display: inline-block; vertical-align: -2px; margin-right: 6px; width: 14px; height: 14px; fill: #e73449; stroke: #e73449; stroke-width: 2.4; }
+.alq-tune svg path { fill: none; }
+.alq-tune b { color: #fff2d5; font-weight: 700; }
+.alq-tune small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
 @media (orientation: landscape) and (min-width: 720px) {
   .alq-credits-open { display: none; }
   .alq-menu .alq-home-credits { display: flex; position: absolute; left: max(20px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); width: fit-content; padding: 12px 14px; border-radius: 14px; background: rgba(21, 10, 18, .66); }

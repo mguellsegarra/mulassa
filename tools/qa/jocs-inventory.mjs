@@ -40,10 +40,10 @@ for (const game of Object.keys(paths)) {
   if (!menu) scene(game, 8, 'WebGL unavailable', '#boot.fail', [], { phase:'gpu' });
 }
 scene('menu', 9, 'Rotate phone', 'body.wrong-orient #rotate', [], { phase:'rotate', vp:v => v === 8 });
-for (const [i, game] of ['alchemy','tap','lane','memory','pop'].entries()) {
+for (const [i, game] of ['alchemy','tap','pop','memory','lane'].entries()) {
   scene('menu', 10+i, 'Selected '+game, '#games-hero[data-game="'+game+'"]', Array.from({length:i}, (_,n) => async p => {
     await p.keyboard.press('ArrowRight');
-    await p.locator('#games-hero[data-game="'+['tap','lane','memory','pop'][n]+'"]').waitFor();
+    await p.locator('#games-hero[data-game="'+['tap','pop','memory','lane'][n]+'"]').waitFor();
   }));
 }
 scene('memory', 10, 'Level picker', '#levels-menu', ['#home-levels']);

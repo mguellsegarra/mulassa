@@ -13,22 +13,24 @@ export function createSongFlip(win, bodyEl, { onFrame, onSettled }) {
   let run = null; // while it moves: the rows, where they came from and the time spent
 
   const rowsOf = () => [...bodyEl.querySelectorAll('.hs-song')];
+  // Under CSS zoom, getBoundingClientRect() returns screen px while style.height, scrollTop and clientHeight use CSS px.
+  const zoomOf = () => (bodyEl.offsetWidth > 0 ? bodyEl.getBoundingClientRect().width / bodyEl.offsetWidth : 1) || 1;
 
   // Before a repaint: where every row is now, even halfway through a motion
   function capture() {
-    const rows = new Map();
+    const z = zoomOf(), rows = new Map();
     for (const el of rowsOf()) {
-      const { top, height } = el.getBoundingClientRect(), body = el.querySelector('.hs-song-body');
-      rows.set(idOf(el), { top, height, body, alpha: body ? Number(body.style.opacity || 1) : 0 });
+      const r = el.getBoundingClientRect(), body = el.querySelector('.hs-song-body');
+      rows.set(idOf(el), { top: r.top / z, height: r.height / z, body, alpha: body ? Number(body.style.opacity || 1) : 0 });
     }
     return { rows, scroll: bodyEl.scrollTop };
   }
 
   // The final scroll: the open row as near as possible to where it was tapped, whole and clear of the fades
-  function finalScroll(open, y0) {
+  function finalScroll(open, y0, z) {
     const box = bodyEl.getBoundingClientRect(), r = open.getBoundingClientRect(), view = bodyEl.clientHeight;
-    const offset = r.top - box.top + bodyEl.scrollTop, pad = clamp((view - r.height) / 2, 2, EDGE);
-    return clamp(offset - clamp(y0, pad, Math.max(pad, view - r.height - pad)), 0, Math.max(0, bodyEl.scrollHeight - view));
+    const offset = (r.top - box.top) / z + bodyEl.scrollTop, h = r.height / z, pad = clamp((view - h) / 2, 2, EDGE);
+    return clamp(offset - clamp(y0, pad, Math.max(pad, view - h - pad)), 0, Math.max(0, bodyEl.scrollHeight - view));
   }
 
   function frame() {
@@ -80,14 +82,15 @@ export function createSongFlip(win, bodyEl, { onFrame, onSettled }) {
     stop();
     const open = bodyEl.querySelector('.hs-song.on'), old = open && before.rows.get(idOf(open));
     if (!old) return;
-    const from = was?.from ?? before, y0 = from.rows.get(idOf(open)).top - bodyEl.getBoundingClientRect().top;
-    const scroll = finalScroll(open, y0);
+    const z = zoomOf();
+    const from = was?.from ?? before, y0 = from.rows.get(idOf(open)).top - bodyEl.getBoundingClientRect().top / z;
+    const scroll = finalScroll(open, y0, z);
     bodyEl.scrollTop = scroll;
     onSettled();
     if (!win.requestAnimationFrame || win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
     const centred = bodyEl.scrollHeight <= bodyEl.clientHeight && !from.scroll;
     const rows = rowsOf().map(el => {
-      const height = el.getBoundingClientRect().height, then = from.rows.get(idOf(el));
+      const height = el.getBoundingClientRect().height / z, then = from.rows.get(idOf(el));
       return { el, height, extra: then ? then.height - height : 0, alpha: then?.alpha ?? 0, body: el.querySelector('.hs-song-body') };
     });
     for (const r of rows) { // a closing row keeps its old board until it is shut
