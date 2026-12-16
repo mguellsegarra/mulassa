@@ -4,8 +4,24 @@ import { BASE, RECIPES, VALLS } from './recipes.js';
 export function rulesFor(recipes = RECIPES) {
   const all = [...new Set([...BASE, ...recipes.map(r => r[2])])];
   const valls = all.filter(id => VALLS.has(id)), general = all.filter(id => !VALLS.has(id));
+  const outputsOf = new Map();
+  for (const [a, b, r] of recipes) {
+    if (!outputsOf.has(a)) outputsOf.set(a, new Set());
+    if (!outputsOf.has(b)) outputsOf.set(b, new Set());
+    outputsOf.get(a).add(r);
+    outputsOf.get(b).add(r);
+  }
   return {
     all, general, valls,
+    // Elements in found whose every recipe already yields something found (Valls results stay open so they aren't hidden).
+    exhausted(found) {
+      const owned = new Set(found), done = new Set();
+      for (const id of found) {
+        const outs = outputsOf.get(id);
+        if (!outs || [...outs].every(r => owned.has(r))) done.add(id);
+      }
+      return done;
+    },
     // How far along: the rest of the world, and Valls apart.
     progress: found => ({ general: found.filter(id => !VALLS.has(id)).length, valls: found.filter(id => VALLS.has(id)).length }),
     // Mixing never loses anything: at worst nothing happens.

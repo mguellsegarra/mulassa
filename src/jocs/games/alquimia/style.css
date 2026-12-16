@@ -100,8 +100,14 @@
 .alq-item { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; padding: 3px 0; background: none; border-radius: 12px; }
 .alq-item b { font-size: 13px; line-height: 1.1; font-weight: 700; color: #fff2d5; text-align: center; text-shadow: 0 1px 2px #000; }
 .alq-item .orb { transition: transform .1s; }
-.alq-item:active .orb { transform: scale(.92); }
-@media (hover: hover) { .alq-item:hover .orb { transform: scale(1.06); } }
+.alq-item:not(.spent):active .orb { transform: scale(.92); }
+@media (hover: hover) { .alq-item:not(.spent):hover .orb { transform: scale(1.06); } }
+.alq-item.spent { cursor: default; }
+.alq-item.spent .orb { position: relative; box-shadow: 0 0 0 2px #4d3b22, 0 0 0 3.5px #7d6a3e, 0 4px 7px #000a; }
+.alq-item.spent .orb::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: rgba(29, 14, 24, .45); pointer-events: none; }
+.alq-item.spent b { color: #b9a592; }
+.alq-spent-sep { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin: 4px 6px; font: 700 13px/1 'Baloo 2', sans-serif; color: #d8c39a; }
+.alq-spent-sep::before, .alq-spent-sep::after { content: ''; flex: 1; height: 1px; background: rgba(227, 191, 98, .52); }
 .alq-item.on .orb { box-shadow: 0 0 0 2px #8a6a2c, 0 0 0 3.5px var(--gold), 0 0 16px 4px rgba(255, 215, 106, .7); }
 .alq-item.hint .orb { position: relative; animation: alq-pulse 1s ease-in-out infinite; }
 .alq-item.twice::after { content: '×2'; position: absolute; top: -4px; right: calc(50% - var(--orb, 56px) / 2 - 10px); min-width: 30px; padding: 0 6px; border-radius: 12px; font: 800 15px/24px 'Baloo 2', sans-serif; color: #3a2008; background: linear-gradient(#ffe07a, #e9a92c); box-shadow: 0 2px 0 #94610f, 0 3px 6px #0009; pointer-events: none; }
@@ -121,7 +127,7 @@
 .alq-tip.below i { bottom: auto; top: -8px; box-shadow: -2px -2px 0 #8a6a2c; }
 @keyframes alq-tip-in { from { opacity: 0; scale: .9; } }
 @media (prefers-reduced-motion: reduce) { .alq-hand span, .alq-ring::before, .alq-tip { animation: none; } .alq-ring::before { opacity: 1; } }
-.alq-ghost { position: fixed; z-index: 4; margin: 0; pointer-events: none; }
+.alq > .orb.alq-ghost { position: fixed; z-index: 4; margin: 0; pointer-events: none; }
 
 .alq-overlay { --tint: #ffd76a; z-index: 4; background: #0c0812; overflow: hidden; }
 .alq-rays { position: absolute; left: 50%; top: 38%; width: 240vmax; height: 240vmax; margin: -120vmax 0 0 -120vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--tint) 45%, transparent), transparent 30%), repeating-conic-gradient(color-mix(in srgb, var(--tint) 22%, transparent) 0 12deg, transparent 12deg 24deg); animation: alq-spin 24s linear infinite; will-change: transform; }

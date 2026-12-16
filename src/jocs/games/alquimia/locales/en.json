@@ -19,6 +19,7 @@
   "book": "Book of discoveries",
   "clear": "Clear",
   "how": "Tap two things to combine them",
+  "spentSep": "No more new combos",
   "count": "{a} of {b}",
   "nothing": "Nothing new. Try another pair!",
   "known": "You already have this one!",
