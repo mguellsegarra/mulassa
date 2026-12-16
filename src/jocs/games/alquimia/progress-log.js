@@ -1,98 +1,61 @@
 // Pure active-play-time clock, discovery derivation log, and multi-device merge state for Mulassa Alchemy.
 // Copied into supabase/functions/alchemy-score/sim/ by tools/jocs/alchemy-sim.mjs so client and server share one rule set.
 import { BASE, RECIPES } from './recipes.js';
+import { ALL_SET, BASE_SET, LOG_KEY, MAX_HINTS, MAX_PLAY_MS, RULES_VERSION, defaultUuid, freshRecord, readRecord } from './progress-record.js';
 import { reconstructSteps } from './chain.js';
 
-export const RULES_VERSION = 1;
+export { LOG_KEY, MAX_HINTS, MAX_PLAY_MS, RULES_VERSION };
+
 export const MAX_GAP_MS = 60_000; // each idle/pause gap counts at most 60 s
 export const MIN_STEP_MS = 1200; // minimum active play time per new discovery (~1330 ms animation)
 export const MIN_AVG_MS = 2500; // minimum average active play time per discovery once AVG_AFTER is reached
 export const AVG_AFTER = 20;
-export const MAX_PLAY_MS = 2_147_483_647; // max int32 ms (~24.85 days of active play)
-export const MAX_HINTS = 10_000;
-export const LOG_KEY = 'minijocs.alquimia.log';
 
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const localDate = ms => {
   const d = new Date(ms);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-const BASE_SET = new Set(BASE);
-const ALL_SET = new Set([...BASE, ...RECIPES.map(r => r[2])]);
-
-export function defaultUuid() {
-  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
-  const b = new Uint8Array(16);
-  globalThis.crypto?.getRandomValues?.(b);
-  b[6] = (b[6] & 0x0f) | 0x40;
-  b[8] = (b[8] & 0x3f) | 0x80;
-  const h = [...b].map(x => x.toString(16).padStart(2, '0')).join('');
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
-}
-
 export function createProgressLog(storage, { now = () => Date.now(), uuid = defaultUuid, recipes = RECIPES } = {}) {
   let lastTickAt = null;
-  const fresh = (owner = null, localReset = false) => ({
-    v: RULES_VERSION,
-    deviceId: uuid(),
-    owner,
-    timed: true,
-    activeMs: 0,
-    discoveryMs: 0,
-    hints: 0,
-    discoveryHints: 0,
-    startedAt: null,
-    steps: [],
-    remote: [],
-    syncedCount: 0,
-    syncedMs: 0,
-    syncedTimed: true,
-    localReset,
-  });
-
-  function readRaw() {
-    try {
-      const raw = storage?.getItem?.(LOG_KEY);
-      if (!raw) return null;
-      const d = JSON.parse(raw);
-      if (!d || typeof d !== 'object' || typeof d.deviceId !== 'string') return null;
-      return {
-        v: RULES_VERSION,
-        deviceId: d.deviceId,
-        owner: typeof d.owner === 'string' ? d.owner : null,
-        timed: d.timed !== false,
-        activeMs: Number.isInteger(d.activeMs) && d.activeMs >= 0 ? Math.min(d.activeMs, MAX_PLAY_MS) : 0,
-        discoveryMs: d.timed === false ? null : (Number.isInteger(d.discoveryMs) && d.discoveryMs >= 0 ? Math.min(d.discoveryMs, MAX_PLAY_MS) : 0),
-        hints: Number.isInteger(d.hints) && d.hints >= 0 ? Math.min(d.hints, MAX_HINTS) : 0,
-        discoveryHints: Number.isInteger(d.discoveryHints) && d.discoveryHints >= 0 ? Math.min(d.discoveryHints, MAX_HINTS) : 0,
-        startedAt: typeof d.startedAt === 'string' && DATE_RE.test(d.startedAt) ? d.startedAt : null,
-        steps: Array.isArray(d.steps) ? d.steps.filter(s => Array.isArray(s) && s.length === 3) : [],
-        remote: Array.isArray(d.remote) ? d.remote.filter(id => typeof id === 'string' && ALL_SET.has(id)) : [],
-        syncedCount: Number.isInteger(d.syncedCount) && d.syncedCount >= 0 ? d.syncedCount : 0,
-        syncedMs: Number.isInteger(d.syncedMs) && d.syncedMs >= 0 ? d.syncedMs : 0,
-        syncedTimed: d.syncedTimed !== false,
-        localReset: Boolean(d.localReset),
-      };
-    } catch { return null; }
-  }
-
-  let st = readRaw();
+  let st = readRecord(storage);
   let hadSaved = Boolean(st);
-  if (!st) st = fresh();
+  if (!st) st = freshRecord(uuid());
 
-  const save = () => { try { storage?.setItem?.(LOG_KEY, JSON.stringify(st)); } catch { /* quota or private mode */ } };
+  let unsaved = false; // the browser refused the last write: what it holds is older than st
+  const save = () => { try { storage?.setItem?.(LOG_KEY, JSON.stringify(st)); unsaved = false; } catch { unsaved = true; /* quota or private mode */ } };
 
   // Re-reads storage before mutations so a second open tab never overwrites newer discoveries or flips timed=false.
   function refresh() {
-    const latest = readRaw();
+    if (unsaved) return;
+    const latest = readRecord(storage);
     if (!latest) return;
     if (latest.deviceId !== st.deviceId) lastTickAt = null;
     st = latest;
     hadSaved = true;
   }
 
+  // The server walks the steps in order from BASE and the account's elements, and refuses them all over one it cannot
+  // follow: steps that don't hold are derived again, those that can't be are dropped, and the rest is sent anew.
+  function settleSteps() {
+    const known = new Set([...BASE, ...st.remote]);
+    if (st.steps.every(([a, b, r]) => known.has(a) && known.has(b) && known.add(r))) return false;
+    st.steps = reconstructSteps(st.steps.map(s => s[2]), recipes, [...BASE, ...st.remote]);
+    st.syncedCount = 0;
+    st.syncedMs = 0;
+    return true;
+  }
+
+  // The collection the log answers for: every discovery of any tab and the account's own elements. Ids it knows nothing of
+  // stay for a player with no account; with one they are another account's (shared browser) and could never be sent.
+  function collected(foundIds = []) {
+    refresh();
+    const own = st.owner ? [] : foundIds.filter(id => ALL_SET.has(id));
+    return [...new Set([...BASE, ...own, ...st.remote, ...st.steps.map(s => s[2])])];
+  }
+
   function adoptOwner(uid) {
+    refresh();
     if (!uid || !st.owner || st.owner === uid) return false;
     st.deviceId = uuid();
     st.owner = uid;
@@ -135,6 +98,7 @@ export function createProgressLog(storage, { now = () => Date.now(), uuid = defa
         save();
       }
     }
+    if (settleSteps()) save();
     return st;
   }
 
@@ -197,6 +161,7 @@ export function createProgressLog(storage, { now = () => Date.now(), uuid = defa
   function pendingPayload(uid = null) {
     refresh();
     if (uid) adoptOwner(uid);
+    if (settleSteps()) save();
     if (st.steps.length === 0) return null;
     const dirty = st.steps.length > st.syncedCount
       || (st.timed && (st.discoveryMs ?? 0) > st.syncedMs)
@@ -224,7 +189,7 @@ export function createProgressLog(storage, { now = () => Date.now(), uuid = defa
 
   function unclaimOwner(uid) {
     refresh();
-    if (!uid || st.owner !== uid || st.syncedCount > 0) return;
+    if (!uid || st.owner !== uid || st.syncedCount > 0 || st.remote.length) return; // (with the account's elements in it, it is the account's)
     st.owner = null;
     save();
   }
@@ -259,12 +224,13 @@ export function createProgressLog(storage, { now = () => Date.now(), uuid = defa
     const remoteSet = new Set(st.remote);
     const added = [];
     for (const id of remoteFound) {
-      if (!ALL_SET.has(id) || localSet.has(id)) continue;
+      if (!ALL_SET.has(id)) continue;
+      if (!BASE_SET.has(id) && !stepIds.has(id)) remoteSet.add(id); // shown already or not: the log must know it is the account's
+      if (localSet.has(id)) continue;
       localSet.add(id);
       added.push(id);
-      if (!BASE_SET.has(id) && !stepIds.has(id)) remoteSet.add(id);
     }
-    if (added.length > 0) {
+    if (remoteSet.size > st.remote.length) {
       st.remote = [...remoteSet];
       changed = true;
     }
@@ -274,7 +240,7 @@ export function createProgressLog(storage, { now = () => Date.now(), uuid = defa
 
   function reset() {
     const wasRunning = lastTickAt != null;
-    st = fresh(null, true);
+    st = freshRecord(uuid(), true);
     hadSaved = true;
     lastTickAt = wasRunning ? now() : null;
     save();
@@ -283,6 +249,8 @@ export function createProgressLog(storage, { now = () => Date.now(), uuid = defa
   return {
     state: () => { refresh(); return { ...st, steps: st.steps.map(s => [...s]), remote: [...st.remote] }; },
     syncFound,
+    collected,
+    adoptOwner,
     resume,
     tick,
     tap,

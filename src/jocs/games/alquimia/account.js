@@ -39,6 +39,8 @@ export function setupAccount({ t, log, getFound, applyMerged }) {
     const meState = await m.me().catch(() => null);
     if (!meState?.name || !meState.uid) { lastPosition = null; return; }
     lastPosition = meState.place?.position ?? null;
+    // another account took over this browser: the shelf follows it, or what only the old one had could be mixed and never sent
+    if (log.adoptOwner(meState.uid)) applyMerged(log.collected());
     if (meState.place?.found?.length) {
       const merged = log.mergeRemote(meState.place.found, getFound(), meState.uid);
       if (merged.merged) applyMerged(merged.found);

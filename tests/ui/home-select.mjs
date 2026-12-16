@@ -392,6 +392,15 @@ function createHarness(opts = {}) {
   assert.notEqual(list.innerHTML, 'town', 'and opening again brings every town back');
 }
 
+{ // A song the chosen figure cannot dance: its notice is a modal dialog (focus stays in it), counted as an open sheet, closed by Escape.
+  const { api, doc, win, clickBody } = createHarness();
+  const notice = doc.body.children.find(c => c.id === 'hs-compat-modal');
+  assert.equal(notice.tagName, 'DIALOG');
+  clickBody({ 'data-locked-song': DRAC.id });
+  assert(notice.open && api.sheetOpen);
+  win.keydown('Escape');
+  assert(!notice.open && !api.sheetOpen, 'Escape closes it');
+}
 { // Item 4: modal exposes sheetOpen, Escape closes even when busy() reads sheetOpen, and focus restores to opener.
   let apiRef = null;
   let kbd = false;

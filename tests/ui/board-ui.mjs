@@ -54,7 +54,7 @@ const WEAK = Object.freeze({ ...RUN, counts: Object.freeze({ perfect: 60, good: 
 
 function make({ configured = true, publishingEnabled = true, captchaRequired = true, siteKey = 'site', session = false, persistent = true, email = 'contacte@example.test',
   detachedPrivacy = false, alias = null, afterPublish = null, onRecover = null, automated = false, ua = '', standalone = false, touch = 0,
-  prof, onConfirm = null, mail = '', onCard, onSeasons, canPlay, onPlay } = {}) { // prof: what service.profile() answers (undefined: a service without it)
+  prof, onConfirm = null, mail = '', onCard, onSeasons, canPlay, onPlay, runBoard } = {}) { // prof: what service.profile() answers (undefined: a service without it)
   doc = { activeElement: null, els: new Map(), getElementById(id) { return this.els.get(id); }, createElement: tag => new El(tag) };
   for (const id of ids) doc.els.set(id, new El('x', id));
   doc.els.set('privacy-contact', Object.assign(new El('p', 'privacy-contact'), { hidden: true, dataset: { email } }));
@@ -97,7 +97,7 @@ function make({ configured = true, publishingEnabled = true, captchaRequired = t
     verifyOpts: { report: (k, t) => reports.push([k, t]), log: { warn() {} }, schedule() {} },
     afterPublish: afterPublish && (() => { shares.push(1); afterPublish(); }), settle: 0, observe: (el, root, fn) => { io.el = el; io.fire = fn; },
     onRecover, env: () => ({ ua, standalone, touch }), persist: async () => { calls.persist++; return true; },
-    onConfirm, onCard, onSeasons, canPlay, onPlay, acceptStats: () => { calls.accept++; } });
+    onConfirm, onCard, onSeasons, canPlay, onPlay, runBoard, acceptStats: () => { calls.accept++; } });
   const [figMula, figDrac] = $('board-figures').children; // «Tria figura»: built from the playable figures
   for (const b of $('board-figures').children) doc.els.set(b.id, b);
   return { board, $, calls, T, widgets, mem, focused, env, shares, reports, io, figMula, figDrac, setRun: r => listener(r), rows: () => $('board-rows').children.map(tr => tr.children.map(td => td.textContent)) };
@@ -124,6 +124,13 @@ const submit = $ => $('publish-form').fire('submit');
   assert.deepEqual(strip(await retry), { pos: null, total: null });
   const drac = board.standing('drac-valls'); T.alls[5].resolve([{ position: 3, is_self: true, total: 12 }]);
   assert.deepEqual(strip(await drac), { pos: 3, total: 12 }); assert.deepEqual(calls.lists.at(-1), { figure: 'drac-valls' }, 'the Drac\'s place on its own board');
+}
+{ // A song with no board of its own (the Medley): the results never offer the figure's, which is another song's.
+  for (const has of [true, false]) {
+    const { board, $, setRun } = make({ session: true, runBoard: () => has });
+    setRun(RUN); board.results(true);
+    assert.equal(['results-board', 'results-publish'].some(id => !$(id).hidden), has);
+  }
 }
 // The privacy contact is detached at startup, but publishing still requires it.
 {

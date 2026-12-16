@@ -26,7 +26,7 @@ export function setupHomeSelect({
   const live = FIGURES.filter(playable);
 
   const ui = mountHomeSelectShell(doc, win, root);
-  const { topEl, stepHdEl, bodyEl, secBtn, priBtn, compatBackdrop } = ui;
+  const { topEl, stepHdEl, bodyEl, secBtn, priBtn } = ui;
 
   const qStep = Q.get('step');
   let startBy = qStep === 'figures' ? 'figures' : 'songs';

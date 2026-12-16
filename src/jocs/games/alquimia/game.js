@@ -3,6 +3,7 @@ import { blip, setPlaying, bindMusicButton } from './sound.js';
 import { haptic } from '#plassa/haptics.js';
 import { report } from './report.js';
 import { stored, saveFound, wipeFound } from './found-store.js';
+import { store } from '#plassa/storage.js';
 import { rulesFor } from './rules.js';
 import { orbHtml as orb, ESCUT, BULB } from './icons.js';
 import { createAlchemyOverlays } from './overlays.js';
@@ -58,24 +59,24 @@ export function start(menu, root, beforePlay = () => {}, hooks = {}) {
 
 function play(root, leave, hooks = {}) {
   const rules = rulesFor(), { all: ALL, hint, mix } = rules;
-  const stillNew = pair => !!pair && mix(found, pair[0], pair[1]).isNew; // a hint is done once its result is found
+  const stillNew = pair => !!pair && pair.every(id => found.includes(id)) && mix(found, pair[0], pair[1]).isNew; // a hint is done once its result is found
   const load = () => rules.restore(stored());
   const musicIcon = document.getElementById('menu-music')?.innerHTML ?? '';
   root.innerHTML = benchHtml({ t, musicIcon, escut: ESCUT, bulb: BULB });
   const $ = s => root.querySelector(s);
   const hintButton = $('.alq-hint'), slots = [$('[data-slot="0"]'), $('[data-slot="1"]')], resultBox = $('.alq-result'), grid = $('.alq-grid'), overlay = $('.alq-overlay'), msg = $('.alq-msg'), pot = $('.alq-pot');
   const fx = startFx($('.alq-fx'), () => { const r = pot.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * .25, w: r.width * .6, fireY: r.bottom + 2 }; });
-  let found = load(), picked = [], fails = 0, timer = 0, locked = false, hints = restoreHints(localStorage.getItem(HINTS_KEY), Date.now(), found.length);
+  let found = load(), picked = [], fails = 0, timer = 0, locked = false, hints = restoreHints(store.get(HINTS_KEY), Date.now(), found.length);
   const { closeOverlay, showFound, showComplete, showBook, showHints } = createAlchemyOverlays(overlay, fx, rules, () => found);
   // The guided start (lesson.js): this keeps the stage, lesson.js says what each stage allows.
-  let lesson = lessonStart({ done: !!localStorage.getItem(LESSON_KEY), found: found.length, starters: rules.restore([]).length, vaporNew: mix(found, ...LESSON).isNew });
-  const endLesson = () => { lesson = 'done'; localStorage.setItem(LESSON_KEY, '1'); };
+  let lesson = lessonStart({ done: !!store.get(LESSON_KEY), found: found.length, starters: rules.restore([]).length, vaporNew: mix(found, ...LESSON).isNew });
+  const endLesson = () => { lesson = 'done'; store.set(LESSON_KEY, '1'); };
   const lessonText = () => ({ mix: t('lesson.1', { name: nameOf(LESSON[0]) }), hint: t('lessonHint'), book: t('lessonBook'), done: t('lessonDone') })[lesson];
   const hand = coach($('.alq'));
   // What the bubble says at each step: what the thing is, not only what to tap.
   const tipText = () => ({ mix: (picked.length < 2 ? t(`tip.${picked.length + 1}`, { name: nameOf(LESSON[picked.length]) }) : undefined), hint: t('tipHint'), follow: t('tipFollow'), book: t('tipBook') })[lesson];
   const stuck = () => fails >= (ALL.length - found.length <= LAST_STRETCH ? NUDGE_AFTER_LATE : NUDGE_AFTER) && !hints.pair && !lesson && found.length < ALL.length;
-  const saveHints = () => { if (!stillNew(hints.pair)) hints = { ...hints, pair: null }; localStorage.setItem(HINTS_KEY, JSON.stringify(hints)); };
+  const saveHints = () => { if (!stillNew(hints.pair)) hints = { ...hints, pair: null }; store.set(HINTS_KEY, JSON.stringify(hints)); };
   saveHints();
 
   const fill = (el, id) => { el.innerHTML = id ? `${orb(id)}<b>${nameOf(id)}</b>` : '<span class="orb empty">?</span>'; };
@@ -196,6 +197,8 @@ function play(root, leave, hooks = {}) {
   }
 
   function reveal() {
+    found = load(); // another tab may have found more
+    if (!picked.every(id => found.includes(id))) { locked = false; clearMix(); return; } // or wiped them
     const { result, isNew } = mix(found, picked[0], picked[1]);
     const c = center(pot);
     pot.classList.remove('boil');
@@ -215,6 +218,7 @@ function play(root, leave, hooks = {}) {
     resultBox.classList.add('up');
     fx.burst(c.x, c.y - 20);
     if (!isNew) {
+      lesson = afterDiscovery(lesson); // found meanwhile in another tab, or by the account's sync
       fails++;
       locked = false;
       msg.textContent = t('known');
@@ -277,7 +281,13 @@ function play(root, leave, hooks = {}) {
   const open = () => overlay.style.display !== 'none';
   return {
     stop() { report.end(); unbindMusic(); closeOverlay(); clearTimeout(timer); clearInterval(ticker); document.removeEventListener('visibilitychange', tick); fx.stop(); hand.stop(); },
-    refresh() { found = load(); renderGrid(); },
+    // the collection changed elsewhere (the account's sync, another tab); a mix under way looks again when it shows
+    refresh() {
+      found = load();
+      const { pair } = hints;
+      saveHints(); // drops a hint already solved, or one whose elements are gone
+      if (!locked && (pair !== hints.pair || !picked.every(id => found.includes(id)))) clearMix(); else renderGrid();
+    },
     // an open card closes as its own way out does: the reset question back to the book, any other card «Continua»
     escape() { if (!open()) return false; (overlay.querySelector('[data-act="book"]') ?? overlay.querySelector('[data-act="go"]'))?.click(); return true; },
     top: () => (open() ? overlay : $('.alq')),

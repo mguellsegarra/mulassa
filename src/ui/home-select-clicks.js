@@ -4,7 +4,7 @@ import { songById } from '../game/figure-song.js';
 import { compatModalHtml } from './home-select-render.js';
 
 export function bindHomeSelectClicks({ ui, sel, modal, preview, hearts, sfx, onHowto }) {
-  const { topEl, stepHdEl, bodyEl, compatBackdrop } = ui;
+  const { topEl, stepHdEl, bodyEl, compatEl } = ui;
   topEl.addEventListener('click', e => {
     const b = e.target.closest?.('[data-goto]');
     if (!b) return;
@@ -16,8 +16,9 @@ export function bindHomeSelectClicks({ ui, sel, modal, preview, hearts, sfx, onH
     const sw = e.target.closest?.('[data-start-by]');
     if (sw) sel.setStartBy(sw.dataset.startBy);
   });
-  compatBackdrop.addEventListener('click', e => {
-    if (e.target === compatBackdrop || e.target.closest?.('[data-compat-close]')) {
+  compatEl.addEventListener('cancel', () => sfx('menu')); // a tap outside (backdrop.js), Android's back
+  compatEl.addEventListener('click', e => {
+    if (e.target.closest?.('[data-compat-close]')) {
       sfx('menu'); ui.closeCompat(); return;
     }
     const useSong = e.target.closest?.('[data-compat-use-song]');

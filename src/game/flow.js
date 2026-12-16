@@ -258,7 +258,8 @@ export function finish(reason) {
   if (G.newRecord && !FINAL) saveSongRecord(store, selectedSong, G.diff, value, G.score, G.maxCombo);
   G.state = 'results';
   G.resT = clock;
-  const run = { figureId: selectedFigure.id, version: G.figureVersion, score: recordScore, pct: Math.round(value), diff: G.diff, reason: G.reason, stars: G.stars, newRecord: G.newRecord, maxCombo: G.maxCombo, t: G.resT, practice: false };
+  const run = { figureId: selectedFigure.id, version: G.figureVersion, score: recordScore, pct: Math.round(value), diff: G.diff, reason: G.reason, stars: G.stars, newRecord: G.newRecord, maxCombo: G.maxCombo, t: G.resT, practice: false,
+    song: selectedSong.figureId ? null : selectedSong.title }; // a song of no figure says its name: the figure alone would read as its own ball
   G.shareRun = run; // what «Comparteix» shows (share-ui.js); the leaderboard's snapshot above is untouched
   if (G.reason === 'clear') { G.chantT = clock; burst(M.pos.x, M.pos.y); chip.sfx('ovation'); }
   else chip.sfx(G.diff === 2 ? 'laugh' : 'menu');

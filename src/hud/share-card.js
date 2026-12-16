@@ -44,14 +44,15 @@ export function cardRank(d) {
 export function cardLayout(format, d) {
   const story = format === 'story', rank = cardRank(d);
   const aliasH = d.alias ? (story ? 36 : 31) : 0;
-  const ticketH = (story ? 282 : 236) + aliasH + (rank ? (story ? 88 : 74) : 0);
+  const songH = d.song ? (story ? 60 : 50) : 0; // a song of no figure (the Medley): its title over the points
+  const ticketH = (story ? 282 : 236) + aliasH + songH + (rank ? (story ? 88 : 74) : 0);
   const disc = story ? 680 : 540, overlap = story ? 64 : 54;
   const footY = story ? 1652 : 1236, titleBottom = story ? 460 : 295;
   // Include the ticket shadow in the group's bounds. Feed has equal clear space above and below.
   const groupH = disc - overlap + ticketH + 12;
   const discY = story ? 470 : titleBottom + (footY - titleBottom - groupH) / 2;
   return { w: 1080, h: story ? 1920 : 1350, story, disc, discY, ticketY: discY + disc - overlap,
-    ticketH, aliasH, footY, titleBottom, groupH, rank, titleY: story ? 310 : 160 };
+    ticketH, aliasH, songH, footY, titleBottom, groupH, rank, titleY: story ? 310 : 160 };
 }
 const CJK = /[぀-ヿ㐀-鿿가-힯]/;
 function cardText(c, text, x, y, size, color, weight = 800, max = Infinity) {
@@ -147,7 +148,7 @@ function cardCheck(c, x, y, r) {
   c.strokeStyle = '#fff'; c.lineWidth = 2.6 * k; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke();
 }
 function cardTicket(c, d, L, theme) {
-  const { story, ticketY: y, ticketH: h, aliasH, rank } = L;
+  const { story, ticketY: y, ticketH: h, aliasH, songH, rank } = L;
   const w = story ? 850 : 790, x = (1080 - w) / 2;
   cardBox(c, x, y + 12, w, h, 34, theme.ink);
   cardBox(c, x, y, w, h, 34, PAPER);
@@ -165,10 +166,12 @@ function cardTicket(c, d, L, theme) {
     if (tick && d.badge) c.drawImage(d.badge, markX - tick / 2, markY - tick / 2, tick, tick); // d.badge: decoded by share-ui.js
     else if (tick) cardCheck(c, markX, markY, tick / 2);
   }
+  const top = y + aliasH + songH;
+  if (songH) cardText(c, d.song, 540, y + aliasH + (story ? 46 : 38), story ? 42 : 36, theme.bg, 800, w - 128);
   const points = Number.isFinite(d.score) ? fmtNum(Math.round(d.score)) : '—';
-  cardText(c, points, 540, y + aliasH + (story ? 88 : 72), story ? 150 : 118, theme.ink, 800, w - 100);
-  cardText(c, tr('hud.card.points'), 540, y + aliasH + (story ? 170 : 140), story ? 30 : 26, theme.ink);
-  const rowY = y + aliasH + (story ? 232 : 194), levelH = story ? 62 : 54;
+  cardText(c, points, 540, top + (story ? 88 : 72), story ? 150 : 118, theme.ink, 800, w - 100);
+  cardText(c, tr('hud.card.points'), 540, top + (story ? 170 : 140), story ? 30 : 26, theme.ink);
+  const rowY = top + (story ? 232 : 194), levelH = story ? 62 : 54;
   const levels = DIFFS.map(l => l.name), level = levels[d.diff] || d.diffName || levels[0];
   const colors = ['#8fd98f', '#f0b04a', '#ef7b6a'];
   const diff = Number.isInteger(d.diff) ? d.diff : levels.indexOf(level);
@@ -213,7 +216,7 @@ export function drawCard(c, format, d, hero) {
   cardTicket(c, d, L, theme); cardFooter(c, L.footY, L.story, theme.ink);
   c.restore(); return c.canvas;
 }
-export const cardAlt = (format, d) => tr('hud.card.alt', { format: tr(format === 'story' ? 'hud.card.altStory' : 'hud.card.altPost'), figure: tr(traitsOf(d.figureId).cardAlt), score: d.score ?? '—', pct: d.pct, level: d.diffName, combo: d.maxCombo });
+export const cardAlt = (format, d) => (d.song ? `${d.song}. ` : '') + tr('hud.card.alt', { format: tr(format === 'story' ? 'hud.card.altStory' : 'hud.card.altPost'), figure: tr(traitsOf(d.figureId).cardAlt), score: d.score ?? '—', pct: d.pct, level: d.diffName, combo: d.maxCombo });
 // The JPEG is encoded in a worker where the browser can: on the main thread toBlob froze the share sheet's opening
 // (~100 ms on a Galaxy S10, 3 s into the results). Without OffscreenCanvas, or if the worker fails, toBlob as before.
 let jpegWorker = null, jpegSeq = 0;

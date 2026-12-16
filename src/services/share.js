@@ -21,7 +21,8 @@ export function outcomeOf(run) {
 // Emojis: 🫏 (the donkey: the nearest to a mulassa; iOS 16.4+ / recent Android) opens every text, a festive one per
 // outcome closes it. Short on purpose: X counts an emoji as 2 and the link as 23 (tests/services/share.mjs keeps it under 280).
 export const MULA = '🫏';
-export function shareText(run) { // the caption (the link goes apart: share()'s url, the intents' url=)
+export const shareText = run => (run.song ? `🎵 ${run.song}\n${caption(run)}` : caption(run));
+function caption(run) { // the caption (the link goes apart: share()'s url, the intents' url=)
   const d = diffName(run.diff), p = `${run.pct}%`;
   const t = traitsOf(run.figureId); // (no figure: the Mulassa)
   if (t.shareKey) return tr(t.shareKey, { pct: p, diff: d }); // a figure with its own caption (no outcome lines yet)

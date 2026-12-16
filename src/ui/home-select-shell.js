@@ -46,12 +46,8 @@ export function mountHomeSelectShell(doc, win, root) {
   </div>`;
   root.append(shell);
 
-  const compatBackdrop = doc.createElement('div');
-  compatBackdrop.id = 'hs-compat-wrap';
-  compatBackdrop.className = 'hs-compat-wrap';
-  compatBackdrop.hidden = true;
-  compatBackdrop.innerHTML = '<div id="hs-compat-modal" class="sheet hs-compat" role="dialog" aria-modal="true"></div>';
-  doc.body.append(compatBackdrop); // not in #select, whose layer sits under the corner buttons
+  const compatEl = Object.assign(doc.createElement('dialog'), { id: 'hs-compat-modal', className: 'sheet hs-compat' });
+  doc.body.append(compatEl);
 
   const srcLogo = root.querySelector('.sel-logo.sel-logo-line') || root.querySelector('.sel-logo');
   if (srcLogo) {
@@ -67,7 +63,6 @@ export function mountHomeSelectShell(doc, win, root) {
   const topEl = $('hs-top'), stepHdEl = $('hs-step-hd'), scrollWrap = $('hs-scroll-wrap');
   const bodyEl = $('hs-body'), moreBtn = $('hs-more'), moreSpan = moreBtn.querySelector('span');
   const secBtn = $('hs-sec'), priBtn = $('hs-pri'), stageEl = $('hs-stage'), errEl = $('hs-error');
-  const compatEl = $('hs-compat-modal');
 
   let lastSongKey = '', lastFigKey = '';
   const flip = createSongFlip(win, bodyEl, { onFrame: updateFades, onSettled: updateScrollHints });
@@ -250,14 +245,12 @@ export function mountHomeSelectShell(doc, win, root) {
 
   function openCompat(html) {
     compatEl.innerHTML = html;
-    compatBackdrop.hidden = false;
+    compatEl.showModal();
     compatEl.querySelector('.btn-primary, .sheet-x')?.focus?.({ preventScroll: true });
   }
 
   function closeCompat() {
-    if (compatBackdrop.hidden) return;
-    compatBackdrop.hidden = true;
-    compatEl.innerHTML = '';
+    if (compatEl.open) compatEl.close();
   }
 
   function focusCurrent(view) {
@@ -285,9 +278,9 @@ export function mountHomeSelectShell(doc, win, root) {
   }
 
   return {
-    topEl, stepHdEl, bodyEl, secBtn, priBtn, compatBackdrop,
+    topEl, stepHdEl, bodyEl, secBtn, priBtn, compatEl,
     paint, paintBoard, paintHearts, setPreviewProgress, openCompat, closeCompat,
-    get compatOpen() { return !compatBackdrop.hidden; },
+    get compatOpen() { return compatEl.open; },
     focusCurrent, measure, setError,
   };
 }

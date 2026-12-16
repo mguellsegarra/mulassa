@@ -32,6 +32,8 @@ for (const t of texts) {
   assert(text === t && new URL(l.x).searchParams.get('url') === SITE && new URL(l.whatsapp).searchParams.get('text') === `${t} ${SITE}`, 'decoded back intact');
 }
 
+assert.equal(shareText(run({ song: 'Medley Nadalenc' })), `🎵 Medley Nadalenc\n${shareText(run())}`, 'a song of no figure opens its caption');
+
 // --- «Presumeix-ne!»: record or S/A; never the practice or a collapse
 assert(bragWorthy(run({ stars: 2, newRecord: true })) && bragWorthy(run({ stars: 3 })) && bragWorthy(run({ stars: 3 })));
 assert(!bragWorthy(run({ stars: 2 })) && !bragWorthy(run({ stars: 3, practice: true })) && !bragWorthy(run({ stars: 3, reason: 'collapse' })));
@@ -378,6 +380,19 @@ console.log('share: captions, fallbacks, eligibility, privacy and link preview o
     assert(text.includes(figureId === 'drac-valls' ? 'DRAC' : 'MULASSA'));
     assert(text.includes('mulassa_cat') && !text.includes('@mulassa_cat'));
     assert.equal(text.some(s => s.includes('#12')), Boolean(rank));
+  }
+  { // a song of no figure (the Medley): its title on the ticket and in the image's words, the group still centred and clear of the footer
+    const { cardAlt } = await import('../../src/hud/share-card.js');
+    const d = { figureId: 'drac-valls', song: 'Medley Nadalenc', alias: 'UnAliasMoltLlarg', rank: { pos: 12, total: 86 }, score: 12345, diff: 2, diffName: 'DIFÍCIL', pct: 92, maxCombo: 100 };
+    const L = cardLayout('feed', d), story = cardLayout('story', d);
+    assert(Math.abs((L.discY - L.titleBottom) - (L.footY - L.ticketY - L.ticketH - 12)) < .001 && L.discY > L.titleBottom);
+    assert(story.ticketY + story.ticketH + 12 < story.footY, 'the tallest story ticket clears its footer');
+    for (const song of ['Medley Nadalenc', null]) {
+      const text = [], c = new Proxy({ canvas: {} }, { get: (t, k) => k in t ? t[k] : k === 'measureText' ? s => ({ width: String(s).length * 20 }) : k === 'fillText' ? s => text.push(String(s)) : k.startsWith('create') ? () => ({ addColorStop() {} }) : () => {}, set: (t, k, v) => (t[k] = v, true) });
+      drawCard(c, 'feed', { ...d, song }, null);
+      assert.equal(text.includes('Medley Nadalenc'), Boolean(song));
+      assert.equal(cardAlt('feed', { ...d, song }).startsWith('Medley Nadalenc. '), Boolean(song));
+    }
   }
   for (const rank of [{ pos: 0, total: 20 }, { pos: 21, total: 20 }, { pos: '2', total: 20 }, { pos: 1, total: NaN }]) assert.equal(cardRank({ rank }), null);
   // the name as the boards show it: a confirmed address's check drawn after it (the same shape), a guest's plain name alone

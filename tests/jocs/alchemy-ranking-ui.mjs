@@ -114,7 +114,10 @@ assert.equal(formatPlayTime(null, t), '—');
 
 // Set up Alchemy account with a stub progress log.
 let syncedPayloads = [];
+let shelf = null, adopted = false;
 const fakeLog = {
+  adoptOwner: () => adopted,
+  collected: () => ['foc'],
   mergeRemote: () => ({ merged: false, found: [], added: [] }),
   pendingPayload: () => ({ v: 1, deviceId: '11111111-1111-4111-8111-111111111111', steps: [['foc', 'aigua', 'vapor']], playMs: 5000, hints: 2, timed: true, startedAt: '2026-12-14' }),
   claimOwner() {},
@@ -122,12 +125,18 @@ const fakeLog = {
   markSynced(p) { syncedPayloads.push(p); },
 };
 
-const ui = setupAccount({ t, log: fakeLog, getFound: () => [], applyMerged() {} });
+const ui = setupAccount({ t, log: fakeLog, getFound: () => [], applyMerged: found => { shelf = found; } });
 
 // Item 8: sync passes owner: meState.uid to publish.
 await ui.sync();
 assert.equal(published.length, 1);
 assert.equal(published[0].owner, 'uid-1', 'syncCustom passes owner: meState.uid to publish');
+
+assert.equal(shelf, null, 'same account: the shelf stays');
+adopted = true;
+await ui.sync();
+assert.deepEqual(shelf, ['foc'], 'another account on this browser: the shelf follows its log');
+adopted = false;
 
 // Item 6: accountChanged() while board is open does NOT reopen when uid and name are unchanged.
 const flush = () => new Promise(r => setTimeout(r, 40));
