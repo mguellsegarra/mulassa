@@ -213,14 +213,11 @@
 @media (prefers-reduced-motion: reduce) { .sp-in #menu * { animation: none !important; } }
 
 /* The room breathes: the fire flickers and the picked elements float */
-.alq-pot svg { animation: alq-simmer 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
 .alq-slot .orb:not(.empty) { animation: alq-float 2.4s ease-in-out infinite; }
 .alq-slot[data-slot="1"] .orb:not(.empty) { animation-delay: -1.2s; }
 .alq-slot.into .orb { animation: none; }
-.alq-pot.boil svg { animation: none; }
-@keyframes alq-simmer { 50% { transform: scale(1.012, .99); } }
 @keyframes alq-float { 50% { translate: 0 -4px; } }
-@media (prefers-reduced-motion: reduce) { .alq-pot svg, .alq-slot .orb:not(.empty) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .alq-slot .orb:not(.empty) { animation: none; } }
 
 /* Landscape: everything sits on the empty wall, top right. */
 @media (orientation: portrait) and (max-height: 700px) { /* the buttons must not hide the fire */
