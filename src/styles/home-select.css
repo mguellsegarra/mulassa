@@ -396,6 +396,7 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   height: 13px;
   flex: none;
   fill: var(--hs-accent, #f5c518);
+  stroke: var(--hs-accent, #f5c518);
   transform: translateY(1px);
 }
 .hs-credit-t { min-width: 0; }
@@ -1468,7 +1469,7 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   align-items: flex-start;
   gap: 6px;
 }
-.hs-m-song-info .hs-auth-note { flex: none; width: 15px; height: 17px; fill: #f5c518; transform: none; }
+.hs-m-song-info .hs-auth-note { flex: none; width: 15px; height: 17px; fill: #f5c518; stroke: #f5c518; transform: none; }
 .hs-m-song-info b { display: block; font-size: 14.5px; color: #fff3d6; line-height: 1.2; }
 .hs-m-song-info span { display: block; font-size: 12.5px; color: #c8b698; line-height: 1.25; }
 
