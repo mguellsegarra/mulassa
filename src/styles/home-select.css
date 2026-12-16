@@ -46,7 +46,7 @@ body[data-home-shown] :is(#free, #music, #settings) { zoom: 1; }
 
 /* Portrait phones: top-left .sel-logo sits inline with the 3 corner buttons; content starts cleanly below them. */
 @media (max-width: 519px) and (min-height: 501px) {
-  #select[data-home-v2] { --hs-gut: 12px; --hs-head-top: calc(64px + env(safe-area-inset-top)); }
+  #select[data-home-v2] { --hs-gut: 12px; --hs-head-top: calc(66px + env(safe-area-inset-top)); }
 }
 @media (max-width: 899px) and (min-width: 360px) and (min-height: 700px) {
   #select[data-home-v2] { --hs-gut: 16px; --hs-head-top: calc(66px + env(safe-area-inset-top)); }
@@ -206,6 +206,15 @@ body[data-home-shown] :is(#free, #music, #settings) { zoom: 1; }
   border-radius: 12px;
   background: var(--hs-panel-strong);
   border: 1.5px solid var(--hs-edge);
+}
+/* Phones: the switch reaches the cards' edge, and on a tall one the room left over is shared in three equal gaps: over the
+   step, under it and under the list. From the song list's height (an open card and the closed ones), not from what is shown,
+   so going to «Figura» does not move the switch under the finger */
+@media (max-width: 899px) {
+  .hs-sw { max-width: none; }
+  .hs-top[hidden] + .hs-step-hd {
+    margin-top: max(0px, (100dvh - var(--app-gap, 0px) - env(safe-area-inset-top) - max(0px, env(safe-area-inset-bottom) - 16px) - 462px - 108px * var(--hs-songs, 4)) / 3);
+  }
 }
 .hs-sw-btn {
   font-family: inherit;

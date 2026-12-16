@@ -18,6 +18,7 @@ export function mountHomeSelectShell(doc, win, root) {
   const shell = doc.createElement('div');
   shell.id = 'home-select';
   shell.className = 'hs-shell';
+  shell.style.setProperty('--hs-songs', TAP_SONGS.length);
   shell.innerHTML = `<div class="hs-wrap">
     <section class="hs-col" aria-live="polite">
       <div id="hs-logo" class="hs-logo" aria-hidden="true"></div>
