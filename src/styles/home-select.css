@@ -1528,9 +1528,12 @@ body[data-home-shown] :is(#free, #music, #settings) { zoom: 1; }
   .hs-m-town-btn { max-width: 108px; padding: 0 8px; font-size: 12.5px; gap: 4px; }
 }
 
-/* Portrait phones' menus (ui/menu-backdrop.js): Neon's «Boira d'ocre», soft warm clouds (a still image:
-   nothing moves, so the 3D's GPU time is simply saved), instead of the live plaça. */
-#menu-bg { position: fixed; inset: 0; pointer-events: none; background: url(/fons/boira.webp) center bottom / cover no-repeat #140c07; opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
-body[data-menu-bg] #menu-bg { opacity: 1; visibility: visible; transition: opacity .25s; }
+/* Portrait phones' menus (ui/menu-backdrop.js): Astra's «Brasa», garnet and copper smoke (a still image:
+   nothing moves, so the 3D's GPU time is simply saved), instead of the live plaça. Its shading behind the title and
+   the footer is painted in, so no veil goes over it; the cards turn darker and more opaque to stand out from it. */
+#menu-bg { position: fixed; inset: 0; pointer-events: none; background: url(/fons/brasa.webp) center / 100% 100% no-repeat #250d18; opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+/* in at once, with the selector: a fade showed the cards over the plaça first, then the smoke creeping in (the owner) */
+body[data-menu-bg] #menu-bg { opacity: 1; visibility: visible; transition: none; }
 body[data-menu-bg] #select::after { display: none; }
-body[data-menu-bg] #select[data-home-v2]::before { background: linear-gradient(180deg, #140c07bf 0%, #140c078c 14%, #140c078c 50%, #140c078c 80%, #140c07c4 88%, #140c07eb 95%, #140c07f2 100%); }
+body[data-menu-bg] #select[data-home-v2]::before { background: none; }
+body[data-menu-bg] #select[data-home-v2] { --hs-panel: #211113f7; --hs-panel-strong: #150b0ff7; --hs-rim: #fff3d652; }

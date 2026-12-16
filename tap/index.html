@@ -76,6 +76,8 @@ addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = 
 <meta name="twitter:image:alt" content="La Mulassa, el Drac i el Bou Tradicional de Valls amb el logotip de Mulassa Tap Tap Dance.">
 <link rel="preload" href="/fonts/baloo-2-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/jersey-10-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- phones' menu backdrop (ui/menu-backdrop.js), fetched while the loading line shows -->
+<link rel="preload" href="/fons/brasa.webp" as="image" media="(pointer: coarse)">
 <style>
   /* The loading line's own Baloo 2 (weight 800, Latin-1), inside the page: it paints with the first frame, before any font file
      can arrive (tools/deploy/gen-boot-font.py writes it). Other scripts fall through to 'Baloo 2' below. */
