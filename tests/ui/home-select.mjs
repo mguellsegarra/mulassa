@@ -34,6 +34,9 @@ const medleySong = songById('medley-nadalenc');
 
   const boardLocal = songBoardHtml(medleySong, null, null, { ranked: true });
   assert(!boardLocal.includes('data-open-board') && boardLocal.includes(HS_TXT.localOnly));
+  assert.equal(boardLocal.match(/hs-tr-own/g)?.length, 3, 'with no ranking, the three rows tell the own record per level: every open card is as tall');
+  const own = songBoardHtml(medleySong, null, [null, { score: 1234, quality: 80 }, null], { ranked: true });
+  assert(own.split('hs-tr-own')[2].includes('hs-stars') && own.split('hs-tr-own')[1].includes('none'), 'a level never played shows a dash');
 }
 
 { // Summary bar at step 3: own-dance songs lock the figure (no data-goto="figures"); Medley allows changing it.
@@ -97,6 +100,7 @@ class El {
     this.className = '';
     this.attrs = {};
     this.dataset = {};
+    this.style = { setProperty(k, v) { this[k] = v; } };
     this.listeners = {};
     this.children = [];
     this.hidden = false;

@@ -4,12 +4,12 @@ import { setCatalog } from '../../src/i18n/messages.js';
 setCatalog({ 'ui.games.tip': 'Més jocs!' });
 import { setupGamesTip } from '../../src/ui/games-tip.js';
 
-function make({ freeLeft, logoRight, innerWidth = 1280, listTop }) {
+function make({ freeLeft, logoRight, innerWidth = 1280, listTop, sw = null }) {
   const tip = { style: { setProperty(k, v) { tip.style[k] = v; } }, offsetWidth: 82, offsetHeight: 40, classList: { on: new Set(), toggle(c, v) { v ? this.on.add(c) : this.on.delete(c); } }, setAttribute() {} };
   const free = { after() {}, checkVisibility: () => true, getBoundingClientRect: () => ({ left: freeLeft, top: 10, width: 44, height: 44, bottom: 54 }) };
   const svg = { getScreenCTM: () => ({ a: 1, e: 12 }), getBBox: () => ({ x: 0, width: logoRight - 12 }) };
   const list = listTop == null ? null : { getBoundingClientRect: () => ({ top: listTop }) };
-  const doc = { getElementById: id => (id === 'free' ? free : id === 'hs-body' ? list : null), querySelector: () => svg, createElement: () => tip, body: { append() {} } };
+  const doc = { getElementById: id => (id === 'free' ? free : id === 'hs-body' ? list : null), querySelector: q => (q.includes('.hs-sw') ? sw && { getBoundingClientRect: () => sw } : svg), createElement: () => tip, body: { append() {} } };
   setupGamesTip({ doc, win: { innerWidth } }).update();
   return tip;
 }
@@ -30,6 +30,10 @@ assert.equal(phone.style['--tail'], `${82 - 18}px`, 'its tail near its right end
 
 const tight = make({ freeLeft: 215, logoRight: 132, innerWidth: 375, listTop: 98 }); // the song list starts 44 px under the button
 assert.equal(tight.style.top, '63px', 'lifted to clear the song list, the tail still under the button (54 + 9)');
+
+const sw = { left: 98, right: 354, top: 64, bottom: 112, width: 256, height: 48 }; // «Cançó | Figura» right under the button
+assert.equal(make({ freeLeft: 215, logoRight: 132, innerWidth: 375, sw }).hidden, true, 'never over the switch: hidden');
+assert.equal(make({ freeLeft: 233, logoRight: 135, innerWidth: 393, sw }).hidden, false, 'beside the button it stays');
 
 { // shown until the first tap on the games button, then never again (kept across visits)
   const kv = new Map(), store = { get: k => kv.get(k), set: (k, v) => kv.set(k, v) };

@@ -78,11 +78,15 @@ export function setupHomeSelect({
     },
   });
 
+  function paintStanding(entry) {
+    if (!shown || viewOf() !== 'songs' || songEntry.id !== entry.id) return;
+    if (!ui.paintBoard(entry, standingOf(entry), recordsOf(entry), ranked)) paint();
+  }
+
   function loadStanding(entry) {
     if (DEMO && !entry.figureId) { // ?demo: as if it had been played for days
-      const had = seenStand.has(standKey(entry));
       seenStand.set(standKey(entry), DEMO_SONG_BOARD);
-      if (!had && shown && viewOf() === 'songs' && songEntry.id === entry.id) paint();
+      ui.paintBoard(entry, DEMO_SONG_BOARD, recordsOf(entry), ranked); // switching songs paints the row right after
       return;
     }
     if (!ranked || !entry.figureId) return;
@@ -90,13 +94,13 @@ export function setupHomeSelect({
     const fail = () => {
       if (mine !== standReq) return;
       seenStand.set(key, false);
-      if (shown && viewOf() === 'songs' && songEntry.id === entry.id) paint();
+      paintStanding(entry);
     };
     standing(entry.figureId).then(s => {
       if (mine !== standReq) return;
       if (!s) { fail(); return; }
       seenStand.set(key, s);
-      if (shown && viewOf() === 'songs' && songEntry.id === entry.id) paint();
+      paintStanding(entry);
     }, fail);
   }
 

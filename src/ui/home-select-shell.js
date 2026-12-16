@@ -4,9 +4,9 @@ import { tr } from '../i18n/messages.js';
 import { playable } from '../game/figures.js';
 import { TAP_SONGS } from '../game/figure-song.js';
 import { escutFallback } from './escuts.js';
-import { captureSongTops, runSongFlip } from './song-flip.js';
+import { createSongFlip } from './song-flip.js';
 import {
-  HS_TXT, bestOfSong, songRowHtml, startSwitchHtml,
+  HS_TXT, bestOfSong, songRowHtml, songBoardHtml, startSwitchHtml,
   figureRowsHtml, levelCardsHtml, summaryBarHtml,
 } from './home-select-render.js';
 
@@ -44,7 +44,7 @@ export function mountHomeSelectShell(doc, win, root) {
   compatBackdrop.className = 'hs-compat-wrap';
   compatBackdrop.hidden = true;
   compatBackdrop.innerHTML = '<div id="hs-compat-modal" class="sheet hs-compat" role="dialog" aria-modal="true"></div>';
-  root.append(compatBackdrop);
+  doc.body.append(compatBackdrop); // not in #select, whose layer sits under the corner buttons
 
   const srcLogo = root.querySelector('.sel-logo.sel-logo-line') || root.querySelector('.sel-logo');
   if (srcLogo) {
@@ -63,19 +63,28 @@ export function mountHomeSelectShell(doc, win, root) {
   const compatEl = $('hs-compat-modal');
 
   let lastSongKey = '';
+  const flip = createSongFlip(win, bodyEl, { onFrame: updateFades, onSettled: updateScrollHints });
+
+  // Each fade is as deep as what is left to scroll on its side: it grows and goes with the list instead of popping
+  function updateFades() {
+    const above = bodyEl.scrollTop, below = bodyEl.scrollHeight - bodyEl.clientHeight - above;
+    for (const [side, left, max] of [['top', above, 22], ['bot', below, 28]]) {
+      scrollWrap.toggleAttribute(`data-fade-${side}`, left > 1);
+      scrollWrap.style.setProperty(`--hs-fade-${side}`, `${Math.max(0, Math.min(max, left))}px`);
+    }
+    return below;
+  }
 
   function updateScrollHints() {
-    const maxScroll = bodyEl.scrollHeight - bodyEl.clientHeight;
-    const canTop = bodyEl.scrollTop > 6;
-    const canBot = maxScroll - bodyEl.scrollTop > 8;
-    scrollWrap.toggleAttribute('data-fade-top', canTop);
-    scrollWrap.toggleAttribute('data-fade-bot', canBot);
-    if (!canBot) { moreBtn.hidden = true; return; }
+    const below = updateFades();
+    if (flip.running) return; // the moving rows would miscount
+    if (!(below > 8)) { moreBtn.hidden = true; return; }
     const bRect = bodyEl.getBoundingClientRect();
     let hiddenBelow = 0;
     for (const child of bodyEl.children) {
       const r = child.getBoundingClientRect();
-      if (r.height > 0 && r.bottom > bRect.bottom + 18) hiddenBelow++;
+      // a row cut off at the fold counts; the open card does not, its board is not «more» to scroll to
+      if (r.height > 0 && !child.classList.contains('on') && r.bottom > bRect.bottom + 18) hiddenBelow++;
     }
     if (hiddenBelow > 0) {
       moreSpan.textContent = tr('ui.select.moreRows', { count: hiddenBelow, n: num(hiddenBelow) });
@@ -87,6 +96,7 @@ export function mountHomeSelectShell(doc, win, root) {
 
   bodyEl.addEventListener('scroll', updateScrollHints, { passive: true });
   moreBtn.addEventListener('click', () => {
+    flip.release();
     const step = Math.max(140, Math.round(bodyEl.clientHeight * 0.55));
     bodyEl.scrollBy({ top: step, behavior: win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'auto' : 'smooth' });
   });
@@ -136,8 +146,9 @@ export function mountHomeSelectShell(doc, win, root) {
     recordsOf, isSongNew, standingOf, ranked, previewSongId, previewProgress = 0, hearts, isSongLocked = () => false,
   }) {
     const keepFocus = focusSelector(doc.activeElement);
-    const shouldFlip = view === 'songs' && lastSongKey && lastSongKey !== `${stepIndex}:${songEntry.id}`;
-    const prevTops = shouldFlip ? captureSongTops(bodyEl) : new Map();
+    const songKey = view === 'songs' ? `${stepIndex}:${songEntry.id}` : '';
+    const before = songKey && lastSongKey && (flip.running || lastSongKey !== songKey) ? flip.capture() : null;
+    if (!before) flip.stop();
 
     root.setAttribute('data-step', view);
     root.removeAttribute('data-pending');
@@ -169,25 +180,33 @@ export function mountHomeSelectShell(doc, win, root) {
         });
       }).join('');
       escutFallback(bodyEl);
-      lastSongKey = `${stepIndex}:${songEntry.id}`;
-      if (shouldFlip) runSongFlip(win, bodyEl, prevTops, updateScrollHints);
+      if (before) flip.start(before, songKey);
     } else if (view === 'figures') {
-      lastSongKey = '';
       bodyEl.className = 'hs-body hs-fig-list';
       bodyEl.setAttribute('role', 'listbox');
       bodyEl.setAttribute('aria-label', HS_TXT.figuresTitle);
       bodyEl.innerHTML = figureRowsHtml(live, { selectedId: figure.id, hearts });
       escutFallback(bodyEl);
     } else {
-      lastSongKey = '';
       bodyEl.className = 'hs-body hs-lvls';
       bodyEl.setAttribute('role', 'group');
       bodyEl.setAttribute('aria-label', HS_TXT.levelTitle);
       bodyEl.innerHTML = levelCardsHtml(recordsOf(songEntry, TAP_SONGS.indexOf(songEntry)), level);
     }
+    lastSongKey = songKey;
     paintFooter(stepIndex, view, songEntry, figure, startBy);
     if (keepFocus) (bodyEl.querySelector(keepFocus) ?? topEl.querySelector(keepFocus) ?? stepHdEl.querySelector(keepFocus))?.focus?.({ preventScroll: true });
     win.requestAnimationFrame?.(updateScrollHints);
+  }
+
+  // The open song's board alone: a whole repaint would cut the row animation and the playing cover. False: the song isn't open.
+  function paintBoard(entry, standing, records, ranked) {
+    const row = bodyEl.querySelector('.hs-song.on'), board = row?.dataset.songId === entry.id ? row.querySelector('.hs-board') : null;
+    if (!board) return false;
+    const keepFocus = board.contains(doc.activeElement) && focusSelector(doc.activeElement);
+    board.outerHTML = songBoardHtml(entry, standing, records, { ranked });
+    if (keepFocus) row.querySelector(keepFocus)?.focus({ preventScroll: true });
+    return true;
   }
 
   function paintHearts(hearts) {
@@ -250,7 +269,7 @@ export function mountHomeSelectShell(doc, win, root) {
 
   return {
     topEl, stepHdEl, bodyEl, secBtn, priBtn, compatBackdrop,
-    paint, paintHearts, setPreviewProgress, openCompat, closeCompat,
+    paint, paintBoard, paintHearts, setPreviewProgress, openCompat, closeCompat,
     get compatOpen() { return !compatBackdrop.hidden; },
     focusCurrent, measure, setError,
   };

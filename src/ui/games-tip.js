@@ -20,20 +20,31 @@ export function setupGamesTip({ store, doc = document, win = globalThis } = {}) 
   };
   const place = () => {
     if (!tip || !btn.checkVisibility?.()) return;
+    tip.hidden = false;
     const r = btn.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
     // beside the button, on its left, where the row has room (Pop's bubble sits beside its button too); under it on a narrow phone
     // (its tail is 9 px: 10 px from the button and 4 from the lettering fit it on a 393 px phone)
     const side = r.left - 10 - w >= logoRight() + 4;
     tip.classList.toggle('games-tip-side', side);
     if (side) { tip.style.left = `${r.left - 10 - w}px`; tip.style.top = `${r.top + r.height / 2 - h / 2}px`; return; }
-    // too narrow (375 and 320 px): under the button, opening to the left (the owner's pick), but right of the step title's lettering
+    // too narrow (375, 360 and 320 px): under the button, opening to the left (the owner's pick), but right of the step title's lettering
     const title = doc.getElementById('hs-title'), range = title?.textContent && doc.createRange?.();
     range?.selectNodeContents(title);
     const titleRight = range ? range.getBoundingClientRect().right + 8 : 0;
     const centre = r.left + r.width / 2, x = Math.max(12, Math.min(Math.max(centre + 18 - w, Math.min(titleRight, centre - 18)), win.innerWidth - w - 12)); // fixed in the body: screen pixels, no zoom
     // under it, in the gap above the song list rather than over its first row (the tail stays clear of the button)
     const listTop = doc.getElementById('hs-body')?.getBoundingClientRect().top ?? Infinity;
-    tip.style.left = `${x}px`; tip.style.top = `${Math.max(r.bottom + 9, Math.min(r.bottom + 14, listTop - h - 4))}px`;
+    const y = Math.max(r.bottom + 9, Math.min(r.bottom + 14, listTop - h - 4));
+    // if the switch or summary bar sits right under #free on narrow phones, hide instead of covering interactive controls
+    const blocker = doc.querySelector('#hs-step-hd .hs-sw, #hs-top:not([hidden])');
+    if (blocker) {
+      const br = blocker.getBoundingClientRect();
+      if (br.width > 0 && br.height > 0 && x < br.right + 4 && x + w > br.left - 4 && y < br.bottom + 4 && y + h > br.top - 4) {
+        tip.hidden = true;
+        return;
+      }
+    }
+    tip.style.left = `${x}px`; tip.style.top = `${y}px`;
     tip.style.setProperty('--tail', `${centre - x}px`);
   };
   win.addEventListener?.('resize', place);

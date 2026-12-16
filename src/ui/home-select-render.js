@@ -54,6 +54,7 @@ const PULSE_SVG = '<svg class="hs-meta-ico" viewBox="0 0 24 24" aria-hidden="tru
 const CLOCK_SVG = '<svg class="hs-meta-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const HELP_SVG = '<svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/>'
   + '<path d="M9.5 9.5a2.6 2.6 0 0 1 5 1c0 1.7-2.5 2-2.5 3.5"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/></svg>';
+const CLOSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const LOCK_SVG = '<svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const RING_SVG = '<svg class="hs-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="hs-ring-bg" cx="20" cy="20" r="18"/><circle class="hs-ring-fg" cx="20" cy="20" r="18"/></svg>';
 export const NOTE_MINI_SVG = '<svg class="hs-auth-note" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v11.5A3.5 3.5 0 1 0 11 18V8h7V4z"/></svg>';
@@ -129,6 +130,10 @@ export function songBoardHtml(entry, standing, records, { ranked = false } = {})
       inner = `<p class="hs-empty">${escapeHtml(tr('ui.board.emptyTitle'))}</p>`;
     }
     body = `<div class="hs-board-body">${inner}</div>`;
+  } else { // no ranking yet: the player's own record per level in its place, so every open card is the same height
+    body = `<div class="hs-board-body">${DIFFS.map((d, i) => `<div class="hs-tr hs-tr-own"><span class="hs-tr-lvl lvt${i}">${d.name}</span>`
+      + (recs[i] ? `${starsHtml(starsFor(recs[i].quality ?? 0))}<span class="s">${num(recs[i].score)}</span>` : '<span class="s none">–</span>')
+      + '</div>').join('')}</div>`;
   }
   const pct = best?.quality != null ? ` (${Math.round(best.quality)}%)` : '';
   const bestStars = best ? starsFor(best.quality ?? 0) : 0;
@@ -173,7 +178,7 @@ export function songRowHtml(entry, { selected, isNew, best, records, standing, r
     : '';
   const actsHtml = fig ? `<div class="hs-song-acts">${originHtml}${watchBtn}</div>` : '';
   const body = selected && !locked
-    ? `<div class="hs-song-body">${actsHtml}`
+    ? `<div class="hs-song-body${fig ? '' : ' hs-bare'}">${actsHtml}`
       + `<div class="hs-open">${songBoardHtml(entry, standing, records ?? best, { ranked })}</div></div>`
     : '';
 
@@ -205,7 +210,7 @@ export function compatModalHtml(songEntry, currentFig, songFig, altSong) {
   const altSongBtn = altSong
     ? `<button type="button" class="btn btn-secondary" data-compat-alt-song="${escapeHtml(altSong.id)}">${dance(altSong.title || '', figure)}</button>`
     : '';
-  return `<button type="button" class="sheet-x" data-compat-close aria-label="${escapeHtml(HS_TXT.close)}">×</button>`
+  return `<button type="button" class="sheet-x" data-compat-close aria-label="${escapeHtml(HS_TXT.close)}">${CLOSE_SVG}</button>`
     + `<h2>${escapeHtml(tr('ui.select.compatTitle'))}</h2>`
     + `<p class="hs-compat-copy">${escapeHtml(body)}</p>`
     + `<div class="sheet-actions">${switchFigBtn}${altSongBtn}</div>`;
