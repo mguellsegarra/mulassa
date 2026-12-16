@@ -30,7 +30,7 @@ PKG = ROOT / 'music/medley-nadalenc'
 PREVIEW = ROOT / 'output/medley-nadalenc'
 MP3 = 'medley-nadalenc.mp3'
 SONG_ID = 'medley-nadalenc'
-REVISION = 5
+REVISION = 6
 SUB = 12
 INTRO = 8
 
@@ -362,7 +362,7 @@ def build_chart(seq, melody, starts, final, order, sec, balloon):
         elif is_whole:
             if cid == 'muntanya' and bt >= starts['muntanya'] + 16:
                 level[bt] = 1
-            elif even_bar:
+            elif even_bar or dur > 2:  # 3-beat bars (fum bar 14) keep their inner whole beats on NORMAL
                 level[bt] = 1
             else:
                 level[bt] = 2
