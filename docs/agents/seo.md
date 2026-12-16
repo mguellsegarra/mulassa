@@ -30,7 +30,7 @@
 - The game's own page carries only an `sr-only` H1/summary, JSON-LD and `rel="alternate"` for crawlers: no visible SEO text in the game. Catalan is the source language, with translated pages per released language.
   Always use "Marc Güell Segarra" (both surnames), and no jargon (no engine or genre names). `tests/build/seo.mjs` checks the output.
 - Link previews (og:image, 1200×630 JPEG under 300 KB, absolute `https://mulassa.cat/…` URLs: the beta deploy rewrites og:url, og:image and
-  twitter:image to beta by `sed`). `public/og.jpg` (the main game) is a one-off capture. `tools/social/og/build.py` renders the mini-games' previews with the MULASSA logo
+  twitter:image to beta by `sed`). `tools/social/og/build.py` renders every preview: `public/og.jpg` (the main game, TAP TAP DANCE over the menu's night hero `public/jocs/menu/hero/tap.jpg`) and the mini-games' with the MULASSA logo
   above each composition and the gold mulassa.cat pill below it. The owner's J1 Fila layout for `public/og-jocs.jpg` (the launcher, `/`) puts the
   four text-free icons from `tools/social/og/jocs-icons/` in a row on a warm dark background. Its square twin uses a 2×2 grid.
   `public/og-pop.jpg` (/pop/) uses the Pop still from `public/jocs/menu/` full bleed, with POP under the logo.

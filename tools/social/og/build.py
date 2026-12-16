@@ -1,4 +1,4 @@
-# Link-preview images (og:image): the game's, public/og.jpg (the three figures, 16/11/2026), and the mini-games' pages'
+# Link-preview images (og:image): the game's, public/og.jpg (the Mulassa in the menu's night hero, 16/12/2026), and the mini-games' pages'
 # public/og-jocs.jpg (/jocs/), public/og-pop.jpg (/pop/) public/og-lane.jpg (/lane/), public/og-memory.jpg (/memory/) and
 # public/og-alchemy.jpg (/alchemy/).
 # Shared MULASSA lettering and gold mulassa.cat pill over each page's art. The /jocs/ preview uses the approved J1 Fila
@@ -20,8 +20,6 @@ CSS = f"""@font-face{{font-family:'Baloo 2';src:url({P}/fonts/baloo-2-latin.woff
 .sq .logo{{top:56px}}.sq .logo svg{{width:900px}}.sq .word{{font-size:120px;-webkit-text-stroke:22px #2a1a10}}.sq .word.tap{{font-size:96px}}.sq .pill{{bottom:90px;font-size:56px;padding:10px 60px 8px}}
 body{{position:relative;font-family:'Baloo 2',system-ui,sans-serif}}
 .bg{{position:absolute;inset:0;background-size:cover}}
-.tri .a{{clip-path:polygon(0 0,37% 0,29% 100%,0 100%)}}.tri .b{{clip-path:polygon(37% 0,70% 0,62% 100%,29% 100%)}}.tri .c{{clip-path:polygon(70% 0,100% 0,100% 100%,62% 100%)}}
-.tri .bg{{background-repeat:no-repeat}}
 .shade{{position:absolute;inset:0;background:linear-gradient(#000a,#0000 45%,#0000 62%,#000a)}}
 .logo{{position:absolute;top:34px;left:0;right:0;display:flex;flex-direction:column;align-items:center}}
 .logo svg{{display:block;width:520px;height:auto;filter:drop-shadow(0 6px 14px #0008)}}
@@ -44,13 +42,6 @@ body{{position:relative;font-family:'Baloo 2',system-ui,sans-serif}}
 # the pages' own lettering (jocs/index.html, pop/index.html)
 LOGO = (ROOT / 'src' / 'brand' / 'mulassa.svg').read_text()  # the logo (tools/brand/logo.py)
 
-# the cream lines between the three figures’ slices
-CUT2 = '<svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 100 100" preserveAspectRatio="none"><g stroke="#fff3d6" stroke-width="8" vector-effect="non-scaling-stroke"><line x1="37" y1="0" x2="29" y2="100" vector-effect="non-scaling-stroke"/><line x1="70" y1="0" x2="62" y2="100" vector-effect="non-scaling-stroke"/></g></svg>'
-def tri(size, xs, ys):  # the three figures' share photos (public/share/), each on its own slice; xs, ys: each photo's top left
-    # (a photo set lower leaves the night sky's colour above it, under the logo)
-    figs = ['mulassa-valls', 'drac-valls', 'bou-tradicional-valls']
-    return '<div class="tri">' + ''.join(f'<div class="bg {k}" style="background:#15112a url({P}/share/{f}.jpg) no-repeat {x}px {y}px/auto {size}px"></div>'
-                                         for k, f, x, y in zip('abc', figs, xs, ys)) + '</div>' + CUT2
 # J1 Fila source tiles, in menu order.
 JOCS_TILES = ''.join(
     f'<div class="jocs-tile"><img src="../../tools/social/og/jocs-icons/{game}-512.png" alt=""></div>'
@@ -59,7 +50,9 @@ JOCS_TILES = ''.join(
 JOCS_ART = f'<div class="jocs-bg"></div><div class="jocs-stage">{JOCS_TILES}</div>'
 
 PAGES = {  # name → (art, word)
-    'og': (tri(760, (-393, 65, 605), (0, 77, 0)), 'TAP TAP DANCE'),  # each face in its slice's middle, the Drac's under the logo
+    # Tap's: the menu's night hero (the Mulassa in the plaça, 16/12/2026), she whole on the right; the lettering and pill
+    # in a column on the left, over a dark side
+    'og': (f"""<div class="bg" style="background-image:url({P}/jocs/menu/hero/tap.jpg);background-position:54% 50%"></div><style>.shade{{background:linear-gradient(90deg,#000c,#0008 34%,#0000 55%)}}.logo{{right:auto;left:40px;width:520px;top:160px}}.logo svg{{width:470px}}.word{{font-size:60px;-webkit-text-stroke-width:12px;white-space:nowrap}}.pill{{left:300px}}</style>""", 'TAP TAP DANCE'),
     'og-jocs': (JOCS_ART, ''),
     'og-pop': (f"""<div class="bg" style="background-image:url({P}/jocs/menu/hero/pop.jpg);background-position:70% 50%"></div>""", 'POP'),
     # Lane's: the Mulassa side-on in the left lane and the Bou in the right one facing the Gegants, the lit campanar between
@@ -75,7 +68,8 @@ PAGES = {  # name → (art, word)
 # Google's result thumbnail is square, cut from the middle of og:image: each page also names a 1200×1200 one in its JSON-LD
 # image
 SQUARE = {
-    'og-1x1': (tri(900, (-503, -35, 531), (310, 300, 300)) + '<div class="bg" style="background:linear-gradient(#15112a 300px,#15112a00 460px)"></div>', 'TAP TAP DANCE'),  # under the logo, not behind it
+    # the hero lower and smaller, the Mulassa under the lettering on the night sky's colour
+    'og-1x1': (f"""<div class="bg" style="background:#0c1428 url({P}/jocs/menu/hero/tap.jpg) no-repeat -1074px 100%/auto 860px"></div><div class="bg" style="background:linear-gradient(#0c1428 340px,#0c142800 480px)"></div>""", 'TAP TAP DANCE'),
     'og-jocs-1x1': (JOCS_ART, ''),
     'og-pop-1x1': (f"""<div class="bg" style="background-image:url({P}/jocs/menu/hero/pop.jpg);background-position:48% 50%"></div>""", 'POP'),
     'og-lane-1x1': (f"""<div class="bg" style="background-image:url(../../tools/social/og/lane-run-1x1.jpg)"></div>""", 'LANE'),
