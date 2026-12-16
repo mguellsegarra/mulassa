@@ -6,11 +6,12 @@ Five traditional Catalan nadales:
   2. El dimoni escuat (C major, Diables de Lleida / Lo Sotrac)
   3. Fum, fum, fum (A minor, transposed from D minor Pau Puig / Lo Sotrac)
   4. Les dotze van tocant (C major, Diables de Lleida / Lo Sotrac — with its walking bassline)
-  5. Allà dalt de la muntanya (C major, warm lower octave — with its walking bassline from nadales-26-27.mid) + coda
+  5. Allà dalt de la muntanya (D major, independent printed scores: Goigs i devocions populars 2016 & J. Lleonart,
+     Cançoner de Nadal per a flabiol p. 5 — new harmony & off-beat bass) + new D major coda
 
-Outputs: src/song-nadales.json, public/music/nadales-26-27.mp3, music/nadales/timing.json and,
-for tools/dev/nadales-music.html only, output/nadales-music/ (gitignored).
-Run: uv run --python 3.11 --with numpy --with scipy --with soundfile --with mido tools/music/build_nadales.py [--json-only]
+Outputs: src/song-medley-nadalenc.json, public/music/medley-nadalenc.mp3 and,
+for local preview only, output/medley-nadalenc/ (gitignored).
+Run: uv run --python 3.11 --with numpy --with scipy --with soundfile --with mido tools/music/build_medley_nadalenc.py [--json-only]
 """
 import hashlib
 import json
@@ -29,15 +30,15 @@ PKG = ROOT / 'music/medley-nadalenc'
 PREVIEW = ROOT / 'output/medley-nadalenc'
 MP3 = 'medley-nadalenc.mp3'
 SONG_ID = 'medley-nadalenc'
-REVISION = 4
+REVISION = 5
 SUB = 12
 INTRO = 8
 
 CH = {
-    'G': (7, 11, 2), 'D7': (2, 6, 9, 0), 'D': (2, 6, 9), 'C': (0, 4, 7), 'Cm': (0, 3, 7),
-    'G7': (7, 11, 2, 5), 'F': (5, 9, 0), 'Fm': (5, 8, 0), 'Dm': (2, 5, 9),
+    'G': (7, 11, 2), 'D7': (2, 6, 9, 0), 'D': (2, 6, 9), 'C': (0, 4, 7),
+    'G7': (7, 11, 2, 5), 'F': (5, 9, 0), 'Dm': (2, 5, 9),
     'Am': (9, 0, 4), 'E7': (4, 8, 11, 2), 'Em': (4, 7, 11),
-    'Eb': (3, 7, 10), 'Ab': (8, 0, 3),
+    'A7': (9, 1, 4, 7), 'Bm': (11, 2, 6), 'Gm': (7, 10, 2),
 }
 
 # Bass pitch class -> punchy techno register D2..C#3 (MIDI 38..49, 73-139 Hz: clear of the 48 Hz kick, audible on phones)
@@ -154,25 +155,25 @@ CAROLS = {
     },
     'muntanya': {
         'label': 'Allà dalt de la muntanya',
-        'pickup': 'G4:0.5 C5:0.5',
-        'bass_groove': 'octave',  # full-energy finale bass following the real Tuba line!
+        'pickup': 'A4:0.5 D5:0.5',
+        'bass_groove': 'offbeat',  # driving D major finale lift from independent printed scores
         'bars': [
-            ('B4:0.75 C5:0.25 D5:0.5 B4:0.5', 'G7', ['G', 'B'], 'X'),
-            ('C5:0.5 G4:0.5 G4:0.5 F4:0.5', 'C', ['C', 'G'], 'X'),
-            ('E4:0.5 D4:0.5 E4:0.5 F4:0.5', 'Am', ['A', 'C'], 'X'),
-            ('G4:1 G4:0.5 C5:0.5', 'G', ['G', 'G'], 'X'),
-            ('B4:0.75 C5:0.25 D5:0.5 B4:0.5', 'G7', ['G', 'B'], 'X'),
-            ('C5:0.5 G4:0.5 G4:0.5 F4:0.5', 'C', ['C', 'G'], 'X'),
-            ('E4:0.5 D4:0.5 E4:0.5 F4:0.5', 'Am', ['A', 'C'], 'X'),
-            ('G4:1 G4:0.5 Ab4:0.5', 'G', ['G', 'D'], 'X'),
-            ('G4:0.5 Ab4:0.5 G4:0.5 Ab4:0.5', ['Cm', 'Fm'], ['C', 'F'], 'X'),
-            ('G4:1 G4:0.5 F4:0.25 Eb4:0.25', 'Eb', ['Eb', 'Bb'], 'X'),
-            ('D4:0.5 Eb4:0.5 F4:0.5 D4:0.5', 'G7', ['G', 'B'], 'X'),
-            ('Eb4:0.5 C4:0.5 C4:0.5 D4:0.5', 'Cm', ['C', 'G'], 'X'),
-            ('Eb4:0.5 D4:0.5 Eb4:0.5 F4:0.5', 'Ab', ['Ab', 'C'], 'X'),
-            ('G4:1 C5:0.75 D5:0.25', 'C', ['G', 'G'], 'X'),
-            ('E5:0.75 C5:0.25 D5:0.75 B4:0.25', ['C', 'G7'], ['G', 'G'], 'X'),
-            ('C5:2', 'C', ['C', 'E'], 'X'),
+            ('C#5:0.5 D5:0.5 E5:0.5 C#5:0.5', 'A7', ['A', 'E'], 'X'),
+            ('D5:0.5 A4:0.5 A4:0.5 G4:0.5', ['D', 'G'], ['D', 'B'], 'X'),
+            ('F#4:0.5 E4:0.5 F#4:0.5 G4:0.5', ['D', 'Bm'], ['F#', 'B'], 'X'),
+            ('A4:1 A4:0.5 D5:0.5', ['A7', 'D'], ['E', 'F#'], 'X'),
+            ('C#5:0.5 D5:0.5 E5:0.5 C#5:0.5', 'A7', ['G', 'E'], 'X'),
+            ('D5:0.5 A4:0.5 A4:0.5 G4:0.5', ['D', 'G'], ['F#', 'G'], 'X'),
+            ('F#4:0.5 E4:0.5 F#4:0.5 G4:0.5', ['Bm', 'D'], ['B', 'A'], 'X'),
+            ('A4:1 A4:0.5 Bb4:0.5', ['A7', 'Dm'], ['E', 'D'], 'X'),
+            ('A4:0.5 Bb4:0.5 A4:0.5 Bb4:0.5', ['Dm', 'F'], ['D', 'F'], 'X'),
+            ('A4:1 A4:0.5 G4:0.25 F4:0.25', ['C', 'F'], ['E', 'C'], 'X'),
+            ('E4:0.5 F4:0.5 G4:0.5 E4:0.5', ['C', 'A7'], ['C', 'C#'], 'X'),
+            ('F4:0.5 D4:0.5 D4:0.5 E4:0.5', ['Dm', 'Gm'], ['D', 'Bb'], 'X'),
+            ('F4:0.5 E4:0.5 F4:0.5 G4:0.5', ['F', 'Gm'], ['A', 'G'], 'X'),
+            ('A4:1 D5:0.75 E5:0.25', ['A7', 'D'], ['C#', 'D'], 'X'),
+            ('F#5:0.75 D5:0.25 E5:0.75 C#5:0.25', ['Bm', 'A7'], ['B', 'A'], 'X'),
+            ('D5:2', 'D', ['D', 'A'], 'X'),
         ],
     },
     'coda': {
@@ -180,9 +181,9 @@ CAROLS = {
         'pickup': '',
         'bass_groove': 'octave',
         'bars': [
-            ('G4:0.5 A4:0.5 B4:0.5 C5:0.5', 'C', ['C', 'E'], 'roll'),
-            ('D5:0.5 E5:0.5 F5:0.5 G5:0.5', 'G7', ['G', 'B'], 'roll'),
-            ('C5:1 C5:2', 'C', ['C', 'C'], 'end'),
+            ('A4:0.5 D5:0.5 F#5:1', 'D', ['D', 'F#'], 'roll'),
+            ('E5:0.5 G5:0.5 A5:1', 'A7', ['A', 'C#'], 'roll'),
+            ('A4:1 D5:2', 'D', ['D', 'D'], 'end'),
         ],
     },
 }
@@ -249,7 +250,7 @@ def unfold(order):
     melody.sort(key=lambda x: x[0])
     final = round(melody[-1][0])
     melody[-1][1] = 2.0
-    chords.append((float(final), float(final + 4), 'C'))
+    chords.append((float(final), float(final + 4), 'D'))
     return seq, melody, chords, starts, final
 
 
@@ -532,7 +533,7 @@ def build_accompaniment(seq, melody, chords, starts, final, taps, balloon, flv):
                 bm = bass_midi(bn)
                 bt = b0 + bi
                 if groove == 'offbeat':
-                    # Fum, fum, fum: punchy off-beat techno bass (drops into the pocket between kicks!)
+                    # Fum, fum, fum & Allà dalt: punchy off-beat techno bass (drops into the pocket between kicks!)
                     bass.append((bt + 0.5, 0.46, bm))
                     bass.append((bt + 0.5, 0.46, bm + 12))
                 elif groove == 'walking':
@@ -545,7 +546,7 @@ def build_accompaniment(seq, melody, chords, starts, final, taps, balloon, flv):
                     if st == 'A2' or bi == 1:
                         bass.append((bt + 0.5, 0.42, bm + 12))
                 else:
-                    # El dimoni & Allà dalt: classic Eurodance octave pump on every beat
+                    # El dimoni: classic Eurodance octave pump on every beat
                     bass.append((bt, 0.46, bm))
                     bass.append((bt + 0.5, 0.46, bm + 12))
 
@@ -574,9 +575,9 @@ def build_accompaniment(seq, melody, chords, starts, final, taps, balloon, flv):
     for x in (z, float(final)):
         for k in ('crash', 'don', 'kick', 'clap'):
             hits.append((x, k, 1.0))
-        stabs.append((x, 'C'))
-    bass.append((z, 1.0, bass_midi('C')))
-    bass.append((float(final), 2.0, bass_midi('C')))
+        stabs.append((x, 'D'))
+    bass.append((z, 1.0, bass_midi('D')))
+    bass.append((float(final), 2.0, bass_midi('D')))
     return hits, bass, stabs, arp
 
 
@@ -687,7 +688,7 @@ def song_json(s, order, flv, audio_sha):
     sec = s['sec']
     r4 = lambda x: round(x, 4)
     mid_b = s['starts']['fum']
-    finale = s['starts']['muntanya'] + 16  # beat 166: Cm modulation in Allà dalt (21 beats to final hit)
+    finale = s['starts']['muntanya'] + 16  # beat 166: Dm modulation in Allà dalt (21 beats to final hit)
     duration = sec(s['final'] + 2) + 2.0
     beats = [r4(sec(b)) for b in range(s['final'] + 5)]
     arrangement = [
