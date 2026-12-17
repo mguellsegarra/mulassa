@@ -1,6 +1,6 @@
 /* The launcher (jocs/index.html, main.js, carousel.js): the whole screen, the chosen game in the hero, the row of cards under it. */
 :root { --page-edge: #120b07; --page-bg: #120b07; }
-#games-menu { --logo: clamp(200px, 27vw, 380px); --row: min(33dvh, 66vw); --card-w: calc(var(--row) * .8); --bottom: var(--sab); /* the row's foot clears the home indicator */ position: fixed; inset: 0; width: 100vw; height: 100dvh; overflow: hidden; background: #120b07; outline: 0; }
+#games-menu { --logo: clamp(200px, 27vw, 380px); --row: min(33dvh, 66vw); --card-w: calc(var(--row) - 36px); --bottom: var(--sab); /* the row's foot clears the home indicator */ position: fixed; inset: 0; width: 100vw; height: 100dvh; overflow: hidden; background: #120b07; outline: 0; }
 /* shown whole, once its words and the chosen game are in (main.js): the hero's text jumped into place under the fade */
 html:not(.ready) #games-menu { visibility: hidden; }
 html.ready #games-menu { animation: games-in .6s ease-in-out both; }
@@ -59,7 +59,7 @@ html.ready #games-menu { animation: games-in .6s ease-in-out both; }
 a:where(.game-card, .game-play) { -webkit-touch-callout: default; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) { a:where(.game-card, .game-play):hover { filter: brightness(1.15); } }
 a:where(.game-card, .game-play):active { transform: translateY(1px); }
-#games-grid .game-card { position: relative; flex: none; display: block; width: var(--card-w); height: calc(var(--row) - 36px); min-height: 0; padding: 0; overflow: hidden; border: 0; border-radius: 18px; scroll-snap-align: start; background: #24170e; box-shadow: 0 8px 18px #0008; transition: transform .15s; transform: scale(.94); transform-origin: left center; /* shrinks towards its left edge: the gap before it stays the same on every phone */ }
+#games-grid .game-card { position: relative; flex: none; display: block; width: var(--card-w); height: var(--card-w); min-height: 0; padding: 0; overflow: hidden; border: 0; border-radius: 18px; scroll-snap-align: start; background: #24170e; box-shadow: 0 8px 18px #0008; transition: transform .15s; transform: scale(.94); transform-origin: left center; /* shrinks towards its left edge: the gap before it stays the same on every phone */ }
 #games-grid .game-card.on { transform: none; box-shadow: 0 0 0 3px #120b07, 0 0 0 6px var(--game); }
 #games-grid .game-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #fff3d624; pointer-events: none; }
 #games-grid .game-card .por { position: absolute; inset: 0; pointer-events: none; } /* Safari: a press that slips on the picture started an image drag and lost the click */
@@ -88,15 +88,16 @@ a:where(.game-card, .game-play):active { transform: translateY(1px); }
 
 /* a big screen: one grid of margins for the logo, the speaker, the hero's two columns and the row; every card shows at once */
 @media (min-width: 848px) { /* from here five cards of 140 px or more fit the row: narrower, they stood thin and tall */
-  #games-menu { --m: max(32px, 5vw); --gap: 16px; --top: 128px; --logo: clamp(320px, 28vw, 760px); --bottom: max(16px, var(--sab)); }
+  /* square 1:1 cards: five share the width between --m margins, capped by 33dvh so wide-short windows keep the hero; the row's height follows the cards */
+  #games-menu { --m: max(32px, 5vw); --gap: 16px; --top: 128px; --logo: clamp(320px, 28vw, 760px); --bottom: max(16px, var(--sab)); --card-w: min((100vw - 2 * var(--m) - 4 * var(--gap)) / 5, 33dvh - 24px); --row: calc(var(--card-w) + 24px); }
   #games-menu #games-title { top: clamp(28px, 7dvh, 72px); left: var(--m); }
   #games-menu #games-corner { top: calc(clamp(28px, 7dvh, 72px) + (var(--logo) * .2592 - var(--round-size)) / 2); right: var(--m); --round-size: clamp(56px, 2.9vw, 84px); } /* grows with the logo on a large display */
   /* the row ends on the same margins as everything else: five cards share its width, the ring has room above and below */
-  #games-menu #games-grid { padding: 0 var(--m); gap: var(--gap); scroll-snap-type: x mandatory; scroll-padding-inline: var(--m); }
-  #games-menu #games-grid .game-card { --card-w: calc((100vw - 2 * var(--m) - 4 * var(--gap)) / 5); /* no floor: from 848 px it is never under ~140 px, and a floor made the row scroll a little, where three games could not be chosen */ width: var(--card-w); height: calc(var(--row) - 24px); transform: none; scroll-snap-align: start; }
+  #games-menu #games-grid { padding: 0 var(--m); gap: var(--gap); justify-content: space-between; scroll-snap-type: x mandatory; scroll-padding-inline: var(--m); }
+  #games-menu #games-grid .game-card { width: var(--card-w); height: var(--card-w); transform: none; scroll-snap-align: start; }
   #games-menu #games-grid .game-card:not(.on) { filter: brightness(.78); }
   #games-menu #games-grid .sel-card-name { font-size: clamp(16px, 1.5vw, 39px); }
-  #games-menu #games-grid .game-card .nb { padding: 60px 16px 20px; background: linear-gradient(#0000, color-mix(in srgb, var(--game) 26%, #120b07) calc(60px - 20px)); }
+  #games-menu #games-grid .game-card .nb { --nb-top: clamp(32px, calc(var(--card-w) * .22), 60px); --nb-bot: clamp(12px, calc(var(--card-w) * .07), 20px); padding: var(--nb-top) clamp(12px, calc(var(--card-w) * .06), 16px) var(--nb-bot); background: linear-gradient(#0000, color-mix(in srgb, var(--game) 26%, #120b07) calc(var(--nb-top) - var(--nb-bot))); }
   /* the text column runs up to the picture; the name keeps one line; the block is anchored at the bottom */
   #games-menu { --art-w: calc((100dvh - var(--row) - var(--bottom)) * .8); }
   #games-menu #games-hero-text { left: var(--m); right: calc(var(--art-w) * .6); top: var(--top); bottom: max(32px, 2.2vw); max-width: none; align-content: end; row-gap: 12px; }

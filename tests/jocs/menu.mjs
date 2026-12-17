@@ -37,7 +37,12 @@ const menuMain = readFileSync('src/jocs/menu/main.js', 'utf8');
 assert(/<video id="games-hero-video"[^>]*\bdisablepictureinpicture\b[^>]*\bdisableremoteplayback\b/.test(html), 'the hero clip is a backdrop: the browser never offers it as picture-in-picture');
 // «Juga» answers at once: the page fades (opacity, no layer change from visibility/display) before the next page starts loading
 assert(/classList\.add\('leaving'\);[\s\S]{0,120}location\.replace\(/.test(menuMain), 'the fade is asked before the navigation');
-assert(/html\.leaving body \{ opacity: 0; transition: opacity [^;]+; pointer-events: none; \}/.test(readFileSync('src/jocs/menu/style.css', 'utf8')), 'it fades and takes no second tap');
+const menuCss = readFileSync('src/jocs/menu/style.css', 'utf8');
+assert(/html\.leaving body \{ opacity: 0; transition: opacity [^;]+; pointer-events: none; \}/.test(menuCss), 'it fades and takes no second tap');
+// cards stay 1:1 square at every viewport (mobile and desktop); desktop caps their height at 33dvh and sizes --row to match
+assert(menuCss.includes('width: var(--card-w); height: var(--card-w);')
+  && /--card-w:\s*min\([^;]+33dvh/.test(menuCss)
+  && /--row:\s*calc\(var\(--card-w\)\s*\+/.test(menuCss), 'game cards stay 1:1 with row height following card width on desktop');
 // a mouse's double click plays the card; a finger's double tap (a touch laptop's too) only chooses
 assert(/addEventListener\('dblclick'[\s\S]{0,120}cardPointer === 'mouse' && plain\(e\)\) open\(card, 'dblclick'\)/.test(menuMain)
   && /addEventListener\('pointerdown', e => \{ cardPointer = e\.pointerType; \}\)/.test(menuMain), 'only a mouse double click opens the game');
