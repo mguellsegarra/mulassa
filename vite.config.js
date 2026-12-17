@@ -5,6 +5,7 @@ import musicEditor from './tools/music/music-editor/vite-plugin.mjs';
 import bestiariMedia from './tools/bestiari/media-plugin.mjs';
 import bouTimeline from './tools/dev/bou-timeline/plugin.mjs';
 import { unreleasedFigure } from './tools/deploy/unreleased-figure.mjs';
+import { versionPublicMedia } from './tools/deploy/version-public-media.mjs';
 import { UNRELEASED_IDS } from './src/figures/index.js';
 import { bootAliases, langPath, URL_SEGMENTS } from './src/i18n/locale.js';
 
@@ -62,4 +63,4 @@ const editionPaths = { name: 'edition-paths', configureServer: server => { serve
   next();
 }); } };
 // Keep playtests intact until a manual reload; file watching still invalidates cached modules.
-export default defineConfig({ define: { __APP_VERSION__: JSON.stringify(version), __APP_BUILD__: JSON.stringify(build), __QA_BUILD__: JSON.stringify(qa) }, build: { rollupOptions: { input: pages } }, server: { https, hmr: false }, plugins: [jocsPage, musicEditor(), bestiariMedia(), bouTimeline(), unreleasedFigure(UNRELEASED_IDS), buildStamp, launcherCopy, editionPaths] }); // dev-only backends; buildStamp: the build's /version.json
+export default defineConfig({ define: { __APP_VERSION__: JSON.stringify(version), __APP_BUILD__: JSON.stringify(build), __QA_BUILD__: JSON.stringify(qa) }, build: { rollupOptions: { input: pages } }, server: { https, hmr: false }, plugins: [jocsPage, musicEditor(), bestiariMedia(), bouTimeline(), unreleasedFigure(UNRELEASED_IDS), buildStamp, versionPublicMedia(), launcherCopy, editionPaths] }); // dev-only backends; buildStamp: the build's /version.json

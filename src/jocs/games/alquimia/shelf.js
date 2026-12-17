@@ -70,10 +70,13 @@ export function updateShelf(grid, found, picked = [], pulse = [], spent = EMPTY)
 }
 
 // Scrolling the shelf. scrollIntoView can also shift the fixed page on iOS, so the shelf scrolls itself.
-export const centreIn = (grid, el, smooth = false) => grid.scrollBy({
-  top: el.getBoundingClientRect().top - grid.getBoundingClientRect().top - (grid.clientHeight - el.offsetHeight) / 2,
-  behavior: smooth ? 'smooth' : 'instant',
-});
+// Clamp to [0, max]: on iOS Safari, an unclamped smooth scrollBy past 0 can overshoot into rubber-band space above row 1.
+export const centreIn = (grid, el, smooth = false) => {
+  if (!el) return;
+  const max = Math.max(0, grid.scrollHeight - grid.clientHeight);
+  const top = Math.max(0, Math.min(max, grid.scrollTop + el.getBoundingClientRect().top - grid.getBoundingClientRect().top - (grid.clientHeight - el.offsetHeight) / 2));
+  grid.scrollTo({ top, behavior: smooth ? 'smooth' : 'instant' });
+};
 
 // A hinted element out of sight is brought into the middle: the one still to tap. Once it shows, the shelf stays put.
 export function revealHinted(grid, pair, picked, reduced) {

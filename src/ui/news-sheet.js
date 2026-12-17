@@ -5,6 +5,8 @@
 import { tr } from '../i18n/messages.js';
 import { localHref } from '../i18n/locale.js';
 import { createSeenNotices } from '../services/seen-notices.js';
+import { mediaUrl } from '../core/media-url.js';
+const NEWS_POSTERS = { lane: '/news-lane.jpg', memory: '/news-memory.jpg', alchemy: '/news-alchemy.jpg' };
 const SEEN_KEY = 'news-seen';
 export const NEWS = [
   { id: 'jocs-1', title: 'ui.news.title', text: 'ui.news.text', games: [{ id: 'pop', name: 'Mulassa Pop' }] }, // a game's name is its brand, the same in every language
@@ -18,7 +20,7 @@ export const NEWS = [
 function newsGameCard(template, game) {
   const card = template.content.firstElementChild.cloneNode(true);
   const img = card.querySelector('img');
-  img.src = `/news-${game.id}.jpg`;
+  img.src = NEWS_POSTERS[game.id] ?? `/news-${game.id}.jpg`;
   img.alt = game.name; // the poster carries the game's name in its logo: no title under it
   card.querySelector('p').textContent = tr(game.desc);
   const link = card.querySelector('a');
@@ -78,7 +80,7 @@ export function setupNews({ focusIn, store, played, onGames, service = null, not
       by('news-pics').replaceChildren(...n.games.map(g => { // the game's still, its name under it in the game's colour
         if (cards) return newsGameCard(by('news-card-template'), g);
         const fig = doc.createElement('figure'), img = doc.createElement('img'), name = doc.createElement('figcaption');
-        img.src = `/jocs/menu/cards/${g.id}.jpg`; img.alt = ''; img.width = 600; img.height = 750;
+        img.src = mediaUrl(`/jocs/menu/cards/${g.id}.jpg`); img.alt = ''; img.width = 600; img.height = 750;
         name.className = `news-${g.id}`; name.textContent = g.name;
         fig.append(img, name);
         return fig;

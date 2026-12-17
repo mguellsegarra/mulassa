@@ -1,5 +1,6 @@
 // The Valls figures and the levels. Names from mulassa-tap-tap-dance's catalogue and uaf.cat/seguici-ceremonial.
 // Pictures in public/jocs/memory/cards (masters in the bestiari-memory project; sources in docs/jocs/memory-sources.md).
+import { mediaUrl } from '../../../core/media-url.js';
 const f = (id, name) => ({ id, name });
 const mulassa = f('mulassa-valls', 'Mulassa'), drac = f('drac-valls', 'Drac'),
   bouTradicional = f('bou-tradicional-valls', 'Bou Tradicional'), bouValls = f('bou-valls', 'Bou de Valls'), // i18n-ok: figure names
@@ -43,4 +44,4 @@ export const LEVELS = [
 ];
 // The last level draws 16 pairs from all the figures. Its 32 cards fit on a 320×568 phone.
 LEVELS.push({ id: 'barreja', cards: 32, figures: [...new Map(LEVELS.flatMap(l => l.figures).map(x => [x.id, x])).values()] });
-export const pictureOf = figure => `/jocs/memory/cards/${figure.id}.jpg`;
+export const pictureOf = figure => mediaUrl(`/jocs/memory/cards/${figure.id}.jpg`);

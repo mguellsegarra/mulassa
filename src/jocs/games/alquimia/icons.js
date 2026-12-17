@@ -1,10 +1,11 @@
 import { BASE, RECIPES, VALLS } from './recipes.js';
 import { t } from './i18n.js';
 import tints from './tints.json' with { type: 'json' };
+import { mediaUrl } from '../../../core/media-url.js';
 
 const file = id => (id === 'gegants' ? 'gegant' : id); // the figure art is named in the singular
 
-const iconUrl = id => `/jocs/alchemy/cards/${file(id)}.png`;
+const iconUrl = id => mediaUrl(`/jocs/alchemy/cards/${file(id)}.png`);
 export const iconHtml = id => `<img src="${iconUrl(id)}" alt="" draggable="false" decoding="async" loading="lazy">`;
 
 // Valls' arms (a lozenge, gules a fess argent; the crown left off, too fine at this size): the mark of an element only known there.

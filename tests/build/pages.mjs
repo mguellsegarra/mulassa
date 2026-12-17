@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { preparePages } from '../../tools/deploy/prepare-pages.mjs';
+import { collectPublicMedia, versionMediaRefs } from '../../tools/deploy/version-public-media.mjs';
 import { LEVELS } from '../../src/jocs/games/memory/figures.js';
 import { pagesDeployNeeded } from '../../tools/deploy/pages-deploy-needed.mjs';
 
@@ -158,10 +159,19 @@ try {
     if (!/^\s/.test(line)) rules[rule = line.trim()] = {};
     else { const [k, ...v] = line.trim().split(':'); rules[rule][k.toLowerCase()] = v.join(':').trim(); }
   }
-  for (const path of ['/assets/*', '/music/*']) {
+  for (const path of ['/assets/*', '/music/*', '/escuts/*', '/song-notes/*', '/fons/*', '/photo-icons/*', '/share/*', '/jocs/menu/*', '/jocs/pop/*', '/jocs/memory/*', '/jocs/alchemy/*']) {
     assert.match(rules[path]?.['cache-control'] ?? '', /max-age=31536000/, `${path} cached for a year`);
     assert.match(rules[path]['cache-control'], /immutable/);
   }
+  const media = collectPublicMedia(fileURLToPath(new URL('../../public', import.meta.url)));
+  const dracHash = media.files.get('/song-notes/drac.webp'), brasaHash = media.files.get('/fons/brasa.webp');
+  assert.match(dracHash ?? '', /^[0-9a-f]{8}$/, 'song-notes/drac.webp gets an 8-hex content hash');
+  assert.match(brasaHash ?? '', /^[0-9a-f]{8}$/, 'fons/brasa.webp gets an 8-hex content hash');
+  assert.match(media.dirs['/jocs/alchemy/cards/'] ?? '', /^[0-9a-f]{8}$/, 'dynamic media folders get a directory hash');
+  const sample = '<link rel="preload" href="/fons/brasa.webp"><style>body{background:url(/fons/brasa.webp)}</style><script>const a="/song-notes/drac.webp",b="https://mulassa.cat/song-notes/drac.webp";</script>';
+  const rewritten = versionMediaRefs(sample, media.files);
+  assert.equal(rewritten, `<link rel="preload" href="/fons/brasa.webp?v=${brasaHash}"><style>body{background:url(/fons/brasa.webp?v=${brasaHash})}</style><script>const a="/song-notes/drac.webp?v=${dracHash}",b="https://mulassa.cat/song-notes/drac.webp";</script>`);
+  assert.equal(versionMediaRefs(rewritten, media.files), rewritten, 'media URL versioning is idempotent');
   // every page is named by exactly one Cache-Control rule: Pages joins the headers of all that match
   const matching = url => Object.entries(rules).filter(([p, r]) => r['cache-control'] && new RegExp(`^${p.replace('*', '.*').replace(':lang', '[^/]+')}$`).test(url));
   for (const url of ['/', '/index.html', '/es/', ...['tap', 'jocs', 'pop', 'lane', 'memory', 'alchemy'].flatMap(p => [`/${p}/`, `/${p}/index.html`, `/es/${p}/`, `/es/${p}/index.html`])])
