@@ -1,0 +1,22 @@
+project_id = "mulassa-tap-tap-dance"
+
+[functions.delete-player]
+# Auth.getUser verifies the JWT in the handler, including new asymmetric signing keys.
+verify_jwt = false
+
+[functions.pop-score]
+# As delete-player: Auth.getUser verifies the JWT in the handler.
+verify_jwt = false
+
+[functions.lane-score]
+# As pop-score: Auth.getUser verifies the JWT in the handler.
+verify_jwt = false
+
+[functions.alchemy-score]
+# As lane-score: Auth.getUser verifies the JWT in the handler.
+verify_jwt = false
+
+[functions.ev]
+# No account needed: the page's sendBeacon cannot send a key. Origin, size and rate limits are the gate; a token in the body
+# is checked with Auth.getUser in the handler.
+verify_jwt = false

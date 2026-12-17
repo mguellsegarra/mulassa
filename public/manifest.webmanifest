@@ -1,0 +1,24 @@
+{
+  "name": "mulassa.cat",
+  "short_name": "Mulassa",
+  "id": "/",
+  "scope": "/",
+  "start_url": "/tap/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#140c07",
+  "theme_color": "#140c07",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

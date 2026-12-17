@@ -1,0 +1,75 @@
+# Dependencies and Vite build output
+node_modules
+.bestiari-media.json
+dist/
+.vite/
+
+# Local deployment artifacts and browser evidence
+output/
+
+# Temporary music analysis and rendered source pages
+/tmp/
+
+# Local environment variables
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Python cache (tools/)
+__pycache__/
+*.py[cod]
+.venv/
+
+# macOS and local editor settings
+.DS_Store
+._*
+.idea/
+.vscode/
+.claude/settings.local.json
+.claude/worktrees/
+
+# Private deployment identity and local launch snapshots
+.cloudflare.local.json
+.claude/launch.local.json
+
+# Self-signed certificate for DEV_HTTPS (vite.config.js)
+.cert/
+
+# Wrangler local state and dev-only vars (workers/feedback)
+.wrangler/
+.dev.vars
+
+# BSD sed -i -E backups
+*-E
+
+# Supabase CLI cache
+supabase/.temp/
+
+# Generator output kept out of the repo (tools/build_taiko.py); the .mid scores are versioned (not deployed: prepare-pages OMIT)
+public/music/*.wav
+
+# Screenshot/video inventory (tools/ui-inventory.mjs, tools/ui-video.mjs): hundreds of MB, regenerated on demand
+docs/i18n-ui-inventory/
+
+# Database backups: ciphertext or plaintext dumps never belong in the repo (tools/db_backup.py)
+*.age
+*.dump
+*.pgdump
+db-backup-*/
+
+
+# Impeccable design hook: its ignores and cache stay on this machine
+.impeccable/
+
+# Private research, captures, review pages, and social campaigns live in mguellsegarra/mulassa-docs, never in this public repo
+research/
+tools/social/
+tools/qa/clips/
+docs/jocs/research/
+docs/**/*-revisio.md
+captures/
