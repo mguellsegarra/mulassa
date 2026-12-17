@@ -23,7 +23,7 @@ function audio(preparing = false) {
     out = ctx.createGain();
     out.connect(ctx.destination);
     const music = ctx.createGain();
-    music.gain.value = 0.6; // under the effects: loop mean ≈ -28 dBFS against blips peaking at -18/-24 dBFS (owner, 15 Dec 2026)
+    music.gain.value = 1.8; // matches Memory's level (≈ -21 LUFS after the phone-safe low-shelf below)
     // the bass 9 dB down below 150 Hz: at Memory's ×1.8 it made a phone's speaker buzz (Memory, S10, 3 Dec 2026)
     const bass = Object.assign(ctx.createBiquadFilter(), { type: 'lowshelf' });
     bass.frequency.value = 150; bass.gain.value = -9;
@@ -95,7 +95,7 @@ export function unlock() {
 
 export const watchAudio = now => life?.watch(now);
 export const uiBlip = () => { if (ctx) blipOn(ctx, out)(); };
-export function blip(freq, ms = 90, type = 'triangle', gain = .12) {
+export function blip(freq, ms = 90, type = 'triangle', gain = .2) {
   if (ctx?.state !== 'running') return;
   const t = ctx.currentTime, osc = ctx.createOscillator(), amp = ctx.createGain();
   osc.type = type;
