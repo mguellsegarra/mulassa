@@ -12,6 +12,9 @@ export const acceptsPick = (stage, id, picked, pair) => !stage || stage === 'don
 export const acceptsHint = stage => stage !== 'mix' && stage !== 'book';
 export const afterHint = stage => (stage === 'hint' ? 'follow' : stage);
 export const afterDiscovery = stage => ({ mix: 'hint', follow: 'book' })[stage] ?? stage;
+// The lesson finds two elements at most (Vapor, then the hint's). A bigger collection came from elsewhere (the account's
+// sync after Safari wiped this browser, another tab): its player needs no lesson, and an invisible one refuses every tap.
+export const outgrown = (found, starters) => found > starters + 2;
 
 // Where the hand goes: 'hint', 'book', an element id, or nowhere. Nothing while a mix plays out: the next step waits
 // until the discovery has been seen and closed.

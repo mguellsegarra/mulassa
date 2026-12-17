@@ -1,7 +1,7 @@
 // Server-side verification for Mulassa Alchemy progress (supabase/functions/alchemy-score):
 // validates that every reported element is craftable from BASE ∪ already-held elements using the exact recipes
 // from sim/, and rejects implausible active-time pacing. Pure JS so tests/jocs/alchemy-verify.mjs runs it in Node.
-import { BASE, RECIPES, VALLS } from './sim/recipes.js';
+import { BASE, RECIPES, RETIRED, VALLS } from './sim/recipes.js';
 import { RULES_VERSION, MIN_STEP_MS, MIN_AVG_MS, AVG_AFTER, MAX_PLAY_MS, MAX_HINTS } from './sim/progress-log.js';
 
 export const MAX_BYTES = 16384; // a full 207-step derivation chain is ~5 KB
@@ -21,9 +21,9 @@ const BASE_SET = new Set(BASE);
 const ALL_SET = new Set([...BASE, ...RECIPES.map(r => r[2])]);
 const MAX_STEPS = ALL_SET.size - BASE_SET.size;
 
-// Fast order-insensitive recipe lookup: "a\0b" -> Set of valid results
+// Fast order-insensitive recipe lookup: "a\0b" -> Set of valid results. Retired ways too: an older save resends them.
 const RECIPE_MAP = new Map();
-for (const [a, b, r] of RECIPES) {
+for (const [a, b, r] of [...RECIPES, ...RETIRED]) {
   const key = a <= b ? `${a}\0${b}` : `${b}\0${a}`;
   let set = RECIPE_MAP.get(key);
   if (!set) { set = new Set(); RECIPE_MAP.set(key, set); }

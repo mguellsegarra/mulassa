@@ -106,4 +106,14 @@ no({ v: RULES_VERSION, deviceId: DEV1, steps: [['foc', 'aigua', 'vapor']], playM
   assert.match(idx, /UUID_RE\.test\(deviceId\)[\s\S]*alchemy_gate/, 'index.ts validates UUID before alchemy_gate');
 }
 
+// 8. A save from before a recipe changed still syncs: its log resends the retired way (Bou + Aigua → Bou de Valls, 1.7.3).
+{
+  const oldChain = fullChain.map(s => (s[2] === 'bouvalls' ? ['bou', 'aigua', 'bouvalls'] : s));
+  assert(!RECIPES.some(([a, b, r]) => r === 'bouvalls' && [a, b].includes('aigua')), 'the game no longer offers Bou + Aigua');
+  const old = verifyProgress({ v: RULES_VERSION, deviceId: DEV1, steps: oldChain, playMs: oldChain.length * MIN_AVG_MS + 10_000, hints: 0, timed: true });
+  assert.equal(old.ok, true, `an older save's log is accepted, not rejected as ${old.error}`);
+  const made = verifyProgress({ v: RULES_VERSION, deviceId: DEV1, steps: [['aigua', 'terra', 'bouvalls']], playMs: 5000, hints: 0, timed: true }, { found: ['bou'], devicePlayMs: 0, deviceTimed: true });
+  assert.equal(made.error, 'mismatch', 'a retired way only covers its own pair');
+}
+
 console.log('alchemy verify: sim parity, full 211 chain, multi-device sync, legacy untimed and anti-cheat checks ok');
