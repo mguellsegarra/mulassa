@@ -115,6 +115,18 @@ sheets.sync.open = false;
 state.state = 'select'; run('updateControls()'); assert.equal($('hud').style.cursor, '');
 state.state = 'splash'; run('updateControls()'); assert.equal($('hud').style.cursor, 'pointer');
 $('hud').fire('pointerleave', {}); assert.equal($('hud').style.cursor, '');
+// The results go back on the press, over the selector's main button: that tap's click is swallowed, the next one is not.
+{
+  const wasTimeout = ctx.setTimeout; ctx.setTimeout = f => f();
+  ctx.removeEventListener = (k, f) => { handlers[k] = (handlers[k] || []).filter(g => g !== f); };
+  const click = () => { let swallowed = false; for (const f of [...handlers.click || []]) f({ detail: 1, preventDefault() {}, stopImmediatePropagation() { swallowed = true; } }); return swallowed; };
+  state.state = 'results'; state.resT = -2; tap(30);
+  assert.equal(state.state, 'select', 'a tap on the results goes back to the selector');
+  assert(click(), 'the click of the tap that left the results never reaches the selector');
+  assert(!click(), 'the next click does');
+  state.state = 'results'; tap(31); tap(32); assert(!click(), 'a tap with no click (a drag, a long press) does not eat the next one');
+  ctx.setTimeout = wasTimeout; delete ctx.removeEventListener;
+}
 // Held E uses the same input lifecycle as walking; repeats cannot restart its onset.
 {
   const emit = (type, extra = {}) => { for (const f of handlers[type] || []) f({ code: 'KeyE', target: { tagName: 'BODY' }, preventDefault() {}, ...extra }); };
