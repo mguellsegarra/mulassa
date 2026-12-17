@@ -39,7 +39,7 @@ The Drac master and its existing source module remain byte-identical to their st
 
 ## Visual and behavioral evidence
 
-Artifacts: `~/.t3/artifacts/mulassa-illustration-skill-20261019/Mulassa-still/`. The before capture was taken from the live selector before editing; it is not a reversal of new CSS. `comparativa.html` shows before/after cards and both vector figures at the common scale.
+The before capture was taken from the live selector before editing; it is not a reversal of new CSS. `comparativa.html` shows before/after cards and both vector figures at the common scale.
 
 Chromium fine-pointer layout checks at375x667,393x852,852x393,1280x800 show complete ears, feet, names and entity marks. Measured Drac/Mulassa ratios are.644006–.644123; baseline difference is below.004px. Both illustrations have zero active animations. Arrow navigation, focus-visible, difficulty entry and Escape work; pending Aliga retains its disabled action on fine-pointer layouts. Pending screenshots cover375x667 and1280x800. No console errors or failed requests were observed. This is not Safari/touch/physical-device verification.
 

@@ -1,5 +1,5 @@
 // «Més jocs!» beside the games button (under it on a narrow phone), as Mulassa Pop's bubble: it pops in on the selector and comes back every few seconds
-// (CSS .games-tip), until the player first opens the games menu: from then on, never again (the owner's pick).
+// (CSS .games-tip), until the player first opens the games menu: from then on, never again.
 // CSS hides it with the button (play, the reel) and in free play.
 import { tr } from '../i18n/messages.js';
 
@@ -27,7 +27,7 @@ export function setupGamesTip({ store, doc = document, win = globalThis } = {}) 
     const side = r.left - 10 - w >= logoRight() + 4;
     tip.classList.toggle('games-tip-side', side);
     if (side) { tip.style.left = `${r.left - 10 - w}px`; tip.style.top = `${r.top + r.height / 2 - h / 2}px`; return; }
-    // too narrow (375, 360 and 320 px): under the button, opening to the left (the owner's pick), but right of the step title's lettering
+    // too narrow (375, 360 and 320 px): under the button, opening to the left, but right of the step title's lettering
     const title = doc.getElementById('hs-title'), range = title?.textContent && doc.createRange?.();
     range?.selectNodeContents(title);
     const titleRight = range ? range.getBoundingClientRect().right + 8 : 0;

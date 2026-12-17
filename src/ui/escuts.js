@@ -194,7 +194,7 @@ export function escutSvg(townId, cls = 'escut') {
 }
 
 // The selector pills' arms are PNGs made at build time (tools/ui/build-escuts.mjs, public/escuts/): drawing the vectors to
-// canvases at boot read the GPU back for ~0.8 s of a Galaxy S10's longest start-up task. 22 px at 2x the screen's density
+// canvases at boot read the GPU back for ~0.8 s of a mid-range Android's longest start-up task. 22 px at 2x the screen's density
 // (a zoomed layer stays sharp); the browser picks the file by density, the names carry the arms' hash (a new drawing, a new URL).
 export const ESCUT_DPR = [1, 2, 3, 3.5, 4], escutPx = dpr => Math.ceil(22 * 2 * dpr);
 export const escutFile = (townId, dpr) => `/escuts/${townId}.${ESCUT_HASH[townId]}.${escutPx(dpr)}.png`;

@@ -231,7 +231,7 @@ export function setupSelect({ doc = document, win = globalThis, store, keyboard 
   wheelRow(towns, distance => townScrolling.to(townScrolling.target + distance)); // to() clamps to the row
   let touchTap = false;
   strip.addEventListener('pointerdown', e => { scrolling.stop(); touchTap = e.pointerType === 'touch'; });
-  // A finger leaves the card unfocused, as iOS does: on Android the focus beside the content-visibility cards cost ~300 ms of layouts a change (S10)
+  // A finger leaves the card unfocused, as iOS does: on Android the focus beside the content-visibility cards cost ~300 ms of layouts a change (mobile)
   strip.addEventListener('mousedown', e => { if (touchTap) e.preventDefault(); });
   towns.addEventListener('pointerdown', () => townScrolling.stop()); // a hand on the pills wins
   $('select-next').addEventListener('click', nextStep);

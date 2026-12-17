@@ -1,5 +1,5 @@
 // The Mulassa's four carriers as what shows under the cloth: eight rigid shoes on the floor and eight simple trouser
-// cuffs from each shoe up into the unchanged costume (the owner's accepted simple-carriers-v3: no exposed knees or hips, the
+// cuffs from each shoe up into the unchanged costume (the chosen accepted simple-carriers-v3: no exposed knees or hips, the
 // original beast untouched). One instanced mesh each (two draw calls). pose() reads the shell's actual world matrix
 // (rig.body), so the game, the free viewer, the share photo and the comparator draw the same carriers. The group goes in
 // the rig's root (it shows and hides with her); feet: eight {x, y, z, yaw} in the world (m), the sole's centre and height

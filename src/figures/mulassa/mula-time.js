@@ -2,7 +2,7 @@
 // source video, which figures/mulassa/mula-path.js is authored in). Music, chart, steps and animation all read the song clock;
 // only this map turns it into the reference's.
 // The anchors are the music form's `reference` block (music/mulassa/mulassa-form.json), written by tools/music/build_taiko.py as
-// song.ref [[songSec, refSec]]: phrase starts tied to the dance's landmarks (docs: research/bestiari/mulassa/
+// song.ref [[songSec, refSec]]: phrase starts tied to the dance's landmarks (docs: private mulassa-docs
 // game-integration.md). That pairing is an ARTISTIC ADAPTATION: the 166 s performance is told in the game's ~87 s song,
 // so no global stretch fits it. Between two anchors the song time is shared out by what the dance does there (`need`,
 // figures/mulassa/mula-dance.js: turning and travel take their time, swaying in place goes by quickly), and the rate is eased in

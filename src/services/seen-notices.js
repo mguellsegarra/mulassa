@@ -1,7 +1,7 @@
 // The one-time sheets a profile has seen, kept on this device and on the server (202611030001_seen_notices.sql), so another
 // device or a new sign-in does not show them again. Every sheet has its own id ('stats', `season:<id>`, 'badge-news'...;
 // lowercase, [a-z0-9:._-], at most 64). Hints about this device (gpu-hint, photo help) stay device-only and do not use this.
-//   load(owner)              reads the server's list once per owner and service (offline: this device's marks only, asked again next time)
+// load(owner) reads the server's list once per owner and service (offline: this device's marks only, asked again next time)
 //   seen(owner, id, legacy)  seen here or on the server (a mark only here is sent again once the list is read); legacy: the sheet's older device-only key, uploaded once if set
 //   mark(owner, id)          here at once, on the server in the background (offline or refused: this device still remembers)
 //   forget(owner, id)        this device's mark and the cached list (the profile was deleted: the server cascades by itself)

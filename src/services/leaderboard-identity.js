@@ -3,7 +3,7 @@
 export const ALIAS_KEY = 'leaderboard-alias';
 export const LEGACY_TAG_KEY = 'leaderboard-tag'; // the guest tag of the first 1.2.0 betas; only ever removed
 export const rememberIdentity = (kv, aliasKey, { alias }) => kv.set(aliasKey, String(alias ?? ''));
-// the old betas stored a tag beside the name and keyed the owner by name#tag: forget both once, the next profile() read refills the cache
+// the old betas stored a tag beside the name and keyed the owner by name#tag: forget both once, the next profile read refills the cache
 export function dropLegacyIdentity(store) {
   store.remove(LEGACY_TAG_KEY);
   let prof = null; try { prof = JSON.parse(store.get(`${ALIAS_KEY}:identity`) || 'null')?.prof; } catch { prof = {}; }

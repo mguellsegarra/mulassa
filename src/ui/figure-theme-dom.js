@@ -2,7 +2,7 @@
 // Mulassa's own as the CSS fallbacks) and `fig-drac` / `fig-bou` for the few figure-only rules, both on their only readers
 // (THEMED: the pad, the controls' legend, the sync pad), and the labels of the semantic DOM roles; only the portrait keeps
 // its original markup. On <body> every figure change restyled the whole page and its body :has() rules (~370 elements,
-// 20-35 ms of a selector tap on a Galaxy S10).
+// 20-35 ms of a selector tap on a mid-range Android).
 import { onTheme, trf, figTheme } from '../game/figure-theme.js';
 import { portraitArt, portraitPalette } from '../game/figures.js';
 import { FIGURE_TRAITS, traitsByKey, idOfKey } from '../figures/index.js';

@@ -1,5 +1,5 @@
 // The Bou's ESQUELLOT: its GLOBUS, drawn flat under the ring: one bell swinging on its strap, the other
-// way at each tap, ringing (the sound is judge.js bellRing). The owner chose it over a collar of small bells and a struck bell.
+// way at each tap, ringing (the sound is judge.js bellRing). design chose it over a collar of small bells and a struck bell.
 // Reduced motion keeps it still.
 import { H } from './canvas.js';
 import { C } from './sprites.js';

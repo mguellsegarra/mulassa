@@ -101,7 +101,6 @@ for (const event of ['pointerdown', 'keydown', 'wheel']) addEventListener(event,
 
 if (Q.has('sizes')) import('./dev/sizes-edit.js').then(m => m.setupSizesEdit()); // ?sizes: each selector figure's height beside the gegants, set by eye (src/dev/sizes-edit.js)
 if (Q.has('vp')) import('./dev/vp-label.js').then(m => m.setupVpLabel()); // ?vp: viewport, dpr, selector zoom and pointer in a corner label (src/dev/vp-label.js)
-if (Q.has('reel')) import('./dev/reel-proposal.js').then(m => m.setupReelProposal(Q.get('reel'))); // ?reel=A: a showreel proposal (tools/dev/reel-review/proposals.js)
 if (Q.has('escala')) import('./dev/escala.js').then(m => m.setupEscala(Q.get('escala'))); // ?escala=0.85: the selector's zoom set by hand (src/dev/escala.js)
 function animateFrameScene(dt, beat, vt, live, pendingSel, menuHeard) {
   if (PHOTO.on && !steers()) setView(false);
@@ -140,7 +139,7 @@ function frame(now) {
   // The previous draw's cost belongs to this interval. Apply profile/DPR changes before drawing: resize clears both canvases.
   monitorFrames.scope(PHOTO.on); freePlayPeople(PHOTO.on); // free play's drops are its own: leaving it restores the level (a trial) and its people
   // the song's over during its closing chant (eeeh): nothing left to protect, and a step down there (a resize, every HUD
-  // sprite repainted) cost a Galaxy S10 a 100 ms hitch on top of the chant's own new sprites
+  // sprite repainted) cost a mid-range Android a 100 ms hitch on top of the chant's own new sprites
   monitorFrames(now - last, qualityCost, pace, G.state === 'play' || flat, // held while flat: no recovery credit for free frames
     drawn && !coverUp && !loader.covering && !renderer.getContext().isContextLost() && !(G.state === 'play' && G.eeeh), G.state === 'play' && !G.paused);
   const frameS = (now - last) / 1000, dt = G.paused ? 0 : Math.min(0.05, frameS); // frameS: real seconds since the last drawn frame

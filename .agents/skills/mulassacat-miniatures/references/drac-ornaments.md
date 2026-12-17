@@ -18,6 +18,6 @@ The original master stays intact. The new master has495nodes and136841bytes, abo
 
 All original contour bytes survive as an exact prefix. Parsed master/inline SVG parity passes. Browser rendering before/after at1600x1120 gives zero changed alpha pixels: additions stay inside the existing silhouette. Painted bounds remain x9.2005625,y4.0000005,width141.598877,height100.000008. The original frame, baseline and64.4% height ratio are untouched.
 
-Artifacts: `~/.t3/artifacts/mulassa-illustration-skill-20261019/Drac-ornaments/`. Chromium fine-pointer captures cover375x667,393x852,852x393,1280x800,1920x1080; baseline difference stays below.014px, captions remain complete. These are viewport checks, not physical-device or Safari tests. See check.log for project validation and validation.json for measurements.
+Chromium fine-pointer captures cover375x667,393x852,852x393,1280x800,1920x1080; baseline difference stays below.014px, captions remain complete. These are viewport checks, not physical-device or Safari tests. See check.log for project validation and validation.json for measurements.
 
 Project `npm run check` completed with exit0. SVG audit, skill-creator quick validation (via uv with PyYAML), original-contour preservation, inline/master parity and music hash comparison passed. Selected Drac and pending Aliga states were checked. Owned preview tab closed; task cleanup removed only its temporary directory and preserved the shared5179 server. No commit or publication.

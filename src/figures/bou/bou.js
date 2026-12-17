@@ -104,7 +104,7 @@ export function buildBou({ cap = 'a' } = {}) {
     const tab = p.mantle ? .43 : .58 - drop;
     // The tab sits 5 mm inside the pale rim's face, so the rim runs unbroken over it (no gap under the rim either).
     v.box(s * (wb / 2 - .05), tab, FE2 - .14, .12, B2 - tab, .28, K.ochre, 0).box(s * (wb / 2 - .04), tab - .02, FE2 - .14, .14, .03, .3, K.rim, 0);
-    if (!p.barrel) v.box(s * (wb / 2 - .1), .36, FE2 - .14, .04, .2, .04, K.black, 0);   // peg (the owner removed it on p13)
+    if (!p.barrel) v.box(s * (wb / 2 - .1), .36, FE2 - .14, .04, .2, .04, K.black, 0);   // peg
     // The donors' lettering; the blanket version leaves it out (the blanket goes there instead).
     if (!p.mantle) {
       for (let r = 0; r < 6; r++) for (let z = -.75; z < FE2 - .32; z += .16) {
@@ -168,7 +168,7 @@ export function buildBou({ cap = 'a' } = {}) {
   }
   // The blanket in the Mulassa's style (figures/mulassa/mulassa.js): velvet over the back with a gold frame, a gold
   // fringe and the arms of Valls (red lozenge, white fess, mural crown) on each side. Dark olive velvet as on the
-  // Bou's own blanket (the owner's photo). It drapes over each band of the barrel.
+  // Bou's own blanket. It drapes over each band of the barrel.
   if (p.mantle && bands) {
     // One solid block with straight sides from the back down: no gaps over the narrower top bands. It hangs
     // past the rim so the gold fringe sits on the brown skirt.

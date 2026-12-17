@@ -1,6 +1,6 @@
 // Music and effects on one context. The music is Memory's own: «La tonada» and «De bracet» on felt keys (tools/music/build_memory_live.mjs), played by the
 // base's menu-music.js; the effects are soft additive sines, as in Mulassa (docs/agents/audio.md): no square buzz.
-// The ♪ (Plassa's music switch, music-pref.js) is the music's only: the cards' sounds always play (the owner, 1 Dec 2026).
+// The ♪ (Plassa's music switch, music-pref.js) is the music's only: the cards' sounds always play.
 // A browser lets it sound only after a tap: unlock() is every tap.
 import url from './music.mp3?url';
 import loopAt from './music.json' with { type: 'json' };
@@ -24,7 +24,7 @@ function audio(preparing = false) {
     out.connect(ctx.destination);
     const music = ctx.createGain();
     music.gain.value = 1.8;
-    // the bass 9 dB down below 150 Hz: at ×1.8 it made a phone's speaker buzz (owner, S10, 3 Dec 2026)
+    // the bass 9 dB down below 150 Hz: at ×1.8 it made a phone's speaker buzz
     const bass = Object.assign(ctx.createBiquadFilter(), { type: 'lowshelf' });
     bass.frequency.value = 150; bass.gain.value = -9;
     music.connect(bass).connect(out);

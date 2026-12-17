@@ -1,6 +1,6 @@
 // The Gegant de la Porra and the Geganta, Valls's gegants (1947), in the dress they wear since Corpus 2024 (Carlos Morillo and
 // Paula Briones's design, sewn by Folk al Biaix): chunky voxels facing the Mulassa (+z), few pieces, each one there to be told
-// apart from afar; their torsos in bold blocks, the small embroidery left out (owner, 3 Dec 2026).
+// apart from afar; their torsos in bold blocks, the small embroidery left out.
 // Him: a silver crown with red stones over a red cap, black hair and beard, the porra (a spiked mace) over his right shoulder,
 // a yellow-green capelet with a terracotta band and a silver medallion, a navy tunic with Valls's arms, a leather belt, a gold
 // tabard, a grey skirt, a green hem with red crosses on gold, a sword in a navy scabbard at his left hand, a red cape edged

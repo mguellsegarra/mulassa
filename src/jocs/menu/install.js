@@ -8,7 +8,7 @@ mountMainSheets();
 setupGameInstall('games-install');
 setupSheetKeys({ top: () => (steps.open && !steps.inert ? steps : null) }); // its arrows, as every game's sheets (not while drawn unseen below)
 
-// The page has drawn no sheet before: their first opening compiled its paints under the player's eyes (S10: a 151-167 ms
+// The page has drawn no sheet before: their first opening compiled its paints under the player's eyes (mobile: a 151-167 ms
 // frame). Drawn once where this browser can show the steps, under the opaque #games-menu (z-index -1), then shut.
 const steps = document.getElementById('install-steps-menu'), page = document.getElementById('games-menu');
 // once the page has faded in (style.css games-in): before that it lets the sheet show through

@@ -98,7 +98,7 @@ export function frameCamera(dt, now) {
   if (trauma > 0) { // shake decays; quadratic so small bumps barely move it. During play only a small accent
     setTrauma(Math.max(0, trauma - dt * 1.6)); // (GUAPA, the finale), added on top: it never feeds the camera's springs
   }
-  applyCameraImpact(G.state === 'play' && !isOwnSong() ? 0 : trauma); // (a song danced by the generic engine: no shake at all, the owner got dizzy)
+  applyCameraImpact(G.state === 'play' && !isOwnSong() ? 0 : trauma); // (a song danced by the generic engine: no shake at all got dizzy)
 }
 
 // Capture the outgoing shot before the scene advances, preserving «Mira el ball» cut timing.

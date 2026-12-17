@@ -3,7 +3,7 @@
 // the run: nothing here reaches rules.js or the server's replay.
 // Levels: 0 the lead and the timbal · 1 + the bass and a quiet harmony · 2 + kick and snare · 3 + hats and the second gralla
 // · 4 the peak (driving bass, sixteenth hats, the harmony up) · 5 the festival, past FESTIVAL_M metres at the peak: a techno
-// bombo on every beat, claps, open hats on the off-beats, a riser into it (owner, 2 Dec 2026). A level comes in on a phrase of the tune (song.phrases): two
+// bombo on every beat, claps, open hats on the off-beats, a riser into it. A level comes in on a phrase of the tune (song.phrases): two
 // beats before it the rhythm drops out under a fill. From the kick on, every phrase ends on a one-beat fill.
 import { createBand } from './band.js';
 import { CHORDS } from '../../songs/chords.js';
@@ -17,7 +17,7 @@ const LEVEL_AT = [2, 8, 14, 20].map(speedAt); // the speeds a level comes in at,
 const TIMBAL = [[.85, 0, .5, .45, .8, 0, .5, .55], [0, 0, 0, .4, 0, 0, .45, .5]];
 const NONE = [];
 const FESTIVAL_M = 620;
-const LEVEL = 1.02; // lifts a run above the menu while keeping festival true peaks <= -1 dBTP across all songs (owner, 2 Dec 2026)
+const LEVEL = 1.02; // lifts a run above the menu while keeping festival true peaks <= -1 dBTP across all songs
 
 export const levelOf = (speed, metres = 0) => { const n = LEVEL_AT.reduce((n, at) => n + (speed >= at), 0); return n + (n === 4 && metres >= FESTIVAL_M); };
 // the tune's tempo for her speed: its opening tempo at the start, its peak at the top of the ramp, a little more with the creep. Keep that peak tempo on the late climb.
@@ -66,7 +66,7 @@ function strongPhrases(song) {
 
 // One player on `ctx`, sounding into `out` through `band`. tick(speed) each frame of a run lays out what is due.
 // band.stop(t): what sounds and what is queued fades out by t, and the band plays on after.
-// make: the band's maker (band.js, the chill hop the owner chose; band-<id>.js, the styles kept for Memory's choice).
+// make: the band's maker (band.js, the chill hop design chose; band-<id>.js, the styles kept for Memory's choice).
 export function createMusic(ctx, out, make = createBand) {
   const pad = [0, 0, 0], bed = ctx.createGain();
   bed.gain.value = LEVEL;

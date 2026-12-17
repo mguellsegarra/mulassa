@@ -44,7 +44,7 @@ the same containers on the 84 cards there (sheets ~500 ms → ~30-50 ms). Lesson
 30 Hz and 24 Hz (41.7 ms, five refreshes of a 120 Hz screen) with the frame's JS at 8-14 ms. The quality monitor reset
 at the song's start, saw 24 Hz as 100% slow frames and dropped medium → minimal; it read 24 Hz as overload, not a cap.
 The cap band now covers it (`render-quality.js` CAP, `tests/render/low-power.mjs`). With that fix a production build kept medium
-on the splash. Safari's profiler (through `ios_webkit_debug_proxy` on mbp-m1, sourcemaps) then named its JavaScript:
+on the splash. Safari's profiler (through `ios_webkit_debug_proxy`, sourcemaps) then named its JavaScript:
 applause synthesis 15%, the Drac's legs ~13% while the Mulassa is on screen, the crowd 7%; nothing over 50 ms.
 
 ## P09

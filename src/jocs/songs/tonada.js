@@ -1,4 +1,4 @@
-// «La tonada»: an original tune for Mulassa Memory (one of ten written for it, 1 Dec 2026; the owner chose this and «De bracet»).
+// «La tonada»: an original tune for Mulassa Memory (one of ten written for it, 1 Dec 2026).
 // Played soft on felt keys with no drums, prerendered into Memory's loop by tools/music/build_memory_live.mjs.
 import { chordIn } from './chords.js';
 

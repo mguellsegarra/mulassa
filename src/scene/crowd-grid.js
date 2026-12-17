@@ -16,7 +16,7 @@ const usedCells = new Uint16Array(32 * 32); let usedN = 0;
 const cellPush = (k, p) => { const n = cellCount[k]; if (!n) usedCells[usedN++] = k; crowdCells[k][n] = p; cellCount[k] = n + 1; };
 // A rotllana's packed figures (rotllana.js, contacts with hardOnly) in a grid of their own: the soft push never reads them
 // and the hard limit only the 3 x 3 cells round a mover (their reach is 0.73 m). In the shared cells, every mover's 5 x 5
-// search walked dozens of them each sweep: the S10 lost frames over 50 ms to it.
+// search walked dozens of them each sweep: mid-range Android lost frames over 50 ms to it.
 const wallCells = Array.from({ length: 32 * 32 }, () => []), wallCount = new Uint16Array(32 * 32), wallUsed = new Uint16Array(32 * 32); let wallN = 0;
 const wallPush = (k, p) => { const n = wallCount[k]; if (!n) wallUsed[wallN++] = k; wallCells[k][n] = p; wallCount[k] = n + 1; };
 const crowdCell = p => Math.max(0, Math.min(31, Math.floor(p.pos.x + 16)))

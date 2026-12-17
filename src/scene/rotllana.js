@@ -1,6 +1,5 @@
 // A figure's rotllana (its scene's `rotllana`, figure-scenes.js; the Bou's): the plaça cleared to one perfectly round ring of
-// people, as in the Mulassa's music video (tools/videoclip/crowd.js on tool/videoclip-mulassa). Concentric rows, evenly
-// spaced, closed all round (no corridor: the owner); the band in its front row with room round it, the moving crowd in slots
+// people. Concentric rows, evenly spaced, closed all round (no corridor); the band in its front row with room round it, the moving crowd in slots
 // of its first rows (away from the play camera's side, as crowd-build.js keeps them) and the backdrop's instanced figures in
 // every other slot. The façades' backdrop and the mid band hide meanwhile. setRotllana is called every frame
 // (stage-motion.js) and acts on a change.
@@ -15,10 +14,11 @@ import { activeCrowd, bandSpots, midCrowd, crowdStamp, placeBandAt, qualityScale
 
 // r0: the front row (beyond the colla's ring, RING.arenaMula 6.7 m); row / step: m between rows / along one (a shirt is
 // 0.46 wide; never under a mover's and a figure's footprints, RAD.adult + 0.33 + 0.04 = 0.73 m: at 0.7 they overlapped,
-// shoved every frame and never rested, and separate() cost the S10 frames over 100 ms); mover: the camera's-side wedge the moving crowd leaves (crowd-build.js); band: its front row's radius, m
-// between players and the room kept round each (in the ring's rows they were lost among the people: the owner); lens: the
+// shoved every frame and never rested, and separate cost mid-range Android frames over 100 ms);
+// mover: the camera's-side wedge the moving crowd leaves (crowd-build.js); band: its front row's radius, m
+// between players and the room kept round each (in the ring's rows they were lost among the people); lens: the
 // rows behind the first `keep` thin out within `room` m of where the play camera stands (`at` m out; play-camera.js puts
-// it 13.7-15 m out): on a phone their heads filled the bottom of the shot (the owner). The first rows stay closed all round.
+// it 13.7-15 m out): on a phone their heads filled the bottom of the shot. The first rows stay closed all round.
 export const ROTLLANA = { r0: 7, row: 0.75, step: 0.75, rows: 9, moverFrom: 2.0, moverTo: 3.75, band: { r0: 7.2, gap: 1.15 }, bandRoom: 1.3, lens: { at: 14, room: 6.5, keep: 2 } };
 const rotllanaLens = { x: Math.cos(Math.atan2(CAM_DIR[2], CAM_DIR[0])) * ROTLLANA.lens.at, z: Math.sin(Math.atan2(CAM_DIR[2], CAM_DIR[0])) * ROTLLANA.lens.at };
 // every slot, front row first (a lower quality's count, a prefix, keeps the front rows)

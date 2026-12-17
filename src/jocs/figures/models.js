@@ -123,7 +123,7 @@ export function buildPopDrac() {
     const shoe = pivot(x, 0, FOOT_Z, root), pants = pivot(x, 0, FOOT_Z, root);
     shoe.add(new Vox().box(0, 0, .08, .44, .22, .66, D.shoe, 0).mesh());
     pants.add(new Vox().box(0, .22, 0, .5, 1.6, .5, D.pants, 0).mesh());
-    return { shoe, pants }; // named in tools/dev/pop-models.html's notes
+    return { shoe, pants }; // named in archived dev tool's notes
   });
   return { root, body, necks, wings, tail, legs };
 }

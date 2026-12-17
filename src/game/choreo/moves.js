@@ -1,4 +1,4 @@
-// The generic dance engine's universal moves (research/motor-ball/coreografia.md, «Universals»), figure-agnostic.
+// The generic dance engine's universal moves (private mulassa-docs, «Universals»), figure-agnostic.
 // A move is built once, when a dance is planned, as plain data; at play time choreoMoveAt() evaluates it in place,
 // allocating nothing. Every move starts at home (the dance frame's centre) and ends there, so the pose at any beat is
 // a pure function of that beat, seekable; only the heading may end turned, which the planner carries to the next move.
@@ -32,7 +32,7 @@ export function choreoSpoke(dist, face = 0, after = -face, beats = 16) {
 }
 
 // U4 Volta: `turns` whole turns about the pivot (dir +1 / -1), smooth start and stop, a nod as it lands. 16 beats by design
-// (the owner's «a turn in four bars»), stretched to its phrase.
+//, stretched to its phrase.
 export function choreoTurn(turns, dir) {
   const a = dir * turns * TAU;
   return choreoKeyed('turn', 16, [[0, 0, 0, 0, 0], [14, 0, 0, a, 0], [15, 0, 0, a, 0.6], [16, 0, 0, a, 0]], { hops: [14] });

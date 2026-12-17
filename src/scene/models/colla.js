@@ -5,7 +5,7 @@
 // other variant (a clapper in a green hoodie, and later a striped jacket, read as outsiders); only the mocador,
 // headband, cap, eyes, emblem, face and height vary. The Drac's carrier (models/drac.js) wears the same palette. Metres, +z = where they face, built in the people's proportions.
 // Each person is a set of pivot groups (body, head, arms...) whose meshes skinCrowd bakes into one skinned mesh.
-// The same bodies dress the Mulassa's group (MULA_SUIT, research/bestiari/mulassa/helpers-design.md): a look's suit fields
+// The same bodies dress the Mulassa's group (MULA_SUIT, private mulassa-docs): a look's suit fields
 // (legs, dye, sole, lace, upper, sash, shade, scarf, rolled) default to the Drac's suit.
 import * as THREE from 'three';
 import { Vox } from './voxel.js';
@@ -60,7 +60,7 @@ function beard(v, c) {
   v.box(0, 0.1, 0.17, 0.17, 0.022, 0.016, c).box(0, 0.075, 0.172, 0.06, 0.016, 0.012, '#5a2f2a', 0); // moustache; the mouth
   for (const s of [1, -1]) {
     v.box(s * 0.175, 0.04, 0.03, 0.016, 0.12, 0.13, c).plate(s * 0.1, 0.118, 0.1605, 0.04, 0.022, 0, 1, '#c98a6e'); // sideburns; rosy cheeks
-    // from the moustache the beard covers the cheeks up to the glasses, a step higher at their outer corners (the owner's sketches)
+    // from the moustache the beard covers the cheeks up to the glasses, a step higher at their outer corners
     v.box(s * 0.095, 0.085, 0.168, 0.11, 0.05, 0.015, c).box(s * 0.1625, 0.085, 0.168, 0.025, 0.06, 0.015, c).box(s * 0.175, 0.085, 0.13, 0.016, 0.06, 0.09, c); // the cheek's side to the sideburn
   }
   for (const [x, y, w] of [[0.1, -0.03, 0.03], [-0.06, -0.045, 0.025], [0.05, 0.0, 0.02], [-0.13, -0.01, 0.02]]) v.plate(x, y, 0.177, w, 0.04, 0, 1, '#6f6b67'); // grey streaks
@@ -150,7 +150,7 @@ function staff(look) {
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(q.invert()), L = hand + 1.0, v = new Vox();
   cbox(v, 0, (L + 0.06) / 2, 0, 0.04, L + 0.06, 0.04, BOU.wood); // (cbox: by its centre) a long wooden staff from the paving
   v.box(0.07, L + 0.03, 0, 0.17, 0.035, 0.035, BOU.wood).box(0.14, L - 0.02, 0, 0.03, 0.06, 0.03, BOU.wood); // its crook, bent outward and down
-  // the esquella hung from the crook (the owner's photo 2026-10-24): a bronze cowbell, narrow at the top, its strap and clapper
+  // the esquella hung from the crook: a bronze cowbell, narrow at the top, its strap and clapper
   v.box(0.14, L - 0.055, 0, 0.03, 0.04, 0.012, BOU.black, 0).box(0.14, L - 0.1, 0, 0.08, 0.045, 0.065, BOU.bell);
   v.box(0.14, L - 0.21, 0, 0.12, 0.11, 0.09, BOU.bell).box(0.14, L - 0.235, 0, 0.13, 0.025, 0.1, BOU.bellRim).box(0.14, L - 0.265, 0, 0.025, 0.035, 0.025, BOU.black);
   const m = v.mesh();

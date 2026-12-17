@@ -1,6 +1,6 @@
 // The generic dance engine: plans a figure's dance for any song, once, and poses it at any beat, allocating nothing.
 // The plan is deterministic (the same song and figure, the same dance, at every difficulty: decisions.md 7) and follows
-// the grammar of research/motor-ball/coreografia.md: one move per phrase of 8 beats (two phrases for the 16-beat ones),
+// the grammar of private mulassa-docs: one move per phrase of 8 beats (two phrases for the 16-beat ones),
 // a block of moves per intensity step, each section starting its block again, the second section on a step dancing it
 // mirrored and the third a little wider; from song.finale to the last hit, turns on the spot; then a bow, and up again.
 // A block is a list of UNITS, each danced whole or not at all: the clock's four spokes, a turn and its unturn, or one

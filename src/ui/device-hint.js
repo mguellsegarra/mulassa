@@ -6,7 +6,7 @@ import { stepsFor } from './install-app.js';
 //   #gpu-hint-menu    WebGL in software (turn hardware acceleration on)
 // (The iPhone's fullscreen tip is free play's own: free-gate.js.)
 // The jump out of an app's browser, null where none is known. Android: an intent:// for the system's default browser (Instagram
-// asks «You're leaving our app», then Chrome opens it: S10, 2026-11-04). iOS has none: Instagram's browser swallowed
+// asks «You're leaving our app», then Chrome opens it: mobile, 2026-11-04). iOS has none: Instagram's browser swallowed
 // x-safari-https:// without a word (iPhone, 2026-11-04), and a button that does nothing is worse than the menu steps alone.
 export function browserJump(ua, href) {
   if (!/Android/.test(ua)) return null;

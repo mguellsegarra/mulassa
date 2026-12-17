@@ -44,7 +44,7 @@ function placeResultsRow(yCss) {
   const v = `${Math.round(yCss)}px`;
   if (v !== resultsTop) { resultsTop = v; resultsRow.style.top = v; resultsRow.style.bottom = 'auto'; }
 }
-// Settled, the stars' soft shadows (a Gaussian blur each, redrawn every frame: a Galaxy S10 fell to ~40 fps) are painted
+// Settled, the stars' soft shadows (a Gaussian blur each, redrawn every frame: a mid-range Android fell to ~40 fps) are painted
 // once into a sprite at this device scale and copied 1:1 onto whole device pixels, painted with the row's sub-pixel
 // offset so its edges match a direct draw; only the twinkle is drawn live over it
 function resultStars(n, x, y, r, t) {

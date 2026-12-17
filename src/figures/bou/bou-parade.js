@@ -11,7 +11,7 @@ export const PARADE = { on: false, beat: 0, yaw: 0, x: 0, z: 0, heading: 0, coll
 // ring) behind its middle (its tail ends 1.45 m back, the rear attendants 0.7), one or two files `files` m apart round
 // of the ring, weaving `weave` m in and out; `run` / `walk` m/s; `room` m kept from each other, `wide` m from the capatàs on the way; `bou` m from its spine, `clear` m from an attendant
 // who and when: `count`, or as many as are free (a phone's ring is ~30 at medium, ~20 at low); however many, the snake reaches
-// round the ring to `nose` m short of its muzzle (`muzzle` m ahead of its middle): the owner, 15/11/2026, after 36 three
+// round the ring to `nose` m short of its muzzle (`muzzle` m ahead of its middle): design, 15/11/2026, after 36 three
 // abreast read as a heap and 12 in one file as poor. Two files when one would need rows under `single` m apart. Its first `tail` side by side right at its
 // rump (`touch` m from its middle), reaching to touch it, then the file on its trail round the ring, `gap` m behind its
 // middle (paradeShape spaces its rows). They join one at a time from its head, `every` beats apart from `after` beats past its

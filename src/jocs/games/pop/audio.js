@@ -195,7 +195,7 @@ export const SFX = {
     tone(f, .22, 'triangle', last ? .17 : .14); tone(f, .3, 'sine', last ? .12 : .1);
   },
   fire: () => { tone(120, 1.1, 'triangle', .22, 50); tone(70, 1.1, 'sine', .2, 140); },
-  // a chord's flash (flow.js), k fingers so far: a techno kick, louder as it grows, doubled at ×5 (the owner's pick, 10 Nov 2026)
+  // a chord's flash (flow.js), k fingers so far: a techno kick, louder as it grows, doubled at ×5
   combo: k => {
     const kick = (v, at = 0) => tone(150, .28, 'sine', v, 42, at); // the body only: no high click, it rang shrill
     kick(.45 + .06 * Math.min(k, 5));

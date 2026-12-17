@@ -9,16 +9,16 @@ Mac still ran 5-10× faster than the S10 and missed costs the S10 showed.
 
 ## The devices and the bridges
 
-| Device | Browser | Reach it from mac-studio | Tool |
+| Device | Browser | How to reach it | Tool |
 | --- | --- | --- | --- |
 | Galaxy S10 (DPR 3.5, Mali-G76, 60 Hz) | Chrome | USB: `adb` + Chrome DevTools Protocol | `tools/qa/device/android-cost.mjs` (synchronous part), `tools/qa/device/android-frames.mjs` (frames over 50 ms from a cold start, with the GPU programs compiled in them), raw CDP traces (task, frame, raster) |
 | iPhone (ProMotion 120 Hz) | Safari | no cable: the LAN probe proxy | `tools/qa/device/probe-proxy.mjs` |
-| iPhone, plugged in (mac-studio or mbp-m1) | Safari | `ios_webkit_debug_proxy` (Homebrew), its port 9222 | `tools/qa/device/ios-inspect.mjs` |
+| iPhone, plugged in (dev Mac) | Safari | `ios_webkit_debug_proxy` (Homebrew), its port 9222 | `tools/qa/device/ios-inspect.mjs` |
 | Any Mac (headless Chrome) | — | — | `tools/qa/alloc-profile.mjs` (who allocates), `tests/render/alloc-budget.mjs` (the guard) |
 | iPhone over the LAN, A/B | Safari | the probe proxy's command channel | `tools/qa/device/ios-phases.mjs` |
 
 The owner carries the iPhone: unless they say it is plugged in, test it over the LAN (the probe proxy) and ask them to
-load the URL; the S10 normally stays plugged into mac-studio.
+load the URL; the S10 normally stays plugged into the dev Mac.
 
 - **S10.** `adb devices` must say `device` (`unauthorized`: the owner accepts the prompt on the phone). Then
   `adb forward tcp:9333 localabstract:chrome_devtools_remote` and the tabs at `http://localhost:9333/json/list`.
@@ -28,10 +28,10 @@ load the URL; the S10 normally stays plugged into mac-studio.
   (`curl -H 'x-cmd-token: …' -d '<js>' http://127.0.0.1:5291/__cmd`): the page runs it at its next post (2 s) and logs
   `{cmd, result}`. `tools/qa/device/ios-phases.mjs <plan.json>` runs whole A/B phases that way (below).
 - **iPhone with a cable.** On the Mac it is plugged into: `ios_webkit_debug_proxy -c null:9221,:9222-9322` (iPhone:
-  Settings → Apps → Safari → Advanced → Web Inspector on; tap «Trust»). From mac-studio: `node
-  tools/qa/device/ios-inspect.mjs <url> 20 --bridge=<that-mac-ip>:9222`. The game is still served by mac-studio; the
+  Settings → Apps → Safari → Advanced → Web Inspector on; tap «Trust»). From the dev host: `node
+  tools/qa/device/ios-inspect.mjs <url> 20 --bridge=<that-mac-ip>:9222`. The game is still served by the dev host; the
   other Mac only bridges Safari. Installing the bridge is a machine-wide install: the owner confirms it per machine.
-  mbp-m1 (2026-11-03) bridges at `<laptop-lan-ip>:9222`; there Chrome also holds `127.0.0.1:9222`, so even on that Mac
+  A secondary Mac can bridge at `<laptop-lan-ip>:9222`; there Chrome also holds `127.0.0.1:9222`, so even on that Mac
   use the LAN address. Add `--maps=<outDir of a vite build --sourcemap>` to name the minified functions.
 - Keep the iPhone awake for long runs (Settings → Display → Auto-Lock → Never, restored afterwards).
 - **iPhone with a cable, unattended** (the owner leaves it plugged in and does nothing): Xcode's Device Hub
@@ -117,7 +117,7 @@ Android / Chrome:
   after run and looks permanent: left alive a minute and sent to the background (Home), Chrome saved them and the next
   start built none. That also leaves the phone warm for every later run: use the switch, not the leftovers.
   The compositor thread's own programs (6 a start, 5 of them at the selector's opening, ~65 ms) are never saved.
-- The S10 is shared by every agent on mac-studio. `android-cost.mjs` and `android-frames.mjs` stop Chrome at each run,
+- The S10 is shared by every agent on the dev host. `android-cost.mjs` and `android-frames.mjs` stop Chrome at each run,
   which ends any other agent's session on it: ask the owner that the phone is free before starting, and say so when
   done. A phone another agent is using also measures wrong: with 100+ tabs left open and two pages at 60-110% CPU the
   same build read 12 fps instead of 58, the Mulassa as slow as the Bou (2026-11-11). Before a session, check

@@ -1,5 +1,5 @@
 // The Mulassa's reconstructed dance in REFERENCE seconds (the 2017 source video, D53pgXOeIL0, 0-166.2 s): root travel,
-// unwrapped heading, sway envelope and tilt cues from mula-reconstruction.json (research/bestiari/mulassa/README.md).
+// unwrapped heading, sway envelope and tilt cues from mula-reconstruction.json (private mulassa-docs).
 // OBSERVED: the order of headings, the half turns, the two late reversals, about four final turns (frames checked).
 // INFERRED: floor distances, sway phase and amplitude, tilt degrees (fitted to silhouettes, not measured).
 // Pure, no three.js, no allocations per call. The comparator (dev/bestiari-compare) and the game (figures/mulassa/mula-dance.js,

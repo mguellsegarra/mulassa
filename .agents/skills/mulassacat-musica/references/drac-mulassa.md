@@ -66,7 +66,7 @@ Slider28 means sourcebar10 at13.433s, not the earlier dissonance near28seconds. 
 
 ## Local evidence index
 
-Under `~/.t3/userdata/browser-artifacts/`, optional forensic records include:
+Optional historical audio records are archived outside this repo:
 
 - `drac-music-20261016/score-research/hi-1.png`, tempo research and`tempo-jolt-astra/report.md`.
 - `drac-short-20261016/` contains the original baseline, early designs and the rejected intro-shortening trial.

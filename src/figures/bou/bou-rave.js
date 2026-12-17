@@ -181,7 +181,7 @@ const bouFollowMat = new THREE.ShaderMaterial({
 });
 const bouFollow = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 2.6, 13, 32, 1, true).translate(0, 6.5, 0), bouFollowMat); // (uv.y 1 at the top: the lamp)
 // the pool's radial falloff, its alpha worked out per pixel: a canvas gradient is dithered in Safari, and stretched over
-// 5.6 m and added to the light its noise showed as pink and blue specks on the floor (the owner, an iPhone)
+// 5.6 m and added to the light its noise showed as pink and blue specks on the floor
 const bouPoolTex = (() => { const S = 128, px = new Uint8Array(S * S * 4), stops = [[0, 1], [0.6, 0xbb / 255], [0.93, 0x22 / 255], [1, 0]];
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const r = Math.min(1, Math.hypot(x + 0.5 - S / 2, y + 0.5 - S / 2) / (S / 2)), k = stops.findIndex(s => s[0] >= r), [r0, a0] = stops[Math.max(0, k - 1)], [r1, a1] = stops[k];

@@ -1,7 +1,7 @@
 // The run, no drawing. The mechanics and their numbers follow playus's Lane Rush (game.playus.club/lane-rush): a drum of
 // radius R turns under the Mulassa, so the horizon is a few metres ahead and things come over it with little warning.
 // Distances are metres of arc along the drum: `d` is how far ahead of its top a thing is, falling as it comes.
-// What comes is laid out in phrases (docs/jocs/lane-ranking.md, «Rows»; the owner's pick of 1 Dec 2026 from three analyses):
+// What comes is laid out in phrases (docs/jocs/lane-ranking.md, «Rows»):
 // a few rows on a beat, then air and a speed bump; the cast enters by metres; the Nans from a shuffle bag, so none repeats.
 export const R = 60;
 export const LANES = [-2.3, 0, 2.3];
@@ -9,10 +9,10 @@ export const PLAYER_AT = -1.4; // she runs a little on the camera's side of the 
 export const SPAWN_AT = 1.15 * R, GONE_AT = -.16 * R; // out of sight behind the drum; behind the camera
 const TOWARDS = 7; // m/s: what comes also walks towards her
 // a hit: HIT_ARC ahead of her middle, HIT_BACK behind it (a figure past that is passed: sliding into its lane never hits it,
-// her body's back clears it before she gets there; owner, 2 Dec 2026), HIT_X across
+// her body's back clears it before she gets there), HIT_X across
 export const HIT_ARC = 1.6, HIT_BACK = .6, HIT_X = 1.35;
 
-// Variant B (owner, 3 Dec 2026): keep the opening ramp and creep, then accelerate harder from 48 m/s at 220 s.
+// Variant B: keep the opening ramp and creep, then accelerate harder from 48 m/s at 220 s.
 const TOP = 40, RAMP = 60, CREEP = .05, KNEE_SPEED = 48, ACCEL = .10;
 const KNEE_S = RAMP + (KNEE_SPEED - TOP) / CREEP;
 export const speedAt = t => Math.min(KNEE_SPEED, TOP - (TOP - 14) * (1 - Math.min(1, t / RAMP)) ** 1.3 + CREEP * Math.max(0, t - RAMP))
@@ -44,7 +44,7 @@ export const beatAt = t => Math.max(.5, t < 30 ? 1.15 - .53 * t / 30 : .62 - .00
 // A phrase's rows, left to right: x a Nan, G a giant alone, P a pair of giants apart, = the Gegants together on two lanes.
 // [mask, beats since the row before], or a function of the run that lays them out. A chunk is played from `from` metres;
 // mirrored half the time; the others come from a bag, never the same twice running. `set`: a set piece, which comes now and
-// then (setDue): a few phrases after it unlocks, never on the metre it does, so no two runs open alike (owner, 1 Dec 2026).
+// then (setDue): a few phrases after it unlocks, never on the metre it does, so no two runs open alike.
 export const CHUNKS = [
   { id: 'passeig', from: 0 }, // procedural: stroll()
   { id: 'escala', from: 0, rows: [['x..', 1], ['.x.', 1], ['..x', 1]] },

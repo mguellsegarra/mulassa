@@ -1,6 +1,6 @@
 // Four simpler, comic heads for the Bou, in the Mulassa's spirit (figures/mulassa/mulassa.js: a few big blocks, each
-// moving part its own pivot). Proposals for the owner (2026-10-24); the p13 body stays. Each build returns its pivots and
-// play(t): a looping gag on real seconds, for the dev viewer (tools/dev/bou.html?cap=a|b|c|d) until one is chosen.
+// moving part its own pivot). Proposals for design (2026-10-24); the p13 body stays. Each build returns its pivots and
+// play(t): a looping gag on real seconds, for the dev viewer (archived dev tool?cap=a|b|c|d) until one is chosen.
 import * as THREE from 'three';
 import { Vox } from '../../scene/models/voxel.js';
 import { smooth01 } from '../../core/math.js';

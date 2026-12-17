@@ -1,5 +1,5 @@
 // The statistics as the Perfil sheet (src/ui/account-ui.js, private) and the public card (src/ui/player-card.js) show them
-// (docs/rankings/strategy.md §7, the owner's «Fitxa breu»). Both read buckets ('<figure>/<version>/<level>' → counters, as stats.js
+// (docs/rankings/strategy.md §7's «Fitxa breu»). Both read buckets ('<figure>/<version>/<level>' → counters, as stats.js
 // keeps them and my_stats / get_player_card answer them) through stats.js summary(); the card never shows days, streaks,
 // errors per kind or dates (decision 18).
 import { summary } from '../game/stats.js';

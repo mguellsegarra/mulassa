@@ -173,7 +173,7 @@ function toMenu() {
   view.flush();
   music.home();
   aimHome();
-  player.visible = false; // the home shows the road to Valls; the runner comes with «Juga» (owner, 2 Dec 2026)
+  player.visible = false; // the home shows the road to Valls; the runner comes with «Juga»
   road.clear(); // the home's road is empty
   run = null;
   for (const id of ['end-menu', 'pause-menu', 'hud']) $(id).hidden = true;
@@ -289,7 +289,7 @@ const credits = creditsSheet();
 await road.warm(() => world.warm(() => warmRunMaterials(fadeMula, crashFx, () => warmScene(renderer, scene, camera))));
 mula.turn(0);
 await rehearseRun($('menu'), $('hud'), () => renderer.render(scene, camera));
-player.visible = false; // the home shows the road to Valls; the runner comes with «Juga» (owner, 2 Dec 2026)
+player.visible = false; // the home shows the road to Valls; the runner comes with «Juga»
 roadView = await createHomeRoad(renderer, scene, camera, $('menu'), LOW);
 // The built settings chunk imports Lane's words from this entry. Finish module evaluation before waiting on it.
 prepareHome(lines, rankingUI, roadView, () => mode === 'menu').then(() => { laneReady(GL_NAME, LOW); requestAnimationFrame(frame); });

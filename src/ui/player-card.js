@@ -1,4 +1,4 @@
-// A player's public card (#card-menu, decision 18; the owner's «Fitxa breu»): opened by tapping a name on a board or a podium.
+// A player's public card (#card-menu, decision 18): opened by tapping a name on a board or a podium.
 // The name with its check (or, for a released profile, a short note that the name is somebody else's now), the row it was tapped on (when the opener passes it), then the public statistics
 // (src/ui/stats-view.js: four facts, the podiums as achievements, «Més estadístiques» unfolding the rest; never days,
 // streaks, errors per kind or dates) and a quiet line saying where the numbers come from. Loading, «no data» and errors

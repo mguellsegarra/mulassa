@@ -30,7 +30,7 @@ function open(card, via) {
   try { sessionStorage.setItem('jocs-last', card.dataset.game); } catch { /* back on the first card */ } // carousel.js comes back to it
   const index = [...$('games-grid').querySelectorAll('[data-game]')].indexOf(card);
   analytics.track('game_pick', { game: card.dataset.game, p: { via, index } }, true); // urgent: the page is leaving
-  // the page fades at once: on a phone the next one can take seconds to show, and the old one stood still meanwhile (owner, 11 Nov 2026)
+  // the page fades at once: on a phone the next one can take seconds to show, and the old one stood still meanwhile
   document.documentElement.classList.add('leaving');
   location.replace(localHref(card.getAttribute('href'))); // in the address's language
 }
@@ -41,7 +41,7 @@ $('games-grid').addEventListener('click', e => {
   if ('soon' in card.dataset) analytics.track('soon_tap', { p: { card: card.dataset.game } });
   if (carousel.take(card, e)) open(card, 'card');
 });
-// a mouse's double click on a card plays it (owner, 9 Dec 2026); a finger's double tap still only chooses, touch laptops too
+// a mouse's double click on a card plays it; a finger's double tap still only chooses, touch laptops too
 let cardPointer = '';
 $('games-grid').addEventListener('pointerdown', e => { cardPointer = e.pointerType; });
 $('games-grid').addEventListener('dblclick', e => {

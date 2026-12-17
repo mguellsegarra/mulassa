@@ -1,6 +1,6 @@
 // The Mulassa's group, on the Drac's colla bodies and costs (drac-colla.js): four attendants on her compass marks
-// (figures/mulassa/mula-layout.js, in the dance frame: the owner places `helpers` with placeMulaDance) and a seated ring, placed by
-// seatAt in the plaça; dressed as research/bestiari/mulassa/helpers-design.md describes (mula-suit.js MULA_SUIT).
+// (figures/mulassa/mula-layout.js, in the dance frame: design places `helpers` with placeMulaDance) and a seated ring, placed by
+// seatAt in the plaça; dressed as private mulassa-docs describes (mula-suit.js MULA_SUIT).
 import { createColla } from '../common/colla.js';
 import { MULA_HELPER_LOOKS, MULA_SEATED_LOOKS } from './mula-suit.js';
 import { MULA_HELPERS, MULA_SEATS, MULA_COMPASS, MULA_CENTRE, mulaToWorld } from './mula-layout.js';

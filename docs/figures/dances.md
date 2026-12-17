@@ -40,7 +40,7 @@ Current rules, moved out of AGENTS.md so they load only when the task needs them
   never in `public/`).
 - **Drac fire** (`figures/drac/drac-fx-rules.js` says when, `figures/drac/drac-fx.js` and `figures/common/fire.js` draw): a kraft carretilla tube on each of the five fire
   points (models/drac.js `fireNode`, root in its nozzle). Documented fire (UAF photos, research in
-  `~/.t3/artifacts/mulassa-pirotecnia-research-20261019/`): JETS of white-gold sparks from the tubes on a 30 streak, in the
+  private `mulassa-docs` archive): JETS of white-gold sparks from the tubes on a 30 streak, in the
   FINAL ESBOJARRAT and while the CARRETILLES burn (each tap kicks the next tube, the TRO fires all five). Artistic licence,
   on purpose: the FLAMARADA on every CREMA, the final hit and the TRO — one ball between the two snouts plus the tail and
   wing tips, ~1.1 s, it lets go of the tubes and stays put in the world; sizes in `FIRE.flare` (the

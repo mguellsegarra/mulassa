@@ -1,6 +1,6 @@
 // A figure's music video on the plaça: «Mira el ball» (and the idle selector) filmed by the figure's own cameras, free of
 // the showreel's (each figure's filmShot, scene/figure-scenes.js). Made for the Bou (figures/bou/bou-clip.js, its rounds with
-// the owner in the comments below), then the Drac (figures/drac/drac-clip.js). A shot: az (rad; `rel`: round the heading it
+// design in the comments below), then the Drac (figures/drac/drac-clip.js). A shot: az (rad; `rel`: round the heading it
 // had when the shot began, else from the film's `side`), el (rad above the floor), size (m of world across the frame's
 // narrow side), y (m looked at), fov, each [from, to] over the shot.
 // The lens aims at where the figure is on average over CLIP_LAG s, at a fixed height: it follows its path, never its bounce,
@@ -16,7 +16,7 @@ const clipLerp = (v, u) => v[0] + (v[1] - v[0]) * u, clipEase = u => u * u * (3 
 // (`lag` .6) keeps to it, and is only cut where it stands
 const CLIP_LAG = 2;
 // a still shot creeps in by this share of its distance over its length: on a phone its lens stands at the ring's limit at
-// its widest (75°) whatever its size, so the opening's 'vast' did not move at all and read as a hang (the owner). The
+// its widest (75°) whatever its size, so the opening's 'vast' did not move at all and read as a hang. The
 // film's first shot also starts that much further out and comes in over CLIP_PRE s of the clock: the song's beat stays at
 // 0 until its music is heard (main.js), ~3 s on a phone, and the picture stood still meanwhile
 const CLIP_PUSH = .12, CLIP_PRE = 5;
@@ -26,7 +26,7 @@ const CLIP_PUSH = .12, CLIP_PRE = 5;
 const CLIP_TALL_SIZE = .78;
 // The idle selector's film (behind the faded menu): only the open, slow shots, each held CLIP_IDLE_MIN beats at least, and on
 // a phone a lens no wider than CLIP_IDLE_FOV. The film's own cut every 8 beats, from its face to the whole plaça and a 75°
-// lens that bent the façades, read there as jolts (the owner, an iPhone 18 Pro)
+// lens that bent the façades, read there as jolts
 const CLIP_CALM = ['vast', 'wide', 'crane', 'orbit', 'balcony'];
 const CLIP_IDLE_MIN = 16, CLIP_IDLE_FOV = 55;
 // a lens's widest (vertical, degrees) as it opens on a 9:16 phone, kept as wide across on a taller one (393×852, 430×932):

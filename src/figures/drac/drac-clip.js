@@ -1,7 +1,7 @@
 // The Drac's music video on the plaça: «Mira el ball» films its dance with these cameras (figures/common/clip-camera.js, the
 // shots' fields and the rules every film keeps, learnt on the Bou's: figures/bou/bou-clip.js), not the showreel's TV
 // broadcast, which followed its root through every run and spin from the selector's band and read on an iPhone 18 Pro as a
-// bouncing lens, poor framings and jumpy cuts (2026-11-13, the owner).
+// bouncing lens, poor framings and jumpy cuts (2026-11-13).
 // Its root comes from the reference path (drac-path.js through drac-time.js): pure, so the lens can average it ahead.
 // Seen from the play camera's side (`side`), which is nearly its dance frame's front: its two arcs to the source camera
 // come at the lens. Its heading spins through most of B, C, E3 and the coda, so a shot that turns with it (`rel`) only
@@ -13,7 +13,7 @@ import { DRAC_SCALE } from './drac.js';
 import { createClip } from '../common/clip-camera.js';
 
 // 2.95 m to its heads, 2.74 m long: aimed higher than the Bou (its heads over the shell, ~2.4 m up).
-// Three sizes and three sides, so no cut joins two pictures alike (2026-11-13, the owner: «canvis de plans molt iguals i
+// Three sizes and three sides, so no cut joins two pictures alike (2026-11-13: «canvis de plans molt iguals i
 // queda molt malament»; on a phone the first list's wide, front, crane and orbit all showed it a third of the screen tall
 // from the same side). Every cut changes its size on the screen by 1.4x or more, or the side by 0.5 rad or more
 // (tests/figures/drac/drac-clip.mjs), and the angle is picked by its move (.agents/skills/mulassacat-camera/references/directing.md):

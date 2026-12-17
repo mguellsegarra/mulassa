@@ -21,7 +21,7 @@ const UNLOCK = { calcot: { score: 10 }, campanar: { score: 30 }, carretilla: { s
 // each score its size (two fingers ×2, three ×3, up to COMBO_MAX), so the player lets them build up and takes them together,
 // with the fuse as the risk. A lone petard or goodie pays only its own, as ever.
 export const CHORD = .12, COMBO_MAX = 5;
-export const MULT = [1, 2, 3]; // the points' multiplier per level, whole numbers anyone reads at a glance (the owner's choice, 9 Nov 2026)
+export const MULT = [1, 2, 3]; // the points' multiplier per level, whole numbers anyone reads at a glance
 export const GRACE = .15; // a tap this soon after a cell turned Drac is the finger's lag, not a mistake (a goodie or fake that just ran out)
 const FLURRY = [3, 5]; // the carretilla's volley: as many Mulassas as it burnt, within these
 export const FLURRY_WAIT = 2; // half-beat steps before it

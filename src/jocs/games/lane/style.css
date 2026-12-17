@@ -1,10 +1,10 @@
 /* Mulassa Lane's own screens: the road's canvas and the HUD. The look is the base (Plassa's base.css and game.css); this file sets its colour tokens. */
-/* the orange of the road's rubber bands on asphalt grey (owner, 1 Dec 2026); the page, and so the phone's bars, asphalt (as the other
-   games' dark pages); the loading screen orange (--boot-bg: flat #e8681c at its edges, the bars' colour while it loads), its pattern dark (--boot-tile),
-   its card the pattern's brown, see-through (--boot-card: owner, 2 Dec 2026; the line on it 5.2:1) */
+/* the orange of the road's rubber bands on asphalt grey; the page, and so the phone's bars, asphalt (as the other
+ games' dark pages); the loading screen orange (--boot-bg: flat #e8681c at its edges, the bars' colour while it loads), its pattern dark (--boot-tile),
+ its card the pattern's brown, see-through (--boot-card: owner, 2 Dec 2026; the line on it 5.2:1) */
 :root { --accent: #ff8a3d; --button-border: #ff8a3d; --button-gold-bg: linear-gradient(180deg, #ffb27a 0%, #ff8a3d 55%, #e8681c 100%); --button-bg: #262a33e8; --ink: #2a1405; --button-text: #fff4ea; --sheet-color: #2c3039; --sheet-bg: linear-gradient(#3d424e, #262a33); --sheet-radius: 24px; --page-edge: #262a33; --page-bg: #262a33; --boot-bg: radial-gradient(ellipse 110% 42% at 50% 42%, #ff9a52, #e8681c) #e8681c; --boot-tile: #2a140524; --boot-card: #2a140573; --game: #ff8a3d; --score: #ff8a3d; } /* --score: the board's points, orange, not mulassa.cat's lilac */
 canvas#game { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; touch-action: none; }
-/* the distance big at the top, in Baloo as every text (owner, 1 Dec 2026); the pause in the corner */
+/* the distance big at the top, in Baloo as every text; the pause in the corner */
 #hud { position: fixed; z-index: 2; top: calc(var(--sat) + 16px); left: 16px; right: 16px; display: grid; grid-template-columns: var(--round-size, 44px) 1fr var(--round-size, 44px); align-items: start; pointer-events: none; }
 #hud[hidden] { display: none; }
 #hud button { pointer-events: auto; }
@@ -12,7 +12,7 @@ canvas#game { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; tou
 #dist { display: flex; align-items: baseline; gap: .08em; font: 800 clamp(48px, min(15vw, 9dvh), 92px)/1 'Baloo 2', system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #fff8e6; -webkit-text-stroke: .08em #2a1a10; paint-order: stroke fill; }
 #dist small { font-size: .44em; }
 #flash { position: fixed; z-index: 1; inset: 0; pointer-events: none; background: #fff5d8; opacity: 0; }
-/* the home: the road blurred behind it; its sheet in the middle under the logo, as Memory's (owner, 1 Dec 2026) */
+/* the home: the road blurred behind it; its sheet in the middle under the logo, as Memory's */
 .home-cover { background: none; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding-top: calc(var(--sat) + 16px + var(--round-size, 44px) + 12px); }
 /* On Android the open sheet blurs the road and the menu together. Keep the menu's backing when the sheet takes over. */
 @supports not (-webkit-touch-callout: none) {
@@ -25,7 +25,7 @@ canvas#game { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; tou
 .lane-title { --word: #ff8a3d; display: grid; justify-items: center; margin: 0 0 4px; container-type: inline-size; } /* glint and word: Plassa's game.css */
 .lane-title .logo-box, .lane-title .logo { width: 100%; }
 .lane-title .logo-box { translate: -1.3%; } /* its black outline runs 8 units past the viewBox on the right only (316.6 of 308.6): centred by its ink */
-/* a phone (upright: phones only, rotate cover otherwise): the sheet at the foot, the road and the Mulassa above it (owner) */
+/* a phone (upright: phones only, rotate cover otherwise): the sheet at the foot, the road and the Mulassa above it */
 @media (orientation: portrait) { .home-cover { justify-content: flex-end; } }
 /* the end of a hit: the camera on what she hit (culprit.js), the sheet below it, no blur over it */
 #end-menu.shot { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; justify-content: flex-end; }
@@ -38,8 +38,8 @@ canvas#game { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; tou
 .credits .entity svg { width: auto; height: 16px; }
 .credits .entity svg:not(.escut) path { fill: #e0303f; } /* the UAF's flame, red as in mulassa.cat's credits */
 .home-cover .pitch { color: var(--button-text); } /* what the home says, white as the sheet's title line; the small print stays muted */
-/* the home's blur (owner, 2 Dec 2026): the road soft behind the menu, eased in and out as the home comes and goes; a run has
-   none. The cover's opacity carries the blur with it. shortcut: a backdrop blur over the canvas, not measured on the S10 yet */
+/* the home's blur: the road soft behind the menu, eased in and out as the home comes and goes; a run has
+ none. The cover's opacity carries the blur with it. shortcut: a backdrop blur over the canvas, not measured on mid-range Android yet */
 .home-cover { transition: opacity .35s ease, display .35s allow-discrete; }
 .home-cover[hidden] { opacity: 0; }
 @starting-style { .home-cover:not([hidden]) { opacity: 0; } }
@@ -52,12 +52,12 @@ canvas#game { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; tou
   #menu.soft-road:not([hidden]) + .home-blur { -webkit-backdrop-filter: none; backdrop-filter: none; }
   #menu[hidden] + .home-blur { opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s; }
 }
-/* the home (owner, 2 Dec 2026): no sheet around it; the logo over the campanar's lower half (its top stays in the sky), the
-   board's Top 3 under it where there is room, «Juga» at the foot, and one grey card under it: how to play, whose figures,
-   whose tunes. The road is empty: the runner comes with «Juga» (main.js) */
+/* the home: no sheet around it; the logo over the campanar's lower half (its top stays in the sky), the
+ board's Top 3 under it where there is room, «Juga» at the foot, and one grey card under it: how to play, whose figures,
+ whose tunes. The road is empty: the runner comes with «Juga» (main.js) */
 .home-cover .sheet { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(380px, 100%); height: 100%; max-height: none; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
 .home-cover .lane-title { flex: none; width: min(300px, 100%); margin: 0; }
-/* room over the logo, for the campanar's top: .logo-band shares it evenly above and below on phones (owner, 3 Dec 2026) */
+/* room over the logo, for the campanar's top: .logo-band shares it evenly above and below on phones */
 .logo-band { display: contents; }
 .home-cover .sheet > * { flex-shrink: 0; }
 .home-cover .c-top:not([hidden]) { display: block; width: 100%; overflow: hidden; border-radius: var(--button-radius); background: #262a33d9; text-align: left; }
@@ -70,11 +70,11 @@ canvas#game { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; tou
 .home-info { display: flex; flex-direction: column; gap: 12px; width: 100%; box-sizing: border-box; padding: 14px 16px 16px; border-radius: 16px; background: #262a33d9; }
 .home-info .pitch { margin: 0; font-size: 16px; line-height: 1.3; color: var(--button-text); text-wrap: balance; }
 .home-info .credits { margin: 0; padding-top: 12px; border-top: 1px solid #fff3d61c; font-size: 12px; line-height: 18px; }
-/* the credits (owner's pick, Fable's F1, 2 Dec 2026): three flat centred lines in one grammar, a small mark, the name in white,
-   the rest muted; the note is the tunes' mark as the arms and the flame are the entities' */
+/* the credits: three flat centred lines in one grammar, a small mark, the name in white,
+ the rest muted; the note is the tunes' mark as the arms and the flame are the entities' */
 .home-credits { display: flex; flex-direction: column; gap: 8px; }
 .home-info .credits .entity svg { height: 14px; }
-.tunes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; padding-top: 8px; border-top: 1px solid #fff3d61c; } /* the two tunes side by side, a hairline over them and between them (owner) */
+.tunes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; padding-top: 8px; border-top: 1px solid #fff3d61c; } /* the two tunes side by side, a hairline over them and between them */
 .tune + .tune { border-left: 1px solid #fff3d61c; }
 .tune { margin: 0; padding: 0 8px; text-align: center; } /* each tune centred in its column: the note and its name, the composer under them */
 .tune svg { display: inline-block; vertical-align: -2px; margin-right: 6px; width: 14px; height: 14px; fill: var(--accent); stroke: var(--accent); stroke-width: 2.4; } /* mark to name 6, as .entity */
@@ -83,9 +83,9 @@ canvas#game { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; tou
 .tune b { color: var(--button-text); }
 .tune small { display: block; text-wrap: balance; color: var(--muted); } /* as «Figures de» */
 .tune b, .tune small { font-size: 12px; line-height: 18px; }
-/* a phone (owner, 2 Dec 2026): how to play under the logo, on the same dark card surface as the ranking so it reads by day,
-   dusk and night (even over the lit campanar); at the foot one pill, «Crèdits:» and the three marks, the whole of it the button
-   that opens the credits' sheet (credits.js). A wide screen keeps the block itself under «Juga» */
+/* a phone: how to play under the logo, on the same dark card surface as the ranking so it reads by day,
+ dusk and night (even over the lit campanar); at the foot one pill, «Crèdits:» and the three marks, the whole of it the button
+ that opens the credits' sheet (credits.js). A wide screen keeps the block itself under «Juga» */
 @media (orientation: portrait) {
   .logo-band { order: 0; flex: 1 1 0; min-height: 0; width: 100%; display: grid; place-items: center; container-type: size; }
   .home-cover .lane-title { width: min(100cqw, 235cqh, calc(244px + 32cqh)); }
@@ -105,8 +105,8 @@ canvas#game { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; tou
 .credits-sheet .home-credits { gap: 12px; margin-top: 8px; }
 .credits-sheet .credits { margin: 0; font-size: 14px; } .credits-sheet .credits .entity svg { height: 18px; }
 .credits-sheet .tunes { padding-top: 12px; } .credits-sheet .tune b, .credits-sheet .tune small { font-size: 14px; line-height: 20px; }
-/* a wide screen, as Pop's (owner, 2 Dec 2026): one column in the middle, growing with the screen; the logo at Pop's size,
-   how to play in white under it, the Top 3, «Juga», and the credits' card last */
+/* a wide screen, as Pop's: one column in the middle, growing with the screen; the logo at Pop's size,
+ how to play in white under it, the Top 3, «Juga», and the credits' card last */
 @media (orientation: landscape) {
   :root { --col: clamp(340px, min(26vw, 45dvh), 400px); --btn-big-h: 60px; --btn-big-font: 22px; }
   .home-cover .sheet { width: 100%; gap: clamp(10px, 2dvh, 24px); }
@@ -150,13 +150,12 @@ canvas#game { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; tou
     .edge-dim.edge-t, .sheet-edge.edge-t { background-color: var(--edge-dim-top, #37484f); }
     .edge-dim.edge-b, .sheet-edge.edge-b { background-color: var(--edge-dim-bottom, #3d3834); }
     /* Every cover over the road dims it as ⚙'s sheet does (sheets.css .sheet-dim: no blur), and fades as Safari repaints its bars:
-     both in step, linear, ~115 ms (owner's recording, iOS 27.2, 2 Dec 2026: the bars ramp over 7 frames at 60 Hz; an ease-out dim
-     ran ahead of them, a cover with no fade left them behind) */
+ both in step, linear, ~115 ms */
     :is(#pause-menu, #end-menu, #board-menu, #card-menu, #credits-menu) { background-color: #120d09b3; -webkit-backdrop-filter: none; backdrop-filter: none; transition: opacity var(--dim-fade) var(--dim-ease), display var(--dim-fade) allow-discrete; }
     :is(#pause-menu, #end-menu, #board-menu, #card-menu, #credits-menu)[hidden] { opacity: 0; }
     @starting-style { :is(#pause-menu, #end-menu, #board-menu, #card-menu, #credits-menu):not([hidden]) { opacity: 0; } }
     #board-menu:has(~ #card-menu:not([hidden])) { background: none; } /* a card over the board: one dim, not two */
-    /* ...handed over at once: a fading card dim left no dim at all for its first frames, a flash of the road (owner's recording, 4 Dec 2026) */
+    /* ...handed over at once: a fading card dim left no dim at all for its first frames, a flash of the road */
     #board-menu:not([hidden]) ~ #card-menu { transition: none; }
     @starting-style { #board-menu:not([hidden]) ~ #card-menu:not([hidden]) { opacity: 1; } }
     /* The home blur samples beyond the canvas. Blend its last pixels into the

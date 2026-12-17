@@ -13,7 +13,7 @@ const PRAISE_COL = { 0: [C.gold, '#ff9f1c'], 1: ['#7ee0ff', '#3f6fe0'], 2: ['#ff
 // base: the size it settles at (a sprite is painted at it once; pops and count-ins scale that image). The word is
 // blitted as one image, so fading it never lets the dark rim show through the letters.
 // recolour: colours that keep moving (the rainbow chant) repaint one canvas in place instead of a sprite per colour: each
-// new sprite is a new GPU canvas, 10-50 ms of a Galaxy S10's GPU thread, and a hue every 40 ms made the chant hitch.
+// new sprite is a new GPU canvas, 10-50 ms of a mid-range Android's GPU thread, and a hue every 40 ms made the chant hitch.
 export function bigWord(word, x, y, size, cols, rot = 0, maxW = W - 12, base = size, recolour = false) {
   const k = devScale(), bq = k && qSize(base * k) / k, font = `800 ${bq}px ${FONT}`, key = `${word}|${font}|${k}`;
   const dims = c => { c.font = font; const w = c.measureText(word).width + bq * 0.6; return { ww: w, w: w + bq, h: bq * 2.2 }; };

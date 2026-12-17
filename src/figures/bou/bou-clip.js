@@ -1,13 +1,11 @@
-// The Bou's music video on the plaça: «Mira el ball» films its dance with these cameras (figures/common/clip-camera.js, the
-// shots' fields and the rules every film keeps; bou-scene.js filmShot; edited with tools/dev/bou-clip.html; after the Mulassa's
-// clip, tools/videoclip/shots.js on tool/videoclip-mulassa). `rel` shots turn round the heading it had when the shot began,
+// The Bou's music video on the plaça: «Mira el ball» films its dance with these cameras (figures/common/clip-camera.js,
+// bou-scene.js filmShot). `rel` shots turn round the heading it had when the shot began,
 // the others are seen from the play camera's side of the plaça.
 import { bouPose, newBouPose, BOU_TIMING } from './bou-dance.js';
 import { createClip } from '../common/clip-camera.js';
 
 export const BOU_CLIP_SHOTS = {
-  // (the owner's rounds: arran de terra and with a wide lens the Bou read badly and the lens saw in under its skirt; in
-  // profile its face was lost. So: long lenses (fov 30-38) from above the crowd's heads, always on its face's side)
+  // Long lenses (fov 30-38) from above the crowd's heads, on the face's side: low wide lenses read poorly and look under the skirt.
   vast: { az: [-.1, .1], el: [.6, .55], size: [15, 13], y: 1, fov: 38, still: 1 },
   balcony: { az: [-.9, -.9], el: [.38, .38], size: [11, 11], y: 1.4, fov: 35, still: 1 },
   wide: { az: [-.2, -.12], el: [.42, .42], size: [8, 7.5], y: 1.1, fov: 34 },
@@ -21,10 +19,9 @@ export const BOU_CLIP_SHOTS = {
   head: { az: [.4, .35], el: [.3, .3], size: [2.4, 2.3], y: 1.5, fov: 30, rel: 1, ahead: 2, lag: .6, portrait: { size: [2.8, 2.7] } },
   eyes: { az: [.3, .28], el: [.22, .22], size: [1.7, 1.6], y: 1.6, fov: 24, rel: 1, ahead: 2, lag: .6, portrait: { size: [1.5, 1.4] } },
 };
-// [song beat, shot, fit?] (what each answers, in Catalan for the owner: tools/dev/bou-clip.html). fit: { tall, wide }, the shot's
-// size (and, where the plaça stops the lens, its widest, up to 75°) times this on a portrait / landscape frame, where the whole-film measure at 9 screen sizes found the Bou or who
-// comes to touch it cut off (2026-11-10, the owner: «el bou surt molt tallat o no es veu l'ajudant que el va a tocar»). The feet only on the opening's leg passes (bars 1-2 and 5-6). The list ends on the
-// last chord (BOU_CLIP_END).
+// [song beat, shot, fit?]. fit: { tall, wide } scales the shot's size on portrait/landscape frames
+// where narrow viewports would otherwise clip the Bou or its attendant. The feet shots only cover
+// the opening leg passes (bars 1-2 and 5-6). The list ends on the last chord (BOU_CLIP_END).
 export const BOU_CLIP_CUTS = [
   [0, 'vast'],
   [8, 'feet'],

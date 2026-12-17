@@ -24,7 +24,7 @@ function audio(preparing = false) {
     out.connect(ctx.destination);
     const music = ctx.createGain();
     music.gain.value = 1.8; // matches Memory's level (≈ -21 LUFS after the phone-safe low-shelf below)
-    // the bass 9 dB down below 150 Hz: at Memory's ×1.8 it made a phone's speaker buzz (Memory, S10, 3 Dec 2026)
+    // the bass 9 dB down below 150 Hz: at Memory's ×1.8 it made a phone's speaker buzz (Memory, mobile, 3 Dec 2026)
     const bass = Object.assign(ctx.createBiquadFilter(), { type: 'lowshelf' });
     bass.frequency.value = 150; bass.gain.value = -9;
     music.connect(bass).connect(out);

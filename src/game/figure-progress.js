@@ -1,5 +1,5 @@
 // What the project already has of each pending figure, kept by hand. `agreement` only with a written agreement that can be
-// shown (said when there is one, not required: the owner, 16/11/2026); `builder` once somebody is making it on GitHub.
+// shown (said when there is one, not required: design, 16/11/2026); `builder` once somebody is making it on GitHub.
 // A figure without an entry has nothing yet.
 export const MATERIALS = ['photos', 'score', 'video', 'choreography'];
 const PROGRESS = {

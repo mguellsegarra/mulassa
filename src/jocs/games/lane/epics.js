@@ -1,7 +1,7 @@
-// The epics (owner, 1 and 2 Dec 2026; figures.js): far on, now and then a Nan of the run is shown as the Alcaldessa or the former
+// The epics: far on, now and then a Nan of the run is shown as the Alcaldessa or the former
 // mayor, and only a crash says who (the end sheet's name). Chosen on the page alone (road.js), on dice of their own from the
 // run's seed: the replayed rules (rules.js) never see them, so tuning them never changes a log's metres nor RUN_VERSION.
-// The ramp (owner, 2 Dec 2026; B-3500 in docs/jocs/lane-ranking.md): from `from` m their share of the Nans rises and their rest
+// The ramp: from `from` m their share of the Nans rises and their rest
 // shrinks up to PEAK m, so the further she goes the likelier a crash into one; one not met yet is sure by `sure` m.
 import { seeded } from './rules.js';
 

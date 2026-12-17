@@ -1,5 +1,5 @@
 // The selector's first paint, paid under the page cover: Chrome compiles a GPU program for every kind of paint a page has
-// not drawn yet, and the selector's first show did it right under the splash's tap (S10: two ~300 ms frames, ~125 programs,
+// not drawn yet, and the selector's first show did it right under the splash's tap (mobile: two ~300 ms frames, ~125 programs,
 // 821-887 ms lost; rehearsed here 268-319, the longest frame 101-117). While the cover is up the selector shows once as it
 // will look, inert and telling nothing (select-ui.js visible's rehearsal), then hides; the cover lifts after it.
 // A home with more screens than its first (home-select-rehearsal.js) shows them one after another.

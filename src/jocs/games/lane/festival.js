@@ -1,7 +1,7 @@
 // Mulassa Lane's festival drums (band.js plays them past ~650 m): they reuse the band's helpers and its current bus,
 // which stop() swaps for a fresh one, hence bus() and not the bus itself.
 export function createFestival(ctx, { prep, drumOsc, noiseHit, biquad, noise, bus }) {
-  // The festival (owner, 2 Dec 2026, a run past ~650 m): a techno four-on-the-floor bombo, a deep sine drop with a click and
+  // The festival: a techno four-on-the-floor bombo, a deep sine drop with a click and
   // the whole bed ducking under it, a clap on the backbeat, and a noise riser into it.
   function boom(t, vel = 1) {
     const p = prep(t, vel);

@@ -1,4 +1,4 @@
-// The owner\'s approved artistic weights for the LOCAL public trial. No ethnicity/origin fields or inferred identities.
+// Artistic demographic weights for the crowd generator. No ethnicity/origin fields or inferred identities.
 export const PUBLIC_GENDER_WEIGHTS = Object.freeze({ dona: 0.5, home: 0.45, 'no binaria': 0.025, 'no declarat': 0.025 });
 export const PUBLIC_AGE_WEIGHTS = Object.freeze({ '0-14': 0.13, '15-64': 0.67, '65+': 0.2 });
 // Within the approved 15-64 band, retain Idescat's relative 15-24 share (11.6 of 67.2, 2026 provisional).
@@ -8,7 +8,7 @@ const ROBES = ['#33456e', '#2a2a2a', '#5b3b2a', '#6b2f4a', '#2f5a4a', '#8a7d6b',
 const CLOTHES = [...ROBES, '#2f62d6', '#d93a3a', '#3a9d4b', '#f2c230', '#f07a1a', '#ff8fb1', '#29b6c6', '#8e44ad', '#eeeeee', '#c8b28a'];
 const LEGS = ['#2a2a2a', '#5b4a42', '#33456e', '#4a4a5c', '#6b2f4a', '#8a7d6b']; // tights under a skirt
 const darker = c => '#' + c.slice(1).match(/../g).map(h => Math.round(parseInt(h, 16) * 0.75).toString(16).padStart(2, '0')).join('');
-// Hair by the person's declared gender, at the owner's request: women mostly long hair, a fair share of blondes;
+// Hair distribution by declared gender: women mostly long hair, varied tones;
 // bald only on men from 25 up, and rare; grey mostly on the 65+.
 const DARK = ['#2b1d14', '#15110f', '#6b4423'], BLOND = ['#c9a45c', '#e3c27a'], GREY = ['#8c8c8c', '#d9d6cf'];
 const LONG = ['llarg', 'llarg', 'llarg', 'mitja', 'trenes', 'cua', 'monyo', 'rinxols', 'afro'];
@@ -20,7 +20,7 @@ function hairFor(age, gender, beard, random) {
   const grey = age === 'gran' ? random() < 0.75 : age === 'adult' && random() < 0.08;
   return { style, colour: pick(grey ? GREY : [...DARK, ...DARK, '#a0522d', ...BLOND, ...(woman ? BLOND : [])]) };
 }
-// p08 (red dress, long white hair) out: placed by the play shot, she ran in the Bou's conga across the middle (the owner, 18/11/2026)
+// p08 excluded from front review slots so it does not cross the Bou's middle conga path
 export const REVIEW_LOOKS = ['p04', 'p05', 'p02', 'p09', 'p12', 'p06', 'p10'];
 export function populationRandom(seed) {
   let s = seed >>> 0;
@@ -88,8 +88,7 @@ export function buildPublicSpecs(sources, catalogue, seed = 20261020) {
     // Preserve the existing eight appearance examples for review. Additional figures inherit their source skin;
     // these fixed mobility examples are coverage fixtures, not approved disability prevalence weights.
     let look = review.has(i) ? catalogue.find(s => s.id === review.get(i)) : ordinary[Math.floor(random() * ordinary.length)];
-    // the two cane users stand in the public without their cane: in the front row it read as forced (the owner,
-    // 13/11/2026). Same people and places, so nobody else's look is redrawn; the cane stays in the catalogue.
+    // Keep the cane out of front-row crowd slots while preserving the look in the catalogue.
     if (look.mobility === 'basto') look = { ...look, mobility: null };
     const age = ages[i] === '0-14' ? 'infant' : ages[i] === '65+' ? 'gran' : stages[j++];
     const ageBand = age === 'jove' ? '15-24' : age === 'adult' ? '25-64' : ages[i];

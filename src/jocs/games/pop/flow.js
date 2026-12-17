@@ -26,7 +26,7 @@ const BELL = import.meta.env.DEV && params.has('campanar');
 const BELL_FROM = +(params.get('campanar') || 150);
 // dev only (?carretilla): a carretilla 3 s in once two Mulassas are out, then every 6 s, to see her correfoc
 const CARR = import.meta.env.DEV && params.has('carretilla');
-// A run starts on a 3, 2, 1, .6 s each (the owner's pace: a beat and a half at the tune's opening 150 BPM). The run's clock
+// A run starts on a 3, 2, 1, .6 s each. The run's clock
 // only starts after it: the server's replay (pop-score) never sees the count.
 const EACH = .6;
 // each run plays one tune, looped, and the next run the next one (songs.js), remembered across visits; ?song=drac forces one (dev)

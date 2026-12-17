@@ -1,6 +1,6 @@
 // A song's dance structure, read from its own data (song-*.json), for the generic dance engine (game/choreo/planner.js).
 // Pure and symbolic, no audio analysis: the sections (the arrangement's labels in beats, else `sections` in seconds),
-// each split into 8-beat phrases from its first beat (research/reenfocament-cancons/decisions.md 5: beats and phrases
+// each split into 8-beat phrases from its first beat (private mulassa-docs 5: beats and phrases
 // of 8, whatever the song's bar), the finale and the last hit as beats, and an intensity step per section.
 // Everything is in beats of the song's own grid: the tempo is read from `beats`, never from song.bpm.
 import { beatAtTime } from '../../core/beat-grid.js';
@@ -16,7 +16,7 @@ function choreoSections(song) {
   return rows.filter(([b], i) => b < (rows[i + 1]?.[0] ?? Infinity)); // two on one beat (a half-beat pickup): the later one
 }
 
-// The intensity step (research/motor-ball/coreografia.md, «Com creix la intensitat» and rules 5 and 7): 0 waiting,
+// The intensity step (private mulassa-docs, «Com creix la intensitat» and rules 5 and 7): 0 waiting,
 // 1 sober, 2 lively, 3 comic, 4 the finale. The first full section is sober; each new section goes a step up unless it is
 // clearly weaker (sparser notes, fewer big ones, a slower local tempo), then a step down; never two steps at once. A song
 // whose sections never climb to 3 gets its last one there all the same: the figure's own moves (its signature, step 3)

@@ -79,7 +79,7 @@ export const camXYZ = [0, 0, 0], focusXYZ = [0, 0, 0]; // reused by the prop che
 // room behind it (only big tablets need a wider lens) with no tree or lamp near the lens. Her "front" faces it (artistic
 // choice).
 // CAM_AZ / CAM_EL: the play camera's mean direction from her (framePlayCamera sways around it); also where the crowd leaves its gap
-// and which way she faces. The owner\'s pick on a desktop: 81 deg round (nearly side on), 26 deg above.
+// and which way she faces. the chosen pick on a desktop: 81 deg round (nearly side on), 26 deg above.
 export const CAM_EL = 26 * Math.PI / 180, CAM_AZ = -81 * Math.PI / 180;
 export const CAM_DIR = [Math.cos(CAM_EL) * Math.sin(CAM_AZ), Math.sin(CAM_EL), Math.cos(CAM_EL) * Math.cos(CAM_AZ)]; // from her to the camera (unit)
 export const FRONT = CAM_AZ + 0.35; // her dance's front: 20 deg off the play camera, so every pose reads three-quarter (her side, the blanket, the head)

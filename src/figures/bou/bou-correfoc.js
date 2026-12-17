@@ -20,7 +20,7 @@ export const BOU_FX = {
   // second), never two within `gap` s (WCAG 2.3.1: no more than 3 flashes a second); none with reduced motion (bou-show.js)
   strobe: { on: 0.06, gap: 0.34, gain: 0.55, glow: 1.1, spot: '#ffc98a' }, // glow, spot: the follow spot's warm light on the Bou, from above (bou-rave.js draws the beam)
   co2: BOU_TIMING.bars.find(b => b.sourceBar === 84).time, // song s the final's CO2 cannons fire (bou-rave.js)
-  disco: ['#ff3b30', '#ffcc00', '#34c759', '#0a84ff', '#ff2bd6'], // The owner\'s «Disco 70 multicolor»
+  disco: ['#ff3b30', '#ffcc00', '#34c759', '#0a84ff', '#ff2bd6'], // the chosen «Disco 70 multicolor»
   glass: '#262838', // every disco tile's base: the Mulassa clip's cool dark grey (tools/videoclip/stage.js), not black
   pulse: 3, low: 0.35, // a lit tile's flash fades by e^(-pulse * beat fraction) down to `low`
   wave: 14, ring0: 3.2, bar: 4, waveW: 1.5, reach: 16, // the ring: m it runs out to in a bar of `bar` beats, from ring0 (clear of its body), its width (m²); how far the floor stays lit round the Bou (m)

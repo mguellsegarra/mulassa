@@ -87,7 +87,7 @@ a:where(.game-card, .game-play):active { transform: translateY(1px); }
 }
 
 /* a big screen: one grid of margins for the logo, the speaker, the hero's two columns and the row; every card shows at once */
-@media (min-width: 848px) { /* from here five cards of 140 px or more fit the row: narrower, they stood thin and tall (owner, 8 Dec 2026) */
+@media (min-width: 848px) { /* from here five cards of 140 px or more fit the row: narrower, they stood thin and tall */
   #games-menu { --m: max(32px, 5vw); --gap: 16px; --top: 128px; --logo: clamp(320px, 28vw, 760px); --bottom: max(16px, var(--sab)); }
   #games-menu #games-title { top: clamp(28px, 7dvh, 72px); left: var(--m); }
   #games-menu #games-corner { top: calc(clamp(28px, 7dvh, 72px) + (var(--logo) * .2592 - var(--round-size)) / 2); right: var(--m); --round-size: clamp(56px, 2.9vw, 84px); } /* grows with the logo on a large display */

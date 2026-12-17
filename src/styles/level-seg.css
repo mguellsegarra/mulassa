@@ -12,7 +12,7 @@
 @property --sel-halo { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .sel-seg .btn { isolation: isolate; background: radial-gradient(120% 70% at 50% 120%, var(--lv-bg), #0000 72%), var(--button-bg); }
 .sel-seg .btn[aria-pressed="true"] { background: radial-gradient(120% 70% at 50% 120%, var(--lv-on), #0000 72%) 50% 0 / 100% 100%, #fff3d6; box-shadow: inset 0 0 14px 2px #f5c51840; animation: sel-pop .28s cubic-bezier(.3, 1.6, .5, 1), sel-glow var(--lv-t) ease-in-out infinite; }
-/* the warmth per level (the owner chose it over drawn patterns: nothing behind the name) and its breathing period */
+/* the warmth per level and its breathing period */
 .sel-seg .btn[data-level="0"] { --lv-bg: #d9a52140; --lv-on: #f5c51838; --lv-t: 2.6s; }
 .sel-seg .btn[data-level="1"] { --lv-bg: #d9732a66; --lv-on: #f59a1848; --lv-t: 1.8s; }
 .sel-seg .btn[data-level="2"] { --lv-bg: #c8283a90; --lv-on: #e8473f4a; --lv-t: 1.4s; }

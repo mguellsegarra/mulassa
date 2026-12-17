@@ -10,7 +10,7 @@ import { setFigureTheme } from './figure-theme.js';
 import { traitsOf } from '../figures/index.js';
 
 const FIGURE_SONGS = { [MULASSA.id]: mulassaSong, [DRAC.id]: dracSong, [BOU.id]: bouSong };
-// Production songs shown on the home selector, newest release first (the owner's order): the Medley, then the Bou, Drac and Mulassa balls.
+// Production songs shown on the home selector, newest release first: the Medley, then the Bou, Drac and Mulassa balls.
 export const TAP_SONGS = Object.freeze([
   { id: MEDLEY_BOARD_ID, title: 'Medley Nadalenc', composerKey: 'ui.select.traditional', year: null,
     data: medleySong, figureId: null, cover: null, version: MEDLEY_SCORE_VERSION, novelty: true,

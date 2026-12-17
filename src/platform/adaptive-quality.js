@@ -34,10 +34,10 @@ export function adaptiveQuality({ ceiling, level, change, report = () => {}, can
     change(next, reason); down.reset(); sinceChange = 0; cooldown = 2000; clear();
     report({ time, reason, from, to: next, retry, ...context(), ...evidence });
   };
-  // Some phones miss a share of refreshes with any canvas redrawn every frame (a Galaxy S10: ~17%, a tiny WebGL clear
+  // Some phones miss a share of refreshes with any canvas redrawn every frame (a mid-range Android: ~17%, a tiny WebGL clear
   // included): no profile helps. When the lowest one gains less than the overload threshold over the level the drops
   // started from, that level is restored and the threshold counts from this device's floor. A drowning one stays down.
-  // And once a drop proved futile, the song in play is left alone: a Galaxy S10 with its CPU slowed three times (JS 15-19 ms
+  // And once a drop proved futile, the song in play is left alone: a mid-range Android with its CPU slowed three times (JS 15-19 ms
   // a frame, no profile's to shed) went medium, low, minimal, medium, low, minimal in one song, a hitch of up to 787 ms
   // at every switch, never under 40 fps nor over 53 (13/11/2026). Only frames way too slow still step down in a song.
   // A drowning menu is the exception: an iPhone 8 (iOS 16.7) drew the selector at 11 fps at medium and at minimal alike, its

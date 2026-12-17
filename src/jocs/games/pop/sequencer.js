@@ -36,7 +36,7 @@ export function createSequencer(ctx, out = ctx.destination) {
   master.connect(tone).connect(low).connect(comp).connect(out);
   const echo = ctx.createDelay(1), wet = ctx.createGain();
   echo.delayTime.value = .06; // a short room: a longer echo rang old notes over the next chord
-  wet.gain.value = 0; // only the bell's slow time: always on, its 60 ms repeat doubled each note's tail into a buzz on the S10
+  wet.gain.value = 0; // only the bell's slow time: always on, its 60 ms repeat doubled each note's tail into a buzz on mid-range Android
   tone.connect(wet).connect(echo).connect(comp);
   const noise = ctx.createBuffer(1, ctx.sampleRate / 10, ctx.sampleRate), nd = noise.getChannelData(0);
   for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;

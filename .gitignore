@@ -65,3 +65,11 @@ db-backup-*/
 
 # Impeccable design hook: its ignores and cache stay on this machine
 .impeccable/
+
+# Private research, captures, review pages, and social campaigns live in mguellsegarra/mulassa-docs, never in this public repo
+research/
+tools/social/
+tools/qa/clips/
+docs/jocs/research/
+docs/**/*-revisio.md
+captures/

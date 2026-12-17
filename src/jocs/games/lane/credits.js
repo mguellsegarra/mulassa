@@ -8,7 +8,7 @@ const pill = (mark, name) => `<span class="entity">${mark}<span>${name}</span></
 export function showCredits(el) {
   el.innerHTML = pill(escutSvg('valls'), 'Ajuntament de Valls') + pill(UAF_FLAME, 'UAF'); // i18n-ok: proper names
 }
-// A phone's home shows only the marks and «Crèdits» (owner, 2 Dec 2026): the link opens a sheet with the home's own block in it,
+// A phone's home shows only the marks and «Crèdits»: the link opens a sheet with the home's own block in it,
 // put back when it closes. close() is Escape's (main.js back): false when the sheet was not open.
 const NOTE = '<svg class="note" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="16" r="2.8"/></svg>';
 export function creditsSheet() {

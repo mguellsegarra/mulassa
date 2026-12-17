@@ -111,14 +111,14 @@ export async function setupSettings({ game, t }) {
     menu.showModal(); focusIn(menu, 'settings-profile');
   }
   // The boot screen pays Configuració's first paint: Chrome compiles a GPU program for every kind of paint the page has not
-  // drawn yet, and a game's home is mostly WebGL (S10: a 352 ms frame on the first ⚙ otherwise; docs/agents/graphics.md). Drawn
+  // drawn yet, and a game's home is mostly WebGL (mobile: a 352 ms frame on the first ⚙ otherwise; docs/agents/graphics.md). Drawn
   // once as it will look, not modal (no top layer, so under #boot), then shut.
   async function warm() {
     $('settings-profile').hidden = !service.configured;
     // Configuració, and the publish sheet whose seal and perks the Bústia's confirm notice copies (confirm-gate.js; its first
-    // showing cost 100–117 ms on the S10 otherwise)
+    // showing cost 100–117 ms on mid-range Android otherwise)
     const warmed = [menu, $('publish-menu')];
-    // and the install steps where this browser can show them (S10: a 67 ms frame on their first opening otherwise)
+    // and the install steps where this browser can show them (mobile: a 67 ms frame on their first opening otherwise)
     const steps = $('install-steps-menu');
     if (steps.querySelector('[data-for]:not([hidden])')) {
       warmed.push(steps);

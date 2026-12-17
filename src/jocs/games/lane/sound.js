@@ -139,12 +139,12 @@ const VOICES = {
   mula: {
     lane: (at, dir) => bray(at, dir > 0 ? 430 : 520, dir > 0 ? 640 : 350, .11, .72), // same short «hi!», lifted over the louder run music
     cry(at) { bray(at + .05, 760, 620, .28, .45); bray(at + .36, 330, 170, .5, .48); }, // the whole «iii-aaah»
-    step: (at, high) => thump(at, high ? 1100 : 850, .035, 1.4), // a hoof (louder: the owner wants to hear her trot, 1-2 Dec 2026)
+    step: (at, high) => thump(at, high ? 1100 : 850, .035, 1.4), // a hoof (louder: design wants to hear her trot, 1-2 Dec 2026)
   },
   bou: {
     lane: (at, dir) => bell(at, dir > 0 ? 520 : 430, .44), // same ring of the esquellot, lifted over the louder run music
     cry(at) { for (let i = 0; i < 4; i++) bell(at + .04 + i * .1, 500 - i * 30, .34); bray(at + .3, 150, 105, .6, .75, 430); }, // it jangles, then a low «muuu»
-    step: (at, high) => thump(at, high ? 650 : 500, .045, 2.2), // heavier espadrille trot: lower than a hoof, loud enough on a phone speaker (owner, 2 Dec 2026)
+    step: (at, high) => thump(at, high ? 650 : 500, .045, 2.2), // heavier espadrille trot: lower than a hoof, loud enough on a phone speaker
   },
 };
 export const SFX = {
@@ -178,7 +178,7 @@ export const SFX = {
 // Plassa's one switch (music-pref.js) and the music's only: the runners' sounds stay. ?mute: no music for this visit.
 const QUERY = new URLSearchParams(location.search), MUTE = QUERY.has('mute'), SONG_KEY = 'jocs.lane.song';
 const FORCED = import.meta.env.DEV && SONGS[QUERY.get('song')] ? QUERY.get('song') : null;
-const LANE_SONGS = ['aligot', 'bequetero']; // the owner's two for Lane (1 Dec 2026); the calm ones are Memory's
+const LANE_SONGS = ['aligot', 'bequetero']; // the chosen two for Lane (1 Dec 2026); the calm ones are Memory's
 // Lane's sound is band.js (N2, chill hop with a dry lead: owner, 1 Dec 2026); ?band=<id> tries another style in dev.
 let makeBand;
 if (import.meta.env.DEV) {

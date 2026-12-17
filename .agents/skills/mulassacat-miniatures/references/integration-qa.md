@@ -21,7 +21,7 @@ python3 .agents/skills/mulassacat-miniatures/scripts/static_mulassa.py
 python3 .agents/skills/mulassacat-miniatures/scripts/audit_svg.py \
   .agents/skills/mulassacat-miniatures/assets/mulassa-static.svg \
   .agents/skills/mulassacat-miniatures/assets/drac-valls-static.svg
-python3 ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py \
+# Validate skill frontmatter and structure
   .agents/skills/mulassacat-miniatures
 ```
 
@@ -45,7 +45,6 @@ At each size:
 
 ## Evidence and acceptance
 
-Current task artifacts: `~/.t3/artifacts/mulassa-illustration-skill-20261019/`.
 
 The new Drac is a 2026-10-19 manual vector adaptation using this skill, not a historically approved character drawing. Early visual inspection showed overlapping heads reading as one face; moving the far head left/up and near head right/down separated the muzzles. Those placements are artistic values, not measured anatomy. All main colour shapes and details are editable. The approved Mulassa remains unchanged.
 

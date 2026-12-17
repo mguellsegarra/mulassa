@@ -1,4 +1,4 @@
-// The Bou's dance (the owner's phrase notes, 24/10/2026, over the reference video 2xG98OA1QqI): the essence of each phrase,
+// The Bou's dance: the essence of each phrase,
 // not the video's exact path. Keyed on the approved v13 (song beats from timing.json's exact grid, never a BPM).
 // Compass as the review tool's: W = +z (the opening heading), S = +x, E = -z, N = -x; yaw +: W -> S -> E -> N.
 // Two layers: the PATH (where it is and faces, smooth, monotone between keys) and the COMIC layer on every beat, as
@@ -8,7 +8,7 @@ import bouSong from '../../song-bou.json' with { type: 'json' };
 import { beatAtTime } from '../../core/beat-grid.js';
 import { sampleTrack, planBouFeet, prepareBouFeet } from './bou-feet.js';
 import { clamp01, quintic } from '../../core/math.js';
-// The owner's retimes and value changes from the timeline tool (tools/dev/bou-timeline.html): { keys: { id: { shift (beats), ...values } } }
+// the chosen retimes and value changes from the timeline tool (archived dev tool): { keys: { id: { shift (beats), ...values } } }
 import BOU_DANCE_EDITS from './bou-dance-edits.json' with { type: 'json' };
 
 // timing.json's landmarks and grid, as tools/music/build_bou_chart.mjs copies them into the song (the same numbers)
@@ -21,8 +21,8 @@ const at = (n, beats = 0) => (n === 0 ? 0 : bar(n).beat) + beats;
 const PI = Math.PI;
 // The carried lap (m, source bars): round the plaça's centre inside the colla's marks (5.5 m), from its N point
 // Twice round: r 3 m, ~2.7 m/s (faster, a carrier's stride outruns the other's feet), its carriers'
-// steps on the half beats. From the lift (BOU_CARRY.lap, the owner retimes it) it rolls straight out of the middle, opening to `r` over its first
-// `out` keys (eighths of a turn): no sideways carry out to S first (the owner, 05/11/2026: the round starts sooner)
+// steps on the half beats. From the lift (BOU_CARRY.lap retimes it) it rolls straight out of the middle, opening to `r` over its first
+// `out` keys (eighths of a turn): no sideways carry out to S first
 export const LAP = { r: 3, from: 72, in: 3, beats: 35, out: 4, turns: 2, ease: .15, a0: Math.PI / 2 }; // a0: its S point, where it faces its way already (E)
 // The colla's part in the festa, in song beats: they come in from their marks, grip and lift it (`lift` m) over their
 // heads in a single heave on bar 71's last beat: up on bar 72's downbeat, where the music's festa starts), its nose up (`rear` rad), pump it on the beat (`pump` m) and rock it (`wobble`
@@ -53,7 +53,7 @@ const LAPS = 2 * PI * (LAP.turns - 1); // the extra laps' turn, carried on to th
 // How far its rushes go (m from the plaça's centre): head-on at an attendant (5.5 m out) its muzzle stops a hand short of
 // them after the skid's slide; side-on its flank; the diagonal into the gap between two; the slow arc to N, the turn to E
 const RUSH = { head: 2.25, side: 4.1, diag: 2.4, arc: 2.6, turn: 1.9 };
-// The opening's slow turns (the owner's reference, 24/10/2026): the rear carrier nearly turns on the spot and the front one
+// The opening's slow turns: the rear carrier nearly turns on the spot and the front one
 // walks the arc, so the rump hardly moves and the head swings round; in seven beats, so its feet have settled for the
 // next bar's leg swing. Keys on each beat of `beats` from bar `n`, the rump at
 // (0, -RUMP) (where it stands facing W at bar 3: still in the middle through the long notes).
@@ -94,14 +94,14 @@ const PATH = [
   // 43-47 that followed, a rush out to S, is not played since music revision 21: this one leads into 60)
   [60,0, 0,.3,.1],
   // 60-63: near W, short steps and weight changes on the half bar (the music runs on: no long notes for leg swings,
-  // the owner, 05/11/2026), then still on the fermata, breathing (the beat itself slows) before the slow start
+  // design, 05/11/2026), then still on the fermata, breathing (the beat itself slows) before the slow start
   [61,0, .1,.15,.15], [61,2, -.08,.22,.12], [62,0, .12,.12,.2], [62,2, -.05,.2,.14], [63,0, .1,.15,.15], [64,0, 0,0,0],
   // 64-67: very slow, speeding up with the music: a progressive arc out to N, turning to face E
   [65,0, .15,-.05,.3], [66,0, .45*PI,-1.2,1], [68,0, PI,-RUSH.arc,.15],
   // 68-71: out and back with nearly a whole turn, ending near the middle
   [70,0, 2*PI,-.1,-RUSH.turn], [71,0, 3*PI,0,0],
   // 72-83, the festa: in the middle facing E while the colla comes in and lifts it (BOU_CARRY); then round the plaça
-  // on LAP, opening out of the middle (S -> E -> N -> W -> S: the owner's N W S E round, facing its way) with
+  // on LAP, opening out of the middle (S -> E -> N -> W -> S: the chosen N W S E round, facing its way) with
   // part of the public running behind (figures/bou/bou-parade.js); back to the middle, set down
   [72,0, 3*PI,0,0], 'lap', // (lapKeys: on the carry's lap beats)
   [83,2, 5*PI+LAPS,LAP.r,0], // set down where they stop, still while its colla walks off (it never runs into them)
@@ -129,7 +129,7 @@ const GESTURE_KEYS = [
 // eases on them)]. Eased from key to key. The dip always covers the see-saw (front hips never rise past the legs' reach).
 const DIP = 1.25; // the dips read small at the play camera's distance
 // (the intro only bounces and waddles: no nod nor see-saw before the tune)
-// (bars 0-8, the steps, are solemn: knees on the beat but hardly a waddle, the owner 11/11/2026; it lets go from bar 9, BOU_SOLEMN)
+// (bars 0-8, the steps, are solemn: knees on the beat but hardly a waddle 11/11/2026; it lets go from bar 9, BOU_SOLEMN)
 const COMIC_KEYS = [
   [0,0, .02,.005,0,0,0], [1,0, .015,.005,.01,0,0], [2,3, .015,.005,.01,0,0], [3,0, .03,.008,.02,0,0], [4,3, .03,.008,.02,0,0],
   [5,0, .015,.005,.01,0,0], [6,3, .015,.005,.01,0,0], [7,0, .03,.008,.04,0,0], [8,3, .03,.008,.02,0,0],
@@ -147,7 +147,7 @@ const liftKeys = C => [[0,0],[C.grip,0],[C.up,C.lift],[C.lower,C.lift],[C.down,0
 // (front up `sit` rad) while it brakes; over `len` beats from a little before it arrives.
 const SKID = { slide: .3, tail: .22, sit: .12, len: 1.6, lead: .3, wag: 1 };
 const SKID_KEYS = [[20,0,1],[23,0,-1],[28,0,1],[30,0,-1],[32,0,1],[34,0,-1],[37,0,1],[81,2,1]];
-// The keys as played: each authored key's id (`kind:bar+beats`), its beat after the owner's edits (BOU_DANCE_EDITS), and its values.
+// The keys as played: each authored key's id (`kind:bar+beats`), its beat after the chosen edits (BOU_DANCE_EDITS), and its values.
 let YAW, X, Z, GESTURES, COMIC, LIFT, SKIDS, KEYS;
 // [from, to] song beats: the opening's solemn steps end, the head's gags (googly eyes, waggle, gape) come in (pose.calm 1 -> 0)
 export const BOU_SOLEMN = [0, 0];

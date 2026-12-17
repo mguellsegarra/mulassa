@@ -47,7 +47,7 @@ Existing selector CSS computes occupied Drac height as the pixel Mulassa's occup
 
 ## Evidence and limits
 
-Artifacts: `~/.t3/artifacts/mulassa-illustration-skill-20261019/A-svg-fidel/`. `comparativa.html` includes an interactive original/SVG overlay, common-height comparison, and previous/new selector captures. The native-frame optimized trace and normalized master contain the same contours, with only a uniform framing transform changed.
+`comparativa.html` includes an interactive original/SVG overlay, common-height comparison, and previous/new selector captures. The native-frame optimized trace and normalized master contain the same contours, with only a uniform framing transform changed.
 
 At1536x1024 the binary alpha silhouette intersection-over-union is0.99067; mean channel error over the union, composited on brown, is5.39/255. At small sizes the metric changes with edge rasterization; it is evidence, not a guarantee of artistic identity. Side-by-side visual review checked face construction, eyes, teeth, necks, wing, brown plaque, tail and trouser legs. Small texture, colour-quantization and edge differences remain. Do not call it pixel-identical. The owner subsequently approved the final SVG and its local selector card explicitly: "Sí, dono per tancat el Drac" (2026-10-19). This is separate confirmation of the converted result, beyond the earlier raster approval.
 

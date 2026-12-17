@@ -55,7 +55,7 @@
 .orb img { width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; -webkit-touch-callout: none; }
 .orb.empty { /* an empty place to fill: a dashed ring, even all round (SVG, not border-style: dashed) */ background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='47.5' fill='none' stroke='%23e3bf62' stroke-opacity='.6' stroke-width='3' stroke-linecap='round' stroke-dasharray='10.4 8.25' pathLength='298.4'/%3E%3C/svg%3E") center / 100% no-repeat, rgba(20, 14, 24, .45); box-shadow: none; color: rgba(227, 191, 98, .6); font: 800 calc(var(--orb) * .4)/1 'Baloo 2', sans-serif; }
 
-/* The cauldron stands on the message bar; the slots float level with its belly (~.35 of its width above the foot). The scene is only as tall as what comes out rising over the cauldron's mouth needs, so the shelf gets the rest (owner, 16 Dec 2026). */
+/* The cauldron stands on the message bar; the slots float level with its belly (~.35 of its width above the foot). The scene is only as tall as what comes out rising over the cauldron's mouth needs, so the shelf gets the rest. */
 .alq-scene { --pot: clamp(108px, 31vw, 156px); --orb: clamp(70px, 21vw, 96px); position: relative; flex: none; height: calc(var(--pot) * .77 + var(--orb) * .5 + 24px); display: grid; grid-template-columns: 1fr auto 1fr; grid-template-rows: minmax(0, 1fr); align-items: end; padding: 0 12px 8px; }
 .alq-slot { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; background: none; }
 .alq-slot .orb, .alq-result .orb { --orb: inherit; }
@@ -80,7 +80,7 @@
 .alq-result.up { animation: alq-rise .4s cubic-bezier(.2, 1.5, .5, 1); }
 .alq-result.up .orb { box-shadow: 0 0 0 2px #8a6a2c, 0 0 0 3.5px var(--brass), 0 0 26px 8px rgba(255, 215, 106, .75); }
 
-/* bare text with a soft shadow: a dark strip under it read as a box with the words off-centre (owner, 15 Dec 2026) */
+/* bare text with a soft shadow: a dark strip under it read as a box with the words off-centre */
 .alq-msg { margin: 14px 12px 3px; min-height: 26px; padding: 2px 12px; text-align: center; font-size: 15px; line-height: 22px; font-weight: 700; color: #fff2d5; text-shadow: 0 2px 0 #000a, 0 0 10px #000c; }
 
 /* Warm dark plum-burgundy velvet tray in a double brass frame with filigree corners (matches the room's warm wine palette) */
@@ -222,7 +222,7 @@
 @media (prefers-reduced-motion: reduce) { .alq-play::after { animation: none; } }
 /* The home waits for the tap (tap-start.js), as Memory's: logo and tap button over the painting, then corners and «Juga» fade in. */
 .sp-home #menu .alq-play, .sp-home #menu .alq-rank-btn, .sp-home #menu .exit, .sp-home #menu .corner-row, .sp-home #menu .alq-credits-open, .sp-home #menu .alq-home-credits { display: none; }
-.sp-home #menu.alq-menu { padding-top: calc(max(16px, env(safe-area-inset-top)) + 12px); } /* no corner row yet: the logo sits high and glides down to its place on the tap (owner, 16 Dec 2026) */
+.sp-home #menu.alq-menu { padding-top: calc(max(16px, env(safe-area-inset-top)) + 12px); } /* no corner row yet: the logo sits high and glides down to its place on the tap */
 .sp-home #tap-start { justify-self: center; width: auto; min-width: 200px; padding: 0 36px; }
 .sp-in #menu .alq-play, .sp-in #menu .alq-rank-btn, .sp-in #menu .exit, .sp-in #menu .corner-row, .sp-in #menu .alq-credits-open, .sp-in #menu .alq-home-credits { animation: sp-fade .3s ease-out .05s both; }
 @media (prefers-reduced-motion: reduce) { .sp-in #menu * { animation: none !important; } }
@@ -247,12 +247,12 @@
   .alq-menu-actions { --menu-btn-h: clamp(46px, 5.4vh, 56px); width: 100%; }
   .alq-play { font-size: clamp(18px, 2.2vh, 22px); }
   .alq-rank-btn { font-size: clamp(16px, 1.9vh, 19px); }
-  /* compact, so a big collection shows more rows of the shelf (owner, 15 Dec 2026) */
+  /* compact, so a big collection shows more rows of the shelf */
   .alq-col { width: min(100% - 48px, 1040px); padding-top: max(16px, env(safe-area-inset-top)); }
   .alq-top { gap: 4px 12px; }
   .alq-scene { --pot: clamp(120px, 17vh, 200px); --orb: clamp(72px, 10vh, 110px); }
   .alq-title .alq-title-logo { width: min(100%, 150px); }
-  /* clear of the fire's glow (12px under the pot) and the same gap again down to the shelf (owner, 16 Dec 2026) */
+  /* clear of the fire's glow (12px under the pot) and the same gap again down to the shelf */
   .alq-msg { min-height: 32px; margin-top: 16px; margin-bottom: 3px; padding: 0 16px; font-size: 19px; line-height: 28px; }
   .alq-slot b { font-size: 17px; }
   .alq-shelf::after { --filigree: 40px; }
@@ -263,7 +263,7 @@
   .alq-sheet { width: min(100%, 860px); max-height: min(100%, 640px); padding: 20px 24px; }
   .alq-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; align-content: start; }
   .alq-actions { width: min(100%, 448px); margin: 0 auto; }
-  /* the menu painting pre-blurred and darkened (owner, 15 Dec 2026): the mule no longer peeks out behind the bench; baked, not a CSS blur, so nothing is filtered per frame */
+  /* the menu painting pre-blurred and darkened: the mule no longer peeks out behind the bench; baked, not a CSS blur, so nothing is filtered per frame */
   .alq:not(.alq-menu) { background: url(/jocs/alchemy/cards/banc-escriptori.jpg) center / cover, #1b1420; }
 }
 /* A tablet held upright (Alchemy wants it so): the phone column stretched, not a phone strip in the middle of the glass */

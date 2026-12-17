@@ -2,7 +2,7 @@
 // outgoing shot is copied onto #reel-fade (over the plaça, under the HUD) and fades out over the new shot. It stays live: each
 // frame of the fade renders the dance again from the outgoing camera (a frozen frame over a figure still
 // turning read as two of her, one stopped). One extra render every other frame for REEL_FADE_MS, at every cut (about every two bars):
-// every frame, a Galaxy S10 at medium dropped ~10% of a fade's frames (3% between them); every other, about a third fewer (a
+// every frame, a mid-range Android at medium dropped ~10% of a fade's frames (3% between them); every other, about a third fewer (a
 // frozen copy: ~4%, but read as two of her). The fade's opacity runs on the compositor.
 import { OUTGOING_LENS } from '../scene/framing.js';
 

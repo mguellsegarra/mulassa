@@ -1,6 +1,6 @@
 // Lane's voxel figures as one mesh with no flicker. Two boxes of different colours whose faces lie on one plane, face the same
 // way and overlap flicker as the figure turns or the camera comes near (z-fighting: the Gegants' faces on the end sheet, the
-// Nans, the campanar's top; owner, 1 Dec 2026). Before merging, the later box of each such pair (the detail drawn on the
+// Nans, the campanar's top). Before merging, the later box of each such pair (the detail drawn on the
 // other) steps `push` out of that plane, too little to see (more far off: the depth buffer's step grows with the distance).
 
 const E = 1e-6;

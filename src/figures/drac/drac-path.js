@@ -1,6 +1,6 @@
 // The Drac's root path, in REFERENCE seconds (the source video's own clock: Ball del Drac de Valls, Sant Joan 2018,
 // pm-lEViiPK0): where the carrier stands and where the shell faces. The game reaches it through figures/drac/drac-time.js
-// (song time -> reference seconds); tools/dev/drac-compare shows it against the video. Pure and seekable, no allocations
+// (song time -> reference seconds); archived dev tool shows it against the video. Pure and seekable, no allocations
 // per call. Positions are model units on the floor (0, 0 = the "zona intermèdia"; +z towards the source camera, +x
 // screen right from it). Yaw is degrees, unwrapped, + = anticlockwise from above (front +z turns to +x, heads to screen
 // right); 0 = front to the camera. The game shows this frame through DANCE_FRAME (figures/drac/drac-layout.js).

@@ -1,5 +1,5 @@
 // The boot screen's funny lines under the running Mulassa: mulassa.cat's loading jokes (src/i18n/locales/<lang>/boot.json,
-// written by Codex) and its memory of the lines seen on this device (ui/loader.js jokes(), same key), so a game opens
+// Shared boot-line helper and its memory of the lines seen on this device (ui/loader.js jokes(), same key), so a game opens
 // with lines the player has not read yet. The lines already seen go last; never the same line twice in a row. As
 // mulassa.cat's cover (ui/loader.js ready()): the boot screen leaves only at a line's end, once one has been read whole.
 import { lang } from './locale.js';

@@ -4,7 +4,7 @@
 // (i18n/locale.js) reads its own search and is not a flag.
 // Read debug parameters through `Q`.
 // A QA build (`QA_BUILD=1 npx vite build`, vite.config.js: refused in CI) is a dev host wherever it is served: a rented
-// phone (tools/qa/device/, AWS Device Farm) only reaches it through a public tunnel. Never deployed.
+// phone (tools/qa/device/, remote device testing) only reaches it through a public tunnel. Never deployed.
 const QA_HOST = typeof __QA_BUILD__ !== 'undefined' && __QA_BUILD__;
 export const DEV_HOST = QA_HOST ? /^/ : /^(localhost|127(\.\d+){3}|\[::1\]|0\.0\.0\.0|.+\.(localhost|local|test)|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2})$/;
 export const PUBLIC_FLAGS = ['perf', 'hide', 'vp', 'figura'];

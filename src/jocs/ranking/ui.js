@@ -89,7 +89,7 @@ export function setupRankingUI({
         if (kept) try { await m.publish(kept); forgetSent(m, kept); } catch (e) { if (REFUSED.has(e.code)) forgetSent(m, kept); }
         const { place } = await m.me().catch(() => ({}));
         if ($('menu-top')) top3(m); // not awaited: the home shows without it, the three come in when they are here
-        raiseBest(place?.score); // played elsewhere: the HUD and the end sheet measure a run against it; the home's button never shows the place (the owner's call, 10 Nov 2026)
+        raiseBest(place?.score); // played elsewhere: the HUD and the end sheet measure a run against it; the home's button never shows the place
       } while (syncAgain);
     })().finally(() => { syncing = null; });
     return syncing;

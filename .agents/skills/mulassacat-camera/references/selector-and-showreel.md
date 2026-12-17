@@ -2,7 +2,7 @@
 
 History and reasons. The current rules are in `docs/ui/selector.md` («Selector showreel», «Selector camera»); recheck numbers in the code.
 
-Threads: Càmera adaptativa del bestiari (2026-10-19, Opus, reviewed twice by Sol 6.1), Fer visible la demo del ball (2026-10-22/23), Enquadrar suaument el ball del selector (2026-10-23), the Bou's entry from Integrar el Bou jugable.
+Design history and review notes are archived in the private `mulassa-docs` repository.
 
 ## Owners
 

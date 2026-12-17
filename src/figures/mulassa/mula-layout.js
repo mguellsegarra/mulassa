@@ -1,6 +1,6 @@
 // Where the Mulassa's dance sits: the fixed rehearsal compass, the four attendants on it, and the one frame that carries
 // the dance's coordinates (the 2017 reference's: x right of its camera, z towards it) into the plaça.
-// The owner\'s convention (validated): W is the heading she opens with, E its opposite; positive yaw goes W -> S -> E -> N.
+// the chosen convention (validated): W is the heading she opens with, E its opposite; positive yaw goes W -> S -> E -> N.
 // Script labels for the floor, not geographic north, never tied to a camera. Pure (no three.js); the scene, the colla,
 // the crowd and dev/bestiari-compare read it.
 // GAME ADAPTATION: the four standing attendants on W/N/S/E. Her four carriers are under the cloth (UAF); the recordings

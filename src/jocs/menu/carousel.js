@@ -42,7 +42,7 @@ export function setupGamesCarousel(doc = document) {
         if (!done) { probe.remove(); return; }
         put();
         // the still shows its old picture until its new src decodes (iOS: a frame or more): the previous game flashed back
-        // behind the new one at the fade's end (owner's recording, 2 Dec 2026). The faded-in poster covers it until then.
+        // behind the new one at the fade's end. The faded-in poster covers it until then.
         Promise.resolve(still.decode?.()).catch(() => {}).then(() => probe.remove());
       };
       fade.onfinish = () => end(true);

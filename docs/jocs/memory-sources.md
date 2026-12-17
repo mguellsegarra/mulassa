@@ -1,6 +1,6 @@
 # Card illustration references
 
-Generated with Codex's built-in imagegen. All cards use the same local style reference: `public/icon-512.png`. The pixel portraits in `src/figures.js` were consulted only as a rough guide. Photographs were inspected before generation. The images are simplified interpretations for 64 px cards, not documentary reproductions.
+All cards use the same local style reference: `public/icon-512.png`. The pixel portraits in `src/figures.js` were consulted only as a rough guide. Photographs were inspected before generation. The images are simplified interpretations for 64 px cards, not documentary reproductions.
 
 The six Memory 1.5.2 illustrations have square 1024 px PNG masters. Use the crop in `art/cards/crops.json` for the four individual giants and the full canvas for the paired giants and the baroque eagle. Resize the square to 640 × 640 with Lanczos resampling and save a quality-90 JPEG. The single figures fit within 80% of the square’s height and 72% of its width.
 
@@ -281,7 +281,7 @@ Technical fidelity limitation: backgrounds are visually flat saturated colors, b
 - Rendering limitation: reviewed and regenerated for flat fills; subtle tonal variation remains, so exact uniform RGB backgrounds and strict 2–3-tone fills are not achieved. No drawn frame or lettering; torso reaches the bottom edge.
 
 
-# Giants added from the Bestiari de Valls dossiers (mbp-m1)
+# Giants added from the Bestiari de Valls dossiers
 
 ## gegant-calcot
 - Dossier 15-gegant-calcot, confidence high

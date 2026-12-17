@@ -7,7 +7,21 @@ import { readFileSync } from 'node:fs';
 import { createDracTime, dracTime as d } from '../../../src/figures/drac/drac-time.js';
 import { beatAtTime } from '../../../src/core/beat-grid.js';
 import { compileForm } from '../../../src/music-form/compile.js';
-import { VERIFIED } from '../../../tools/dev/drac-compare/phrases.js';
+
+// Verified carrier foot placement arrival windows [leg, lo, hi] in reference video seconds.
+const VERIFIED = [
+  ['F', 0.5, 0.7], ['C', 1.0, 1.2], ['F', 1.5, 1.7], ['C', 2.0, 2.1],
+  ['F', 2.6, 2.8], ['C', 3.0, 3.2], ['F', 3.6, 3.8], ['C', 4.0, 4.2], ['F', 4.6, 4.8], ['C', 5.0, 5.2], ['F', 5.6, 5.8], ['C', 6.0, 6.2],
+  ['F', 6.6, 6.8], ['C', 7.1, 7.3], ['F', 7.6, 7.7], ['C', 7.9, 8.1],
+  ['F', 8.6, 8.8], ['C', 9.1, 9.2], ['F', 9.6, 9.8],
+  ['F', 10.6, 10.8], ['C', 11.1, 11.3], ['F', 11.6, 11.8], ['C', 12.1, 12.3], ['F', 12.6, 12.8],
+  ['F', 14.5, 14.7], ['C', 15.0, 15.2], ['F', 15.5, 15.7],
+  [null, 28.2, 28.8],
+  ['F', 29.2, 29.4], ['C', 30.2, 30.4], ['F', 31.2, 31.4], ['C', 32.2, 32.4],
+  [null, 39.8, 40.0], [null, 40.7, 40.9],
+  ['C', 58.2, 58.4], ['F', 58.7, 58.8],
+  ['F', 73.3, 73.5], ['C', 74.3, 74.5], ['F', 75.3, 75.5], ['C', 76.2, 76.4],
+].map(([leg, lo, hi]) => ({ leg, lo, hi }));
 
 const read = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const song = read('../../../src/song-drac.json'), form = read('../../../music/drac/drac-form.json'), tl = compileForm(form, read('../../../music/drac/drac-score.json'));
@@ -70,7 +84,7 @@ assert(bpm.slice(12, 42).every(t => t < 122.3) && bpm.slice(202, 222).every(t =>
 const hitRef = d.refAt(song.end);
 assert(hitRef > 104 && hitRef < 104.8, `the final hit at ref ${hitRef.toFixed(3)} s, inside the settle`);
 
-// ---- the audited foot placements (dev/drac-compare/phrases.js VERIFIED) against the nearest beat of the song
+// ---- the audited foot placements against the nearest beat of the song
 const feet = VERIFIED.map(v => {
   const c = (v.lo + v.hi) / 2, b = d.beatAtRef(c), k = Math.round(b), at = d.refAt(B[k]);
   return { ...v, c, b, k, off: c - at, inside: at >= v.lo - 1e-9 && at <= v.hi + 1e-9 };

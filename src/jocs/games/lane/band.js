@@ -148,7 +148,7 @@ export function createBand(ctx, out = ctx.destination) {
   function lead(t, midi, dur, vel = 0.85) {
     const p = prep(t, vel, dur);
     if (!p) return;
-    // a soft swell in and a short fade out (owner, 1 Dec 2026: too sharp a start and too dry an end), still under the next note
+    // a soft swell in and a short fade out, still under the next note
     const { at, v } = p, f = hz(midi - 12), len = Math.max(0.08, Math.min(dur * 0.8, 0.6));
     const flt = biquad(ctx, 'lowpass', clamp(f * 2.2, 500, 900), 0.5);
     flt.connect(curBus().root);

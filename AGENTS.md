@@ -3,6 +3,21 @@
 A Taiko-style rhythm game (Vite + three.js, no framework) about the Mulassa de Valls (Fira de Santa Úrsula).
 Agent docs are in English; **Catalan is the source language for UI copy; released translations use the i18n catalogues** (see `docs/agents/ui.md`).
 
+## Public repository & private docs (`mulassa-docs`)
+
+**This repository (`mguellsegarra/mulassa`) is PUBLIC.** Keep internal iteration artifacts out of it:
+
+- **What goes into the private companion repository `mguellsegarra/mulassa-docs`** (cloned alongside this repo at `../mulassa-docs`):
+  - Screenshots, screen recordings, visual review packs, before/after captures, and raw proposal SVGs/PNGs.
+  - One-off review pages, A/B design proposals, and figure comparison viewers (never add throwaway review pages under `tools/dev/`).
+  - Choreography/music research logs, market research, rollout plans, handoff notes, and review transcripts (`research/`, `docs/jocs/research/`, `*-revisio.md`).
+  - Social media campaigns, teasers, and raw source assets for unreleased figures (`tools/social/`, `tools/qa/clips/`, raw score PDFs/zips).
+- **What stays in this public repository:** production code, tests, active build/QA tooling, concise technical docs (`docs/`), and reusable skills (`.agents/skills/`).
+- **Never commit private or internal metadata** in code comments, docs, or skills:
+  - No personal names or verbatim owner feedback quotes ("Marc", "the owner: ..."), no AI model/provider names ("Codex", "Claude", "Opus", "Sonnet", "Gemini"), and no thread/worktree provenance logs.
+  - No local filesystem paths (`~/.t3/`, `~/.codex/`, `/Users/...`, `/Volumes/...`), personal machine hostnames, LAN IP addresses, personal accounts, or password-vault names.
+  - Write neutral technical comments explaining *why* the code behaves as it does, not *who* asked for it or *which* iteration produced it.
+
 ## Read by area
 
 This file holds the rules that apply to every task. Read the page for the area you touch before changing it; they are in `docs/agents/`.

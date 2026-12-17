@@ -1,6 +1,6 @@
 // Where the Drac's dance sits: the four clapping helpers who orient its carrier and the one frame that carries the
 // whole dance into the plaça. Pure (no three.js); the scene and dev/drac-compare both read it.
-// The owner\'s dance convention (validated): S follows the opening advance, SPOTS.S0 -> SPOTS.A; N is its opposite, W / E the
+// the chosen dance convention (validated): S follows the opening advance, SPOTS.S0 -> SPOTS.A; N is its opposite, W / E the
 // perpendicular axis. Not the camera's axes, not a geographic bearing. APPROXIMATE: the centre (SPOTS.S0) and the radius
 // are chosen to frame the inferred path, not measured in the source. Radius 5.1 m (was 4.5 provisional): the smallest that
 // keeps every helper 0.3 m clear of the Drac's footprint (wings and tail included) over the whole path; at 4.5 the close

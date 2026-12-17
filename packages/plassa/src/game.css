@@ -258,8 +258,8 @@ svg.podium { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap
 #board-menu .board-sheet { height: min(640px, 100%); } /* one height from the first frame: loading, a short board, a long one */
 #board-menu .board-list:is(:empty, :has(> .more[hidden]:only-child)) { display: none; } #board-note { margin-block: auto; } /* loading, empty, error: centred */
 #board-menu .board-list { overflow-anchor: none; } /* a page lands under the rows in view or before the gap: nothing to anchor, and Safari has none */
-/* rows out of view skip style and layout: 63 of them on opening cost a 50-73 ms task on the S10, none with this (12 Nov
-   2026); 46 px, a row's own height, so the jump to the own row lands where it should */
+/* rows out of view skip style and layout: 63 of them on opening cost a 50-73 ms task on mid-range Android, none with this (12 Nov
+ 2026); 46 px, a row's own height, so the jump to the own row lands where it should */
 #board-list > li:not(.gap, .more) { content-visibility: auto; contain-intrinsic-size: auto 46px; } /* rows only: «…» and the end line are another height */
 .board-sheet .board-jump { flex: none; align-self: center; margin-block: -4px; padding-block: 0; }
 .board-sheet .board-jump.off { visibility: hidden; } .board-sheet .board-jump.none, .board-sheet:has(#board-note:not([hidden])) .board-jump { display: none; } /* loading, empty, error: no phantom jump slot pushing #board-note off-centre */

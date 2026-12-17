@@ -45,7 +45,7 @@ export function createViewport({ renderer, camera, world, pixelRatio, isRunning,
   return { fit, flush: () => { if (needFit) fit(); }, get baseFov() { return baseFov; } };
 }
 
-// the Mulassa stands between the camera and what she hit: she fades out of the end's shot (owner, 1 Dec 2026). Her meshes
+// the Mulassa stands between the camera and what she hit: she fades out of the end's shot. Her meshes
 // swap to see-through copies of their materials while she goes (the voxel material is shared with the road's figures) and get
 // their own back for the next run. → fade(a): 1 seen as always, 0 gone
 export function fader(g) {

@@ -8,7 +8,7 @@ import { PAS_BAND } from './rules.js';
 
 const WIDE = 8.2, WHITE = '#f4f1e8', RED = '#b8463a'; // the asphalt, edge to edge
 
-// a rubber band at z: black and yellow modules in turn, as the catalogues' (owner, 1 Dec 2026), two reflectors on each
+// a rubber band at z: black and yellow modules in turn, as the catalogues', two reflectors on each
 function bandAt(v, z) {
   const modules = 16, w = WIDE / modules;
   for (let i = 0; i < modules; i++) {

@@ -30,7 +30,7 @@ export function createHero(canvas) {
   sun.position.set(-6, 12, 8);
   scene.add(new THREE.HemisphereLight('#fff3d6', '#8a6a4a', 2.1), sun);
   const mula = mulaRig(), drac = dracRig();
-  // the home's pair (the owner's call, 10 Nov 2026): she behind, so higher on the screen (the raised camera), and the bigger;
+  // the home's pair: she behind, so higher on the screen (the raised camera), and the bigger;
   // the Drac in front on the right, lower and smaller, facing her and us. The end sheet's culprit keeps the rigs' own scale.
   const HOME = { mula: [[-1.3, 0, -.4], MULA_SCALE * 1.3], drac: [[1.7, 0, .9], DRAC_K * .8] };
   const atHome = () => {
@@ -75,7 +75,7 @@ export function createHero(canvas) {
     const hop = still.matches ? 0 : Math.abs(Math.sin(t * 3.5));
     poseMula(mula, P, t, 0, fire * .6); // she panics a little while it roars
     mula.root.position.y = hop * .35;
-    mula.root.rotation.set(0, -(MULA_YAW + P.yaw) + Math.sin(t * .7) * .15, Math.sin(t * 3.5) * .06); // the mirror of her three-quarter: she looks away from the Drac (the owner's call, 10 Nov 2026)
+    mula.root.rotation.set(0, -(MULA_YAW + P.yaw) + Math.sin(t * .7) * .15, Math.sin(t * 3.5) * .06); // the mirror of her three-quarter: she looks away from the Drac
     poseDrac(drac, PLAY, t, 0, fire);
     playDrac(fire);
     const breath = 1 + Math.sin(t * 2.4) * .025;
@@ -100,13 +100,13 @@ export function createHero(canvas) {
 
   // both figures in view, whatever the box's shape: the camera backs off along a raised three-quarter line
   function fit() {
-    // read each frame, not from a ResizeObserver: its late size during the splash's scale reallocated the buffer on the tap (S10, 8 taps: 60-190 ms task; this way 0)
+    // read each frame, not from a ResizeObserver: its late size during the splash's scale reallocated the buffer on the tap (mobile, 8 taps: 60-190 ms task; this way 0)
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h || (w === W && h === H)) return;
-    // the splash only scales the home's box (tap-start.js): the home's buffer, stretched; a new one stalled the tap ~100 ms (S10)
+    // the splash only scales the home's box (tap-start.js): the home's buffer, stretched; a new one stalled the tap ~100 ms (mobile)
     if (W && document.body.classList.contains('sp-home') && Math.abs(w / h - W / H) < .01) return;
     W = w; H = h;
-    // the end sheet keeps the home's buffer, contained by CSS (#end-art canvas): a new one stalled its opening 50-200 ms (S10)
+    // the end sheet keeps the home's buffer, contained by CSS (#end-art canvas): a new one stalled its opening 50-200 ms (mobile)
     const pr = pixelRatio(w, h);
     if (!(solo && bw) && (w !== bw || h !== bh || pr !== bp)) { renderer.setDrawingBufferSize(w, h, pr); bw = w; bh = h; bp = pr; }
     camera.aspect = bw / bh;

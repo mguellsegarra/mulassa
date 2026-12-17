@@ -224,7 +224,7 @@ export function drawCard(c, format, d, hero) {
 }
 export const cardAlt = (format, d) => (d.song ? `${d.song}. ` : '') + tr('hud.card.alt', { format: tr(format === 'story' ? 'hud.card.altStory' : 'hud.card.altPost'), figure: tr(traitsOf(d.figureId).cardAlt), score: d.score ?? '—', pct: d.pct, level: d.diffName, combo: d.maxCombo });
 // The JPEG is encoded in a worker where the browser can: on the main thread toBlob froze the share sheet's opening
-// (~100 ms on a Galaxy S10, 3 s into the results). Without OffscreenCanvas, or if the worker fails, toBlob as before.
+// (~100 ms on a mid-range Android, 3 s into the results). Without OffscreenCanvas, or if the worker fails, toBlob as before.
 let jpegWorker = null, jpegSeq = 0;
 const offscreenJpeg = typeof Worker === 'function' && typeof OffscreenCanvas === 'function' && typeof createImageBitmap === 'function';
 const mainJpeg = (canvas, quality) => new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('card')), 'image/jpeg', quality));

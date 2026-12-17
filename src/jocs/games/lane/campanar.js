@@ -1,7 +1,7 @@
 // Sant Joan de Valls, in metres from photographs. The square shaft, octagonal belfry, stone pinya and open iron
 // crown keep their real proportions. The masonry and metalwork use shapes large enough to read from the road.
 // tint: the colour of the distance over every colour (world.js town).
-// Seen from 100-130 m, a pixel is 14-21 cm: nothing thinner than LINE/IRON_LINE, or it blinks as the camera jolts (owner, 1 Dec 2026).
+// Seen from 100-130 m, a pixel is 14-21 cm: nothing thinner than LINE/IRON_LINE, or it blinks as the camera jolts.
 import * as THREE from 'three';
 import { Vox, MAT } from '../../../scene/models/voxel.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';

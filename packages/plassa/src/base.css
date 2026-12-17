@@ -81,7 +81,7 @@ p .btn-link::after { display: none; } /* a link inside a sentence: its slop woul
 /* «Juga»: the cream pill that starts a game (the launcher's hero, a game's home); its shadow takes the game's --game */
 .game-play { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-width: 160px; height: 60px; margin-top: 8px; padding: 0 34px 0 28px; border: 0; border-radius: 30px; background: #fff3d6; color: #2a1a10; font: 800 24px/1 'Baloo 2', system-ui, sans-serif; cursor: pointer; box-shadow: 0 4px 0 color-mix(in srgb, var(--game) 55%, #120b07); }
 .game-play svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
-/* a soft hop now and then says «press here»; it ignores reduced motion on purpose (the owner's call), like the backdrop */
+/* a soft hop now and then says «press here»; it ignores reduced motion on purpose, like the backdrop */
 .game-play { animation: game-play-hop 2.4s ease-in-out infinite; }
 .game-play:hover, .game-play:focus-visible { animation-play-state: paused; }
 @keyframes game-play-hop { 0%, 60%, 100% { translate: 0 0; } 70% { translate: 0 -8px; } 80% { translate: 0 0; } 87% { translate: 0 -3px; } 94% { translate: 0 0; } }

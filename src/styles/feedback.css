@@ -58,7 +58,7 @@ body:has(#viewmode.idle) #photo-figs:not(:hover, :focus-within) { opacity: .25; 
 #photo-touch .ps-base.run .ps-knob { background: #f5c518; }
 /* the jump's centre: 64 px in from the edge, 70 px up; the others are placed from it */
 #photo-touch .ps-actions { position: fixed; right: calc(var(--ps-mx) + 64px); bottom: calc(var(--ps-my) + 70px); width: 0; height: 0; pointer-events: none; }
-#photo-touch .ps-btn { position: absolute; display: grid; place-items: center; width: 64px; height: 64px; margin: -32px -32px 0 0; min-height: 0; padding: 0; overflow: hidden; border: 3px solid #2a1a10; border-radius: 50%; color: #fff3d6; box-shadow: 0 5px 0 #2a1a10, 0 8px 12px #0006, inset 0 3px 0 #fff5; pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; } /* arcade buttons, one colour per move (owner's choice over the gold-edged round buttons) */
+#photo-touch .ps-btn { position: absolute; display: grid; place-items: center; width: 64px; height: 64px; margin: -32px -32px 0 0; min-height: 0; padding: 0; overflow: hidden; border: 3px solid #2a1a10; border-radius: 50%; color: #fff3d6; box-shadow: 0 5px 0 #2a1a10, 0 8px 12px #0006, inset 0 3px 0 #fff5; pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; } /* arcade buttons, one colour per move */
 #photo-touch .ps-btn svg { width: 64%; height: 64%; stroke-width: 0; }
 #photo-touch .ps-btn img { width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
 #photo-touch .ps-btn.down { translate: 0 4px; box-shadow: 0 1px 0 #2a1a10, inset 0 3px 0 #fff3; }
@@ -233,7 +233,7 @@ body:has(#radio-menu:not([hidden]), #radio-now:not([hidden])[data-visible="true"
   #radio-menu { padding: 8px 10px 4px; } #radio-menu h2 { margin-bottom: 4px; font-size: 16px; }
   .fm-row { min-height: 46px; margin-bottom: 4px; gap: 10px; } .fm-row[data-kind="off"] { min-height: 42px; } .fm-art { width: 36px; height: 36px; }
 }
-@media (pointer: coarse) and (max-height: 380px) { /* the list needs ~360 px (Safari's bars leave ~270, an S10 360): the four rows as a 2×2 grid (~120 px) use the spare width, no scroll (the title stays for screen readers) */
+@media (pointer: coarse) and (max-height: 380px) { /* the list needs ~360 px (Safari's bars leave ~270, an mobile 360): the four rows as a 2×2 grid (~120 px) use the spare width, no scroll (the title stays for screen readers) */
   #radio-menu { --radio-width: min(500px, calc(100% - var(--radio-left) - var(--radio-right))); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px; top: calc(62px + env(safe-area-inset-top)); max-height: calc(100% - 74px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
   #radio-menu h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .fm-row, .fm-row[data-kind="off"] { margin: 0; gap: 8px; padding-right: 8px; } .fm-t :is(b, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

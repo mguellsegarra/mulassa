@@ -3,10 +3,7 @@
 Status: 1.3.0 ships only Mulassa Pop (mulassa.cat/pop: page `pop/index.html`, code in `src/jocs/games/pop/`, source project `pica-la-mulassa`). The other games were taken out of this branch before release; each one waits on its own `jocs/<id>` branch, at the state it had here (7e0e749), until its release (table below). The selector's gamepad opens the launcher, the games' own page (`/jocs/`).
 
 Research, in Catalan, copied from `mulassa-minijocs/notes/` on 2026-11-01 (that project may have moved on since):
-- `research/cataleg-jocs.md`: the catalogue of game ideas.
-- `research/recerca-mercat.md`: market research and the owner's references (SubaraCity, merge games, Doodle God).
-- `research/jocs-fisics.md`: physical games about the Seguici and similar festes.
-- `research/actius-reutilitzables.md`: assets the game can lend.
+Internal research notes (`research/cataleg-jocs.md`, `recerca-mercat.md`, `jocs-fisics.md`, `actius-reutilitzables.md`) are archived in the private `mulassa-docs` repository.
 
 ## Decisions from the owner
 

@@ -44,8 +44,8 @@
 .sel-card { overflow: clip; } /* the panels' square corners stay inside the rounded card and its ring */
 .sel-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #fff3d624; pointer-events: none; }
 /* No dashed edge on a pending card: it was the one paint that switched its tile's raster mode, so the first one to
-   scroll into view (a phone's first figure change) built ~22 GPU programs in one frame of 374-667 ms on an S10 with no
-   shader cache (docs/agents/reference/dom-costs.md). Its silhouette says it is pending. */
+ scroll into view (a phone's first figure change) built ~22 GPU programs in one frame of 374-667 ms on an mobile with no
+ shader cache (docs/agents/reference/dom-costs.md). Its silhouette says it is pending. */
 .sel-card.aviat:not([data-id="la-teva-colla"]) .por img { filter: saturate(.75) brightness(.92); }
 /* The portrait stands on the caption, on a floor shared by every card; the svg is exactly its columns × a whole-pixel
    cell, so no figure is resampled (each keeps square, equal pixels). */
@@ -64,7 +64,7 @@
      the soles stand on the floor. A figure's cell never exceeds its own box, so a wide group of gegants held back by the width still
      stands tallest. */
   /* --por-w/--por-h: the box's content size, written by select-layout.js; 50 size containers (cqw/cqh) made every restyle of
-     the page lay each out on its own (a sheet opening: ~280 ms on a Galaxy S10) */
+ the page lay each out on its own (a sheet opening: ~280 ms on a mid-range Android) */
   .sel-card .por img { --ref: min(var(--reach) * var(--por-h) / 14, var(--sky) * var(--por-w) / 18);
     --cell: max(2px, min(var(--s, 1) * 14 * var(--ref) / (var(--gh) - 2), var(--sky) * var(--por-h) / (var(--gh) - 2), var(--sky) * var(--por-w) / (var(--gw) - 2)));
     width: calc(var(--gw) * var(--cell)); height: calc(var(--gh) * var(--cell)); margin: calc(-1 * var(--cell)); } /* the rim on every side: the margin box is the drawing, so a full-height figure still aligns to the floor */
@@ -150,7 +150,7 @@ html:not([lang="ca"]) .sel-footer :is(#select-next, #select-play, #select-figure
 
 body.view-mode #select { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s, visibility 0s .2s, display .2s allow-discrete; }
 #select { transition: opacity .2s, visibility 0s, display .2s allow-discrete; } /* return visibility immediately so the saved card can take focus */
-/* On touch, drop the selector before painting the play controls. Fading the whole carousel over them stalled the S10. */
+/* On touch, drop the selector before painting the play controls. Fading the whole carousel over them stalled mid-range Android. */
 @media (pointer: coarse) { #select[hidden] { transition: none; } }
 /* The figure's heart count on its card: a dark pill high on the wall, top left (the heads face right). Filled heart: this player gave one. */
 .sel-card-hearts { position: absolute; z-index: 1; top: 7px; left: 7px; display: inline-flex; align-items: center; gap: .25em; padding: .34em .67em .25em .5em; border-radius: 999px; background: #1a110bd9; box-shadow: 0 0 0 1px #fff3d624; font: 700 12px/1 'Baloo 2', system-ui, sans-serif; color: #fff3d6; font-variant-numeric: tabular-nums; pointer-events: none; }

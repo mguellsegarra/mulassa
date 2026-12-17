@@ -25,7 +25,7 @@ export function createAnalytics({ on, win, url, build, kv, platform = 'web', lan
   const doc = win.document, nav = win.navigator ?? {};
   let query = new URLSearchParams();
   try { query = new URLSearchParams(win.location.search); } catch { /* none */ }
-  if (query.get('internal') === '1') kv.set(INTERNAL_KEY, '1'); // the owner's own play, filtered out by the views
+  if (query.get('internal') === '1') kv.set(INTERNAL_KEY, '1'); // the chosen own play, filtered out by the views
   else if (query.get('internal') === '0') kv.remove(INTERNAL_KEY);
   let install = kv.get(INSTALL_KEY);
   const first = !install;

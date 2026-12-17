@@ -135,7 +135,7 @@ Avui Plassa té coses de Mulassa escrites dins el codi. Per publicar-la com a ll
 - El catàleg de jocs del selector.
 - Els textos comuns i els idiomes que s'ofereixen.
 
-## Decisions (Marc, 5 de novembre de 2026)
+## Decisions (5 de novembre de 2026)
 
 1. **Plassa ho inclou tot**: interfície, vida de la pàgina, compte i part social. El servidor és un connector: cada lloc
    hi posa el seu projecte de Supabase i el seu esquema.

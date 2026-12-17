@@ -60,7 +60,7 @@ recording's late seconds go to the held last note instead (below, point 5).
 ### Why this form
 
 Evidence, all from `audio-analysis.wav` of the research dossier (scripts and dumps in
-`~/.local/share/drac-integration-20261019/music/analysis/`, outside the repo):
+archived outside the repo in `mulassa-docs`):
 
 1. Tuning. The recording sits 0.43-0.49 of a semitone sharp (`librosa.estimate_tuning` per 30 s window). The dossier's
    chroma was binned at A440, which split every note between two pitch classes: its DTW found transposition 6 for one
@@ -241,7 +241,7 @@ chart format to carry the level from which a note is a GUAPA (`game/chart.js`, `
 
 ## Dev auditions (round 2)
 
-Outside the repo, in `~/.local/share/drac-integration-20261019/music/r2/` (festiva, 160 kbit/s; the analysis scripts
+Outside the repo, outside the repo (festiva, 160 kbit/s; the analysis scripts
 and dumps in `analysis/`):
 
 - `A-integrated-held-final-note.mp3`: the game's, the same bytes as `public/music/drac-taiko.mp3`.
