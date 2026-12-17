@@ -85,7 +85,7 @@ hud.addEventListener('pointermove', e => {
   const oldZoom=orbit.x[1];
   orbitMove(orbit, e.pointerId, e.clientX, e.clientY, pnow());
   if(PHOTO.on && orbit.pinch && oldZoom>0)photoZoom(orbit.x[1]/oldZoom); }); // dragging the view
-// The splash goes in on the press, so the selector is already under the finger when it lifts: that tap's click is not for it.
+// The splash and results return on the press, so the selector is already under the finger when it lifts: that tap's click is not for it.
 function swallowClick() {
   const off = () => { removeEventListener('click', stop, true); removeEventListener('pointerdown', off, true); };
   const stop = e => { if (!e.detail) return; off(); e.preventDefault(); e.stopImmediatePropagation(); chip?.wake(); }; // (detail 0: a key's click)
@@ -122,7 +122,7 @@ hud.addEventListener('pointerdown', e => {
     look.turn = turnFor(W * K);
     orbitDown(look, e.pointerId, e.clientX, e.clientY, pnow());
     try { hud.setPointerCapture?.(e.pointerId); } catch { /* already gone */ }
-  } else if (G.state === 'results' && clock - G.resT > 1) toTitle();
+  } else if (G.state === 'results' && clock - G.resT > 1) { swallowClick(); toTitle(); }
 });
 hud.addEventListener('lostpointercapture', () => { PHOTO.mouse=0; });
 hud.addEventListener('contextmenu', e => { if (photoMouseAllowed()) e.preventDefault(); });
