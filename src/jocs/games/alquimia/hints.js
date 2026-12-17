@@ -1,6 +1,6 @@
 // Hints you ask for. Free until you own FREE_UNTIL elements; then a store of MAX that refills one every EVERY.
 // Pure: the caller passes the time and saves the state. state: { credits, nextAt, lastSeen, introDone, pair }.
-export const MAX = 3, EVERY = 30 * 60e3, FREE_UNTIL = 20;
+export const MAX = 3, EVERY = 5 * 60e3, FREE_UNTIL = 20;
 
 const fresh = now => ({ credits: MAX, nextAt: null, lastSeen: now, introDone: false, pair: null });
 
@@ -20,7 +20,8 @@ export function restoreHints(raw, now, foundCount) {
       if (s.credits < MAX && s.nextAt === null) s.nextAt = now + EVERY;
     }
   } catch { /* a full store */ }
-  return refreshHints(seen(s, foundCount), now);
+  const out = refreshHints(seen(s, foundCount), now);
+  return out.nextAt !== null && out.nextAt > now + EVERY ? { ...out, nextAt: now + EVERY } : out;
 }
 
 // The free start ends for good once you own enough, even if you start again.
