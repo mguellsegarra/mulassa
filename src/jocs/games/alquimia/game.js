@@ -7,11 +7,11 @@ import { store } from '#plassa/storage.js';
 import { rulesFor } from './rules.js';
 import { orbHtml as orb, ESCUT, BULB, retryIcons } from './icons.js';
 import { createAlchemyOverlays } from './overlays.js';
-import { startFx, fade } from './fx.js';
+import { startFx, fade, flyOrb } from './fx.js';
 import { centreIn, rehearseShelf, revealHinted, updateShelf } from './shelf.js';
 import { benchHtml, EMPTY_ORB, menuCauldron } from './art.js';
 import { coach } from './coach.js';
-import { LESSON, lessonStart, acceptsPick, acceptsHint, afterHint, afterDiscovery } from './lesson.js';
+import { LESSON, lessonStart, acceptsPick, acceptsHint, afterHint, afterDiscovery, outgrown } from './lesson.js';
 import { restoreHints, refreshHints, requestHint, hintView, seen, endsFreeStart } from './hints.js';
 
 const NUDGE_AFTER = 4, NUDGE_AFTER_LATE = 8; // tries in a row without a discovery before the hint button glows
@@ -155,26 +155,13 @@ function play(root, leave, hooks = {}) {
     renderGrid();
   }
 
-  // The tapped element flies to its slot.
-  function fly(from, to) {
-    if (reduced || !from) return;
-    const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
-    const ghost = from.cloneNode(true);
-    ghost.classList.add('alq-ghost');
-    Object.assign(ghost.style, { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` });
-    ghost.style.setProperty('--orb', `${b.width}px`);
-    $('.alq').append(ghost);
-    const dx = a.left + a.width / 2 - b.left - b.width / 2, dy = a.top + a.height / 2 - b.top - b.height / 2;
-    ghost.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${a.width / b.width})` }, { transform: 'none' }], { duration: FLY_MS, easing: 'ease-in' }).onfinish = () => ghost.remove();
-  }
-
   function pick(id, el) {
     if (locked || !acceptsPick(lesson, id, picked.length, hints.pair)) return;
     hooks.onTap?.();
     if (picked.length === 2) clearMix();
     report.begin(found.length); // again after the page was hidden
     const slot = slots[picked.length];
-    fly(el?.querySelector('.orb'), slot.querySelector('.orb'));
+    flyOrb($('.alq'), el?.querySelector('.orb'), slot.querySelector('.orb'), FLY_MS);
     picked.push(id);
     fill(slot, id);
     if (lesson === 'mix' && picked.length === 1) msg.textContent = t('lesson.2', { name: nameOf(LESSON[1]) });
@@ -288,7 +275,9 @@ function play(root, leave, hooks = {}) {
       found = load();
       const { pair } = hints;
       saveHints(); // drops a hint already solved, or one whose elements are gone
-      if (!locked && (pair !== hints.pair || !picked.every(id => found.includes(id)))) clearMix(); else renderGrid();
+      const quit = lesson && lesson !== 'done' && outgrown(found.length, rules.restore([]).length);
+      if (quit) { lesson = null; store.set(LESSON_KEY, '1'); }
+      if (!locked && (quit || pair !== hints.pair || !picked.every(id => found.includes(id)))) clearMix(); else renderGrid();
     },
     // an open card closes as its own way out does: the reset question back to the book, any other card «Continua»
     escape() { if (!open()) return false; (overlay.querySelector('[data-act="book"]') ?? overlay.querySelector('[data-act="go"]'))?.click(); return true; },

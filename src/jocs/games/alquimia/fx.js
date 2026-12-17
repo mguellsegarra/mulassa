@@ -82,3 +82,16 @@ export function startFx(canvas, emberSource) {
 // The bench and the menu cross-fade, so the bench's blurred backdrop never cuts in
 export const fade = (el, from, to) => (!el || matchMedia('(prefers-reduced-motion: reduce)').matches ? Promise.resolve()
   : el.animate({ opacity: [from, to] }, { duration: 240, easing: 'ease-out' }).finished.catch(() => {}));
+
+// The tapped element flies to its slot. .orb is content-box with 8% padding; copy its resolved --orb width instead of border-box b.width.
+export function flyOrb(layer, from, to, ms) {
+  if (reduced || !from) return;
+  const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+  const ghost = from.cloneNode(true);
+  ghost.classList.add('alq-ghost');
+  Object.assign(ghost.style, { left: `${b.left}px`, top: `${b.top}px` });
+  ghost.style.setProperty('--orb', getComputedStyle(to).width);
+  layer.append(ghost);
+  const dx = a.left + a.width / 2 - b.left - b.width / 2, dy = a.top + a.height / 2 - b.top - b.height / 2;
+  ghost.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${a.width / b.width})` }, { transform: 'none' }], { duration: ms, easing: 'ease-in' }).onfinish = () => ghost.remove();
+}

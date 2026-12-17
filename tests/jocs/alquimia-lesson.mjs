@@ -2,7 +2,7 @@
 // before the discovery has been seen; ?nou, the dev-only way back to a new player; the one-time hint card's trigger.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LESSON, lessonStart, acceptsPick, acceptsHint, afterHint, afterDiscovery, coachTarget, newPlayer } from '../../src/jocs/games/alquimia/lesson.js';
+import { LESSON, lessonStart, acceptsPick, acceptsHint, afterHint, afterDiscovery, coachTarget, newPlayer, outgrown } from '../../src/jocs/games/alquimia/lesson.js';
 import { restoreHints, endsFreeStart, FREE_UNTIL } from '../../src/jocs/games/alquimia/hints.js';
 import { rulesFor } from '../../src/jocs/games/alquimia/rules.js';
 
@@ -75,4 +75,15 @@ test('the hint card about the store shows once, at the discovery that ends the f
   assert(!endsFreeStart(s, FREE_UNTIL - 1), 'still free');
   assert(endsFreeStart(s, FREE_UNTIL), 'this one ends it');
   assert(!endsFreeStart({ ...s, introDone: true }, FREE_UNTIL + 1), 'never again');
+});
+
+// Safari wiped this browser, the lesson started, then the account's sync brought the old collection back (game.js refresh):
+// the hand pointed at Foc far down the shelf, out of sight, and every other element was refused.
+test("the lesson's own discoveries keep it going; a collection from elsewhere ends it", () => {
+  const rules = rulesFor(), start = rules.restore([]);
+  const afterVapor = [...start, rules.mix(start, ...LESSON).result];
+  const afterHint = [...afterVapor, rules.mix(afterVapor, ...rules.hint(afterVapor)).result];
+  for (const found of [start, afterVapor, afterHint]) assert(!outgrown(found.length, start.length), `${found.length} elements: still the lesson`);
+  assert(outgrown(afterHint.length + 1, start.length), 'one more than the lesson can find');
+  assert(outgrown(110, start.length), "the account's sync bringing back a played-in collection");
 });

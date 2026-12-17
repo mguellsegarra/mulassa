@@ -227,9 +227,8 @@
 .sp-in #menu .alq-play, .sp-in #menu .alq-rank-btn, .sp-in #menu .exit, .sp-in #menu .corner-row, .sp-in #menu .alq-credits-open, .sp-in #menu .alq-home-credits { animation: sp-fade .3s ease-out .05s both; }
 @media (prefers-reduced-motion: reduce) { .sp-in #menu * { animation: none !important; } }
 
-/* The room breathes: the fire flickers and the picked elements float */
-.alq-slot .orb:not(.empty) { animation: alq-float 2.4s ease-in-out infinite; }
-.alq-slot[data-slot="1"] .orb:not(.empty) { animation-delay: -1.2s; }
+/* The room breathes: the fire flickers and the picked elements float. The float waits for the flight (FLY_MS) to land; slot 1 never floats, the mix starts first */
+.alq-slot .orb:not(.empty) { animation: alq-float 2.4s ease-in-out .2s infinite; }
 .alq-slot.into .orb { animation: none; }
 @keyframes alq-float { 50% { translate: 0 -4px; } }
 @media (prefers-reduced-motion: reduce) { .alq-slot .orb:not(.empty) { animation: none; } }

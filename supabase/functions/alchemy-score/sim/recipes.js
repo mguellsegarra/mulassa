@@ -198,7 +198,7 @@ export const RECIPES = [
   ['bestia', 'sol', 'lleo'],
   ['ball', 'flor', 'gitanes'],
   ['ball', 'nen', 'primera'],
-  ['bou', 'aigua', 'bouvalls'],
+  ['bou', 'terra', 'bouvalls'],
   ['mar', 'sorra', 'perles'],
   ['perles', 'persona', 'alcaldessa'],
   // Fourth batch: Catalan food, clothes, music and crafts
@@ -255,4 +255,10 @@ export const RECIPES = [
   ['calcotada', 'valls', 'festacalcotada'],
   ['gegantcalcot', 'calcotada', 'festacalcotada'],
   ...OTHER_WAYS, // after the first ways: list order is the hint order and the book's recipe
+];
+
+// Ways a release took out of the game. A log written before still holds them and resends them on every sync, so the
+// server keeps accepting them (supabase/functions/alchemy-score/verify.js); the game never offers them again.
+export const RETIRED = [
+  ['bou', 'aigua', 'bouvalls'], // 1.7.3: Bou de Valls is now Bou + Terra
 ];
