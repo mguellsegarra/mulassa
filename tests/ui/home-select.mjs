@@ -6,6 +6,7 @@ Object.assign(globalThis, { location: { search: '' }, matchMedia: () => ({ match
 const { FIGURES, MULASSA, DRAC, BOU, INVITE, playable, rememberedLevel, rememberLevel } = await import('../../src/game/figures.js');
 const { songById, saveSongRecord } = await import('../../src/game/figure-song.js');
 const { G, setChip, setMenuSound } = await import('../../src/game/state.js');
+const stateMod = await import('../../src/game/state.js'); // live binding of menuMusic
 const { setupHomeSelect } = await import('../../src/ui/home-select.js');
 const { createHomeScroll } = await import('../../src/ui/home-select-scroll.js');
 const { createHomeRehearsal } = await import('../../src/ui/home-select-rehearsal.js');
@@ -31,6 +32,15 @@ const medleySong = songById('medley-nadalenc');
     assert(html.includes('data-open-board'), `${entry.id}: ranked own-dance song exposes online leaderboard`);
   }
   const medleyHtml = songRowHtml(medleySong, { selected: true, isNew: true, best: null, standing: null, ranked: true });
+  // The picture is no button (it took taps meant for the card): «Escolta» lives in the open card only
+  for (const entry of [dracSong, medleySong]) {
+    const closed = songRowHtml(entry, { selected: false, isNew: false, best: null, standing: null, ranked: true });
+    assert(!closed.includes('data-preview-song') && !/<button[^>]*hs-cover/.test(closed), `${entry.id}: a closed card has no play control`);
+    const open = songRowHtml(entry, { selected: true, isNew: false, best: null, standing: null, ranked: true });
+    assert.equal(open.match(/data-preview-song/g)?.length, 1, `${entry.id}: the open card has one «Escolta»`);
+    assert(/<span class="hs-cover-art[^"]*" aria-hidden="true">/.test(open), `${entry.id}: the picture is decoration`);
+  }
+  assert(medleyHtml.includes('hs-song-acts solo'), 'Medley: «Escolta» alone, the whole width');
   assert(!medleyHtml.includes('data-watch-song'), 'Medley Nadalenc has no "Mira el ball" button');
   assert(medleyHtml.includes('data-open-board'), 'Medley Nadalenc has a public board before a dancer is chosen');
   assert(!medleyHtml.includes(HS_TXT.localOnly));
@@ -189,6 +199,9 @@ function createHarness(opts = {}) {
   const doc = {
     _nodes: new Map(),
     activeElement: null,
+    hidden: false,
+    hasFocus: () => true,
+    addEventListener() {},
     getElementById(id) { return this._nodes.get(id) ?? null; },
     createElement(tag) { return new El('', tag, this); },
   };
@@ -598,12 +611,17 @@ for (const native of [true, false]) {
   const calls = { radio: [], keep: [], onSound: 0, onChange: 0 };
   let lastOnEnd = null;
   setMenuSound(false);
-  setChip({
+  const chip = {
     radioLoad: async () => ({ duration: 30 }),
-    radio(buf, opts) { calls.radio.push(buf); lastOnEnd = opts?.onEnd ?? null; },
+    radio(buf, opts) { calls.radio.push(buf); lastOnEnd = opts?.onEnd ?? null; this.radioSrc = buf ? {} : null; },
     radioKeep(urls) { calls.keep.push(urls); },
-  });
+  };
+  setChip(chip);
+  const docL = {}, winL = {};
+  const doc = { hidden: false, hasFocus: () => true, addEventListener: (t, fn) => { docL[t] = fn; } };
+  const win = { addEventListener: (t, fn) => { winL[t] = fn; } };
   const preview = createSongPreview({
+    doc, win,
     isActive: () => true,
     onSwitchSong() {},
     onChange: () => { calls.onChange++; },
@@ -616,9 +634,38 @@ for (const native of [true, false]) {
   assert.deepEqual(calls.keep.at(-1), [dracSong.data.audio], 'radioKeep retains only active preview');
   lastOnEnd();
   assert.equal(preview.songId, null, 'natural end clears songId');
-  assert.equal(calls.radio.at(-1), null, 'natural end restores menu loop via chip.radio(null)');
+  assert.equal(stateMod.menuMusic, false, 'the end puts back the menu silence the player had chosen');
+  assert.equal(calls.onSound, 2, 'and repaints the speaker');
   assert.deepEqual(calls.keep.at(-1), [], 'natural end releases preview buffers');
+
   setMenuSound(true);
+  const play = async () => { preview.toggle(dracSong); await new Promise(r => setTimeout(r, 0)); assert.equal(preview.songId, dracSong.id); };
+  await play();
+  chip.radioSrc = null; // the sync sheet's menu(false) silences the radio behind the preview's back
+  assert.equal(preview.songId, null, 'a silenced radio is not shown as playing');
+  await play(); // so one tap plays again, not a silent stop
+  doc.hidden = true; docL.visibilitychange();
+  assert.equal(preview.songId, null, 'a hidden page stops the preview: iOS would resume it at the next tap');
+  assert.equal(calls.radio.at(-1), null, 'with the menu music on, the stop brings the loop back via chip.radio(null)');
+  doc.hidden = false;
+  await play();
+  doc.hasFocus = () => false; winL.blur();
+  assert.equal(preview.songId, null, 'an unfocused window stops it too');
+  doc.hasFocus = () => true;
+  setMenuSound(false);
+  await play();
+  chip.radioSrc = null; // muted, and the radio silenced elsewhere: the silence still comes back
+  assert.equal(preview.songId, null);
+  assert.equal(stateMod.menuMusic, false, 'a preview cut from outside puts back the muted menu too');
+  await play(); // muted again: the preview switched the music on
+  const theirs = {}; chip.radioSrc = theirs; // free play's radio took the slot (Fes un tomb from the help)
+  const radios = calls.radio.length, keeps = calls.keep.length;
+  doc.hasFocus = () => false; winL.blur(); doc.hasFocus = () => true;
+  assert.equal(preview.songId, null, 'the preview lets go of a radio it no longer owns');
+  assert.equal(chip.radioSrc, theirs, 'and leaves the other song playing');
+  assert.equal(calls.radio.length, radios, 'no radio(null) over it');
+  assert.equal(calls.keep.length, keeps, 'nor its buffers dropped');
+  assert.equal(stateMod.menuMusic, true, 'nor the music muted under it');
   setChip(prevChip ?? null);
 }
 

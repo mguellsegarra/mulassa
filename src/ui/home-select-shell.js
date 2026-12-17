@@ -6,7 +6,7 @@ import { escutFallback } from './escuts.js';
 import { createHomeScroll } from './home-select-scroll.js';
 import {
   HS_TXT, bestOfSong, songRowHtml, songBoardHtml, startSwitchHtml,
-  figureRowsHtml, levelCardsHtml, summaryBarHtml,
+  figureRowsHtml, levelCardsHtml, summaryBarHtml, formatDur,
 } from './home-select-render.js';
 
 const SHELL_PLAY_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
@@ -209,10 +209,12 @@ export function mountHomeSelectShell(doc, win, root) {
   }
 
   function setPreviewProgress(elapsed, duration) {
-    const btn = bodyEl.querySelector('.hs-cover-btn.playing');
+    const btn = bodyEl.querySelector('.hs-listen-btn.playing');
     if (btn && duration > 0) {
       const p = Math.min(1, Math.max(0, elapsed / duration));
       btn.style.setProperty('--prog', p.toFixed(4));
+      const time = btn.querySelector('.hs-listen-time'), t = formatDur(elapsed);
+      if (time && time.textContent !== t) time.textContent = t;
     }
   }
 

@@ -49,6 +49,7 @@ export function setupHomeSelect({
   const { recordsOf, standingOf, loadStanding } = boards;
 
   const preview = createSongPreview({
+    doc, win,
     isActive: () => shown && viewOf() === 'songs',
     onSwitchSong(target) {
       if (target.id !== songEntry.id && !isSongLocked(target)) {

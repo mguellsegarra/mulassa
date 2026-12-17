@@ -58,7 +58,6 @@ const HELP_SVG = '<svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><ci
   + '<path d="M9.5 9.5a2.6 2.6 0 0 1 5 1c0 1.7-2.5 2-2.5 3.5"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/></svg>';
 const CLOSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const LOCK_SVG = '<svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-const RING_SVG = '<svg class="hs-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="hs-ring-bg" cx="20" cy="20" r="18"/><circle class="hs-ring-fg" cx="20" cy="20" r="18"/></svg>';
 export const NOTE_MINI_SVG = '<svg class="hs-auth-note" viewBox="0 0 24 24" aria-hidden="true">'
   + '<path d="M9 18V6l10-2v12" fill="none" stroke-width="2.4"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="16" r="2.8"/></svg>';
 
@@ -168,23 +167,25 @@ export function songRowHtml(entry, { selected, isNew, best, records, standing, r
   const pills = `<div class="hs-meta hs-meta-pills"><span class="hs-pill">${PULSE_SVG}${HS_TXT.tempo(bpm)}</span>`
     + `<span class="hs-pill">${CLOCK_SVG}${dur}</span></div>`;
   const prog = Math.min(1, Math.max(0, Number(previewProgress) || 0));
-  const coverBtn = locked
-    ? `<span class="hs-cover-btn hs-cover-locked" aria-hidden="true">${songNoteSvg(entry)}<span class="hs-play-badge hs-lock-badge">${LOCK_SVG}</span></span>`
-    : `<button type="button" class="hs-cover-btn${playing ? ' playing' : ''}" data-preview-song="${escapeHtml(entry.id)}"`
-      + ` style="--prog:${prog.toFixed(4)}" aria-pressed="${playing}" aria-label="${escapeHtml(listenLbl)} · ${escapeHtml(entry.title)}">`
-      + `${songNoteSvg(entry)}<span class="hs-play-badge">${RING_SVG}${playing ? STOP_SVG : PLAY_SVG}</span></button>`;
+  // The picture is only a picture: as the play button it took taps meant for the card
+  const cover = `<span class="hs-cover-art${playing ? ' playing' : ''}" aria-hidden="true">${songNoteSvg(entry)}`
+    + `${locked ? `<span class="hs-play-badge hs-lock-badge">${LOCK_SVG}</span>` : ''}</span>`;
 
   const head = `<div class="hs-song-head hs-song-hero"><div class="hs-song-info">`
     + `<div class="hs-title-line"><b class="t">${escapeHtml(entry.title)}</b>${badgeHtml}</div>`
-    + `${creditHtml}${pills}</div>${coverBtn}</div>`;
+    + `${creditHtml}${pills}</div>${cover}</div>`;
 
   const originHtml = songOriginHtml(fig);
   const watchBtn = fig
     ? `<button type="button" class="hs-card-btn hs-watch-btn" data-watch-song="${escapeHtml(entry.id)}">${EYE_SVG}<span>${HS_TXT.watch}</span></button>`
     : '';
-  const actsHtml = fig ? `<div class="hs-song-acts">${originHtml}${watchBtn}</div>` : '';
+  const listenBtn = `<button type="button" class="hs-card-btn hs-listen-btn${playing ? ' playing' : ''}" data-preview-song="${escapeHtml(entry.id)}"`
+    + ` style="--prog:${prog.toFixed(4)}" aria-label="${escapeHtml(listenLbl)} · ${escapeHtml(entry.title)}">`
+    + `${playing ? STOP_SVG : PLAY_SVG}<span class="lbl">${escapeHtml(listenLbl)}</span>`
+    + `${playing ? `<span class="hs-listen-time">${formatDur(prog * totalSec)}</span>` : ''}<i class="hs-listen-prog"></i></button>`;
+  const actsHtml = `${originHtml}<div class="hs-song-acts${watchBtn ? '' : ' solo'}">${listenBtn}${watchBtn}</div>`;
   const body = selected && !locked
-    ? `<div class="hs-song-body${fig ? '' : ' hs-bare'}">${actsHtml}`
+    ? `<div class="hs-song-body${originHtml ? '' : ' hs-bare'}">${actsHtml}`
       + `<div class="hs-open">${songBoardHtml(entry, standing, records ?? best, { ranked })}</div></div>`
     : '';
 

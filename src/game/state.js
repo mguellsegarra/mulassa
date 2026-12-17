@@ -53,10 +53,12 @@ export const songTime = at => (chip?.t0 != null ? chip.now(at) - offsetMs / 1000
 export let engine = null;
 // the menu's speaker button: the menu loop on/off, remembered here ('menu-music': 'off'); off = never fetched nor started
 export let menuMusic = store.get('menu-music') !== 'off';
-export function setMenuSound(on) { // the speaker and the radio's «Silenci» are this one preference
+export function setMenuSound(on, { auto = false } = {}) { // the speaker and the radio's «Silenci» are this one preference
   menuMusic = on;
-  store.set('menu-music', on ? 'on' : 'off');
-  analytics.track('music_toggle', { result: on ? 'on' : 'off' });
+  if (!auto) { // auto: a song preview's own switch, not the player's: neither remembered nor counted
+    store.set('menu-music', on ? 'on' : 'off');
+    analytics.track('music_toggle', { result: on ? 'on' : 'off' });
+  }
   engine?.setMenuMusic(on);
 }
 export const setFreeSound = on => engine?.setFree(on); // free mode: the plaça's murmur stays with the menu music off
