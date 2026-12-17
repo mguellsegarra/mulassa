@@ -128,7 +128,7 @@ class El {
     this.focused = 0;
     this.classList = {
       _set: new Set(),
-      toggle(c, on) { if (on) this._set.add(c); else this._set.delete(c); },
+      toggle(c, on = !this._set.has(c)) { if (on) this._set.add(c); else this._set.delete(c); return on; },
       contains(c) { return this._set.has(c); },
     };
   }
@@ -476,17 +476,18 @@ function createHarness(opts = {}) {
   assert(cards[0].classList.contains('on') && !cards[1].classList.contains('on'), 'the chosen figure marked');
   const choose = id => $('hs-modal').fire('click', { target: makeTarget({ 'data-town-opt': id }) });
   choose(DRAC.town);
-  assert.deepEqual(cards.map(c => c.hidden), [false, false, true]);
+  assert.deepEqual(cards.map(c => c.classList.contains('hs-m-off')), [false, false, true]);
+  assert(cards.every(c => !c.hidden), 'the filter never writes `hidden` on a card: Safari re-checks every :has([hidden]) rule per write');
   assert(pending.hidden && !live.hidden);
   choose(andratx.town);
   assert(live.hidden && !pending.hidden && pending.hasAttribute('data-single'));
-  assert.deepEqual(cards.map(c => c.hidden), [true, true, false]);
+  assert.deepEqual(cards.map(c => c.classList.contains('hs-m-off')), [true, true, false]);
   assert.match(prompt.textContent, /d[’']Andratx/);
   assert.equal(list.innerHTML, 'kept');
   assert.equal($('hs-m-town-btn').focused, 2, 'return to the town button after each selection');
   close(); open();
   assert.equal(list.innerHTML, 'kept');
-  assert(!live.hidden && !pending.hidden && cards.every(c => !c.hidden), 'opening again brings every town back');
+  assert(!live.hidden && !pending.hidden && cards.every(c => !c.classList.contains('hs-m-off')), 'opening again brings every town back');
   assert(!prompt.textContent.includes('Andratx'));
 }
 

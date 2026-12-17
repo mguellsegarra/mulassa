@@ -41,7 +41,7 @@ body.slow::after { opacity: 1; transition-duration: .15s; animation: chill-in .5
 .c-text { display: contents; }
 .pop-title { --word: #ff7ac6; order: 0; flex: none; display: grid; justify-items: center; width: min(300px, 100vw - 2 * var(--m) - 40px, 40dvh); margin: 0; container-type: inline-size; }
 .pop-title .logo-box, .pop-title .logo { width: 100%; }
-.c-art { order: 1; flex: 1 1 0; min-height: 72px; width: 100%; display: flex; align-items: center; justify-content: center; position: relative; container-type: size; }
+.c-art { order: 1; flex: 1 1 0; min-height: 72px; width: 100%; display: flex; align-items: center; justify-content: center; position: relative; container-type: size; pointer-events: none; }
 .c-art::before { content: ""; position: absolute; width: min(100%, 100cqh, 340px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(#ff7ac655, #ff7ac600 68%); }
 .c-art canvas { --k: 1; position: relative; flex: none; width: calc(var(--k) * min(100cqw, 100cqh * 1.5, 540px)); height: calc(var(--k) * min(100cqh, 100cqw / 1.5 + 0px, 360px)); translate: 0 calc((1 - var(--k)) / 2 * min(100cqh, 100cqw / 1.5 + 0px, 360px)); } /* hero.js: the Mulassa and the Drac, live; --k grows them upwards, their feet where they were */
 .c-pitch { order: 2; margin: 0 0 12px; max-width: 320px; text-align: center; font-size: clamp(16px, 2.4dvh, 20px); line-height: 1.2; text-wrap: balance; text-shadow: 0 1px 3px #000; }
@@ -83,6 +83,12 @@ body.slow::after { opacity: 1; transition-duration: .15s; animation: chill-in .5
 .sp-home .pop-title { width: min(1100px, 100vw - 4 * var(--m), 62dvh); } /* by the height: a 2560×1440 screen gets its share */
 .sp-home .c-art { flex: 1 1 0; height: auto; }
 .sp-home .c-art canvas { --k: 1.35; } /* bigger while they wait */
+/* Without container units the drawing buffer becomes the canvas's intrinsic size. Keep it out of the grid's
+   minimum width or the next resize pushes even the play button out of view (iPhone 7, iOS 15). */
+@supports not (width: 1cqw) {
+  .c-art canvas { position: absolute; inset: 0; margin: auto; width: min(100%, 540px); height: min(100%, 360px); }
+  .c-art::before { width: min(100%, 340px); }
+}
 .sp-home .c-play-row { order: 3; }
 .sp-home .c-pitch, .sp-home .c-top:not(#x), .sp-home .c-play-row > :not(#tap-start), .sp-home #back, .sp-home #menu-music, .sp-home #menu-install, .sp-home #settings, .sp-home #help { display: none; }
 /* after the tap: what was hidden comes in, a little after the title and the figures have started to move */

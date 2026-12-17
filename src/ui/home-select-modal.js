@@ -107,11 +107,11 @@ export function setupHomeSelectModal({
     paintTownMenu();
     if (listTown !== null) {
       // Keep the rehearsed cards and their decoded portraits, including when returning from one town to all.
+      // A class, not `hidden`: Safari re-checks every `:has(…[hidden]…)` rule on each `hidden` write (~70 cards: 515 ms on an iPhone 7)
       for (const grid of modalListEl.querySelectorAll('.hs-m-live-grid, .hs-m-pend-grid')) {
         let visible = 0;
         for (const row of grid.children) {
-          row.hidden = townId !== 'all' && row.dataset.figTown !== townId;
-          if (!row.hidden) visible++;
+          if (!row.classList.toggle('hs-m-off', townId !== 'all' && row.dataset.figTown !== townId)) visible++;
         }
         grid.hidden = !visible;
         grid.toggleAttribute('data-single', visible === 1);

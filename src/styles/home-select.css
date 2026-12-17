@@ -1346,7 +1346,7 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   cursor: pointer;
 }
 #hs-modal .hs-m-card:hover { border-color: #f5c51888; filter: none; }
-#hs-modal :is(.hs-m-card, .hs-m-live-grid, .hs-m-pend-grid)[hidden] { display: none; }
+#hs-modal :is(.hs-m-card, .hs-m-live-grid, .hs-m-pend-grid)[hidden], #hs-modal .hs-m-card.hs-m-off { display: none; } /* the town filter's class: home-select-modal.js */
 #hs-modal .hs-m-card.pend .hs-m-card-art { content-visibility: auto; }
 #hs-modal .hs-m-card:active { transform: none; }
 #hs-modal .hs-m-card.on {
