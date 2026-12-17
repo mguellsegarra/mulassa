@@ -38,12 +38,25 @@ test('spending again keeps the running wait', () => {
 
 test('a clock set back gives nothing; forward refills up to MAX; junk gives a full store', () => {
   let s = requestHint(restoreHints(null, T0, 20), PAIR, T0, 20).state;
-  s = refreshHints(s, T0 + 10 * 60e3);
+  const elapsed = EVERY / 2;
+  s = refreshHints(s, T0 + elapsed);
   const back = refreshHints(s, T0 - 3600e3);
   assert.equal(back.credits, MAX - 1);
-  assert.equal(hintView(back, T0 - 3600e3).remainingMs, EVERY - 10 * 60e3);
+  assert.equal(hintView(back, T0 - 3600e3).remainingMs, EVERY - elapsed);
   assert.equal(refreshHints(s, T0 + 9 * EVERY).credits, MAX);
   for (const junk of ['{', '{"credits":9}', '{"credits":-1}', '[]']) assert.equal(restoreHints(junk, T0, 20).credits, MAX);
+});
+
+test('a stored wait longer than EVERY is capped on restore without bypassing clock-back protection', () => {
+  const saved = JSON.stringify({ credits: 0, nextAt: T0 + 30 * 60e3, lastSeen: T0, introDone: true, pair: null });
+  const capped = restoreHints(saved, T0 + 60e3, 20);
+  assert.equal(capped.credits, 0);
+  assert.equal(hintView(capped, T0 + 60e3).remainingMs, EVERY);
+
+  const backSaved = JSON.stringify({ credits: MAX - 1, nextAt: T0 + EVERY, lastSeen: T0 + EVERY / 2, introDone: true, pair: null });
+  const backRestored = restoreHints(backSaved, T0 - 3600e3, 20);
+  assert.equal(backRestored.credits, MAX - 1);
+  assert.equal(hintView(backRestored, T0 - 3600e3).remainingMs, EVERY / 2);
 });
 
 test('asking again for the hint you have is free; no pair costs nothing; empty store says so', () => {
