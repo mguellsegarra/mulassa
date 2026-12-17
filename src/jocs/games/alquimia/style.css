@@ -243,8 +243,7 @@
 }
 @media (orientation: landscape) {
   .alq-menu { background: url(/jocs/alchemy/cards/menu-escriptori.jpg) 85% center / cover, #2e1519; align-items: flex-end; justify-content: flex-start; gap: clamp(8px, 1.4vh, 16px); padding: calc(max(16px, env(safe-area-inset-top)) + var(--round-size, 44px) + clamp(14px, 2vh, 24px)) 3vw 3vh; }
-  .alq-menu-title { width: min(30vw, 34vh); }
-  .alq-menu-foot { width: min(30vw, 34vh); min-width: 272px; }
+  .alq-menu-title, .alq-menu-foot { width: min(30vw, 34vh); min-width: 272px; }
   .alq-menu-actions { --menu-btn-h: clamp(46px, 5.4vh, 56px); width: 100%; }
   .alq-play { font-size: clamp(18px, 2.2vh, 22px); }
   .alq-rank-btn { font-size: clamp(16px, 1.9vh, 19px); }
