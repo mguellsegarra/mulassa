@@ -292,7 +292,7 @@
 .alq-rank-hints { display: inline-flex; align-items: center; gap: 3px; color: #ffd76a; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .alq-rank-hints svg { width: 12px; height: 12px; flex: none; }
 .alq-rank-sep { color: #e8d8b866; }
-.alq-rank-date { color: #e8d8b8b3; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.alq-rank-time { color: #e8d8b8b3; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .alq-board-signin { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid #fff3d61c; text-align: center; }
 .alq-board-signin[hidden] { display: none; }
 .alq-board-signin p { margin: 0; font-size: 14px; line-height: 1.3; }

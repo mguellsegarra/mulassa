@@ -73,7 +73,7 @@ Object.assign(globalThis, {
 let meCalls = 0, boardCalls = 0, published = [];
 globalThis.__state = {
   me: async () => { meCalls++; return { uid: 'uid-1', name: 'Ana', released: false, place: null }; },
-  board: async () => { boardCalls++; return [{ alias: 'Ana', score: 50, hints: 2, started_at: '2026-12-14', position: 1, total: 1, public_id: 'pub-1', is_self: true, released: false, verified: true, badge_id: null }]; },
+  board: async () => { boardCalls++; return [{ alias: 'Ana', score: 50, hints: 2, play_ms: 2 * 3600e3 + 15 * 60e3, started_at: '2026-12-14', position: 1, total: 1, public_id: 'pub-1', is_self: true, released: false, verified: true, badge_id: null }]; },
   player: async () => ({ alias: 'Ana', best: 50, valls: 12, hints: 2, play_ms: 2 * 3600e3 + 15 * 60e3, started_at: '2026-12-14', position: 1, released: false, verified: true, badge_id: null }),
   publish: async body => { published.push(body); return { best: 50, found: ['foc', 'terra', 'aigua', 'vent', 'vapor'] }; },
 };
@@ -152,6 +152,14 @@ ui.openBoard();
 await untilBoard(rendered);
 assert.equal(boardCalls, 1, 'initial openBoard loaded board once');
 assert.equal(els['board-menu'].hidden, false);
+
+const subChildren = els['board-list'].firstChild.children[0].children[1].children[1].children;
+assert.deepEqual(
+  subChildren.map(c => c.className),
+  ['alq-rank-hints', 'alq-rank-sep', 'alq-rank-time'],
+  'board row subline shows hints and play time, not start date',
+);
+assert.equal(subChildren[2].textContent, '2 h 15 min', 'board row formats play_ms');
 
 const firstRow = els['board-list'].firstChild, previousCalls = meCalls;
 ui.accountChanged();

@@ -71,10 +71,9 @@ export function setupAccount({ t, log, getFound, applyMerged }) {
       h.innerHTML = `${BULB}<span>${r.hints}</span>`;
       out.push(h);
     }
-    const date = formatStartDate(r.started_at);
-    if (date) {
+    if (r.play_ms != null && Number.isFinite(r.play_ms) && r.play_ms > 0) {
       if (out.length) out.push(el('span', 'alq-rank-sep', '·'));
-      out.push(el('span', 'alq-rank-date', t('rank.started', { date })));
+      out.push(el('span', 'alq-rank-time', formatPlayTime(r.play_ms, t)));
     }
     return out;
   }

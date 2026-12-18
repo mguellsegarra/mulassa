@@ -524,7 +524,6 @@
   "rank.rename": "다른 이름 고르기",
   "rank.sub": "발견한 요소",
   "rank.boardSub": "요소가 많고 힌트가 적고 시간이 짧은 순",
-  "rank.started": "시작일 {date}",
   "rank.hints": {
     "other": "힌트 {count}개"
   },

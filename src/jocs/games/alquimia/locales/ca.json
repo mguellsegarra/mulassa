@@ -528,7 +528,6 @@
   "rank.rename": "Tria un altre nom",
   "rank.sub": "Elements descoberts",
   "rank.boardSub": "Més elements, menys pistes, menys temps",
-  "rank.started": "Iniciat el {date}",
   "rank.hints": {
     "one": "1 pista",
     "other": "{count} pistes"

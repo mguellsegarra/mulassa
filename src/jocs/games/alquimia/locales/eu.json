@@ -528,7 +528,6 @@
   "rank.rename": "Aukeratu beste izen bat",
   "rank.sub": "Aurkitutako elementuak",
   "rank.boardSub": "Elementu gehiago, pista gutxiago, denbora gutxiago",
-  "rank.started": "Hasiera: {date}",
   "rank.hints": {
     "one": "Pista bat",
     "other": "{count} pista"

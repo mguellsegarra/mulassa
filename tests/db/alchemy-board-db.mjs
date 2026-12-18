@@ -99,7 +99,7 @@ try {
   await db.exec('reset role');
   await q('delete from auth.users where id=$1', [cheater]);
 
-  // 8. Item 12 & 13: public board includes hints + started_at and omits play_ms/valls; card keeps valls/hints/play_ms; my_alchemy includes hints + started_at.
+  // 8. Item 12 & 13: public board includes hints + play_ms + started_at and omits valls; card keeps valls/hints/play_ms; my_alchemy includes hints + started_at.
   await as(null, 'anon');
   const rows = await board();
   assert.deepEqual(
@@ -109,9 +109,11 @@ try {
   );
   assert.deepEqual(
     Object.keys(rows[0]).sort(),
-    ['alias', 'badge_id', 'hints', 'is_self', 'position', 'public_id', 'released', 'score', 'started_at', 'total', 'verified'],
-    'get_alchemy_board includes hints and omits play_ms and valls',
+    ['alias', 'badge_id', 'hints', 'is_self', 'play_ms', 'position', 'public_id', 'released', 'score', 'started_at', 'total', 'verified'],
+    'get_alchemy_board includes hints and play_ms and omits valls',
   );
+  assert.equal(rows[0].play_ms, 22_000, 'board row includes active play_ms');
+  assert.equal(rows[3].play_ms, null, 'untimed board row has null play_ms');
   assert.equal(dateIso(rows[0].started_at), '2026-12-05', 'Ana keeps earliest started_at across devices');
   assert.equal(dateIso(rows[1].started_at), '2026-01-01', 'Biel pre-2026 started_at clamped to 2026-01-01');
   assert.equal(dateIso(rows[3].started_at), '2026-12-15', 'Clara untimed without started_at uses first upload date');
