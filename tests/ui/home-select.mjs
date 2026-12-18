@@ -51,6 +51,21 @@ const medleySong = songById('medley-nadalenc');
   assert.equal(boardLocal.match(/hs-tr-own/g)?.length, 3, 'with no ranking, the three rows tell the own record per level: every open card is as tall');
   const own = songBoardHtml(medleySong, null, [null, { score: 1234, quality: 80 }, null], { ranked: false });
   assert(own.split('hs-tr-own')[2].includes('hs-stars') && own.split('hs-tr-own')[1].includes('none'), 'a level never played shows a dash');
+  assert(!own.includes('hs-ranked'), 'local-only board keeps its own 3-column layout without hs-ranked');
+
+  const boardRanked = songBoardHtml(mulassaSong, {
+    total: 12,
+    rows: [
+      { alias: 'Timbaler', verified: true, difficulty: 2, score: 109736 },
+      { alias: 'Lauu', verified: false, difficulty: 1, score: 96068 },
+      { alias: 'Estrella', verified: false, released: true, difficulty: null, score: 8502 },
+    ],
+  }, null, { ranked: true });
+  assert(boardRanked.includes('hs-board-body hs-ranked'), 'ranked top-3 uses shared column grid');
+  assert(boardRanked.includes('<span class="n">Timbaler</span>'), 'verified player keeps plain name class');
+  assert(boardRanked.includes('<span class="n guest">Lauu</span>'), 'guest player gets muted guest class');
+  assert(boardRanked.includes('<span class="n guest released">Estrella</span>'), 'released guest keeps both guest and released classes');
+  assert.equal(boardRanked.match(/hs-tr-lvl/g)?.length, 3, 'every ranked row keeps a difficulty slot so scores stay aligned');
 }
 
 { // Summary bar at step 3: own-dance songs lock the figure (no data-goto="figures"); Medley allows changing it.

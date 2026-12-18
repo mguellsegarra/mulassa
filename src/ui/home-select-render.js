@@ -119,6 +119,7 @@ export function songBoardHtml(entry, standing, records, { ranked = false } = {})
   let body = '';
   if (hasOnline) {
     let inner = '';
+    const rankedRows = Boolean(!failed && standing && rows.length);
     if (failed) {
       inner = `<p class="hs-empty">${escapeHtml(tr('ui.standings.loadFailed'))}</p>`;
     } else if (!standing) {
@@ -127,14 +128,15 @@ export function songBoardHtml(entry, standing, records, { ranked = false } = {})
       inner = rows.map((r, i) => {
         const diff = r.difficulty != null && DIFFS[r.difficulty]
           ? `<span class="hs-tr-lvl lvt${r.difficulty}">${DIFFS[r.difficulty].name}</span>`
-          : '';
+          : '<span class="hs-tr-lvl" aria-hidden="true"></span>';
+        const nameCls = `n${r.verified === true ? '' : ' guest'}${r.released === true ? ' released' : ''}`;
         return `<div class="hs-tr p${i + 1}${r.is_self ? ' self' : ''}"><span class="p">${i + 1}</span>`
-          + `<span class="n">${escapeHtml(r.alias)}</span>${diff}<span class="s">${num(r.score)}</span></div>`;
+          + `<span class="${nameCls}">${escapeHtml(r.alias)}</span>${diff}<span class="s">${num(r.score)}</span></div>`;
       }).join('');
     } else {
       inner = `<p class="hs-empty">${escapeHtml(tr('ui.board.emptyTitle'))}</p>`;
     }
-    body = `<div class="hs-board-body">${inner}</div>`;
+    body = `<div class="hs-board-body${rankedRows ? ' hs-ranked' : ''}">${inner}</div>`;
   } else { // no ranking yet: the player's own record per level in its place, so every open card is the same height
     body = `<div class="hs-board-body">${DIFFS.map((d, i) => `<div class="hs-tr hs-tr-own"><span class="hs-tr-lvl lvt${i}">${d.name}</span>`
       + (recs[i] ? `${starsHtml(starsFor(recs[i].quality ?? 0))}<span class="s">${num(recs[i].score)}</span>` : '<span class="s none">–</span>')
