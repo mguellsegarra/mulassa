@@ -528,7 +528,6 @@
   "rank.rename": "Triga un aute nòm",
   "rank.sub": "Elements descorbits",
   "rank.boardSub": "Mès elements, mens pistes, mens temps",
-  "rank.started": "Iniciat eth {date}",
   "rank.hints": {
     "one": "1 pista",
     "other": "{count} pistes"

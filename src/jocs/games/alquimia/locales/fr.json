@@ -528,7 +528,6 @@
   "rank.rename": "Choisir un autre nom",
   "rank.sub": "Éléments découverts",
   "rank.boardSub": "Plus d’éléments, moins d’indices, moins de temps",
-  "rank.started": "Début le {date}",
   "rank.hints": {
     "one": "{count} indice",
     "other": "{count} indices"

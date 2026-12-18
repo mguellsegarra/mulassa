@@ -524,7 +524,6 @@
   "rank.rename": "选择其他名字",
   "rank.sub": "已发现的元素",
   "rank.boardSub": "元素越多、提示越少、用时越短，排名越高",
-  "rank.started": "开始日期：{date}",
   "rank.hints": {
     "other": "{count}次提示"
   },

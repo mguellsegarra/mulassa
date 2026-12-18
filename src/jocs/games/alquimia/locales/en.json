@@ -528,7 +528,6 @@
   "rank.rename": "Choose another name",
   "rank.sub": "Elements discovered",
   "rank.boardSub": "More elements, fewer hints, less time",
-  "rank.started": "Started on {date}",
   "rank.hints": {
     "one": "1 hint",
     "other": "{count} hints"

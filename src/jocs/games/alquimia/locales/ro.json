@@ -532,7 +532,6 @@
   "rank.rename": "Alege alt nume",
   "rank.sub": "Elemente descoperite",
   "rank.boardSub": "Mai multe elemente, mai puține indicii, mai puțin timp",
-  "rank.started": "Început pe {date}",
   "rank.hints": {
     "one": "1 indiciu",
     "few": "{count} indicii",
