@@ -21,7 +21,7 @@ export function wakeAudioContext(ctx, host) {
   host.woke = true;
 }
 
-export function createAudioRecovery({ context, epoch, hearing, hush, wake, focused, report }) {
+export function createAudioRecovery({ context, epoch, hearing, hush, wake, focused, report, handled = () => false }) {
   const backMs = 700, moved = 0.1;
   let waiting = false, pending = null, unactivated = 0;
   const running = () => context()?.state === 'running';
@@ -53,7 +53,8 @@ export function createAudioRecovery({ context, epoch, hearing, hush, wake, focus
     setTimeout(() => {
       if (at !== epoch() || document.hidden || !hearing()) return;
       if (running() && context().currentTime - from >= moved) return;
-      stalled(left ? null : 'audio-not-back');
+      // a game without a pause still hears after a leave: a sound not back is its own, as a stall (page-audio.js)
+      if (left || !handled()) stalled(left ? null : 'audio-not-back');
     }, backMs);
   }
   return { gesture, stalled, checkBack };

@@ -188,3 +188,54 @@ console.log('page audio: Continua after a blur, an interruption and a hush bring
   assert.deepEqual(reports, [], 'a tap that leaves the page silent reports no lost sound');
 }
 console.log('page audio: a silent page reports no audio-not-back ok');
+
+// a game with no clock to pause (Alchemy, Memory): a stall mid-game is the game's, hushed only while running, never reported;
+// the next tap wakes it, and a stall seen while that tap's resume is still in flight must not hush it again
+{
+  let settle;
+  const ctx7 = Object.assign(new EventTarget(), {
+    state: 'running', currentTime: 1, destination: {}, sampleRate: 48000,
+    resume() { return new Promise(r => { settle = () => { this.state = 'running'; r(); }; }); },
+    suspend() { this.state = 'suspended'; return Promise.resolve(); },
+    createBuffer: () => ({}), createBufferSource: () => ({ connect() {}, start() {} }),
+  });
+  const out7 = { gain: { value: 1, cancelScheduledValues() {}, setTargetAtTime(v) { this.value = v; } } };
+  const running = () => ctx7.state === 'running';
+  let life7;
+  life7 = createPageAudio(ctx7, out7, { hearing: () => true, stall: () => (running() && life7.hush(), true) });
+  focused = true; document.hidden = false; timers.length = 0;
+  life7.gesture();
+  for (let t = 0; t <= 2000; t += 500) life7.watch(t); // running, clock frozen
+  fire();
+  assert.equal(ctx7.state, 'suspended', 'a frozen clock mid-game is stopped');
+  life7.gesture(); // the next tap: resume in flight
+  for (let t = 2500; t <= 4500; t += 500) life7.watch(t);
+  settle(); await flush(); fire();
+  assert.equal(ctx7.state, 'running', 'a stall seen during the tap\'s resume leaves it alone');
+  assert.deepEqual(reports, [], 'a stall the game handles is not reported');
+}
+console.log('page audio: a game without a pause handles its own stall ok');
+
+// the same game left mid-play and back: it never paused, so it still hears; iOS refuses the gestureless resume and the
+// check on return is the game's too (no audio-not-back), and the next tap brings the sound back
+{
+  const ctx8 = Object.assign(new EventTarget(), {
+    state: 'running', currentTime: 1, destination: {}, sampleRate: 48000,
+    resume() { if (navigator.userActivation.isActive) this.state = 'running'; return Promise.resolve(); },
+    suspend() { this.state = 'suspended'; return Promise.resolve(); },
+    createBuffer: () => ({}), createBufferSource: () => ({ connect() {}, start() {} }),
+  });
+  const out8 = { gain: { value: 1, cancelScheduledValues() {}, setTargetAtTime(v) { this.value = v; } } };
+  let life8;
+  life8 = createPageAudio(ctx8, out8, { hearing: () => true, stall: () => (ctx8.state === 'running' && life8.hush(), true) });
+  focused = true; document.hidden = false; timers.length = 0;
+  life8.gesture();
+  document.hidden = true; document.dispatchEvent(new Event('visibilitychange')); fire();
+  navigator.userActivation.isActive = false;
+  document.hidden = false; document.dispatchEvent(new Event('visibilitychange')); await flush(); fire();
+  assert.deepEqual(reports, [], 'back mid-game with the sound stopped: the game\'s, not reported');
+  navigator.userActivation.isActive = true;
+  life8.gesture(); fire();
+  assert.deepEqual([ctx8.state, reports], ['running', []], 'the next tap wakes it, nothing reported');
+}
+console.log('page audio: a game without a pause, left and back, handles its own check ok');
