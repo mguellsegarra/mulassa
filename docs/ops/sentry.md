@@ -31,8 +31,9 @@ Moved out of AGENTS.md; the rules are unchanged.
   releases; compare with the previous snapshot and report new issues, recurrence or meaningful increases.
   One page can truncate results; inspect pagination before claiming the list is complete.
 - This CLI's `issues` command lists issues but does not provide an issue-detail subcommand. Details and
-  latest events require authenticated read-only API requests to `https://de.sentry.io/api/0/issues/{id}/`
-  and `https://de.sentry.io/api/0/issues/{id}/events/latest/`. Use Python `urllib.request.Request` with
+  latest events require authenticated read-only API requests to
+  `https://de.sentry.io/api/0/organizations/ondori/issues/{id}/` and `.../issues/{id}/events/latest/` (the
+  unscoped `/api/0/issues/{id}/` answers 410 since December 2026; `statsPeriod` takes only '', `24h` or `14d`). Use Python `urllib.request.Request` with
   `headers={'Authorization': 'Bearer ' + token}` and a timeout, keeping the header out of logs.
   Use the EU host. Verify `project.slug` in the issue response before fetching its event.
   Select diagnostic fields instead of dumping request bodies, headers, user data or complete payloads.

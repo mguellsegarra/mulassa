@@ -71,8 +71,15 @@ document.dispatchEvent(new Event('visibilitychange'));
 await flush();
 fire();
 assert.deepEqual(reports, [], 'stopped until a tap: iOS\'s rule, not reported');
+// a drag (Alchemy's orbs) or a touch's start gives no activation on iOS: it can't wake the sound, so it is no proof
+navigator.userActivation.isActive = false;
+life.gesture(); life.gesture(); fire();
+assert.deepEqual(reports, [], 'gestures without activation report nothing');
+navigator.userActivation.isActive = true;
+errors.report = (kind, tags) => reports.push(kind, tags.unactivated);
 life.gesture(); fire(); // the tap's resume refused too
-assert.deepEqual(reports.splice(0), ['audio-not-back'], 'a sound a tap can\'t bring back is reported');
+assert.deepEqual(reports.splice(0), ['audio-not-back', '2'], 'a sound a tap can\'t bring back is reported, with the drags before it');
+errors.report = kind => reports.push(kind);
 ctx.resume = function () { this.state = 'running'; return Promise.resolve(); };
 life.gesture();
 assert.equal(ctx.state, 'running');
