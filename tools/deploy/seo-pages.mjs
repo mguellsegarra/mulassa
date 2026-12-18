@@ -78,8 +78,8 @@ ${langs.length > 1 ? `${langs.map(l => `<link rel="alternate" hreflang="${l}" hr
   a { color: #ff7a1a; } .play { display: inline-block; margin-top: 8px; padding: 10px 22px; border-radius: 999px; background: #f5c518; color: #2a1a10; font-weight: 800; text-decoration: none; }
   p { margin: .8em 0; }
   .videos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; margin: 24px 0; } .videos figure:first-child { flex: 2 1 340px; } .videos figure:last-child { flex: 1 1 200px; max-width: 260px; } video { width: 100%; height: auto; display: block; border-radius: 12px; border: 2px solid #f5c518; box-sizing: border-box; background: #000; }
-  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding-bottom: 20px; } figure { margin: 0; } img { width: 100%; height: auto; display: block; border-radius: 12px; border: 2px solid #f5c518; box-sizing: border-box; } figcaption { font-size: 14px; line-height: 1.4; margin-top: 6px; opacity: .85; }
-  @media (max-width: 560px) { .shots { grid-template-columns: repeat(2, 1fr); padding-inline: 16px; } }
+  .shots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; padding-bottom: 20px; } figure { margin: 0; } img { width: 100%; height: auto; display: block; border-radius: 12px; border: 2px solid #f5c518; box-sizing: border-box; } figcaption { font-size: 13px; line-height: 1.4; margin-top: 6px; opacity: .85; }
+  @media (max-width: 560px) { .shots { display: flex; flex-wrap: wrap; justify-content: center; padding-inline: 16px; } .shots figure { flex: 0 0 calc((100% - 12px) / 2); } }
   .heart { width: .9em; height: .9em; vertical-align: -.1em; fill: #c0283c; } img.campanar { display: inline; width: auto; height: .95em; border: 0; border-radius: 0; margin-left: .08em; }
   .uaf { display: block; width: min(100%, 320px); margin: 12px auto 0; } .uaf img { border: 0; } /* the entitat's logo as sent: on its own white, never recoloured */
   nav.games { margin-top: 28px; text-align: center; font-size: 15px; }
@@ -96,7 +96,7 @@ ${langs.length > 1 ? `${langs.map(l => `<link rel="alternate" hreflang="${l}" hr
 ${p.captures ? `<div class="shots">${p.captures.map(([src, alt]) => `<figure><img src="${src}" alt="${esc(alt)}" width="540" height="1169" loading="lazy"><figcaption>${esc(alt)}</figcaption></figure>`).join('')}</div>` : ''}
 ${p.sections.map(([h, ps], i) => `<section>\n<h2 id="${ids[i]}">${esc(h)}</h2>\n${ps.map(t => `<p>${inline(t, code)}</p>`).join('\n')}\n</section>`).join('\n')}
 ${p.videos ? `<section>\n<h2>${esc(ui.videos)}</h2>\n<div class="videos">${p.videos.map(([src, poster, t, w, h, size]) => `<figure><video controls preload="none" poster="${poster}" width="${w}" height="${h}" aria-label="${esc(t)}"><source src="${src}" type="video/mp4"></video><figcaption>${esc(t)} · <a href="${src}" download>${esc(ui.download.replace('{size}', size))}</a></figcaption></figure>`).join('')}</div>\n</section>` : ''}
-<nav class="games">${['jocs', 'tap', 'pop', 'lane', 'memory'].map(id => `<a href="${editionPath(code, PAGES[id].canonical)}">${esc(shown(id))}</a>`).join(' · ')}</nav>
+<nav class="games">${['jocs', 'tap', 'pop', 'lane', 'memory', 'alchemy'].map(id => `<a href="${editionPath(code, PAGES[id].canonical)}">${esc(shown(id))}</a>`).join(' · ')}</nav>
 <footer><a href="${base(code)}/tap/">${esc(ui.footerGame)}</a> · <a href="${canonical}">${esc(ui.footerProject)}</a> · <a href="https://github.com/mguellsegarra/mulassa-tap-tap-dance">${esc(ui.footerCode)}</a> · <a href="https://ondori.dev">ondori.dev</a></footer>
 </main>
 </body>

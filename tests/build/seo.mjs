@@ -25,7 +25,7 @@ try {
   assert.match(page, /rel="alternate" type="text\/markdown" href="\/about\/index\.md"/);
   assert.match(page, /og:image:width" content="1200"[\s\S]*og:image:height" content="630"[\s\S]*og:image:alt" content="Logotip de Mulassa sobre les cinc icones/); // the launcher's card: /about/ is about Mulassa
   assert(page.includes('<meta property="og:image" content="https://mulassa.cat/og-jocs.jpg">') && page.includes('content="max-image-preview:large"'), 'the launcher\'s preview and large images');
-  assert(page.includes('<a href="/pop/">Mulassa Pop</a>') && page.includes('<a href="/">Mulassa</a>'), '/about/ links the home and the games');
+  assert(page.includes('<a href="/pop/">Mulassa Pop</a>') && page.includes('<a href="/alchemy/">Mulassa Alchemy</a>') && page.includes('<a href="/">Mulassa</a>'), '/about/ links the home and the games');
   assert.match(page, /mailto:holi@mulassa\.cat/, 'the contact address is a link');
   const ld = JSON.parse(page.match(/<script type="application\/ld\+json">([^<]*)<\/script>/)[1]);
   assert.equal(ld['@type'], 'AboutPage');
