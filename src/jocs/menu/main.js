@@ -8,7 +8,7 @@ import { setupMusic } from './music.js';
 import { setUiSound, soundOnPress } from '#plassa/ui-sound.js';
 import { setupOrientation } from '#plassa/orientation.js';
 import { stopDoubleTapZoom } from '#plassa/double-tap.js';
-import { errors } from '#plassa/errors.js';
+import { errors, errorName } from '#plassa/errors.js';
 import { analytics } from '#plassa/analytics.js';
 import { localHref } from '#plassa/locale.js';
 import { watchUpdates } from '#plassa/update-watch.js';
@@ -73,7 +73,8 @@ watchUpdates(() => true); // nothing here to interrupt
 document.documentElement.classList.add('ready');
 focusIn($('games-menu'), 'games-hero-play'); // after .ready: a hidden page cannot take the focus, and the arrows were dead at load
 // «Instal·la l'app» (install.js): mulassa.cat's words and steps sheet in a chunk of their own, after the page shows
-import('./install.js').catch(e => errors.capture(e, { where: 'install' }));
+// a chunk lost on a flaky network only hides the offer: a warning, not an error (Sentry X and 10, Dec 2026)
+import('./install.js').catch(e => errors.report('install-load-failed', { name: errorName(e) }));
 setTimeout(() => { hideBoot(); showLangSuggest(); }, 400); // a first visit in another language
 errors.start(); // the SDK loads when the browser is idle (nothing at all without a DSN)
 analytics.start({ page: 'jocs' });

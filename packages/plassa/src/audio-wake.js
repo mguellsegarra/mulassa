@@ -23,26 +23,28 @@ export function wakeAudioContext(ctx, host) {
 
 export function createAudioRecovery({ context, epoch, hearing, hush, wake, focused, report }) {
   const backMs = 700, moved = 0.1;
-  let waiting = false, pending = null;
+  let waiting = false, pending = null, unactivated = 0;
   const running = () => context()?.state === 'running';
   function confirm() {
     const from = context().currentTime;
     setTimeout(() => {
       if (!pending || !hearing()) return; // the tap silenced the page (music off, «Surt»): nothing should sound, as checkBack
-      if (running() && context().currentTime - from >= moved) { waiting = false; pending = null; return; }
-      report(pending, { audioState: context().state });
+      if (running() && context().currentTime - from >= moved) { waiting = false; pending = null; unactivated = 0; return; }
+      report(pending, { audioState: context().state, unactivated: String(unactivated) });
       pending = null;
     }, backMs);
   }
   function gesture() {
     if (!waiting) return false;
-    if (running()) { waiting = false; pending = null; return true; }
+    if (running()) { waiting = false; pending = null; unactivated = 0; return true; }
     wake();
+    // a drag or a touch's start gives no activation (iOS): it could not wake the sound, so it proves nothing (Alchemy, Dec 2026)
+    if (navigator.userActivation?.isActive === false) { unactivated++; return true; }
     if (pending && focused()) confirm();
     return true;
   }
   function stalled(kind = 'menu-audio-stalled') {
-    if (kind && waiting !== true) pending = kind;
+    if (kind && waiting !== true) { pending = kind; unactivated = 0; }
     if (running()) hush();
     waiting = kind ? true : waiting || 'quiet';
   }

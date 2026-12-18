@@ -32,7 +32,10 @@
   /* a picture, sound or font of ours that did not load (a phone's network) does not stop the game, only a script or a stylesheet
      does: Pop's help puts its portraits in the page before it is up. errors.js keeps it as a breadcrumb (__mulassaBootSkip) */
   var minor = function (t) { var tag = t && t.tagName; return !!tag && tag !== 'SCRIPT' && !(tag === 'LINK' && t.rel === 'stylesheet'); };
-  addEventListener('error', function (e) { if (theirs(e.target)) return;
+  /* the browser's ResizeObserver note (a layout that settled a frame later; errors.js ignores it too) is no failure:
+     Lane's home showed the card over it at its sheets step on three Android phones (Sentry, Dec 2026) */
+  var note = function (e) { return !e.error && /ResizeObserver loop/.test(e.message || ''); };
+  addEventListener('error', function (e) { if (theirs(e.target) || note(e)) return;
     var tag = e.target && e.target.tagName;
     if (minor(e.target)) { if (window.__mulassaBootSkip) window.__mulassaBootSkip(tag); else (window.__gameBootSkipped = window.__gameBootSkipped || []).push(tag); return; }
     if (!root.classList.contains('ready')) {

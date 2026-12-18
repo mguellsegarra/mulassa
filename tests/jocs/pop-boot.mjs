@@ -69,6 +69,15 @@ assert.deepEqual([p.parts.h2.textContent, p.parts.button.textContent], ['Oops', 
   q.listeners.error({ target: { tagName: 'AUDIO', src: 'https://mulassa.cat/x.ogg' } });
   assert.deepEqual(crumbs, ['AUDIO'], 'then handed straight to errors.js');
 }
+{ // the browser's ResizeObserver note during the home's build (Lane's sheets, Sentry Dec 2026) is no boot failure
+  const q = page();
+  for (const message of ['ResizeObserver loop completed with undelivered notifications.', 'ResizeObserver loop limit exceeded'])
+    q.listeners.error({ target: {}, message, error: null });
+  assert.equal(q.boot.className, 'cover', 'a ResizeObserver note: no card');
+  assert.equal(q.win.__mulassaBootFailure, undefined, 'and nothing for Sentry');
+  q.listeners.error({ target: {}, message: 'ResizeObserver loop', error: { name: 'Error' } });
+  assert.equal(q.win.__mulassaBootFailure.cause, 'error', 'a real Error that says the same still fails the boot');
+}
 for (const [fire, cause] of [[q => q.listeners.error({ target: { tagName: 'LINK', rel: 'stylesheet', href: 'https://mulassa.cat/a.css' } }), 'resource:LINK'],
   [q => q.listeners.error({ target: {}, message: 'private text' }), 'error'], [q => q.listeners.unhandledrejection({ reason: 'x' }), 'rejection']]) {
   const q = page();
