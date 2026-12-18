@@ -11,6 +11,7 @@ import { errors, errorName } from '#plassa/errors.js';
 
 musicPref.adopt('bestiari-sound'); // Memory's own key from before Plassa ('on' / 'off', the same words)
 const MUTE_URL = new URLSearchParams(location.search).has('mute'); // ?mute: silent for this visit, the saved choice stays
+const running = () => ctx?.state === 'running';
 let on = !MUTE_URL && musicPref.get(), playing = false, ctx = null, out = null, life = null, loop = null, broken = false;
 const hearing = () => on || playing;
 
@@ -28,7 +29,9 @@ function audio(preparing = false) {
     const bass = Object.assign(ctx.createBiquadFilter(), { type: 'lowshelf' });
     bass.frequency.value = 150; bass.gain.value = -9;
     music.connect(bass).connect(out);
-    life = createPageAudio(ctx, out, { hearing }); // 'ambient' on idle menus with music off so iOS never pauses other apps
+    // a stall mid-game is the game's, as in Lane and Pop: no report, the next tap wakes it (no clock to pause);
+    // hushed only while running (a frozen clock), as audio-wake's stalled(): a resume in flight is left alone
+    life = createPageAudio(ctx, out, { hearing, stall: () => playing && (running() && life.hush(), true) }); // 'ambient' on idle menus with music off so iOS never pauses other apps
     loop = createMenuMusic(ctx, music, { url, loop: loopAt });
     return true;
   } catch (e) {

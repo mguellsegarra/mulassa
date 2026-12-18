@@ -46,7 +46,7 @@ export function createPageAudio(ctx, out, { hearing, stall = () => false }) {
   };
   const recovery = createAudioRecovery({
     context: () => ctx, epoch: () => epoch, hearing, hush, wake, focused: pageActive,
-    report: (kind, tags) => errors.report(kind, tags),
+    report: (kind, tags) => errors.report(kind, tags), handled: stall,
   });
   const { checkBack, stalled } = recovery;
   function resume() { return resumeAudioContext(ctx, wakeHost); }
