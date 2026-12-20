@@ -152,7 +152,8 @@ export async function setupSettings({ game, t }) {
   function publishing(kind, back, run, prompt = false) {
     const asks = Boolean(run) && kind === 'create';
     if (!profile.open(kind, null, { publish: asks })) return false; // its way back is onDone's alone (the close listener above): given here too, the run went twice
-    $('profile-run').replaceChildren(...(asks ? run : [])); $('profile-run').hidden = !asks;
+    const runNodes = asks ? run.map(n => (typeof n === 'string' ? document.createTextNode(n) : n)) : [];
+    $('profile-run').replaceChildren(...runNodes); $('profile-run').hidden = !asks;
     $('profile-never').hidden = !(asks && prompt);
     if (asks && prompt) $('profile-menu').setAttribute('data-unasked', ''); // came up by itself over the end sheet's taps (ui/backdrop.js)
     return true;

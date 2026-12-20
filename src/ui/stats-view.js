@@ -5,7 +5,7 @@
 import { summary } from '../game/stats.js';
 import { FIGURE_VERSIONS } from '../services/leaderboard.js';
 import { PICKER_FIGURES } from './figure-picker.js';
-import { num, posDisc } from './sheet-kit.js';
+import { num, posDisc, textNode } from './sheet-kit.js';
 import { tr } from '../i18n/messages.js';
 
 const SHORT = Object.fromEntries(PICKER_FIGURES.map(f => [f.id, f.name]));
@@ -77,7 +77,7 @@ function wins(doc, list) {
   for (const p of list) {
     const li = el(doc, 'li', '');
     const pos = posDisc(doc, p.position, p.place), t = el(doc, 'span', '');
-    t.append(el(doc, 'b', '', tr('ui.stats.podium')), ` ${p.text}`);
+    t.append(el(doc, 'b', '', tr('ui.stats.podium')), textNode(doc, ` ${p.text}`));
     li.append(pos, t); ul.appendChild(li);
   }
   return ul;
@@ -85,7 +85,9 @@ function wins(doc, list) {
 // One tile of «Més estadístiques»: an icon, the fact, an optional quiet line under it; wide = the whole row
 function line(doc, ul, key, text, sub = '', wide = false) {
   const li = el(doc, 'li', `stat-l-${key}${wide ? ' w' : ''}`), t = el(doc, 'span', '');
-  for (const [i, part] of text.split(/(\d[\d.,\u00a0\u202f]*\d|\d)/).entries()) if (part) t.append(i % 2 ? el(doc, 'b', '', part) : part); // numbers stand out in the row's colour
+  for (const [i, part] of text.split(/(\d[\d.,\u00a0\u202f]*\d|\d)/).entries()) {
+    if (part) t.append(i % 2 ? el(doc, 'b', '', part) : textNode(doc, part)); // numbers stand out in the row's colour
+  }
   if (sub) t.appendChild(el(doc, 'small', '', sub));
   li.append(icon(doc, key), t); ul.appendChild(li);
 }

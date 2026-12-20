@@ -71,12 +71,13 @@ export function setupSeasonEnd({ focusIn, service, store, notices = createSeenNo
       cell.append(htmlEl(doc, 'span', 'pix', pixelOf(figure)), nm); th.appendChild(cell);
       const td = hallEl(doc, 'td'), val = hallEl(doc, 'span', 'val');
       if (entry.myPosition <= 3) val.appendChild(posDisc(doc, entry.myPosition)).setAttribute('aria-hidden', 'true'); // the number beside it says it
-      val.append(hallEl(doc, 'b', '', num(entry.myPosition)), ' ', hallEl(doc, 'span', 'of', tr('ui.seasons.ofTotal', { n: num(entry.players) })));
+      val.append(hallEl(doc, 'b', '', num(entry.myPosition)), doc.createTextNode ? doc.createTextNode(' ') : ' ', hallEl(doc, 'span', 'of', tr('ui.seasons.ofTotal', { n: num(entry.players) })));
       td.appendChild(val); trow.append(th, td); tbody.appendChild(trow);
     }
     table.append(thead, tbody);
     const now2 = htmlEl(doc, 'p', 'se-now', CAL_SVG), line = hallEl(doc, 'span');
-    const [pre, post] = trSplit('ui.seasons.now', 'name'); line.append(pre, hallEl(doc, 'b', '', open.name), (post + seasonLine(open, now()).slice(open.name.length)).replace(/^ ·/, '\u00a0·')); // the «·» stays with the name: a wrap falls after it
+    const txt = s => (doc.createTextNode ? doc.createTextNode(s) : s);
+    const [pre, post] = trSplit('ui.seasons.now', 'name'); line.append(txt(pre), hallEl(doc, 'b', '', open.name), txt((post + seasonLine(open, now()).slice(open.name.length)).replace(/^ ·/, '\u00a0·'))); // the «·» stays with the name: a wrap falls after it
     now2.appendChild(line);
     body.replaceChildren(art, cheer, table, now2);
     back = onBack;

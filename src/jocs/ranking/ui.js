@@ -254,17 +254,17 @@ export function setupRankingUI({
   function openCard(publicId) {
     opener = document.activeElement;
     const req = ++cardReq, title = $('card-name'), stats = $('card-stats');
-    title.replaceChildren(t('rank.loading')); stats.replaceChildren();
+    title.textContent = t('rank.loading'); stats.replaceChildren();
     $('card-menu').hidden = false;
     $('card-close').focus({ focusVisible: false });
     service().then(m => Promise.all([m.player(publicId), marks()])).then(([p, art]) => {
       if (req !== cardReq) return;
-      if (!p) { title.replaceChildren(t('rank.error')); return; }
+      if (!p) { title.textContent = t('rank.error'); return; }
       title.replaceChildren();
       playerName(title, p, lookOf(art));
       const stat = (key, value) => { const box = el('div'); box.append(el('dt', '', t(key)), el('dd', '', value)); return box; };
       stats.append(...(cardStats ? cardStats(p, stat) : [stat('rank.cardBest', p.best), stat('rank.cardPlace', `#${p.position}`), stat('rank.cardRuns', p.runs), stat('rank.cardAverage', p.average)]));
-    }, () => { if (req === cardReq) title.replaceChildren(t('rank.error')); });
+    }, () => { if (req === cardReq) title.textContent = t('rank.error'); });
   }
   // the card comes from a board row or the home's Top 3 (its sheet is not open then): never focus what is hidden
   function closeCard() {

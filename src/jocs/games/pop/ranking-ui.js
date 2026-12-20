@@ -13,5 +13,5 @@ export const setupRankingUI = ({ t, ...rest }) => setupBoard({
   service: () => (SUPABASE ? import('./ranking.js') : import('./ranking-mock.js')),
   body: run => ({ v: RUN_VERSION, seed: run.seed, level: run.level, cols: run.game.cols, rows: run.game.rows, ticks: run.ticks, taps: run.log, points: run.game.points, hits: run.game.hits }),
   sub: r => (r.level == null ? [] : [levelPill(r.level, t(`level.${r.level}`))]),
-  runLine: w => [`${w.points} · `, el('span', `lvt lvt${w.level}`, t(`level.${w.level}`))],
+  runLine: w => [document.createTextNode(`${w.points} · `), el('span', `lvt lvt${w.level}`, t(`level.${w.level}`))],
 });

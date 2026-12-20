@@ -47,10 +47,11 @@ export const richHtml = src => { const out = []; walk(parseRich(src).kids, out);
 // the tags a message uses, sorted: every language must use the same ones (hrefs included) for a key
 export const richTags = src => richHtml(src).match(/<[^>]+>/g)?.sort() ?? [];
 
-// strings and elements, for replaceChildren
+// Text nodes and elements, for replaceChildren/append (some Safari extensions proxy Element.prototype.append assuming
+// every argument is a DOM Node with `nodeName`, throwing TypeError on raw strings).
 export function renderRich(doc, src) {
   const build = kids => kids.map(k => {
-    if (typeof k === 'string') return k;
+    if (typeof k === 'string') return doc.createTextNode ? doc.createTextNode(k) : k;
     const el = doc.createElement(k.name);
     for (const [a, v] of Object.entries(k.attrs)) el.setAttribute(a, v);
     if (k.name !== 'br') el.append(...build(k.kids));

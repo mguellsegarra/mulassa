@@ -6,7 +6,7 @@ import { boardIssue } from '../services/leaderboard-errors.js';
 import { checkAlias } from '../services/alias-rules.js';
 import { DIFFS } from '../game/chart.js';
 import { quality, starsFor } from '../game/progress.js';
-import { num, statusLine, setButton, trSplit } from './sheet-kit.js';
+import { num, statusLine, setButton, trSplit, textNode } from './sheet-kit.js';
 import { tr } from '../i18n/messages.js';
 import { mulaSpinner } from './loader.js';
 import { turnstileMessage } from '../services/captcha.js';
@@ -69,7 +69,8 @@ export function setupPublish({ doc, $, service, store, focusIn, now, runs, canWr
   // the run in one line: «94% a DIFÍCIL · ★★★» (the stars as the results card shows them)
   const starText = value => (starsFor(value) ? ` · ${'★'.repeat(starsFor(value))}` : ''); // nothing for 0 stars
   const runLine = run => { const lvl = doc.createElement('span'); lvl.className = `lvt${run.difficulty}`; lvl.textContent = DIFFS[run.difficulty].name; // the level in its colour
-    const [pre, post] = trSplit('ui.board.runLine', 'level', { pct: Math.round(quality(run.counts)) }); return [pre, lvl, post + starText(quality(run.counts))]; };
+    const [pre, post] = trSplit('ui.board.runLine', 'level', { pct: Math.round(quality(run.counts)) });
+    return [textNode(doc, pre), lvl, textNode(doc, post + starText(quality(run.counts)))]; };
   // «Ets el número 347!»: the own row of the joint board. Resolves to the line (or null) for Comparteix's
   // header too.
   async function showPlace(req, version) {
@@ -216,7 +217,7 @@ export function setupPublish({ doc, $, service, store, focusIn, now, runs, canWr
       if (prof) rememberIdentity(store, ALIAS_KEY, prof);
       const [pre, post] = trSplit('ui.board.publishedAs', 'name'); setPublishStatus(pre, true);
       appendName(doc, publishStatus, prof ?? savedName(store));
-      publishStatus.append(post);
+      publishStatus.append(textNode(doc, post));
       // a guest: a quiet way to keep the profile and its name (the e-mail), under every «Publicat!»; never by itself
       // no profile answer in time: the session says it (a local read, no wait)
       const offer = Boolean(onConfirm) && (prof ? !prof.verified : await service.identity().then(id => id.hasSession && !id.email, () => false));
@@ -246,7 +247,7 @@ export function setupPublish({ doc, $, service, store, focusIn, now, runs, canWr
           const link = doc.createElement('button');
           link.type = 'button'; link.className = 'btn btn-link'; link.textContent = tr('ui.board.recoverLink');
           link.addEventListener('click', () => $('publish-recover').click());
-          fieldError.append(link, post);
+          fieldError.append(link, textNode(doc, post));
           recoverInError ||= !$('publish-recover').hidden; $('publish-recover').hidden = true;
         }
         aliasInput.focus();
