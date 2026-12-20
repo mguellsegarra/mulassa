@@ -82,7 +82,8 @@ try { matchMedia('(orientation: portrait)').addEventListener('change', afterTurn
 // a GPU process crash (Android Adreno) restores the 2D context with its default state: the identity transform drew the HUD at 1/3
 hud.addEventListener('contextrestored', resize);
 addEventListener('pageshow', () => requestAnimationFrame(resize)); // standalone launch: sizes can settle a frame late
-try { visualViewport.addEventListener('resize', resizeIfChanged); visualViewport.addEventListener('scroll', settle); } catch { /* none */ }
+try { visualViewport.addEventListener('resize', resizeIfChanged); } catch { /* none */ }
+try { visualViewport.addEventListener('scroll', settle); } catch { /* none */ }
 resize();
 requestAnimationFrame(() => requestAnimationFrame(resize));
 const proj = new THREE.Vector3();
