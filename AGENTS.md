@@ -54,6 +54,7 @@ plan to grow a monolith now and modularize it in a later cleanup pass.
   harness before removing code. Import searches alone cannot establish that code is dead.
 - Keep error handling and resource cleanup at their actual owner. Do not add arbitrary
   waits, silent catches, retries or test-only production hooks to hide an unexplained failure.
+- Guard `addEventListener` on non-Node `EventTarget`s (`visualViewport`, `AudioContext`, etc.) individually with `try/catch`: some browser extensions proxy `EventTarget.prototype.addEventListener` assuming a DOM `Node` (`element.nodeName`) and throw synchronously, aborting module evaluation. Keep built chunk/asset names opaque (`vite.config.js`, `tests/build/chunk-names.mjs`) so content blockers cannot match descriptive filenames.
 - Shared state goes in `G` only with its owner and readers listed in `state.js`'s header; other cross-module state sits behind a `setX()`.
 - No figure-id check outside `src/figures/`: add a trait or a hook (`docs/agents/structure.md`).
 - The line cap is met by structure, not by joining statements or moving comments to line tails.
