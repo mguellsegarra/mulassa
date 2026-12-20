@@ -205,7 +205,7 @@ export class Chip {
     // suspended ate its first beats (it began "cut"). Wait for `running`, then start a hair ahead of the clock.
     const running = ctx.state === 'running' || !ctx.addEventListener ? null : new Promise(done => {
       const f = () => { if (ctx.state === 'running') { ctx.removeEventListener('statechange', f); done(); } };
-      ctx.addEventListener('statechange', f);
+      try { ctx.addEventListener('statechange', f); } catch { done(); }
     });
     this.menuPending = token;
     ambient.then(async buf => {

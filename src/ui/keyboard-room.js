@@ -12,6 +12,9 @@ function fitAboveKeyboard(e) {
   kbHtml.style.setProperty('--kb-h', `${vv.height}px`);
   if (e?.type === 'resize') field.scrollIntoView({ block: 'center' }); // the sheet just shrank: its button under the field too
 }
-globalThis.visualViewport?.addEventListener('resize', fitAboveKeyboard);
-globalThis.visualViewport?.addEventListener('scroll', fitAboveKeyboard);
+// Some browser extensions proxy EventTarget.prototype.addEventListener assuming `this` is a DOM Node (`element.nodeName`),
+// throwing on non-Node targets like VisualViewport; guard each listener separately so a broken hook never aborts module init.
+for (const type of ['resize', 'scroll']) {
+  try { globalThis.visualViewport?.addEventListener(type, fitAboveKeyboard); } catch { /* ignore */ }
+}
 addEventListener('focusout', () => setTimeout(fitAboveKeyboard)); // leaving a field: the sheet's size back even if the keyboard stays a moment
