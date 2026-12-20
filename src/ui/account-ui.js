@@ -31,7 +31,7 @@ export function setupAccount({ focusIn, profile, badges, service, store, stats, 
     $('account-empty').hidden = played || Boolean(wait);
     status.hidden = !wait;
     status.replaceChildren();
-    if (wait === 'loading') status.append(mulaSpinner(doc), tr('ui.stats.loading'));
+    if (wait === 'loading') status.append(mulaSpinner(doc), doc.createTextNode ? doc.createTextNode(tr('ui.stats.loading')) : tr('ui.stats.loading'));
     else if (wait) status.textContent = tr('ui.stats.loadFailed');
     box.hidden = !played;
     if (!played) box.replaceChildren();
@@ -47,7 +47,8 @@ export function setupAccount({ focusIn, profile, badges, service, store, stats, 
       // the level word wears its colour wherever the translation puts it (a marker splits the line around it)
       const [before, after] = tr('ui.account.previousLine', { level: '\u0000', score: num(r.score), pct: Math.round(r.quality) }).split('\u0000');
       const word = doc.createElement('span'); word.className = `lvt${l}`; word.textContent = d.name;
-      const li = doc.createElement('li'); li.append(before, word, after);
+      const txt = s => (doc.createTextNode ? doc.createTextNode(s) : s);
+      const li = doc.createElement('li'); li.append(txt(before), word, txt(after));
       ul.appendChild(li);
     });
     $('account-previous').hidden = !ul.children.length;

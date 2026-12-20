@@ -85,7 +85,7 @@ export function setupBoardList({ doc, $, service, store, focusIn, minLoad, now, 
     if (level) {
       const sub = name.appendChild(el('div', 'sub'));
       sub.appendChild(el('span', `lvl lvl${Number(r.difficulty)}`, level));
-      if (r.max_combo != null) { const [pre, post] = trSplit('ui.board.streak', 'n'), st = sub.appendChild(el('span', 'streak', pre)); st.append(el('b', '', num(r.max_combo)), post); }
+      if (r.max_combo != null) { const [pre, post] = trSplit('ui.board.streak', 'n'), st = sub.appendChild(el('span', 'streak', pre)); st.append(el('b', '', num(r.max_combo)), doc.createTextNode ? doc.createTextNode(post) : post); }
     }
     const pct = `${Math.round(Number(r.quality))}%`;
     td().textContent = pct;

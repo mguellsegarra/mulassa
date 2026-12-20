@@ -216,7 +216,7 @@ export function setupPublish({ doc, $, service, store, focusIn, now, runs, canWr
       if (prof) rememberIdentity(store, ALIAS_KEY, prof);
       const [pre, post] = trSplit('ui.board.publishedAs', 'name'); setPublishStatus(pre, true);
       appendName(doc, publishStatus, prof ?? savedName(store));
-      publishStatus.append(post);
+      publishStatus.append(doc.createTextNode ? doc.createTextNode(post) : post);
       // a guest: a quiet way to keep the profile and its name (the e-mail), under every «Publicat!»; never by itself
       // no profile answer in time: the session says it (a local read, no wait)
       const offer = Boolean(onConfirm) && (prof ? !prof.verified : await service.identity().then(id => id.hasSession && !id.email, () => false));
@@ -246,7 +246,7 @@ export function setupPublish({ doc, $, service, store, focusIn, now, runs, canWr
           const link = doc.createElement('button');
           link.type = 'button'; link.className = 'btn btn-link'; link.textContent = tr('ui.board.recoverLink');
           link.addEventListener('click', () => $('publish-recover').click());
-          fieldError.append(link, post);
+          fieldError.append(link, doc.createTextNode ? doc.createTextNode(post) : post);
           recoverInError ||= !$('publish-recover').hidden; $('publish-recover').hidden = true;
         }
         aliasInput.focus();

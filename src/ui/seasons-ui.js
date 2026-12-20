@@ -135,7 +135,8 @@ export function setupSeasons({ focusIn, service, onBoard = () => {}, onCard = ()
   const hold = () => { if (!menu.style.getPropertyValue('--hall-h')) menu.style.setProperty('--hall-h', `${menu.offsetHeight}px`); };
   const fit = () => menu.style.removeProperty('--hall-h');
   menu.addEventListener('click', e => { if (e.target.closest('#seasons-figure')) hold(); }, true); // before the picker swaps the view
-  const button = (cls, text, id, svg = '') => { const b = htmlEl(doc, 'button', cls, svg); b.type = 'button'; b.append(text); if (id) b.id = id; return b; };
+  const txt = s => (doc.createTextNode ? doc.createTextNode(s) : s);
+  const button = (cls, text, id, svg = '') => { const b = htmlEl(doc, 'button', cls, svg); b.type = 'button'; b.append(txt(text)); if (id) b.id = id; return b; };
   function estendard(empty = false) { const e = htmlEl(doc, 'span', `estendard${empty ? ' empty' : ''}`, ESTENDARD_SVG + figHtml(figure)); return e; }
   // a three-step podium: read 1, 2, 3; drawn 2, 1, 3 (profile.css places each column by its step)
   function podium(b) {
@@ -156,7 +157,7 @@ export function setupSeasons({ focusIn, service, onBoard = () => {}, onCard = ()
     const band = hallEl(doc, 'div', `hall-mine${b.myPosition ? '' : ' none'}`), left = hallEl(doc, 'div');
     left.appendChild(hallEl(doc, 'span', 'hall-lab', tr('ui.seasons.yourPlace')));
     if (!b.myPosition) { left.appendChild(hallEl(doc, 'span', 'none-t', tr('ui.seasons.noResult'))); band.appendChild(left); return band; }
-    const place = hallEl(doc, 'span', 'place', num(b.myPosition)); place.append(' ', hallEl(doc, 'small', '', tr('ui.seasons.ofTotal', { n: num(b.players) })));
+    const place = hallEl(doc, 'span', 'place', num(b.myPosition)); place.append(txt(' '), hallEl(doc, 'small', '', tr('ui.seasons.ofTotal', { n: num(b.players) })));
     left.appendChild(place); band.appendChild(left);
     if (b.myScore != null) { const pts = hallEl(doc, 'span', 'mpts', tr('ui.seasons.points', { n: num(b.myScore) })); pts.appendChild(hallEl(doc, 'span', `lvl lvt${Number(b.myDifficulty)}`, levelName(b.myDifficulty))); band.appendChild(pts); }
     return band;
