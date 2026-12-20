@@ -54,7 +54,6 @@ import { idOfKey } from '../figures/index.js';
 import { sheetUp, viewMode, viewBtn, enterFree, openGames } from './controls.js';
 import { loadPhoto } from '../hud/share-card.js';
 
-window.__mulassaSetBootPhase?.('sheets');
 sheetFades();
 // The keyboard works in every sheet: ↑↓ (and ←→ outside text fields and a sheet's own row, data-arrows) move between its controls, and Enter/Space act on
 // the focused one (native). If the focus fell outside the open sheet (a click on its padding), the first key brings it
@@ -289,4 +288,3 @@ document.getElementById('privacy-ok').addEventListener('click', () => privacyMen
 document.getElementById('skip').addEventListener('click', () => { if (G.practice && !G.paused) { chip.sfx('menu'); endPractice(); } });
 // «Torna-ho a provar» starts the same figure and level again after any result.
 retryEl.addEventListener('click', () => { if (G.state === 'results' && clock - G.resT > 1) { const d = G.diff; toTitle(); startGame(d); } });
-window.__mulassaSetBootPhase?.('sheets-done');
