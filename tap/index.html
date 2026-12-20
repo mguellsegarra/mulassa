@@ -275,6 +275,9 @@ addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = 
     window.addEventListener('error', function (e) {
       if (!window.__mulassaBooted && e.error && /\/(src\/|assets\/)[^?#]+\.js(\?|$)/.test(e.filename || '')) fail('module-init');
     });
+    window.addEventListener('unhandledrejection', function () {
+      if (!window.__mulassaBooted) fail('module-init');
+    });
     window.addEventListener('pagehide', function () { elapsed(); away = true; hidden = true; });
     window.addEventListener('pageshow', function (e) {
       if (away || (e && e.persisted)) { away = false; last = Date.now(); hidden = document.hidden; }

@@ -58,7 +58,7 @@ export async function preparePages(directory, song) {
     const allowed = required.includes(name)
       || /^assets\/[\w-]+(\.module)?-[\w-]+\.(js|css)$/.test(name) // (three.module-<hash>.js)
       || /^assets\/[\w-]+\.mp3$/.test(name) // a home's music, imported by its page (Pop's and the games selector's: menu-music.js)
-      || /^assets\/clouds-night-[\w-]+\.png$/.test(name) // Lane's night cloud atlas (src/jocs/games/lane/clouds.js)
+      || /^assets\/(?:clouds-night|a)-[\w-]+\.png$/.test(name) // Lane's night cloud atlas (src/jocs/games/lane/clouds.js; opaque a-<hash>.png)
       || /^fonts\/[\w-]+\.(woff2?|txt)$/.test(name)
       || /^(captures\/[\w-]+\.jpg|videos\/[\w-]+\.(mp4|jpg))$/.test(name) // /about/'s screenshots
       || /^[a-z]{2,3}\/about\/index\.(html|md)$/.test(name) // /<lang>/about/ from tools/deploy/seo-content/<lang>.json

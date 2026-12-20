@@ -119,6 +119,18 @@ function make({ loadFails = false } = {}) {
   const p = verify.token(); await tick(); verify.cancel();
   await assert.rejects(p, { code: 'cancel' });
 }
+{ // a stalled widget/iframe never traps the publish button forever: times out with 110600 and recovers on retry
+  const { verify, W, o, timers, runTimers } = make();
+  verify.start(); await tick(); // stalled at boot: no callback yet
+  const p = verify.token(); await tick();
+  assert(timers.some(t => t.ms === 35e3), 'token() arms a ceiling timeout');
+  runTimers();
+  await assert.rejects(p, { code: '110600' }, 'stalled check times out instead of hanging');
+  const p2 = verify.token(); await tick();
+  assert.equal(W.resets, 1, 'a retry after timeout re-executes the widget');
+  o().callback('tok-after-timeout');
+  assert.equal(await p2, 'tok-after-timeout');
+}
 // --- the messages: clear Catalan with the code
 assert.match(turnstileMessage('110200'), /no està autoritzat.*\(codi 110200\)/);
 assert.match(turnstileMessage('600010'), /no ha pogut confirmar que no ets un robot\. Torna-ho a provar\. \(codi 600010\)/);

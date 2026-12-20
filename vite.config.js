@@ -60,5 +60,8 @@ const editionPaths = { name: 'edition-paths', configureServer: server => { serve
   if (bare) req.url = [bare === '/jocs/' ? '/' : bare, ...query].join('?');
   next();
 }); } };
+// Opaque chunk and asset names: content blockers match words like install-app, install or sentry in Rollup's default
+// [name]-[hash] filenames, breaking mini-game settings/publish chunks and /tap/'s boot. Entries stay index-[hash].js for the boot watchdogs.
+const rollupOptions = { input: pages, output: { chunkFileNames: 'assets/c-[hash].js', assetFileNames: 'assets/a-[hash][extname]' } };
 // Keep playtests intact until a manual reload; file watching still invalidates cached modules.
-export default defineConfig({ define: { __APP_VERSION__: JSON.stringify(version), __APP_BUILD__: JSON.stringify(build), __QA_BUILD__: JSON.stringify(qa) }, build: { rollupOptions: { input: pages } }, server: { https, hmr: false }, plugins: [jocsPage, musicEditor(), unreleasedFigure(UNRELEASED_IDS), buildStamp, versionPublicMedia(), launcherCopy, editionPaths] }); // dev-only backends; buildStamp: the build's /version.json
+export default defineConfig({ define: { __APP_VERSION__: JSON.stringify(version), __APP_BUILD__: JSON.stringify(build), __QA_BUILD__: JSON.stringify(qa) }, build: { rollupOptions }, server: { https, hmr: false }, plugins: [jocsPage, musicEditor(), unreleasedFigure(UNRELEASED_IDS), buildStamp, versionPublicMedia(), launcherCopy, editionPaths] }); // dev-only backends; buildStamp: the build's /version.json
