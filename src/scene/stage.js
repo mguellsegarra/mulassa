@@ -101,3 +101,4 @@ export function renderScreen() {
     errors.breadcrumb('webgl-screen-submitted-after-restore');
   }
 }
+window.__mulassaSetBootPhase?.('stage-done');

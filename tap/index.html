@@ -230,9 +230,15 @@ addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = 
    without progress. Hidden time never counts. Script load is not graph readiness with top-level await.
    The loader's deadline uses the same check: never reveal a game that has not drawn. main.js reuses the error card (no WebGL). */
 (function () {
-  var shown = false, entry = /\/(src\/main|assets\/index-[\w-]+)\.js(\?|$)/, diag = '';
+  var shown = false, entry = /\/(src\/(?:main|tap-boot)|assets\/index-[\w-]+)\.js(\?|$)/, diags = [];
   var shortUrl = function (u) { return String(u || '').split('?')[0].split('/').pop(); };
-  var noteDiag = function (s) { if (!diag && s) diag = String(s).replace(/\s+/g, ' ').slice(0, 120); };
+  var noteDiag = function (s, priority) {
+    s = String(s || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    if (!s || diags.indexOf(s) >= 0) return;
+    if (priority) diags.unshift(s); else diags.push(s);
+    if (diags.length > 3) diags.length = 3;
+  };
+  window.__mulassaNoteDiag = noteDiag;
   window.__mulassaBootPhase = 'download';
   var B = window.__mulassaBoot || {}, T = { title: B.title || /* i18n:boot:fail.title */"Ups! No s’ha pogut carregar"/* i18n:boot:end */, text: B.text || /* i18n:boot:fail.text */"Refresca la pàgina per tornar-ho a provar"/* i18n:boot:end */, retry: B.retry || /* i18n:boot:fail.retry */"Torna-ho a provar"/* i18n:boot:end */ }; // generated: tools/deploy/gen-boot.mjs
   var art = document.querySelector('#loader .mula-load');
@@ -249,7 +255,7 @@ addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = 
     el.querySelector('h1').textContent = title;
     el.querySelector('p').textContent = text;
     var d = el.querySelector('.boot-diag');
-    if (d) d.textContent = [window.__mulassaBootPhase, reason || 'startup', diag].filter(Boolean).join(' · ');
+    if (d) d.textContent = [window.__mulassaBootPhase, reason || 'startup', diags.join(' | ')].filter(Boolean).join(' · ');
     if (retry) el.querySelector('button').onclick = function () { location.reload(); };
   };
   var fail = function (reason) { if (window.__mulassaBooted !== true) window.__mulassaFail(T.title, T.text, true, reason || 'deadline'); };
@@ -282,10 +288,12 @@ addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = 
   // A BFCache/page suspension can precede visibilitychange on iOS. Its wall time is not loading time.
   if (window.addEventListener) {
     window.addEventListener('error', function (e) {
-      if (!window.__mulassaBooted && e.error && /\/(src\/|assets\/)[^?#]+\.js(\?|$)/.test(e.filename || '')) {
-        noteDiag((e.error.name || 'Error') + ': ' + (e.error.message || '') + ' @ ' + shortUrl(e.filename) + ':' + (e.lineno || 0));
-        fail('module-init');
-      }
+      if (window.__mulassaBooted) return;
+      var msg = e.error ? ((e.error.name || 'Error') + ': ' + (e.error.message || '')) : (e.message || 'error');
+      var loc = shortUrl(e.filename) + (e.lineno ? ':' + e.lineno : '');
+      if (!loc && e.error && e.error.stack) loc = String(e.error.stack).split('\n')[0].trim().slice(0, 90);
+      noteDiag(msg + (loc ? ' @ ' + loc : ''), Boolean(e.error));
+      if (e.error && /\/(src\/|assets\/)[^?#]+\.js(\?|$)/.test(e.filename || '')) fail('module-init');
     });
     window.addEventListener('unhandledrejection', function (e) {
       if (!window.__mulassaBooted) {
@@ -1054,6 +1062,6 @@ addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = 
     </div>
   </section>
 </dialog>
-<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/tap-boot.js"></script>
 </body>
 </html>
