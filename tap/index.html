@@ -259,6 +259,7 @@ addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = 
     if (retry) el.querySelector('button').onclick = function () { location.reload(); };
   };
   var fail = function (reason) { if (window.__mulassaBooted !== true) window.__mulassaFail(T.title, T.text, true, reason || 'deadline'); };
+  window.__mulassaBootFail = fail;
   window.__mulassaCheckBoot = function () {
     if (window.__mulassaBooted === true) return true;
     elapsed();
