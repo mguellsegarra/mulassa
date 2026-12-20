@@ -17,7 +17,7 @@ export function setupAccount({ t, raiseBest }) {
     game: 'lane', t, raiseBest,
     service: () => (SUPABASE ? import('./ranking.js') : import('./ranking-mock.js')),
     body: r => ({ v: RUN_VERSION, seed: r.seed, ticks: r.ticks, moves: [...r.log], metres: r.metres }),
-    runLine: b => [t('end.metres', { m: b.metres })],
+    runLine: b => [document.createTextNode(t('end.metres', { m: b.metres }))],
     focusBack: () => ($('menu-top').hidden ? $('menu-best') : $('menu-top-head')).focus({ focusVisible: false }),
     askName: run => settings().then(m => m.promptName(run, rankingUI.named), () => {}),
   });

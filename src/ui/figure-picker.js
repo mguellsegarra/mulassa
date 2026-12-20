@@ -16,8 +16,10 @@ export const figurePortrait = f => f.note
 // «Drac» big, «de Valls» small under it (other towns' Dracs will come): one designed second line, never a wrap
 function nameInto(doc, into, f) {
   const rest = f.fullName?.startsWith(f.name) ? f.fullName.slice(f.name.length).trim() : '';
+  into.textContent = f.name;
+  if (!rest) return;
   const t = doc.createElement('span'); t.className = 'fig-t'; t.textContent = rest;
-  into.replaceChildren(f.name, ...(rest ? [' ', t] : []));
+  into.append(doc.createTextNode ? doc.createTextNode(' ') : ' ', t);
 }
 
 // ids: { button, pic, name, picker, list, main } of the sheet `menu`; prefix: the options' ids (`${prefix}${figure.id}`)
