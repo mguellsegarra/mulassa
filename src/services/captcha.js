@@ -20,7 +20,7 @@ export function loadTurnstile() { // the widget script; a failed load may be ret
   turnstileLoad ??= new Promise((resolve, reject) => {
     const s = document.createElement('script');
     s.src = TURNSTILE_SRC; s.async = true;
-    s.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error('turnstile')));
+    s.onload = () => { if (window.turnstile) resolve(window.turnstile); else { turnstileLoad = null; s.remove(); reject(new Error('turnstile')); } };
     s.onerror = () => { turnstileLoad = null; s.remove(); reject(new Error('turnstile')); };
     document.head.appendChild(s);
   });
@@ -43,10 +43,10 @@ export function turnstileMessage(code) {
 }
 
 export function setupVerify({ doc = document, siteKey, load, canShow = () => true, report = errors.report, log = console,
-  schedule = (f, ms) => setTimeout(f, ms), now = () => Date.now(), retryDelay = 30e3, host = () => globalThis.location?.hostname ?? '' }) {
+  schedule = (f, ms) => setTimeout(f, ms), now = () => Date.now(), retryDelay = 30e3, tokenTimeout = 35e3, host = () => globalThis.location?.hostname ?? '' }) {
   const menu = doc.getElementById('captcha-menu'), box = doc.getElementById('captcha-box');
   let ts = null, widget = null, loading = null, token = null, tokenAt = 0, running = false, failure = null, retried = false;
-  let wantShow = false, polling = false, waiters = [];
+  let wantShow = false, polling = false, waiters = [], waitGen = 0;
   menu.addEventListener('cancel', e => e.preventDefault()); // Escape and the backdrop (main.js light dismiss) do nothing
 
   function show() { // only over a screen that allows it (title / results): a song is never interrupted
@@ -57,7 +57,7 @@ export function setupVerify({ doc = document, siteKey, load, canShow = () => tru
     menu.focus?.();
   }
   function hide() { wantShow = false; if (menu.open) menu.close(); }
-  function settle(fn) { const w = waiters; waiters = []; for (const x of w) fn(x); }
+  function settle(fn) { waitGen++; const w = waiters; waiters = []; for (const x of w) fn(x); }
   function failed(code) {
     running = false; token = null; failure = { code: String(code) };
     hide();
@@ -79,10 +79,10 @@ export function setupVerify({ doc = document, siteKey, load, canShow = () => tru
         'refresh-expired': 'never',
         callback: t => {
           running = false; failure = null; hide();
-          if (waiters.length) { const [x, ...rest] = waiters; waiters = rest; x.resolve(t); } // single use: straight to the publish
+          if (waiters.length) { const [x, ...rest] = waiters; waiters = rest; if (!waiters.length) waitGen++; x.resolve(t); } // single use: straight to the publish
           else { token = t; tokenAt = now(); }
         },
-        'before-interactive-callback': () => { wantShow = true; if (!polling) show(); },
+        'before-interactive-callback': () => { waitGen++; wantShow = true; if (!polling) show(); },
         'expired-callback': () => { token = null; }, // the next token() asks again
         'error-callback': code => { failed(code); return true; }, // handled: no console noise from the widget
       });
@@ -97,6 +97,8 @@ export function setupVerify({ doc = document, siteKey, load, canShow = () => tru
       if (token && now() - tokenAt < FRESH_MS) { const t = token; token = null; return Promise.resolve(t); }
       return new Promise((resolve, reject) => {
         waiters.push({ resolve, reject });
+        const gen = ++waitGen;
+        schedule(() => { if (gen === waitGen && waiters.length && !wantShow) failed('110600'); }, tokenTimeout); // stalled script or blocked iframe: never trap the button
         if (!running || failure) run().catch(() => {});
       });
     },
