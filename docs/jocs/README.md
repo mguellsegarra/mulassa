@@ -159,7 +159,7 @@ Done for 1.3.0: the infrastructure (`vite.config.js` inputs, the `tools/deploy/p
 2. Move the other games one by one (table above), each taken all the way to beta.
 3. Free play stays a button in the help sheet; a direct URL for it would need work, since `src/ui/free-gate.js` only handles the iPhone's turn-the-phone sheets.
 
-Follow `docs/agents/seo.md` if the games should appear in search (sitemap, `llms.txt`, `tools/deploy/seo-pages.mjs`). Button and menu text is written by Codex.
+Follow `docs/agents/seo.md` if the games should appear in search (sitemap, `llms.txt`, `tools/deploy/seo-pages.mjs`).
 
 ## Open questions
 

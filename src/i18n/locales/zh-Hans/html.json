@@ -33,7 +33,7 @@
   "html.privacyAnalytics": "游戏使用情况·Supabase",
   "html.privacyShare": "分享成绩",
   "html.privacyErrors": "错误报告·Sentry",
-  "html.privacyErrorsBasis": "法律依据：维护游戏正常运行的合法利益。即使被拦截工具阻止，游戏仍可正常运行。",
+  "html.privacyErrorsBasis": "法律依据：维护游戏正常运行的合法利益。错误报告会经由我们在 Cloudflare 上的服务器转发至 Sentry，且不会转发你的 IP 地址。",
   "html.privacyFeedback": "留言",
   "html.privacyRights": "权利与内容",
   "html.resultsBoard": "排行榜",

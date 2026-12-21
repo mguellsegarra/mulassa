@@ -33,7 +33,7 @@
   "html.privacyAnalytics": "Використання ігор · Supabase",
   "html.privacyShare": "Поширення результату",
   "html.privacyErrors": "Звіти про помилки · Sentry",
-  "html.privacyErrorsBasis": "Правова підстава: законний інтерес у підтриманні роботи гри. Якщо блокувальник зупиняє цей сервіс, гра працює й далі.",
+  "html.privacyErrorsBasis": "Правова підстава: законний інтерес у підтриманні роботи гри. Звіти проходять через наш сервер у Cloudflare до Sentry без передавання твоєї IP-адреси.",
   "html.privacyFeedback": "Повідомлення",
   "html.privacyRights": "Права й вміст",
   "html.resultsBoard": "Результати",

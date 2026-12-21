@@ -33,7 +33,7 @@
   "html.privacyAnalytics": "Uso de los juegos · Supabase",
   "html.privacyShare": "Compartir un resultado",
   "html.privacyErrors": "Informes de errores · Sentry",
-  "html.privacyErrorsBasis": "Base jurídica: el interés legítimo de mantener el juego en funcionamiento. Si un bloqueador lo impide, el juego funciona igual.",
+  "html.privacyErrorsBasis": "Base jurídica: el interés legítimo de mantener el juego en funcionamiento. Los informes pasan por nuestro servidor en Cloudflare hacia Sentry sin reenviar tu dirección IP.",
   "html.privacyFeedback": "Mensajes",
   "html.privacyRights": "Derechos y contenidos",
   "html.resultsBoard": "Clasificaciones",

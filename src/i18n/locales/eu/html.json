@@ -33,7 +33,7 @@
   "html.privacyAnalytics": "Jokoen erabilera · Supabase",
   "html.privacyShare": "Emaitza partekatzea",
   "html.privacyErrors": "Errore-txostenak · Sentry",
-  "html.privacyErrorsBasis": "Lege-oinarria: jokoa martxan mantentzeko interes legitimoa. Blokeatzaile batek gelditzen badu ere, jokoak berdin funtzionatzen du.",
+  "html.privacyErrorsBasis": "Lege-oinarria: jokoa martxan mantentzeko interes legitimoa. Txostenak Cloudflare-ko gure zerbitzaritik pasatzen dira Sentry-ra, zure IP helbidea birbidali gabe.",
   "html.privacyFeedback": "Mezuak",
   "html.privacyRights": "Eskubideak eta edukiak",
   "html.resultsBoard": "Sailkapenak",

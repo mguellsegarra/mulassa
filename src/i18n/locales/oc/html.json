@@ -33,7 +33,7 @@
   "html.privacyAnalytics": "Us des jòcs · Supabase",
   "html.privacyShare": "Compartir un resultat",
   "html.privacyErrors": "Infòrmes d’errors · Sentry",
-  "html.privacyErrorsBasis": "Basa juridica: er interès legitim de mantier eth jòc en foncionament. Se un blocador l’arture, eth jòc foncione igual.",
+  "html.privacyErrorsBasis": "Basa juridica: er interès legitim de mantier eth jòc en foncionament. Es infòrmes passen peth nòste servidor a Cloudflare cap a Sentry sense tornar-i a enviar era tua adreça IP.",
   "html.privacyFeedback": "Messatges",
   "html.privacyRights": "Drets e contenguts",
   "html.resultsBoard": "Classaments",
