@@ -60,8 +60,15 @@ const tapPreload = { name: 'tap-preload', transformIndexHtml: { order: 'post', h
   if (!ctx.path?.endsWith('tap/index.html') || !ctx.bundle) return html;
   const main = Object.values(ctx.bundle).find(c => c.type === 'chunk' && (c.facadeModuleId?.endsWith('/src/main.js') || Object.keys(c.modules || {}).some(m => m.endsWith('/src/main.js'))));
   if (!main) return html;
-  const files = [main.fileName, ...(main.imports || [])].filter(f => !html.includes(`/${f}"`));
-  const links = files.map(f => `  <link rel="modulepreload" crossorigin href="/${f}">`).join('\n');
+  const seen = new Set(), queue = [main.fileName];
+  while (queue.length) {
+    const f = queue.shift();
+    if (seen.has(f)) continue;
+    seen.add(f);
+    const chunk = ctx.bundle[f];
+    if (chunk?.imports) queue.push(...chunk.imports);
+  }
+  const links = [...seen].filter(f => !html.includes(`/${f}"`)).map(f => `  <link rel="modulepreload" crossorigin href="/${f}">`).join('\n');
   return links ? html.replace('</head>', `${links}\n</head>`) : html;
 } } };
 // The dev server answers /jocs/ and /<lang>/… with the page they copy; the build writes real files (tools/deploy/page-variants.mjs).

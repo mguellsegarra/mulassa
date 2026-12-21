@@ -152,7 +152,8 @@ import { APP_BUILD } from '../../../src/core/version.js';
 const env = import.meta.env ?? {};
 const w = typeof window === 'undefined' ? null : window;
 const DSN = env.VITE_SENTRY_DSN || '';
-const TUNNEL = env.VITE_SENTRY_TUNNEL || '';
+// Relative tunnel paths (e.g. /_err) are routed by Cloudflare Workers on our own domains only, not on *.pages.dev.
+const TUNNEL = (env.VITE_SENTRY_TUNNEL || '').startsWith('/') && w?.location?.hostname?.endsWith('.pages.dev') ? '' : (env.VITE_SENTRY_TUNNEL || '');
 const MODE = w && errorsMode({ dsn: DSN, hostname: w.location?.hostname, search: w.location?.search, webdriver: w.navigator?.webdriver });
 
 export const errors = createErrors({

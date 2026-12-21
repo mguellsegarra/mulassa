@@ -1,15 +1,17 @@
 # Crash-report tunnel (packages/plassa/src/errors.js → VITE_SENTRY_TUNNEL): same-origin proxy to Sentry EU ingest.
-# Production is routed on mulassa.cat/_err, beta on beta.mulassa.cat/_err (opaque path, same origin, no CORS preflight).
+# Routed on mulassa.cat/_err (production) and beta.mulassa.cat/_err (beta); workers_dev is off so no unrouted endpoint exists.
 # Deploy:
 #   cd workers/err-relay && CLOUDFLARE_ACCOUNT_ID=<account> npx wrangler deploy [--env beta]
-# Vars (set SENTRY_INGEST_HOST, SENTRY_PROJECT_ID, SENTRY_DSN via wrangler secret put or env vars before enabling VITE_SENTRY_TUNNEL).
+# Secret (once per environment):
+#   CLOUDFLARE_ACCOUNT_ID=<account> npx wrangler secret put SENTRY_DSN [--env beta]
 name = "mulassa-err-relay"
 main = "src/index.js"
 compatibility_date = "2026-09-01"
-workers_dev = true
+workers_dev = false
+routes = [{ pattern = "mulassa.cat/_err", zone_name = "mulassa.cat" }]
 
 [vars]
-ALLOWED_ORIGINS = "https://mulassa-tap-tap-dance.pages.dev,https://mulassa.cat,https://www.mulassa.cat"
+ALLOWED_ORIGINS = "https://mulassa.cat"
 
 # Abuse caps (free on every plan; counters per Cloudflare location). Period: 10 or 60 s only.
 [[ratelimits]]
@@ -28,6 +30,7 @@ namespace_id = "1008"
 
 [env.beta]
 name = "mulassa-err-relay-beta"
+routes = [{ pattern = "beta.mulassa.cat/_err", zone_name = "mulassa.cat" }]
 
 [env.beta.vars]
 ALLOWED_ORIGINS = "https://beta.mulassa.cat"
