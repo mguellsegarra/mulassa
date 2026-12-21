@@ -1,0 +1,47 @@
+# Crash-report tunnel (packages/plassa/src/errors.js → VITE_SENTRY_TUNNEL): same-origin proxy to Sentry EU ingest.
+# Production is routed on mulassa.cat/_err, beta on beta.mulassa.cat/_err (opaque path, same origin, no CORS preflight).
+# Deploy:
+#   cd workers/err-relay && CLOUDFLARE_ACCOUNT_ID=<account> npx wrangler deploy [--env beta]
+# Vars (set SENTRY_INGEST_HOST, SENTRY_PROJECT_ID, SENTRY_DSN via wrangler secret put or env vars before enabling VITE_SENTRY_TUNNEL).
+name = "mulassa-err-relay"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://mulassa-tap-tap-dance.pages.dev,https://mulassa.cat,https://www.mulassa.cat"
+
+# Abuse caps (free on every plan; counters per Cloudflare location). Period: 10 or 60 s only.
+[[ratelimits]]
+name = "PER_IP"
+namespace_id = "1007"
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+[[ratelimits]]
+name = "ALL"
+namespace_id = "1008"
+  [ratelimits.simple]
+  limit = 200
+  period = 60
+
+[env.beta]
+name = "mulassa-err-relay-beta"
+
+[env.beta.vars]
+ALLOWED_ORIGINS = "https://beta.mulassa.cat"
+
+[[env.beta.ratelimits]]
+name = "PER_IP"
+namespace_id = "1009"
+  [env.beta.ratelimits.simple]
+  limit = 20
+  period = 60
+
+[[env.beta.ratelimits]]
+name = "ALL"
+namespace_id = "1010"
+  [env.beta.ratelimits.simple]
+  limit = 60
+  period = 60

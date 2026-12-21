@@ -11,3 +11,12 @@ export const settingsChunk = (game, load) => () => load().catch(e => {
   if (again) location.reload();
   throw e;
 });
+
+// Report a game's ranking chunk load/evaluation failure once so callers that fall back with `.catch(() => null)` never hide it.
+export const rankingChunk = (game, load) => {
+  let reported = false;
+  return () => Promise.resolve().then(load).catch(e => {
+    if (!reported) { reported = true; errors.capture(e, { game, where: 'ranking' }); }
+    throw e;
+  });
+};

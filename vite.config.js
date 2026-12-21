@@ -54,6 +54,16 @@ const jocsPage = { name: 'jocs-page', transformIndexHtml: { order: 'pre', handle
   .replaceAll(/<!-- (music-icon|dice-icon) -->/g, (_, icon) => readFileSync(`packages/plassa/src/${icon}.html`, 'utf8').trim()) } }; // every game's ♫ button, one copy
 // /jocs/ stays the launcher, byte for byte: installed launcher icons start there and the app opens /jocs/index.html.
 const launcherCopy = { name: 'launcher-copy', enforce: 'post', generateBundle(_, bundle) { this.emitFile({ type: 'asset', fileName: 'jocs/index.html', source: bundle['index.html'].source }); } };
+// tap/index.html boots through src/tap-boot.js (dynamic import('./main.js') to catch WebKit async-module throws);
+// preload main's chunk and its static imports in HTML so the dynamic boundary adds no extra network round-trip.
+const tapPreload = { name: 'tap-preload', transformIndexHtml: { order: 'post', handler(html, ctx) {
+  if (!ctx.path?.endsWith('tap/index.html') || !ctx.bundle) return html;
+  const main = Object.values(ctx.bundle).find(c => c.type === 'chunk' && (c.facadeModuleId?.endsWith('/src/main.js') || Object.keys(c.modules || {}).some(m => m.endsWith('/src/main.js'))));
+  if (!main) return html;
+  const files = [main.fileName, ...(main.imports || [])].filter(f => !html.includes(`/${f}"`));
+  const links = files.map(f => `  <link rel="modulepreload" crossorigin href="/${f}">`).join('\n');
+  return links ? html.replace('</head>', `${links}\n</head>`) : html;
+} } };
 // The dev server answers /jocs/ and /<lang>/… with the page they copy; the build writes real files (tools/deploy/page-variants.mjs).
 const editionPaths = { name: 'edition-paths', configureServer: server => { server.middlewares.use((req, _, next) => {
   const [path, ...query] = req.url.split('?'), bare = langPath(path, 'ca');
@@ -64,4 +74,4 @@ const editionPaths = { name: 'edition-paths', configureServer: server => { serve
 // [name]-[hash] filenames, breaking mini-game settings/publish chunks and /tap/'s boot. Entries stay index-[hash].js for the boot watchdogs.
 const rollupOptions = { input: pages, output: { chunkFileNames: 'assets/c-[hash].js', assetFileNames: 'assets/a-[hash][extname]' } };
 // Keep playtests intact until a manual reload; file watching still invalidates cached modules.
-export default defineConfig({ define: { __APP_VERSION__: JSON.stringify(version), __APP_BUILD__: JSON.stringify(build), __QA_BUILD__: JSON.stringify(qa) }, build: { rollupOptions }, server: { https, hmr: false }, plugins: [jocsPage, musicEditor(), unreleasedFigure(UNRELEASED_IDS), buildStamp, versionPublicMedia(), launcherCopy, editionPaths] }); // dev-only backends; buildStamp: the build's /version.json
+export default defineConfig({ define: { __APP_VERSION__: JSON.stringify(version), __APP_BUILD__: JSON.stringify(build), __QA_BUILD__: JSON.stringify(qa) }, build: { rollupOptions }, server: { https, hmr: false }, plugins: [jocsPage, musicEditor(), unreleasedFigure(UNRELEASED_IDS), buildStamp, versionPublicMedia(), launcherCopy, tapPreload, editionPaths] }); // dev-only backends; buildStamp: the build's /version.json
