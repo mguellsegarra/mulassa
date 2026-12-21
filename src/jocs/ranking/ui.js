@@ -4,6 +4,7 @@
 import { badgeName } from '../../ui/badge-names.js';
 import { playerName, boardRow } from '#plassa/board.js';
 import { localHref } from '#plassa/locale.js';
+import { rankingChunk } from '../settings-chunk.js';
 import { openPages, nextPage, wanted, capped, CAP } from './board-pages.js';
 
 export const SUPABASE = !!import.meta.env.VITE_SUPABASE_URL;
@@ -17,11 +18,11 @@ const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? 
 // device's best when the board's is higher; sub(row): what goes under a row's name; runLine(body): that run as the name step
 // shows it. askName(run nodes): the name step opening by itself after a nameless run (src/jocs/settings.js promptName)
 export function setupRankingUI({
-  game, service, body: bodyOf, raiseBest = () => {}, sub: underName = () => [],
+  game, service: rawService, body: bodyOf, raiseBest = () => {}, sub: underName = () => [],
   cells: cellsOf = null, cardStats = null, onBoardMe = null, syncCustom = null,
   runLine: lineOf = () => [], t, focusBack, askName = () => {}, onAccount = null,
 }) {
-  const $ = id => document.getElementById(id);
+  const $ = id => document.getElementById(id), service = rankingChunk(game, rawService);
   // the server's no to the run itself (<game>-score): sent again it can never pass, so it is not kept to retry
   const REFUSED = new Set(['version', 'mismatch', 'invalid', 'too_large', `${game}_seed_used`, 'implausible']);
   let sent = 0, boardReq = 0, cardReq = 0, topReq = 0, waiting = null, sending = null; // waiting: the run the name step is for

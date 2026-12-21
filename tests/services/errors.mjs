@@ -42,6 +42,8 @@ assert.deepEqual(event.tags, { a: '1', state: 'play', diff: 2 }, 'game context t
 assert.equal(scrubBreadcrumb({ category: 'console', level: 'error', message: 'x' })?.level, 'error', 'console errors may stay');
 
 const opts = sentryOptions({ dsn: DSN, environment: 'production', release: 'r', tags: () => { throw new Error('ctx'); } });
+assert.equal(opts.tunnel, undefined, 'no tunnel when omitted');
+assert.equal(sentryOptions({ dsn: DSN, tunnel: '/_err', environment: 'production', release: 'r' }).tunnel, '/_err', 'tunnel forwarded when configured');
 assert.equal(opts.dataCollection.userInfo, false, 'Sentry is told never to infer the IP');
 assert.equal(opts.sendDefaultPii, false);
 const scanner = 'Non-Error promise rejection captured with value: Object Not Found Matching Id:1, MethodName:update, ParamCount:4';

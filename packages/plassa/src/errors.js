@@ -60,10 +60,10 @@ export function scrubEvent(event, tags = {}) {
 }
 
 // Plain options for Sentry.init (integrations are added by the loader); pure, so the tests read the privacy knobs.
-export function sentryOptions({ dsn, environment, release, tags = () => ({}), dead = () => false }) {
+export function sentryOptions({ dsn, tunnel, environment, release, tags = () => ({}), dead = () => false }) {
   let sent = 0;
   return {
-    dsn, environment, release,
+    dsn, ...(tunnel && { tunnel }), environment, release,
     dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: false, stackFrameVariables: false },
     sendDefaultPii: false, // pre-v11 name of userInfo: false
     sendClientReports: false,
@@ -152,11 +152,13 @@ import { APP_BUILD } from '../../../src/core/version.js';
 const env = import.meta.env ?? {};
 const w = typeof window === 'undefined' ? null : window;
 const DSN = env.VITE_SENTRY_DSN || '';
+// Relative tunnel paths (e.g. /_err) are routed by Cloudflare Workers on our own domains only, not on *.pages.dev.
+const TUNNEL = (env.VITE_SENTRY_TUNNEL || '').startsWith('/') && w?.location?.hostname?.endsWith('.pages.dev') ? '' : (env.VITE_SENTRY_TUNNEL || '');
 const MODE = w && errorsMode({ dsn: DSN, hostname: w.location?.hostname, search: w.location?.search, webdriver: w.navigator?.webdriver });
 
 export const errors = createErrors({
   mode: MODE, win: w,
-  load: api => import('./sentry-load.js').then(m => m.start(sentryOptions({ dsn: DSN, environment: MODE, tags: api.tags, dead: api.dead,
+  load: api => import('./sentry-load.js').then(m => m.start(sentryOptions({ dsn: DSN, tunnel: TUNNEL, environment: MODE, tags: api.tags, dead: api.dead,
     release: `mulassa-tap-tap-dance@${APP_BUILD}` }))),
 });
 // Only fixed categories from the pre-bundle watchdog, never exception text, URLs or player data.
