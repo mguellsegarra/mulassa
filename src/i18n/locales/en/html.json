@@ -33,7 +33,7 @@
   "html.privacyAnalytics": "Game usage · Supabase",
   "html.privacyShare": "Sharing a score",
   "html.privacyErrors": "Error reports · Sentry",
-  "html.privacyErrorsBasis": "Legal basis: the legitimate interest in keeping the game running. If a blocker stops it, the game still works.",
+  "html.privacyErrorsBasis": "Legal basis: the legitimate interest in keeping the game running. Reports pass through our server on Cloudflare to Sentry without forwarding your IP address.",
   "html.privacyFeedback": "Messages",
   "html.privacyRights": "Rights and content",
   "html.resultsBoard": "Leaderboards",

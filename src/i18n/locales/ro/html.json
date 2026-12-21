@@ -33,7 +33,7 @@
   "html.privacyAnalytics": "Utilizarea jocurilor · Supabase",
   "html.privacyShare": "Distribuirea unui rezultat",
   "html.privacyErrors": "Rapoarte de erori · Sentry",
-  "html.privacyErrorsBasis": "Temei juridic: interesul legitim de a menține jocul funcțional. Dacă o extensie îl blochează, jocul funcționează la fel.",
+  "html.privacyErrorsBasis": "Temei juridic: interesul legitim de a menține jocul funcțional. Rapoartele trec prin serverul nostru din Cloudflare către Sentry fără a transmite adresa ta IP.",
   "html.privacyFeedback": "Mesaje",
   "html.privacyRights": "Drepturi și conținut",
   "html.resultsBoard": "Clasamente",

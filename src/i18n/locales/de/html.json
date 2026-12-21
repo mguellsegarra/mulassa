@@ -33,7 +33,7 @@
   "html.privacyAnalytics": "Spielnutzung · Supabase",
   "html.privacyShare": "Ergebnis teilen",
   "html.privacyErrors": "Fehlerberichte · Sentry",
-  "html.privacyErrorsBasis": "Rechtsgrundlage: das berechtigte Interesse, das Spiel funktionsfähig zu halten. Hält ein Blocker den Dienst auf, funktioniert das Spiel trotzdem.",
+  "html.privacyErrorsBasis": "Rechtsgrundlage: das berechtigte Interesse, das Spiel funktionsfähig zu halten. Die Berichte werden über unseren Server bei Cloudflare an Sentry weitergeleitet, ohne deine IP-Adresse mitzusenden.",
   "html.privacyFeedback": "Nachrichten",
   "html.privacyRights": "Rechte und Inhalte",
   "html.resultsBoard": "Ranglisten",

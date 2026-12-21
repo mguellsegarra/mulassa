@@ -33,7 +33,7 @@
   "html.privacyAnalytics": "ゲームの利用状況 · Supabase",
   "html.privacyShare": "結果のシェア",
   "html.privacyErrors": "エラーレポート · Sentry",
-  "html.privacyErrorsBasis": "法的根拠は、ゲームの動作を維持する正当な利益です。ブロック機能で止めてもゲームは動きます。",
+  "html.privacyErrorsBasis": "法的根拠は、ゲームの動作を維持する正当な利益です。レポートはIPアドレスを転送せず、Cloudflare上の当サーバー経由でSentryに送信されます。",
   "html.privacyFeedback": "メッセージ",
   "html.privacyRights": "権利とコンテンツ",
   "html.resultsBoard": "ランキング",

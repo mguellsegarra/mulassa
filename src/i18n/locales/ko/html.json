@@ -33,7 +33,7 @@
   "html.privacyAnalytics": "게임 이용 분석 · Supabase",
   "html.privacyShare": "결과 공유",
   "html.privacyErrors": "오류 보고 · Sentry",
-  "html.privacyErrorsBasis": "법적 근거: 게임을 정상 운영하기 위한 정당한 이익이에요. 차단 프로그램이 막아도 게임은 그대로 작동해요.",
+  "html.privacyErrorsBasis": "법적 근거: 게임을 정상 운영하기 위한 정당한 이익이에요. 오류 보고서는 IP 주소를 전달하지 않고 Cloudflare의 자체 서버를 거쳐 Sentry로 전송돼요.",
   "html.privacyFeedback": "메시지",
   "html.privacyRights": "권리 및 콘텐츠",
   "html.resultsBoard": "순위표",
