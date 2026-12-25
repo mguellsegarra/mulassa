@@ -8,7 +8,7 @@
 // `--gpu` runs only them; `--full` runs everything with CHECK_FULL=1, which also turns on the Drac's exhaustive sweeps. Naming one by path runs it.
 import { spawn } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { availableParallelism, loadavg } from 'node:os';
+import { availableParallelism, cpus } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -33,9 +33,6 @@ const TESTS = [...FIRST, ...found, ...PYTHON];
 const GROUPS = { leaderboard: ["tests/services/leaderboard.mjs", "tests/db/leaderboard-db.mjs", "tests/services/leaderboard-delete.mjs", "tests/services/alias-rules.mjs", "tests/services/leaderboard-all.mjs", "tests/services/seed-phaseout.mjs", "tests/game/score-ceiling.mjs", "tests/ui/board-ui.mjs", "tests/ui/profile-ui.mjs", "tests/services/captcha.mjs", "tests/db/short-ranking-db.mjs", "tests/db/record-by-score-db.mjs", "tests/game/score-scale.mjs", "tests/db/seasons-db.mjs", "tests/db/player-stats-db.mjs", "tests/services/medley-board.mjs", "tests/db/medley-board-db.mjs"] };
 
 const args = process.argv.slice(2), bail = args.includes('--bail'), gpu = args.includes('--gpu'), full = args.includes('--full');
-// Default: half the cores, fewer when other work (another agent's check, browsers) already loads the machine.
-const cores = availableParallelism(), idle = Math.floor(cores - loadavg()[0]);
-const jobs = Math.max(1, Number(args.find(a => a.startsWith('--jobs='))?.slice(7)) || Math.min(Math.floor(cores / 2), idle));
 const group = args.find(a => a.startsWith('--group='))?.slice(8);
 const filters = args.filter(a => !a.startsWith('--'));
 if (group && !GROUPS[group]) { console.error(`unknown group: ${group} (${Object.keys(GROUPS).join(', ')})`); process.exit(2); }
@@ -43,6 +40,11 @@ const pathOf = t => typeof t === 'string' ? t : t.py;
 const wanted = t => filters.length ? filters.some(f => pathOf(t).includes(f)) : gpu ? GPU.includes(pathOf(t)) : full || !GPU.includes(pathOf(t));
 const chosen = TESTS.filter(t => (!group || GROUPS[group].includes(pathOf(t))) && wanted(t));
 if (!chosen.length) { console.error('no test matches'); process.exit(2); }
+// Default: half the cores, fewer when other work (another agent's check, browsers) uses the machine now. Measured, not loadavg():
+// that average remembers a burst for minutes, and left whole runs on one job with 12 of 18 cores idle.
+const cores = availableParallelism(), ticks = () => cpus().reduce(([idle, all], { times: t }) => [idle + t.idle, all + t.idle + t.user + t.nice + t.sys + t.irq], [0, 0]);
+const idleCores = async () => { const [i0, a0] = ticks(); await new Promise(r => setTimeout(r, 500)); const [i1, a1] = ticks(); return Math.floor(cores * (i1 - i0) / (a1 - a0)); };
+const jobs = Math.max(1, Number(args.find(a => a.startsWith('--jobs='))?.slice(7)) || Math.min(Math.floor(cores / 2), chosen.length > 1 ? await idleCores() : 1));
 
 const failed = [], running = new Set();
 let ran = 0, stop = false;
