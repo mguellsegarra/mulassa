@@ -121,14 +121,17 @@ function animateFrameScene(dt, beat, vt, live, pendingSel, menuHeard) {
 function frame(now) {
   if (window.__mulassaBootFailure) return; // an explicit retry owns recovery; no hidden game burning battery
   requestAnimationFrame(frame);
-  if (innerWidth !== sizedW || devicePixelRatio !== sizedDpr || Math.abs(HH * K - appHeight()) > 1) { resize(); resetFrameTime(); }
+  if (innerWidth !== sizedW || devicePixelRatio !== sizedDpr || Math.abs(HH * K - appHeight()) > 1) { resize(); resetFrameTime(); pauseFrames = 0; }
   // Safari may leave hasFocus() false until a touch, even with the entrance fully visible.
   // Its demo needs visibility, not keyboard focus; audio still waits for the entrance tap.
   // Other screens retain their focus protection, and every hidden page rests.
-  if (document.hidden || (!coverUp && G.state !== 'splash' && !pageActive())) { last = null; return; }
+  if (document.hidden || (!coverUp && G.state !== 'splash' && !pageActive())) { last = null; pauseFrames = 0; return; }
   if (!drawn && renderer.getContext().isContextLost()) { last = null; return; } // a no-op render cannot certify readiness
   if (last === null) last = now; // no elapsed background time enters the demo or effect emitters
   watchAudio(now); // a run whose audio clock stands still pauses, so the Continua tap restarts it
+  // A paused run is a still picture: a few frames to draw it (at half rate every other one is skipped), then none until it goes on, as Pop's and Lane's pauses
+  pauseFrames = G.state === 'play' && G.paused && G.resuming == null ? pauseFrames + 1 : 0;
+  if (pauseFrames > 3) { last = now; return; }
   const flat = menuBackdrop(viewMode || PHOTO.on, now); // portrait phones' menus: a painting, no 3D under it
   if (flat && !wasFlat) monitorFrames.trial(); // its frames prove nothing about the 3D: one level back up, which the next song judges
   wasFlat = flat;
@@ -140,7 +143,7 @@ function frame(now) {
   monitorFrames.scope(PHOTO.on); freePlayPeople(PHOTO.on); // free play's drops are its own: leaving it restores the level (a trial) and its people
   // the song's over during its closing chant (eeeh): nothing left to protect, and a step down there (a resize, every HUD
   // sprite repainted) cost a mid-range Android a 100 ms hitch on top of the chant's own new sprites
-  monitorFrames(now - last, qualityCost, pace, G.state === 'play' || flat, // held while flat: no recovery credit for free frames
+  monitorFrames(now - last, qualityCost, pace, G.state === 'play' || flat, // pauseFrames while flat: no recovery credit for free frames
     drawn && !coverUp && !loader.covering && !renderer.getContext().isContextLost() && !(G.state === 'play' && G.eeeh), G.state === 'play' && !G.paused);
   const frameS = (now - last) / 1000, dt = G.paused ? 0 : Math.min(0.05, frameS); // frameS: real seconds since the last drawn frame
   const heard = chip?.t0 != null ? chip.now(RAWCLOCK ? undefined : now) : -1; // the song at this frame's time (de-stepped: smooth notes)
@@ -156,7 +159,7 @@ function frame(now) {
   }
   if (G.resuming != null) t = vt = setDrawT(G.resuming); // the 3, 2, 1 after a pause: the scene holds still at the pause point (the song clock is running back up to it)
   const pendingSel = sheets.select?.pending ?? sheets.select?.figure?.status === 'aviat';
-  frameShowreel(now, dt, heard, beat, pendingSel || flat); // flat: no held shot, and «Mira el ball» starts afresh
+  frameShowreel(now, dt, heard, beat, pendingSel || flat); // flat: no pauseFrames shot, and «Mira el ball» starts afresh
   beat = tickGame(t, vt, beat, dt, flat);
   const menuHeard = G.state === 'play' ? null : sheets.music?.beat() ?? chip?.menuBeat?.(); // on the menus what sounds: the radio's song or the menu loop
   freeDance(menuHeard); // the games button, a DOM one: it dances over the painting too
@@ -206,6 +209,8 @@ function advanceFrameCover(now, frameS) {
     if (STARS >= 0) previewResults(STARS); // only once the cover is gone
   }
 }
+let pauseFrames = 0;
+glc.addEventListener('webglcontextrestored', () => { pauseFrames = 0; });
 let wasFlat = false, drawn = false, fontsIn = false, coverUp = true, coverAt = null, COVER_WARM = 1500, coverSmooth = 0;
 const COVER_SMOOTH = 20, COVER_SMOOTH_MAX = 6000;
 // ?perf also logs the load: [load] <stage> <ms since navigation>.
