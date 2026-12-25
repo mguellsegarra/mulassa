@@ -3,6 +3,8 @@
 // the wide clip where the wide still is, a phone the upright one (data-video-tall) as its backdrop (style.css); never with
 // reduced motion or data saving. Until then the hero's still is the clip's own first frame (poster(), beside it as .jpg):
 // the video is never shown empty (iOS Safari showed black for a few frames on every change of game).
+import { mediaUrl } from '../../core/media-url.js';
+
 export function setupHeroVideo({ video, wide, win = globalThis }) {
   let card = null, turn = 0, refused = false; // turn: only the latest start may show or give up its clip
   // Hold the poster still while loading. Once the first frame is ready the media layer can hide the poster.
@@ -28,5 +30,7 @@ export function setupHeroVideo({ video, wide, win = globalThis }) {
   // a play refused before any tap (an iPhone in Low Power Mode, a browser that wants a gesture first) starts on the first one,
   // inside it: the first game's clip stood still until another game was chosen
   for (const type of ['pointerdown', 'touchend', 'keydown']) win.addEventListener?.(type, () => { if (refused) start(); }, true);
-  return { show(next) { card = next; start(); }, poster: c => clipOf(c)?.replace(/\.mp4$/, '.jpg') };
+  // a build's clip carries ?v=<its own hash> (version-public-media.mjs): the still is another file, with its folder's
+  const poster = c => { const clip = clipOf(c); return clip && mediaUrl(clip.replace(/\.mp4(\?.*)?$/, '.jpg')); };
+  return { show(next) { card = next; start(); }, poster };
 }
