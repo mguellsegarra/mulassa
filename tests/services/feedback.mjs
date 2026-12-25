@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { PGlite } from '@electric-sql/pglite';
+import { emptyDb } from '../../supabase/tests/pglite.mjs';
 import { EMAIL, cleanEmail, checkFeedback, createFeedback } from '../../src/services/feedback.js';
 
 // --- the Worker
@@ -305,7 +305,7 @@ const migration = f => readFileSync(new URL(`../../supabase/migrations/${f}`, im
 for (const f of ['202609280007_drop_feedback_tables.sql', '202609280008_drop_per_level_board.sql'])
   assert.ok(/^[\x00-\x7f]*$/.test(migration(f)), `${f}: ASCII only (SQL Editor)`);
 for (const withCron of [false, true]) {
-  const db = new PGlite();
+  const db = await emptyDb();
   await db.exec('create role anon; create role authenticated; create role service_role;');
   if (withCron) await db.exec(`create schema cron; create table cron.job(jobid bigserial primary key, jobname text);
     create function cron.unschedule(p bigint) returns boolean language sql as $$ delete from cron.job where jobid = p returning true $$;

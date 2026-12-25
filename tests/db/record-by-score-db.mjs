@@ -1,9 +1,9 @@
 // Synthetic, in-memory database only: submit_result keeps the run with the most points per level (the board's order).
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { PGlite } from '@electric-sql/pglite';
+import { emptyDb } from '../../supabase/tests/pglite.mjs';
 
-const db = new PGlite();
+const db = await emptyDb();
 const migration = '202610170001_record_by_score.sql';
 const migrations = new URL('../../supabase/migrations/', import.meta.url);
 const sql = f => readFileSync(new URL(f, migrations), 'utf8');

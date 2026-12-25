@@ -2,10 +2,10 @@
 // result per player (202609280001); then pages, the caller's row ±5 and the number of ranked players (202609280005).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PGlite } from '@electric-sql/pglite';
+import { emptyDb } from '../../supabase/tests/pglite.mjs';
 
 const sql = f => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
-const db = new PGlite();
+const db = await emptyDb();
 await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth;
   create table auth.users(id uuid primary key, is_anonymous boolean not null default false, created_at timestamptz default now(), updated_at timestamptz default now(), last_sign_in_at timestamptz default now());
   create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
