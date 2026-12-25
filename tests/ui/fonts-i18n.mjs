@@ -61,3 +61,4 @@ assert(wrapLines('Score 100% done', w, 60, true).join(' ').includes('100%'), 'a 
 assert.deepEqual(wrapLines('uno dos tres', w, 40), ['uno dos', 'tres'], 'other scripts break at spaces');
 assert.deepEqual(wrapLines('', w, 40, true), [], 'empty text, no lines');
 console.log('script fonts, canvas stacks and wrapping ok');
+process.exit(); // loadScriptFonts' 2 s limit would hold it
