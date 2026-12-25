@@ -36,7 +36,7 @@ Numeric checks and green tests do not prove a layout, a model or a motion.
 Rules for these tools:
 
 - One GPU capture at a time: they share the lock `/tmp/mulassa-capture.lock`; wait for it. `--soft` (SwiftShader) only where the scene needs a software renderer; SwiftShader saturates the machine and fakes hitches.
-- Playwright lives in `/tmp/ui-inv-pw`, never in the repo or globally.
+- Playwright lives in `~/.cache/mulassa-playwright` (`PW_DIR` in `tools/qa/capture-lib.mjs`; `PLAYWRIGHT_DIR` overrides it), never in the repo, globally or in `/tmp` (macOS deletes old files there). Without it `npm run check:gpu` fails and prints the install command.
 - Always `?mute`. Close the browsers, simulators and capture loops you opened; keep a single dev server per worktree and reuse it.
 - Measure performance on a build when the numbers matter; the dev server's load inflates them.
 

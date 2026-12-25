@@ -10,14 +10,14 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { lock, launchBrowser } from './capture-lib.mjs';
+import { lock, launchBrowser, PW_DIR } from './capture-lib.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, '').split('=')).map(([k, v]) => [k, v ?? true]));
 const URL0 = args.url ?? 'http://localhost:5178', OUT = args.out ?? '/tmp/reel-review', PAR = +(args.par ?? 3);
 const FIGS = (args.figs ?? 'drac,mulassa').split(','), MODES = (args.modes ?? 'idle').split(','), PROPS = (typeof args.props === 'string' ? args.props : ',A,B,C').split(',');
 const VPS = (args.vps ?? '375x667,393x852,1024x768,1440x700,1920x1080').split(',').map(s => s.split('x').map(Number));
 const LIMIT = { body: 0.02, part: 0.1 };
-const { chromium } = await import(pathToFileURL(join(args.pw ?? '/tmp/ui-inv-pw', 'node_modules/playwright/index.mjs')).href);
+const { chromium } = await import(pathToFileURL(join(args.pw ?? PW_DIR, 'node_modules/playwright/index.mjs')).href);
 mkdirSync(OUT, { recursive: true });
 await lock();
 const browser = await launchBrowser(chromium);

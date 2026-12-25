@@ -290,7 +290,8 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
   const [planFile, outDir = '/tmp/mulassa-jocs-dryrun'] = pos;
   if (!planFile) { console.error('usage: farm-jocs.mjs --dry-run <plan.json> [outDir]'); process.exit(2); }
   const plan = JSON.parse(readFileSync(planFile, 'utf8'));
-  const pwEntry = `${process.env.PLAYWRIGHT_DIR ?? '/tmp/ui-inv-pw'}/node_modules/playwright/index.mjs`;
+  const { PW_DIR } = await import('../capture-lib.mjs');
+  const pwEntry = `${PW_DIR}/node_modules/playwright/index.mjs`;
   const { chromium } = await import(existsSync(pwEntry) ? pathToFileURL(pwEntry).href : 'playwright');
   mkdirSync(outDir, { recursive: true });
   const browser = await chromium.launch({ channel: 'chrome', headless: true, chromiumSandbox: true });
