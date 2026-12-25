@@ -80,7 +80,9 @@ class Renderer {
   setDrawingBufferSize(w, h, dpr) { this.dpr = dpr; this.sizes = (this.sizes ?? 0) + 1; }
   render() {}
 }
-const context = vm.createContext({
+// An ordinary global instead of a contextified object: with the latter, every global lookup of the game (its own top-level
+// functions included) goes through vm's property interceptors, five times this suite's CPU time.
+const context = Object.assign(vm.createContext(vm.constants.DONT_CONTEXTIFY), {
   ...leaderboardResult, leaderboard: { configured: true, identity: async () => ({ hasSession: true, email: 'jo@exemple.cat' }) },
   ...await import('../../src/figures/drac/dance-drac.js'), ...await import('../../src/figures/drac/drac-feet.js'), ...await import('../../src/figures/drac/drac-motion.js'), ...await import('../../src/figures/drac/drac.js'),
   // the Drac's revised dance (pure modules, provided like the old one): only the names the inlined scene code uses
