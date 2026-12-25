@@ -37,6 +37,7 @@ Rules for these tools:
 
 - One GPU capture at a time: they share the lock `/tmp/mulassa-capture.lock`; wait for it. `--soft` (SwiftShader) only where the scene needs a software renderer; SwiftShader saturates the machine and fakes hitches.
 - Playwright lives in `/tmp/ui-inv-pw`, never in the repo or globally.
+- In a one-off script start Chrome with `launchBrowser` or `executablePath: CHROME` (both from `tools/qa/capture-lib.mjs`), not `channel: 'chrome'`: after 19 s open, that one's `close()` hangs until Chrome's updater ends (`tools/qa/chrome.sh`).
 - Always `?mute`. Close the browsers, simulators and capture loops you opened; keep a single dev server per worktree and reuse it.
 - Measure performance on a build when the numbers matter; the dev server's load inflates them.
 

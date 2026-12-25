@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync, unlinkSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { CHROME } from '../qa/capture-lib.mjs';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const OUT = join(ROOT, 'tmp/audio/lane');
@@ -34,7 +35,7 @@ async function runWithBrowser(work) {
     return withSandboxedBrowser({ minimumChromeVersion: '130.0.0.0', playwrightFrom: PW_DIR }, work);
   }
   const { chromium } = await import(pathToFileURL(join(PW_DIR, 'node_modules/playwright/index.mjs')).href);
-  const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true, headless: true });
+  const browser = await chromium.launch({ executablePath: CHROME, chromiumSandbox: true, headless: true });
   try { return await work(browser); } finally { await browser.close(); }
 }
 

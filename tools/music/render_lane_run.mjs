@@ -5,6 +5,7 @@
 //   node tools/music/render_lane_run.mjs [--base=http://127.0.0.1:5191] [--seconds=90] [--song=<id>,<id>] [--band=lane] [--out=lane-live] [--speed=<m/s>] [--bpm=<n>] [--soft] [--songfile=/tmp/<file>.js] [--level=<0-4>] [--bass=<gain>] [--nodrums]
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { CHROME } from '../qa/capture-lib.mjs';
 
 const arg = (name, fallback) => process.argv.find(a => a.startsWith(`--${name}=`))?.split('=')[1] ?? fallback;
 const base = arg('base', 'http://127.0.0.1:5191'), seconds = Number(arg('seconds', 90)), RATE = 44100;
@@ -13,7 +14,7 @@ const dir = new URL('../../tmp/audio/lane/', import.meta.url).pathname;
 mkdirSync(dir, { recursive: true });
 const { chromium } = await import(`${process.env.PLAYWRIGHT_DIR ?? '/tmp/ui-inv-pw'}/node_modules/playwright/index.mjs`); // as tools/qa/
 
-const browser = await chromium.launch({ channel: 'chrome', headless: true, chromiumSandbox: true });
+const browser = await chromium.launch({ executablePath: CHROME, headless: true, chromiumSandbox: true });
 try {
   const page = await browser.newPage();
   page.on('pageerror', e => { throw e; });
