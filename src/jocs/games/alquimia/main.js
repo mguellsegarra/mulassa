@@ -56,6 +56,7 @@ saveFound(log.collected(stored())); // what another tab's older list wrote over 
 let game = null;
 const applyMerged = mergedFound => {
   saveFound(mergedFound);
+  warmIcons(mergedFound);
   game?.refresh();
 };
 const ranking = setupAccount({ t, log, getFound: stored, applyMerged });
@@ -63,13 +64,13 @@ game = start($('menu'), $('app'), {
   onResume: () => log.resume(),
   onTap: () => log.tap(),
   onHint: () => log.recordHint(),
-  onDiscovery: (a, b, r) => { log.recordDiscovery(a, b, r); ranking.scheduleSync(); },
+  onDiscovery: (a, b, r) => { log.recordDiscovery(a, b, r); warmIcons(stored()); ranking.scheduleSync(); },
   onLeave: () => { log.pause(); ranking.flushSync(); },
   onReset: () => { log.reset(); if (document.visibilityState === 'visible') log.resume(); },
   getRank: ranking.getRank,
 });
 addEventListener('storage', e => { if (e.key === FOUND_KEY || e.key === null) game.refresh(); }); // another tab's discovery or reset
-addEventListener('online', () => retryIcons($('app')));
+addEventListener('online', () => { retryIcons($('app')); warmIcons(stored()); });
 const credits = setupCredits();
 const boardOpen = () => !$('board-menu').hidden || !$('card-menu').hidden || !$('credits-menu').hidden;
 const topCover = () => (!$('card-menu').hidden ? $('card-menu') : !$('board-menu').hidden ? $('board-menu') : !$('credits-menu').hidden ? $('credits-menu') : null);
