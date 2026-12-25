@@ -70,6 +70,7 @@
 .alq-pot svg { display: block; width: 100%; height: auto; position: relative; }
 .alq-flames { position: absolute; left: 12%; right: 12%; bottom: -12px; height: 26px; border-radius: 50% 50% 40% 40%; background: radial-gradient(ellipse at 50% 100%, #ffd76a 0%, #ff7a1f 45%, transparent 72%); filter: blur(2px); z-index: -1; animation: alq-flicker .28s ease-in-out infinite alternate; }
 .alq-pot .bub { animation: alq-bub 1.4s ease-in-out infinite; }
+.alq-col[inert] :is(.bub, .alq-flames) { animation-play-state: paused; } /* a card covers the bench */
 .alq-pot .b2 { animation-delay: .4s; } .alq-pot .b3 { animation-delay: .9s; }
 .alq-pot.boil { animation: alq-wobble .12s linear infinite alternate; }
 .alq-pot.burp { animation: alq-burp .4s; }
