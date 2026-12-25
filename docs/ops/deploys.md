@@ -9,9 +9,13 @@ How to take a change through beta and production without waiting on the wrong ru
 - Tag `vX.Y.Z` equal to package.json's version → mulassa.cat (environment `production`). A mismatch fails before any
   migrations, functions or Pages deployment.
 - `.github/workflows/deploy-pages.yml` owns the release chain:
-  `changes` → `validate` → `migrate` (`supabase-migrations.yml`) → `functions` (`supabase-functions.yml`) → `deploy` (Pages).
+  `changes` → `validate` → `test` (`npm run check:full`) → `migrate` (`supabase-migrations.yml`) → `functions` (`supabase-functions.yml`) → `deploy` (Pages).
   Each job requires the previous job to succeed; failures stop later jobs. Validation checks the tag against package.json
   for production and refuses an empty or production Supabase URL for beta, before backend changes.
+- `test` runs the full suite once per commit. Runs on the same commit (a merge and its tag) queue for it without using a
+  runner; the later one reuses the result only if `tools/deploy/suite-already-green.mjs` finds that suite step green on that
+  exact commit in this workflow. No result, a red one or an API error runs the suite, and a red suite stops the release
+  before any backend change. Re-running or dispatching a green commit does not repeat the suite.
 - Pushes to `main` use `beta` throughout. `changes` (`tools/deploy/pages-deploy-needed.mjs`) skips the remaining chain when
   only `.github/`, `docs/`, `tests/`, `workers/backup-scheduler/` or a few metadata files changed. Supabase migration and
   function changes do trigger the chain. Version-tag pushes always run the whole chain against `production`.

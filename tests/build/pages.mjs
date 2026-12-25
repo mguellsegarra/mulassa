@@ -71,8 +71,9 @@ try {
   const deployWorkflow = await readFile(new URL('../../.github/workflows/deploy-pages.yml', import.meta.url), 'utf8');
   const migrationWorkflow = await readFile(new URL('../../.github/workflows/supabase-migrations.yml', import.meta.url), 'utf8');
   assert.match(deployWorkflow, /  migrate:\n    uses: \.\/\.github\/workflows\/supabase-migrations\.yml/);
-  // validate (tag == package.json) → migrate → functions → Pages: no backend change before the tag check
-  assert.match(deployWorkflow, /  migrate:\n    uses: [^\n]+\n    needs: validate\n/);
+  // validate (tag == package.json) → test → migrate → functions → Pages: no backend change before the tag check and a green suite
+  assert.match(deployWorkflow, /  test:\n    needs: validate\n/);
+  assert.match(deployWorkflow, /  migrate:\n    uses: [^\n]+\n    needs: test\n/);
   assert.match(deployWorkflow, /  functions:\n    needs: migrate\n/);
   assert.match(deployWorkflow, /  deploy:\n    needs: functions\n/);
   assert(!/if:.*(?:always\(|failure\(|cancelled\()/.test(deployWorkflow), 'deployment cannot bypass a failed migration');
