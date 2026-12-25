@@ -232,7 +232,9 @@ div.mula-load{display:flex;align-items:center;justify-content:center;container-t
 .logo-box { position: relative; display: block; }
 .logo-box > .logo { display: block; height: auto; overflow: visible; } /* no inline gap under it, or the glint's copy sits low */
 .logo-glint { --b: #0000 32.5%, #00000038 32.5% 44.5%, #0000009c 44.5% 55.5%, #00000038 55.5% 67.5%, #0000 67.5%; position: absolute; inset: 0 auto 0 0; width: 35.64%; overflow: hidden; pointer-events: none; opacity: 0; -webkit-mask-image: linear-gradient(112deg, var(--b)); mask-image: linear-gradient(112deg, var(--b)); animation: logo-glint 5s infinite; }
-.logo-glint > svg { position: absolute; top: 0; left: 0; width: 280.6%; height: 100%; overflow: visible; animation: logo-glint-in 5s infinite; }
+/* the box moves, not the SVG in it: a moving SVG is painted on the main thread at every frame */
+.logo-glint > b { position: absolute; top: 0; left: 0; width: 280.6%; height: 100%; animation: logo-glint-in 5s infinite; }
+.logo-glint svg { display: block; width: 100%; height: 100%; overflow: visible; }
 @keyframes logo-glint { 0%, 84% { translate: -73.4%; opacity: 0; animation-timing-function: cubic-bezier(.333, 0, .667, 1); } 92% { opacity: 1; } 100% { translate: 253.9%; opacity: 0; } }
 @keyframes logo-glint-in { 0%, 84% { translate: 26.15%; animation-timing-function: cubic-bezier(.333, 0, .667, 1); } 100% { translate: -90.5%; } }
 @media (prefers-reduced-motion: reduce) { .logo-glint { display: none; } }
@@ -279,5 +281,5 @@ svg.podium { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap
 .corner-row { display: flex; gap: 8px; }
 /* Safari before iOS 18 composites endless HTML animations over WebGL at ~12 fps (docs/agents/graphics.md): stop them there */
 @supports not (content-visibility: hidden) {
-  .logo-glint, .logo-glint > svg, .logo-word i, .btn-invite, .btn-invite::after, .ready .exit-tip { animation: none !important; }
+  .logo-glint, .logo-glint > b, .logo-word i, .btn-invite, .btn-invite::after, .ready .exit-tip { animation: none !important; }
 }
