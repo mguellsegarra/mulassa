@@ -65,8 +65,13 @@ async function main() {
     }
   };
   const background = async seconds => {
-    await wd('POST', `${S}/appium/device/background_app`, { seconds });
-    return { mode: 'appium:background_app' };
+    try {
+      await wd('POST', `${S}/execute/sync`, { script: 'mobile: backgroundApp', args: [{ seconds }] });
+      return { mode: 'mobile:backgroundApp' };
+    } catch {
+      await wd('POST', `${S}/appium/device/background_app`, { seconds });
+      return { mode: 'appium:background_app' };
+    }
   };
   const makeScreenshot = label => async step => {
     try {
