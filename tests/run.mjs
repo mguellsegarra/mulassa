@@ -1,9 +1,10 @@
 // The project's test suite (npm run check): every *.mjs under tests/ that no other test imports (an imported one is part of
 // its importer, e.g. render-quality.mjs's `import './finale-effects.mjs'`), plus check.mjs and the Python tests below, so a new test
 // only needs its file. Tests run in parallel (`--jobs=N`, default half the idle cores; each test's output is printed whole when it
-// ends), FIRST first; ALONE ones (they time themselves) run one by one afterwards. Every test runs even after a failure, and
-// the failures are listed at the end. Arguments filter by path: `node tests/run.mjs drac` (any path containing "drac"),
-// `node tests/run.mjs db/ ui/`; `--group=leaderboard` runs the leaderboard set; `--bail` stops at the first failure.
+// ends), FIRST first; ALONE ones (they time themselves) run one by one afterwards. A run of the whole suite starts with the
+// STATIC ones and stops there if any fails; past them, every test runs even after a failure, and the failures are listed at
+// the end. Arguments filter by path: `node tests/run.mjs drac` (any path containing "drac"), `node tests/run.mjs db/ ui/`;
+// `--group=leaderboard` runs the leaderboard set; `--bail` stops at the first failure.
 // The GPU tests queue on one machine-wide lock (tools/qa/capture-lib.mjs), behind any capture: the plain run leaves them out.
 // `--gpu` runs only them; `--full` runs everything with CHECK_FULL=1, which also turns on the Drac's exhaustive sweeps. Naming one by path runs it.
 import { spawn } from 'node:child_process';
@@ -15,6 +16,9 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 // Quick and broad, then the longest, so they don't start last and leave the run waiting on them.
 const FIRST = ['check.mjs', 'tests/build/modules.mjs', 'tests/render/render-quality.mjs', 'tests/figures/drac/drac-compare-comic.mjs', 'tests/db/short-ranking-db.mjs'];
+// Under a second together, and the ones a half-done edit breaks most: with one of them red the check has to run again anyway,
+// so the whole suite does not spend minutes of every core on it. A run filtered by path or group has no such gate.
+const STATIC = ['check.mjs', 'tests/build/modules.mjs', 'tests/ui/i18n.mjs', 'tests/build/css-costs.mjs'];
 const GPU = ['tests/render/gl-budget.mjs', 'tests/render/prod-play.mjs', 'tests/render/alloc-budget.mjs'];
 // The mocked-DOM render tests fake performance.now, so they share the machine; these drive a real browser or time themselves.
 const ALONE = t => [...GPU, 'tests/build/audio.mjs'].includes(t);
@@ -64,7 +68,10 @@ const run = t => new Promise(done => {
     done();
   });
 });
-const queue = chosen.filter(t => !ALONE(pathOf(t)));
+const gate = filters.length || group || gpu ? [] : chosen.filter(t => STATIC.includes(pathOf(t)));
+await Promise.all(gate.map(run));
+if (failed.length) { stop = true; console.log(`\nstopped at the static checks: fix them and run again (${chosen.length - ran} tests not run)`); }
+const queue = chosen.filter(t => !ALONE(pathOf(t)) && !gate.includes(t));
 await Promise.all(Array.from({ length: Math.min(jobs, queue.length) }, async () => { while (queue.length && !stop) await run(queue.shift()); }));
 for (const t of chosen.filter(t => ALONE(pathOf(t)))) if (!stop) await run(t);
 console.log(`\n${ran - failed.length}/${chosen.length} tests passed${failed.length ? `; failed:\n  ${failed.join('\n  ')}` : ''}`);
