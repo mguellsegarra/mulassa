@@ -4,6 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { BASE, RECIPES } from '../../src/jocs/games/alquimia/recipes.js';
+import { inReach } from '../../src/jocs/games/alquimia/reach.js';
 import tints from '../../src/jocs/games/alquimia/tints.json' with { type: 'json' };
 
 const html = readFileSync('alchemy/index.html', 'utf8'), css = readFileSync('src/jocs/games/alquimia/style.css', 'utf8');
@@ -15,6 +17,14 @@ test('discovery lights cover all the card art without a canvas readback', () => 
   assert.deepEqual(Object.keys(tints).sort(), cards.sort(), 'regenerate with tools/jocs/alchemy-tints.py');
   for (const tint of Object.values(tints)) assert.match(tint, /^#[0-9a-f]{6}$/);
   assert.equal(tints.vapor, '#dfe8f2', 'pale light for grey or white art');
+});
+
+test('a first visit fetches the icons it can show, not the whole shelf', () => {
+  const all = [...new Set([...BASE, ...RECIPES.map(r => r[2])])], first = inReach([]);
+  assert(BASE.every(id => first.includes(id)) && first.length < 20, `${first.length} icons on a first visit`);
+  for (const [a, b, r] of RECIPES) assert(inReach([a, b]).includes(r), `${r} is ready before ${a} and ${b} are mixed`);
+  assert.deepEqual(inReach(all).sort(), [...all].sort(), 'a whole collection has every icon');
+  assert(!inReach(['gone']).includes('gone'), 'an element that no longer exists is not fetched');
 });
 
 test('the bench rests under an open card', () => {

@@ -1,4 +1,5 @@
-import { BASE, RECIPES, VALLS } from './recipes.js';
+import { VALLS } from './recipes.js';
+import { inReach } from './reach.js';
 import { t } from './i18n.js';
 import tints from './tints.json' with { type: 'json' };
 import { mediaUrl } from '../../../core/media-url.js';
@@ -16,7 +17,6 @@ export const BULB = `<svg viewBox="0 0 24 24" aria-hidden="true">
 </svg>`;
 export const orbHtml = id => `<span class="orb">${iconHtml(id)}${VALLS.has(id) ? `<span class="alq-seal" role="img" aria-label="${t('vallsSeal')}">${ESCUT}</span>` : ''}</span>`; // i18n-ok: markup; the label comes from copy.js
 
-const ids = [...new Set([...BASE, ...RECIPES.map(r => r[2])])];
 const images = new Map();
 function imageOf(id) {
   if (images.has(id)) return images.get(id);
@@ -27,9 +27,11 @@ function imageOf(id) {
   return image;
 }
 
-// Four independent queues, player's icons first. A stalled request holds one slot, never Play or the entire shelf.
-export function warmIcons(first = []) {
-  const queue = [...new Set([...BASE, ...first.filter(id => ids.includes(id)), ...ids])];
+// What the player has and what their next mix can make, called again as that grows: all 211 at once were 16 MB on a first visit,
+// which on a slow network held back the very icon just discovered.
+// Four independent queues. A stalled request holds one slot, never Play or the entire shelf.
+export function warmIcons(found = []) {
+  const queue = inReach(found).filter(id => !images.has(id));
   const next = async () => {
     while (queue.length) {
       try { await imageOf(queue.shift()).decode(); } catch { /* the name still identifies the element */ }
