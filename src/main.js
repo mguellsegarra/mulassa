@@ -22,7 +22,7 @@ import { G, chip, clock, songTime, drawT, audioEngine, setClock, setDrawT, offse
 import { audioFailureTags } from './platform/audio-load.js';
 import { animConfetti } from './scene/confetti.js';
 import { applyRenderQuality, activeCrowd } from './scene/quality.js';
-import { resize, hud, HH, K, sizedW, sizedDpr, appHeight, W, H, SAFE } from './hud/canvas.js';
+import { resize, resizes, hud, HH, K, sizedW, sizedDpr, appHeight, W, H, SAFE } from './hud/canvas.js';
 import { loader } from './ui/handles.js';
 import { sheets } from './ui/sheets.js';
 import { fontsReady, warmups } from './hud/sprites.js';
@@ -121,14 +121,18 @@ function animateFrameScene(dt, beat, vt, live, pendingSel, menuHeard) {
 function frame(now) {
   if (window.__mulassaBootFailure) return; // an explicit retry owns recovery; no hidden game burning battery
   requestAnimationFrame(frame);
-  if (innerWidth !== sizedW || devicePixelRatio !== sizedDpr || Math.abs(HH * K - appHeight()) > 1) { resize(); resetFrameTime(); }
+  if (innerWidth !== sizedW || devicePixelRatio !== sizedDpr || Math.abs(HH * K - appHeight()) > 1) { resize(); resetFrameTime(); pauseFrames = 0; }
   // Safari may leave hasFocus() false until a touch, even with the entrance fully visible.
   // Its demo needs visibility, not keyboard focus; audio still waits for the entrance tap.
   // Other screens retain their focus protection, and every hidden page rests.
-  if (document.hidden || (!coverUp && G.state !== 'splash' && !pageActive())) { last = null; return; }
+  if (document.hidden || (!coverUp && G.state !== 'splash' && !pageActive())) { last = null; pauseFrames = 0; return; }
   if (!drawn && renderer.getContext().isContextLost()) { last = null; return; } // a no-op render cannot certify readiness
   if (last === null) last = now; // no elapsed background time enters the demo or effect emitters
   watchAudio(now); // a run whose audio clock stands still pauses, so the Continua tap restarts it
+  // A paused run is a still picture: a few frames to draw it (at half rate every other one is skipped), then none until it goes on, as Pop's and Lane's pauses
+  if (resizes !== seenResizes) { seenResizes = resizes; pauseFrames = 0; }
+  pauseFrames = G.state === 'play' && G.paused && G.resuming == null ? pauseFrames + 1 : 0;
+  if (pauseFrames > 3) { last = now; return; }
   const flat = menuBackdrop(viewMode || PHOTO.on, now); // portrait phones' menus: a painting, no 3D under it
   if (flat && !wasFlat) monitorFrames.trial(); // its frames prove nothing about the 3D: one level back up, which the next song judges
   wasFlat = flat;
@@ -206,6 +210,8 @@ function advanceFrameCover(now, frameS) {
     if (STARS >= 0) previewResults(STARS); // only once the cover is gone
   }
 }
+let pauseFrames = 0, seenResizes = 0;
+glc.addEventListener('webglcontextrestored', () => { pauseFrames = 0; });
 let wasFlat = false, drawn = false, fontsIn = false, coverUp = true, coverAt = null, COVER_WARM = 1500, coverSmooth = 0;
 const COVER_SMOOTH = 20, COVER_SMOOTH_MAX = 6000;
 // ?perf also logs the load: [load] <stage> <ms since navigation>.

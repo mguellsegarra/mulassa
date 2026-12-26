@@ -21,7 +21,9 @@ function uiScale(m, coarse) {
   return coarse ? Math.max(2, Math.min(2.9, 2 * m / 768)) : Math.max(2, Math.min(2.9, 2 + (m - 800) / 600));
 }
 let resizedFov = camera.fov; // the lens resize() last gave the camera
+export let resizes = 0; // every resize can blank the canvases: main.js draws a paused run again
 export function resize({ reuseBuffers = false } = {}) {
+  resizes++;
   try {
     const st = getComputedStyle(document.documentElement);
     SAFE.t = parseFloat(st.getPropertyValue('--sat')) || 0; SAFE.r = parseFloat(st.getPropertyValue('--sar')) || 0; SAFE.l = parseFloat(st.getPropertyValue('--sal')) || 0; SAFE.b = parseFloat(st.getPropertyValue('--sab')) || 0;

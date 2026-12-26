@@ -640,7 +640,7 @@ verifyManualSway(run, assert);
   assert(swapMoves[0] > 0.3 && swapMoves.slice(1).every(d => d < 0.1), `showreel: a figure change is one step (${JSON.stringify(swapMoves.map(d => +d.toFixed(3)))})`);
   // In explicit «Mira el ball» (G.state = 'play', G.watch = true), the showreel cuts dissolve from the outgoing shot
   // and never shoot over an attendant's shoulder.
-  run(`var savedChip = chip, watchT0 = ${it}; setChip({ t0: 0, ctx: { state: 'running' }, now: ms => (ms - watchT0) / 1000, stop() {}, suspend() {}, menu() {}, sfx() {} }); setSelectedFigure('mulassa-valls'); G.state = 'play'; G.watch = true; G.paused = false; G.practice = false; orbit.ptrs.clear(); orbit.last = -Infinity; fades.length = 0;`);
+  run(`var savedChip = chip, watchT0 = ${it}; setChip({ t0: 0, ctx: { state: 'running', ticks: 0, get currentTime() { return this.ticks++; } }, now: ms => (ms - watchT0) / 1000, stop() {}, suspend() {}, menu() {}, sfx() {} }); setSelectedFigure('mulassa-valls'); G.state = 'play'; G.watch = true; G.paused = false; G.practice = false; orbit.ptrs.clear(); orbit.last = -Infinity; fades.length = 0;`);
   run('var shoulder = { worst: 9, seen: 0 }, cutSettle = [], seenFades = 0, cutLast = false;');
   const shoulderCheck = `{ const v = new THREE.Vector3(), cx = camFocus.x, cz = camFocus.z, yaw = Math.atan2(camera.position.x - cx, camera.position.z - cz), hd = Math.hypot(camera.position.x - cx, camera.position.z - cz);
     for (const p of mulaColla.crew) { p.g.getWorldPosition(v); const dx = v.x - cx, dz = v.z - cz; if (dx * dx + dz * dz > hd * hd) continue; shoulder.seen++;
