@@ -1,6 +1,6 @@
 // The project's test suite (npm run check): every *.mjs under tests/ that no other test imports (an imported one is part of
 // its importer, e.g. render-quality.mjs's `import './finale-effects.mjs'`), plus check.mjs and the Python tests below, so a new test
-// only needs its file. Tests run in parallel (`--jobs=N`, default half the idle cores; each test's output is printed whole when it
+// only needs its file. Tests run in parallel (`--jobs=N`, default all cores in CI, half the idle cores locally; each test's output is printed whole when it
 // ends), FIRST first; ALONE ones (they time themselves) run one by one afterwards. A run of the whole suite starts with the
 // STATIC ones and stops there if any fails; past them, every test runs even after a failure, and the failures are listed at
 // the end. Arguments filter by path: `node tests/run.mjs drac` (any path containing "drac"), `node tests/run.mjs db/ ui/`;
@@ -15,7 +15,13 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 // Quick and broad, then the longest, so they don't start last and leave the run waiting on them.
-const FIRST = ['check.mjs', 'tests/build/modules.mjs', 'tests/render/render-quality.mjs', 'tests/figures/drac/drac-compare-comic.mjs', 'tests/db/short-ranking-db.mjs'];
+const FIRST = [
+  'check.mjs', 'tests/build/modules.mjs', 'tests/figures/drac/drac-compare-comic.mjs',
+  'tests/render/render-quality.mjs', 'tests/figures/drac/drac-groove.mjs', 'tests/figures/drac/drac-feet.mjs',
+  'tests/db/short-ranking-db.mjs', 'tests/build/unreleased-figure.mjs', 'tests/figures/drac/drac-parts.mjs',
+  'tests/build/bundle-size.mjs', 'tests/db/db-backup.mjs', 'tests/figures/drac/drac-natural-steps.mjs',
+  'tests/figures/drac/drac-dance.mjs', 'tests/services/alias-rules.mjs',
+];
 // Under a second together, and the ones a half-done edit breaks most: with one of them red the check has to run again anyway,
 // so the whole suite does not spend minutes of every core on it. A run filtered by path or group has no such gate.
 const STATIC = ['check.mjs', 'tests/build/modules.mjs', 'tests/ui/i18n.mjs', 'tests/build/css-costs.mjs'];
@@ -44,11 +50,12 @@ const pathOf = t => typeof t === 'string' ? t : t.py;
 const wanted = t => filters.length ? filters.some(f => pathOf(t).includes(f)) : gpu ? GPU.includes(pathOf(t)) : full || !GPU.includes(pathOf(t));
 const chosen = TESTS.filter(t => (!group || GROUPS[group].includes(pathOf(t))) && wanted(t));
 if (!chosen.length) { console.error('no test matches'); process.exit(2); }
-// Default: half the cores, fewer when other work (another agent's check, browsers) uses the machine now. Measured, not loadavg():
-// that average remembers a burst for minutes, and left whole runs on one job with 12 of 18 cores idle.
+// Default: all cores in CI (dedicated runner); locally half the cores, fewer when other work (another agent's check, browsers)
+// uses the machine now. Measured, not loadavg(): that average remembers a burst for minutes, and left whole runs on one job with 12 of 18 cores idle.
 const cores = availableParallelism(), ticks = () => cpus().reduce(([idle, all], { times: t }) => [idle + t.idle, all + t.idle + t.user + t.nice + t.sys + t.irq], [0, 0]);
 const idleCores = async () => { const [i0, a0] = ticks(); await new Promise(r => setTimeout(r, 500)); const [i1, a1] = ticks(); return Math.floor(cores * (i1 - i0) / (a1 - a0)); };
-const jobs = Math.max(1, Number(args.find(a => a.startsWith('--jobs='))?.slice(7)) || Math.min(Math.floor(cores / 2), chosen.length > 1 ? await idleCores() : 1));
+const defaultJobs = async () => process.env.CI ? cores : Math.min(Math.floor(cores / 2), chosen.length > 1 ? await idleCores() : 1);
+const jobs = Math.max(1, Number(args.find(a => a.startsWith('--jobs='))?.slice(7)) || await defaultJobs());
 
 const failed = [], running = new Set();
 let ran = 0, stop = false;
