@@ -15,11 +15,6 @@
   "ui.badge.entry": "Змінити значок",
   "ui.badge.title": "Обери значок",
   "ui.badge.editTip": "Тут можна змінити значок!",
-  "ui.badgeNews.confirmed.title": "Тепер можна обрати значок",
-  "ui.badgeNews.confirmed.text": "Показуй його поруч з іменем, у рейтингах і картках гравців",
-  "ui.badgeNews.confirmed.go": "Спробувати",
-  "ui.badgeNews.guest.title": {"one": "{n} значок для тебе", "few": "{n} значки для тебе", "many": "{n} значків для тебе", "other": "{n} значка для тебе"},
-  "ui.badgeNews.guest.text": "Гурти, міста, прапори й спілки. Підтвердь пошту та обери свій значок",
   "ui.board.alias.1": "Timbaler",
   "ui.board.alias.2": "Portador",
   "ui.board.alias.3": "Gegant",
@@ -476,8 +471,6 @@
   "ui.material.placeholder": "Розкажи, що маєш і де це знайти…",
   "ui.entity.placeholder": "Розкажи, що хотілося б зробити…",
   "ui.help.title": "Хочу допомогти",
-  "ui.hearts.tip.singular": "Сердечко для тебе!",
-  "ui.hearts.tip.plural": "Сердечко для вас!",
   "ui.hearts.failed": "Не вдалося зберегти. Спробуй ще раз",
   "ui.code.open": "Відкрити GitHub",
   "ui.news.title": "А тепер мініігри!",
@@ -489,5 +482,10 @@
   "ui.news.memoryDesc": "Знайди пари фігур із ходи",
   "ui.news.alchemyDesc": "Поєднуй елементи й створюй нові",
   "ui.news.play": "Грати",
-  "ui.news.playGame": "Грати в {name}"
+  "ui.news.playGame": "Грати в {name}",
+  "ui.homeSelect.towns": "Міста",
+  "ui.homeSelect.changeFigure": "Змінити фігуру",
+  "ui.homeSelect.play": "ДО ТАНЦЮ!",
+  "ui.homeSelect.watch": "Дивитися танець",
+  "ui.homeSelect.github": "Долучитися на GitHub"
 }

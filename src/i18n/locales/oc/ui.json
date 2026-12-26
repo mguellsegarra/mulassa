@@ -15,11 +15,6 @@
   "ui.badge.entry": "Càmbia era insígnia",
   "ui.badge.title": "Triga ua insígnia",
   "ui.badge.editTip": "Aquí pòs cambiar era insígnia!",
-  "ui.badgeNews.confirmed.title": "Ja pòs trigar ua insígnia",
-  "ui.badgeNews.confirmed.text": "Pòrta-la ath costat deth tòn nòm, enes classificacions e enes fiches",
-  "ui.badgeNews.confirmed.go": "Pròva",
-  "ui.badgeNews.guest.title": {"one": "{n} insígnia t’espere", "other": "{n} insígnies t’espèren"},
-  "ui.badgeNews.guest.text": "Colles, pòbles, bandères e entitats. Confirma eth corrèu e triga era tua",
   "ui.board.alias.1": "Timbaler",
   "ui.board.alias.2": "Portador",
   "ui.board.alias.3": "Gegant",
@@ -452,8 +447,6 @@
   "ui.material.placeholder": "Explica-mos qué as e a on ac podem trobar…",
   "ui.entity.placeholder": "Explica-mos qué t'agradarie hèr…",
   "ui.help.title": "Voi ajudar",
-  "ui.hearts.tip.singular": "Un còr entà tu!",
-  "ui.hearts.tip.plural": "Un còr entà vosati!",
   "ui.hearts.failed": "Non s'a pogut sauvar. Torna-i a provar",
   "ui.code.open": "Daurís GitHub",
   "ui.news.title": "Ara, minijòcs!",
@@ -465,5 +458,10 @@
   "ui.news.memoryDesc": "Tròba es parelhs deth seguici",
   "ui.news.alchemyDesc": "Combina elements e crea-ne de naus",
   "ui.news.play": "Jòga",
-  "ui.news.playGame": "Jòga a {name}"
+  "ui.news.playGame": "Jòga a {name}",
+  "ui.homeSelect.towns": "Pòbles",
+  "ui.homeSelect.changeFigure": "Càmbia de figura",
+  "ui.homeSelect.play": "A BALHAR!",
+  "ui.homeSelect.watch": "Veir eth balh",
+  "ui.homeSelect.github": "Collabòra en GitHub"
 }

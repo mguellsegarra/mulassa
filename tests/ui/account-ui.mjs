@@ -569,7 +569,7 @@ console.log('perfil, statistics, seasons and cards ok');
 // --- one podium medal everywhere: every renderer of a place takes the boards' disc from posDisc (sheet-kit.js), none draws its own
 {
   const { readFileSync } = await import('node:fs');
-  for (const f of ['seasons-ui', 'select-podium', 'board-list', 'player-card', 'stats-view']) {
+  for (const f of ['seasons-ui', 'board-list', 'player-card', 'stats-view']) {
     const src = readFileSync(new URL(`../../src/ui/${f}.js`, import.meta.url), 'utf8');
     assert(/import \{[^}]*\bposDisc\b[^}]*\} from '\.\/sheet-kit\.js'/.test(src) && /posDisc\(doc, /.test(src) && !/pos p\$\{|<svg[^`]*medal/.test(src), `${f}.js: its podium places through posDisc`);
   }

@@ -15,11 +15,6 @@
   "ui.badge.entry": "更换徽章",
   "ui.badge.title": "选择徽章",
   "ui.badge.editTip": "在这里换徽章！",
-  "ui.badgeNews.confirmed.title": "现在可以选择徽章了",
-  "ui.badgeNews.confirmed.text": "把徽章戴在名字旁，在排行榜和玩家卡片上展示",
-  "ui.badgeNews.confirmed.go": "试试看",
-  "ui.badgeNews.guest.title": {"other": "{n}款徽章等你来选"},
-  "ui.badgeNews.guest.text": "节庆团体、城镇、旗帜和协会徽章，确认邮箱后就能挑选你喜欢的",
   "ui.board.alias.1": "Timbaler",
   "ui.board.alias.2": "Portador",
   "ui.board.alias.3": "Gegant",
@@ -440,8 +435,6 @@
   "ui.material.placeholder": "告诉我们你有什么资料，以及在哪里可以找到…",
   "ui.entity.placeholder": "告诉我们你想做些什么…",
   "ui.help.title": "我想帮忙",
-  "ui.hearts.tip.singular": "送你一颗爱心！",
-  "ui.hearts.tip.plural": "送你们一颗爱心！",
   "ui.hearts.failed": "保存失败，请再试一次",
   "ui.code.open": "打开GitHub",
   "ui.news.title": "迷你游戏来啦！",
@@ -453,5 +446,10 @@
   "ui.news.memoryDesc": "给游行队伍里的偶人配对",
   "ui.news.alchemyDesc": "组合元素，创造新事物",
   "ui.news.play": "开始",
-  "ui.news.playGame": "开始玩{name}"
+  "ui.news.playGame": "开始玩{name}",
+  "ui.homeSelect.towns": "城镇",
+  "ui.homeSelect.changeFigure": "切换角色",
+  "ui.homeSelect.play": "跳起来！",
+  "ui.homeSelect.watch": "观看舞蹈",
+  "ui.homeSelect.github": "在GitHub参与开发"
 }

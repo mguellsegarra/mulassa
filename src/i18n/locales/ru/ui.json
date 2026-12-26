@@ -15,11 +15,6 @@
   "ui.badge.entry": "Изменить значок",
   "ui.badge.title": "Выбери значок",
   "ui.badge.editTip": "Здесь можно сменить значок!",
-  "ui.badgeNews.confirmed.title": "Выбери свой значок",
-  "ui.badgeNews.confirmed.text": "Он будет рядом с именем, в рейтингах и карточках игроков",
-  "ui.badgeNews.confirmed.go": "Попробовать",
-  "ui.badgeNews.guest.title": {"one": "Тебя ждёт {n} значок", "few": "Тебя ждут {n} значка", "many": "Тебя ждут {n} значков", "other": "Тебя ждут {n} значка"},
-  "ui.badgeNews.guest.text": "Группы, города, флаги и клубы. Подтверди почту и выбери свой значок",
   "ui.board.alias.1": "Timbaler",
   "ui.board.alias.2": "Portador",
   "ui.board.alias.3": "Gegant",
@@ -476,8 +471,6 @@
   "ui.material.placeholder": "Расскажи, что у тебя есть и где это найти…",
   "ui.entity.placeholder": "Расскажи, что ты хочешь сделать…",
   "ui.help.title": "Хочу помочь",
-  "ui.hearts.tip.singular": "Сердечко для тебя!",
-  "ui.hearts.tip.plural": "Сердечко для вас!",
   "ui.hearts.failed": "Не удалось сохранить. Попробуй ещё раз",
   "ui.code.open": "Открыть GitHub",
   "ui.news.title": "А теперь мини-игры!",
@@ -489,5 +482,10 @@
   "ui.news.memoryDesc": "Найди пары фигур из шествия",
   "ui.news.alchemyDesc": "Соединяй элементы и создавай новые",
   "ui.news.play": "Играть",
-  "ui.news.playGame": "Играть в {name}"
+  "ui.news.playGame": "Играть в {name}",
+  "ui.homeSelect.towns": "Города",
+  "ui.homeSelect.changeFigure": "Сменить фигуру",
+  "ui.homeSelect.play": "ТАНЦУЕМ!",
+  "ui.homeSelect.watch": "Смотреть танец",
+  "ui.homeSelect.github": "Помочь на GitHub"
 }

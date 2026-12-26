@@ -15,11 +15,6 @@
   "ui.badge.entry": "Changer d’insigne",
   "ui.badge.title": "Choisis un insigne",
   "ui.badge.editTip": "Change ton insigne ici !",
-  "ui.badgeNews.confirmed.title": "Choisis enfin ton insigne",
-  "ui.badgeNews.confirmed.text": "Affiche-le près de ton nom, dans les classements et sur les fiches",
-  "ui.badgeNews.confirmed.go": "Essayer",
-  "ui.badgeNews.guest.title": {"one": "{n} insigne t’attend", "other": "{n} insignes t’attendent"},
-  "ui.badgeNews.guest.text": "Groupes, villes, drapeaux, associations. Confirme ton e-mail et choisis le tien",
   "ui.board.alias.1": "Timbaler",
   "ui.board.alias.2": "Portador",
   "ui.board.alias.3": "Gegant",
@@ -452,8 +447,6 @@
   "ui.material.placeholder": "Dis-nous ce que tu as et où le trouver…",
   "ui.entity.placeholder": "Dis-nous ce que tu aimerais faire…",
   "ui.help.title": "Je veux aider",
-  "ui.hearts.tip.singular": "Un cœur pour toi !",
-  "ui.hearts.tip.plural": "Un cœur pour vous !",
   "ui.hearts.failed": "Impossible d'enregistrer. Réessaie",
   "ui.code.open": "Ouvrir GitHub",
   "ui.news.title": "Place aux mini-jeux !",
@@ -465,5 +458,10 @@
   "ui.news.memoryDesc": "Forme les paires du cortège",
   "ui.news.alchemyDesc": "Combine des éléments pour en créer",
   "ui.news.play": "Joue",
-  "ui.news.playGame": "Joue à {name}"
+  "ui.news.playGame": "Joue à {name}",
+  "ui.homeSelect.towns": "Communes",
+  "ui.homeSelect.changeFigure": "Change de figure",
+  "ui.homeSelect.play": "ON DANSE !",
+  "ui.homeSelect.watch": "Voir la danse",
+  "ui.homeSelect.github": "Contribue sur GitHub"
 }

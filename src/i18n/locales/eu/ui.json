@@ -15,11 +15,6 @@
   "ui.badge.entry": "Aldatu bereizgarria",
   "ui.badge.title": "Aukeratu bereizgarria",
   "ui.badge.editTip": "Aldatu bereizgarria hemen!",
-  "ui.badgeNews.confirmed.title": "Aukeratu zure bereizgarria",
-  "ui.badgeNews.confirmed.text": "Erakutsi zure izenaren ondoan, sailkapenetan eta jokalari-txarteletan",
-  "ui.badgeNews.confirmed.go": "Probatu",
-  "ui.badgeNews.guest.title": {"one": "{n} bereizgarri zure zain", "other": "{n} bereizgarri zure zain"},
-  "ui.badgeNews.guest.text": "Taldeak, herriak, banderak eta elkarteak. Baieztatu helbidea eta aukeratu zurea",
   "ui.board.alias.1": "Timbaler",
   "ui.board.alias.2": "Portador",
   "ui.board.alias.3": "Gegant",
@@ -452,8 +447,6 @@
   "ui.material.placeholder": "Esaguzu zer daukazun eta non aurki dezakegun…",
   "ui.entity.placeholder": "Esaguzu zer egin nahiko zenukeen…",
   "ui.help.title": "Lagundu nahi dut",
-  "ui.hearts.tip.singular": "Bihotz bat zuretzat!",
-  "ui.hearts.tip.plural": "Bihotz bat zuentzat!",
   "ui.hearts.failed": "Ezin izan da gorde. Saiatu berriro",
   "ui.code.open": "Ireki GitHub",
   "ui.news.title": "Orain, minijokoak!",
@@ -465,5 +458,10 @@
   "ui.news.memoryDesc": "Parekatu segizioko irudiak",
   "ui.news.alchemyDesc": "Elkartu elementuak, sortu berriak",
   "ui.news.play": "Jolastu",
-  "ui.news.playGame": "Jolastu {name}-n"
+  "ui.news.playGame": "Jolastu {name}-n",
+  "ui.homeSelect.towns": "Herriak",
+  "ui.homeSelect.changeFigure": "Aldatu figura",
+  "ui.homeSelect.play": "DANTZARA!",
+  "ui.homeSelect.watch": "Ikusi dantza",
+  "ui.homeSelect.github": "Lagundu GitHub bidez"
 }

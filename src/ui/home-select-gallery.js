@@ -105,7 +105,7 @@ export function pendingPanelHtml(f, hearts, { big = false } = {}) {
     ? `<button type="button" class="btn btn-secondary" data-pend-help>${escapeHtml(tr('figures.pending.materialAction'))}</button>`
     : status === 'open'
       ? `<a class="btn btn-link btn-compact" href="https://github.com/mguellsegarra/mulassa-tap-tap-dance" target="_blank" rel="noopener">`
-        + `${GALLERY_GH_SVG}<span>${escapeHtml(tr('html.aviatCode'))}</span></a>`
+        + `${GALLERY_GH_SVG}<span>${escapeHtml(tr('ui.homeSelect.github'))}</span></a>`
       : '';
   return `<div class="hs-pend-panel${big ? ' big' : ''}">`
     + pendHeadHtml(f, where)
