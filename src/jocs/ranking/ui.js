@@ -125,7 +125,7 @@ export function setupRankingUI({
   // opens the board; none yet (an empty board, offline) and it stays hidden
   async function top3(m) {
     const req = ++topReq;
-    const [rows, art] = await Promise.all([m.board(), marks()]).catch(() => [null]);
+    const [rows, art] = await Promise.all([m.board(0, 3), marks()]).catch(() => [null]);
     if (req !== topReq || !rows) return;
     if (!rows.length) { $('menu-top').hidden = true; $('menu-top').closest('.c-hero')?.classList.remove('has-top'); return; }
     const look = lookOf(art);
