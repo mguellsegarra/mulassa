@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+(() => {
+  const scheme = matchMedia('(prefers-color-scheme: dark)');
+  let choice;
+  try { choice = localStorage.getItem('mulassa.shop.theme'); } catch {}
+  const apply = () => {
+    const dark = choice === 'dark' || (choice !== 'light' && scheme.matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    const btn = document.getElementById('theme');
+    if (btn) {
+      btn.title = dark ? 'Canvia al mode clar' : 'Canvia al mode fosc';
+      btn.setAttribute('aria-label', btn.title);
+    }
+  };
+  apply();
+  try { scheme.addEventListener('change', apply); } catch {}
+  document.addEventListener('DOMContentLoaded', () => {
+    apply();
+    document.getElementById('theme').onclick = () => {
+      choice = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      apply();
+      try { localStorage.setItem('mulassa.shop.theme', choice); } catch {}
+    };
+  });
+})();
+</script>
+<title>Picardies Mulassa · mulassa shop</title>
+<meta name="description" content="Picardies Mulassa (39,00 €). Picardies de setí fluid en granat Mulassa amb el requadre verd i un rivet de serrell daurat a la vora inferior. Lleuger, amb caiguda elegant i tirants…">
+<link rel="canonical" href="https://mulassa-shop.pages.dev/p/picardies-mulassa">
+<meta property="og:type" content="product">
+<meta property="og:locale" content="ca_ES">
+<meta property="og:url" content="https://mulassa-shop.pages.dev/p/picardies-mulassa">
+<meta property="og:title" content="Picardies Mulassa · 39,00 €">
+<meta property="og:description" content="Picardies de setí fluid en granat Mulassa amb el requadre verd i un rivet de serrell daurat a la vora inferior. Lleuger, amb caiguda elegant i tirants…">
+<meta property="og:image" content="https://mulassa-shop.pages.dev/img/picardies-mulassa.jpg?v=16">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237a1426'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='36' fill='%23fff2d6'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/assistant.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/baloo2-800.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Assistant";font-style:normal;font-weight:400 700;font-display:swap;src:url("/fonts/assistant.woff2") format("woff2")}
+@font-face{font-family:"Assistant Fallback";src:local("Arial"),local("Helvetica Neue");size-adjust:88%;ascent-override:116%;descent-override:32.6%;line-gap-override:0%}
+@font-face{font-family:"Baloo 2";font-style:normal;font-weight:800;font-display:swap;src:url("/fonts/baloo2-800.woff2") format("woff2")}
+@font-face{font-family:"Baloo 2 Fallback";src:local("Arial Rounded MT Bold"),local("Arial Black"),local("Arial");size-adjust:98%;ascent-override:110%;descent-override:53.5%;line-gap-override:0%}
+:root{
+  color-scheme:light;
+  --bg:#f6efdf;--paper:#fcf6e9;--soft:#ece1cc;--line:#d5c6ad;
+  --ink:#30201c;--muted:#665549;--accent:#821c32;--stock:#336035;
+  --cream:#fff3dc;--gold:#edc47a;--velvet:#761c30;--band:#591324;
+  --photo:brightness(.972) sepia(.085);--pad:clamp(16px,4vw,48px);--max:1440px;
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#1e1918;--paper:#292221;--soft:#332a27;--line:#55463e;
+  --ink:#faecd7;--muted:#d0bfae;--accent:#f4c27c;--stock:#b9da9c;
+  --photo:brightness(.85) sepia(.12);--velvet:#421522;--band:#321019;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Assistant","Assistant Fallback",system-ui,sans-serif;letter-spacing:.01em}
+body.modal-open{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;letter-spacing:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+img{display:block;max-width:100%}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+.announce{background:var(--band);color:var(--cream);text-align:center;font-size:14px;font-weight:600;line-height:20px;padding:8px var(--pad);text-wrap:balance}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:8}
+.head{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;height:72px}
+.head .logo{order:-1}
+.head nav{display:flex;align-items:center;justify-content:center}
+.nav-links{display:flex;gap:clamp(12px,1.5vw,24px);font-size:16px;font-weight:600;color:var(--ink);white-space:nowrap}
+.nav-links a{padding:8px 0}
+.nav-links a:hover,.nav-links a[aria-current=page]{text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
+.logo{font-family:"Baloo 2","Baloo 2 Fallback",sans-serif;font-size:32px;letter-spacing:-.035em;color:var(--accent);line-height:1;white-space:nowrap}
+.logo span{color:var(--ink)}
+[data-theme=light] .sun,[data-theme=dark] .moon{display:none}
+.icons{display:flex;justify-content:flex-end;gap:4px;margin-right:-11px}
+.icon{background:none;border:0;min-width:44px;min-height:44px;padding:11px;position:relative;display:grid;place-items:center;color:var(--ink)}
+.icon:hover{color:var(--accent)}
+.icon svg{width:22px;height:22px}
+.bubble{position:absolute;right:4px;bottom:6px;background:var(--ink);color:var(--bg);font-size:12px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;display:grid;place-items:center;letter-spacing:0;line-height:1}
+.menu-btn{display:none;margin-left:-11px}
+.menu-scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s;z-index:7}
+.menu-open .menu-scrim{opacity:1;visibility:visible;pointer-events:auto}
+.searchbar{border-top:1px solid var(--line);background:var(--paper);padding:12px 0}
+.searchbar .wrap{display:flex;gap:8px;align-items:center}
+.searchbar input{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);padding:8px 12px;font:16px/1.4 "Assistant","Assistant Fallback",system-ui,sans-serif;background:var(--paper);color:var(--ink);border-radius:8px}
+.searchbar-empty{color:var(--muted);margin:0}
+input::placeholder{color:var(--muted);opacity:1}
+/* hero tríptic amb 3 corones dels Reis */
+.hero{display:grid;grid-template-columns:1fr 34% 1fr;max-width:1664px;margin:auto;background:var(--velvet);color:var(--cream);text-align:center}
+.hero .duo{display:contents}
+.hero img{height:100%;width:100%;min-height:0;object-fit:cover;aspect-ratio:1}
+.hero img+img{grid-column:3;grid-row:1}
+.hero .txt{grid-column:2;grid-row:1;align-self:center;padding:32px 16px}
+.crowns{width:132px;color:var(--gold);display:block;margin:0 auto 14px}
+.hero h1{font:normal clamp(52px,6.3vw,100px)/.91 Georgia,serif;letter-spacing:-.05em;margin:0}
+.hero em{display:block;color:var(--gold)}
+.hero p{margin:20px auto 24px;max-width:310px;line-height:1.35;font-size:18px;text-wrap:balance}
+.hero :focus-visible{outline-color:var(--gold)}
+/* xips de categoria (C1 UX) */
+.cat-strip{border-bottom:1px solid var(--line);background:var(--paper)}
+.cat-strip .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:12px;padding-bottom:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cat-strip .wrap::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.btn,.qty,.sizes button,.news,.news input{border-radius:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;background:var(--accent);color:var(--bg);border:1px solid var(--accent);padding:12px 24px;font-size:16px;font-weight:700;line-height:1.25;text-align:center}
+.btn.light{background:var(--cream);color:#591324;border-color:var(--cream);text-shadow:none}
+.btn.ghost{background:var(--paper);color:var(--accent)}
+.btn:hover{box-shadow:0 0 0 1px currentColor}
+.block{padding-top:48px;padding-bottom:48px}
+.block+.block{padding-top:0}
+[hidden]{display:none!important}
+.page-title,.block>h2,.info h1{font:normal clamp(30px,3vw,46px)/1.1 Georgia,serif;letter-spacing:-.035em;color:var(--accent);margin:0 0 24px;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.card,.gallery,.info,.foot>div,.line>div{min-width:0;overflow-wrap:anywhere}
+.card{display:flex;flex-direction:column}
+.card .media,.gallery .main,.split img,.thumbs button,.line img{overflow:hidden;border-radius:12px;background:var(--soft)}
+.card .media{aspect-ratio:1;position:relative}
+.card .media img,.gallery img,.line img{filter:var(--photo)}
+.card .media img{width:100%;height:100%;object-fit:cover;transition:opacity .25s}
+.card .media img+img{position:absolute;inset:0;opacity:0;display:none}
+@media (hover:hover){
+  .card .media img+img{display:block}
+  .card:hover .media img+img{opacity:1}
+}
+.card .media:after,.gallery .main:after,.thumbs button:after{content:"";position:absolute;inset:0;border:1px solid #663a1e22;border-radius:inherit;pointer-events:none}
+.card h3{font-weight:600;font-size:16px;line-height:1.3;margin:12px 0 4px}
+.card:hover h3{text-decoration:underline;text-underline-offset:4px}
+.price{font-size:16px;font-weight:700;color:var(--accent);margin-top:auto}
+.split{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:48px}
+.split p{color:var(--ink);margin:0 0 24px}
+.feats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;text-align:center;border-top:1px solid var(--line);padding-top:48px}
+.feats-grid .feat-ic{width:30px;height:30px;margin:0 auto 10px;color:var(--accent)}
+.feats-grid h3{margin:0 0 4px;font-size:16px;font-weight:600}
+.feats-grid p{margin:0;color:var(--muted);font-size:14px}
+footer{background:var(--soft);padding:48px 0 32px;font-size:14px;color:var(--ink);margin-top:16px}
+.foot{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+footer h2{font-size:16px;margin:0 0 12px;color:var(--ink);font-weight:600}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:2px}
+footer li a,footer li button{display:inline-flex;align-items:center;min-height:44px;padding:4px 0;background:none;border:0;color:inherit;text-align:left}
+footer li a:hover,footer li button:hover{text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
+.news-label{display:block;font-size:14px;color:var(--ink);margin:0 0 8px}
+.news{display:flex;border:1px solid var(--line);background:var(--paper)}
+.news input{flex:1;border:0;padding:12px;font:16px/1.4 "Assistant","Assistant Fallback",system-ui,sans-serif;min-width:0;background:var(--paper);color:var(--ink)}
+.news button{border:0;background:none;min-width:44px;min-height:44px;padding:0 12px;color:var(--ink)}
+.legal{border-top:1px solid var(--line);margin-top:32px;padding-top:16px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.pays{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pays .pay{display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 8px;border:1px solid var(--line);border-radius:5px;background:#fff;color:#111}
+.pays .pay svg{height:18px;width:auto;display:block}
+/* producte */
+.pdp{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;padding:24px 0 48px}
+.gallery .main{aspect-ratio:1;position:relative}
+.gallery .main img{width:100%;height:100%;object-fit:cover}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.thumbs button{padding:0;border:1px solid transparent;aspect-ratio:1;position:relative}
+.thumbs button[aria-current=true]{border-color:var(--accent)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.info h1{margin:0 0 12px}
+.info .price{font-size:20px;margin-top:0}
+.tax{font-size:14px;color:var(--muted);margin:4px 0 24px}
+.label{font-size:14px;margin:0 0 8px;color:var(--ink)}
+.sizes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.sizes button{border:1px solid var(--ink);background:var(--paper);min-height:44px;padding:8px 20px;font-size:14px;color:var(--ink)}
+.sizes button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.sizes button:disabled,.qty button:disabled{opacity:1;color:var(--muted);border-color:var(--line)}
+.sizes button:disabled{text-decoration:line-through}
+.qty{display:inline-flex;border:1px solid var(--ink);background:var(--paper);margin-bottom:24px}
+.qty button{width:44px;height:44px;border:0;background:none;font-size:20px;color:var(--ink)}
+.qty output{width:44px;display:grid;place-items:center;font-size:16px}
+.info .btn{display:flex;width:100%;margin-bottom:12px}
+.info #buy{margin-bottom:12px}
+.share-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-bottom:24px;padding:8px 16px;background:none;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:14px;font-weight:600}
+.share-btn:hover{border-color:var(--accent);color:var(--accent)}
+.share-btn svg{width:17px;height:17px;flex:none}
+.stock{font-size:14px;color:var(--stock);font-weight:600;margin:0 0 16px}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:12px 0;font-size:16px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+"}
+details[open] summary::after{content:"−"}
+details p{color:var(--ink);font-size:14px;margin:0 0 16px}
+details ul.specs{margin:0 0 16px;padding-left:18px;color:var(--ink);font-size:14px;display:grid;gap:8px}
+details ul.specs li{padding-left:2px}
+details ul.specs strong{color:var(--ink);font-weight:600}
+.crumbs{font-size:14px;color:var(--muted);padding-top:16px}
+.crumbs a{display:inline-block;padding:8px 0}
+.crumbs a:hover{text-decoration:underline;text-underline-offset:4px}
+/* barra sticky PDP mòbil (C1 UX) */
+.sticky-atc{display:none;position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--paper);border-top:1px solid var(--line);padding:10px var(--pad) max(10px,env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.1);transform:translateY(110%);transition:transform .22s ease-out}
+.sticky-atc.show{transform:none}
+.sticky-atc .in{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sticky-atc .meta{min-width:0}
+.sticky-atc .name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sticky-atc .p{font-size:14px;font-weight:700;color:var(--accent)}
+.sticky-atc .btn{min-height:44px;padding:8px 18px;font-size:14px;flex:none}
+/* cistella */
+#cart{position:fixed;inset:0;z-index:12;visibility:hidden;pointer-events:none;transition:visibility 0s linear .3s}
+.open #cart{visibility:visible;pointer-events:auto;transition:visibility 0s}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .25s}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(420px,100%);background:var(--paper);transform:translateX(100%);transition:transform .3s;display:flex;flex-direction:column}
+.open .scrim{opacity:1}
+.open .drawer{transform:none}
+.drawer .top{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid var(--line)}
+.drawer .top h2{margin:0;font-size:20px;font-family:"Assistant","Assistant Fallback",sans-serif;color:var(--ink)}
+.drawer .top .icon{margin-right:-11px}
+.shipbar{padding:12px 24px;border-bottom:1px solid var(--line);background:var(--bg);font-size:13px}
+.shipbar:empty{display:none}
+.shipbar p{margin:0 0 8px;color:var(--ink);font-weight:600}
+.shipbar .track{height:6px;border-radius:999px;background:var(--line);overflow:hidden}
+.shipbar .fill{height:100%;background:var(--accent);border-radius:999px;transition:width .25s}
+.shipbar.done .fill{background:var(--stock)}
+.lines{flex:1;overflow:auto;padding:8px 24px;display:flex;flex-direction:column}
+.line{display:grid;grid-template-columns:80px 1fr auto;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);font-size:14px}
+.line-ctl{display:flex;align-items:center;gap:12px;margin-top:8px}
+.cqty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.cqty button{width:36px;height:36px;border:0;background:none;color:var(--ink);font-size:16px}
+.cqty span{min-width:24px;text-align:center;font-weight:600}
+.line .rm{background:none;border:0;color:var(--muted);text-decoration:underline;min-height:36px;display:inline-flex;align-items:center;padding:0 4px;font-size:13px}
+.drawer .bottom{padding:16px 24px;border-top:1px solid var(--line)}
+.drawer .bottom:empty{display:none}
+.sum{display:flex;justify-content:space-between;font-size:16px;margin-bottom:4px}
+.empty{margin:auto 0;text-align:center;padding:32px 0;color:var(--muted)}
+.empty .btn{margin-top:24px}
+/* pantalla Innocent! (B1 Opus: llufa de paper de diari + pluja de llufes) */
+.prank{position:fixed;inset:0;z-index:30;background:var(--velvet);color:#fff;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s linear .25s}
+.prank.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s,visibility 0s}
+.prank-scroll{position:absolute;inset:0;display:flex;overflow-y:auto;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
+.prank .box{margin:auto;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;position:relative;z-index:1}
+.prank .text{max-width:440px;display:flex;flex-direction:column;align-items:center}
+.prank h2{font:800 clamp(56px,17vw,76px)/.95 "Baloo 2","Baloo 2 Fallback",sans-serif;margin:0 0 12px;color:#fff}
+.prank p{margin:0;text-wrap:balance;font-size:17px;line-height:1.45}
+.prank .lead{font-size:20px;line-height:1.3;font-weight:700;margin-bottom:10px}
+.prank .btn{margin-top:24px;min-height:52px;padding:10px 28px;background:var(--cream);color:#591324;border-color:var(--cream);font-weight:700;gap:10px}
+.prank .btn svg{width:20px;height:20px;flex:none;fill:#b81d38}
+.prank .back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;padding:8px 16px;background:none;border:0;color:var(--cream);font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.prank :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.llufa{position:relative;width:min(168px,24dvh);aspect-ratio:200/272;flex:none}
+.llufa svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.swing{transform-origin:50% 4%;transform:rotate(-5deg)}
+.rain{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.rain i{position:absolute;top:0;left:var(--x);width:var(--w);margin-left:calc(var(--w)/-2);color:var(--c);transform:translate3d(0,var(--y),0)}
+.rain b{display:block;transform:rotate(var(--r))}
+.rain svg{display:block;width:100%;aspect-ratio:200/272}
+@media (orientation:landscape) and (min-width:600px){
+  .prank .box{flex-direction:row;gap:clamp(32px,5vw,64px);text-align:left}
+  .prank .text{align-items:flex-start}
+  .llufa{width:min(260px,46dvh)}
+  .prank h2{font-size:clamp(56px,7.4vw,92px)}
+  .prank .lead{font-size:clamp(19px,2vw,23px)}
+  .prank .back{margin-left:-16px}
+}
+@media (max-height:520px){
+  .prank p{font-size:15px}
+  .prank h2{margin-bottom:8px}
+  .prank .lead{margin-bottom:6px;font-size:18px}
+  .prank .btn{margin-top:14px;min-height:46px}
+  .prank .back{margin-top:4px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .prank.on .swing{animation:stick .32s cubic-bezier(.2,.9,.3,1) .1s backwards,settle 1.9s ease-out .42s,idle 5s ease-in-out 2.32s infinite}
+  .prank.on .tape{animation:tape .2s ease-out .1s backwards}
+  .prank.on h2{animation:pop .4s cubic-bezier(.2,1.3,.4,1) .35s backwards}
+  .prank.on .rest{animation:rise .35s ease-out .55s backwards}
+  .prank.on .rain i{animation:fall var(--d) linear var(--del) infinite backwards}
+  .prank.on .rain .near{animation-name:near}
+  .prank.on .rain b{animation:sway var(--s) ease-in-out var(--del) infinite alternate}
+}
+@keyframes stick{from{opacity:0;transform:rotate(7deg) scale(1.5)}}
+@keyframes tape{from{opacity:0}}
+@keyframes settle{0%{transform:rotate(-5deg)}14%{transform:rotate(9deg)}34%{transform:rotate(-14deg)}54%{transform:rotate(1deg)}76%{transform:rotate(-8deg)}100%{transform:rotate(-5deg)}}
+@keyframes idle{50%{transform:rotate(-1deg)}}
+@keyframes pop{from{opacity:0;transform:scale(.8)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes fall{from{transform:translate3d(0,-180px,0)}to{transform:translate3d(0,calc(100vh + 60px),0)}}
+@keyframes near{from{transform:translate3d(0,-180px,0)}70%{opacity:1}to{opacity:0;transform:translate3d(0,var(--to),0)}}
+@keyframes sway{from{transform:translate3d(calc(var(--a)*-1),0,0) rotate(calc(var(--r) + 24deg)) rotateY(-38deg)}to{transform:translate3d(var(--a),0,0) rotate(calc(var(--r) - 24deg)) rotateY(38deg)}}
+@media (max-width:1119px){
+  .head{padding-inline:calc(var(--pad) - 11px);height:60px;grid-template-columns:44px 44px minmax(0,1fr) 88px;gap:0}
+  .head .logo{order:0;justify-self:center;display:flex;gap:.2em;font-size:24px}
+  .head nav{order:-2;justify-content:start}
+  #theme{order:-1;margin-left:0;justify-self:start}
+  .icons{gap:0;margin-right:0}
+  .menu-btn{display:grid;margin-left:0}
+  .nav-links{display:none;position:fixed;left:0;right:0;top:var(--menu-top,60px);max-height:calc(100dvh - var(--menu-top,60px));overflow-y:auto;flex-direction:column;gap:0;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.15);z-index:9}
+  .menu-open .nav-links{display:flex}
+  .nav-links a{display:flex;align-items:center;min-height:48px;padding:12px var(--pad);border-bottom:1px solid var(--line);font-size:16px}
+  .nav-links a:last-child{border-bottom:0}
+  .icon[aria-label=Compte]{display:none}
+  .hero .txt{padding-block:24px}
+  .hero p{font-size:16px;margin-block:14px}
+  .crowns{width:108px;margin-bottom:10px}
+}
+@media (max-width:749px){
+  .hero{grid-template-columns:1fr 1fr}
+  .hero img+img{grid-column:2}
+  .hero .txt{grid-column:1/-1;grid-row:2;padding:24px 16px}
+  .hero h1{font-size:clamp(38px,11vw,54px);line-height:1}
+  .hero em{display:inline}
+  .hero p{margin:12px auto 16px;font-size:16px;max-width:280px}
+  .crowns{width:96px;margin-bottom:10px}
+  .head .logo{font-size:clamp(21px,6.6vw,28px)}
+  .block{padding-top:32px;padding-bottom:32px}
+  .block>h2{margin-bottom:16px}
+  .feats-grid{padding-top:32px;grid-template-columns:1fr}
+  .grid{gap:12px;grid-template-columns:repeat(2,1fr)}
+  .card h3,.price{font-size:14px}
+  .split,.pdp{grid-template-columns:1fr;gap:24px}
+  .pdp{padding-top:16px}
+  .foot{grid-template-columns:1fr}
+  .info h1{font-size:28px}
+  .line{grid-template-columns:64px minmax(0,1fr) auto;gap:12px}
+  .line img{height:auto}
+  .lines,.shipbar{padding-inline:16px}
+  .sticky-atc{display:block}
+}
+@media (max-width:420px){
+  .sizes{display:grid;grid-template-columns:repeat(3,1fr)}
+  .sizes button{padding:8px 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <path id="half" d="M100 12C121 12 135 27 135 47C135 61 127 72 115 77C113 81 114 85 119 87C135 90 150 95 165 104C176 97 191 104 192 117C193 131 178 139 166 131C154 125 143 122 131 121C129 130 129 138 132 146C138 163 147 179 157 195C147 201 137 204 126 205C126 216 126 226 127 235C140 233 152 239 152 249C152 257 146 260 137 260L113 260C107 260 105 257 105 251L102 213C102 209 101 208 100 208V67C107 67 114 63 117 56C112 59 106 60 100 60ZM113 38a5 6 0 1 0 0 12a5 6 0 1 0 0-12Z"/>
+  <clipPath id="cut"><use href="#half"/><use href="#half" transform="matrix(-1 0 0 1 200 0)"/></clipPath>
+  <symbol id="mini" viewBox="0 0 200 272"><g fill="currentColor"><use href="#half"/><use href="#half" transform="matrix(-1 0 0 1 200 0)"/></g><g fill="#000" opacity=".1"><use href="#half"/></g></symbol>
+</defs></svg>
+<div class="announce">Enviaments gratuïts a partir de 60 € · Fes la comanda abans del 2 de gener i arriba per Reis</div>
+<header id="hdr">
+  <div class="wrap head">
+    <nav aria-label="Navegació principal">
+      <button type="button" class="icon menu-btn" id="menuBtn" aria-label="Menú" aria-expanded="false" aria-controls="navLinks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <div class="nav-links" id="navLinks">
+        <a href="/">Inici</a>
+        <a href="/col/jocs">Samarretes</a>
+        <a href="/col/sets">Sets</a>
+        <a href="/col/dessuadores">Dessuadores</a>
+        <a href="/col/interior">Roba interior</a>
+        <a href="/col/merch">Marxandatge</a>
+        <a href="/historia">La nostra història</a>
+      </div>
+    </nav>
+    <a class="logo" href="/">mulassa <span>shop</span></a>
+    <button type="button" class="icon" id="theme" aria-label="Canvia de tema">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path class="moon" d="M20.5 14.2A9 9 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7Z"/>
+        <g class="sun"><circle cx="12" cy="12" r="4.25"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+      </svg>
+    </button>
+    <div class="icons">
+      <button type="button" class="icon" id="searchBtn" aria-label="Cerca" aria-expanded="false" aria-controls="searchBar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+      <button type="button" class="icon" id="accountBtn" aria-label="Compte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></button>
+      <button type="button" class="icon" id="cartBtn" aria-label="Cistella"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="bubble" id="count" aria-live="polite" hidden>0</span></button>
+    </div>
+  </div>
+  <div class="searchbar" id="searchBar" hidden>
+    <form class="wrap" id="searchForm" role="search">
+      <input type="search" id="searchInput" placeholder="Cerca productes (p. ex. dessuadora, bou, set)..." aria-label="Cerca productes">
+      <button type="button" class="icon" id="searchClose" aria-label="Tanca la cerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </form>
+  </div>
+</header>
+<div class="menu-scrim" id="menuScrim"></div>
+
+<main id="view"></main>
+<div class="sticky-atc" id="stickyAtc" aria-hidden="true"><div class="in"><div class="meta"><div class="name" id="sName"></div><div class="p" id="sPrice"></div></div><button type="button" class="btn" id="sAdd">Afegeix</button></div></div>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><h2>Botiga</h2><ul><li><a href="/col/jocs">Samarretes</a></li><li><a href="/col/sets">Sets de construcció</a></li><li><a href="/col/dessuadores">Dessuadores</a></li><li><a href="/col/interior">Roba interior</a></li><li><a href="/col/merch">Marxandatge</a></li><li><a href="/historia">La nostra història</a></li><li><button type="button" data-prank>Guia de talles</button></li></ul></div>
+      <div><h2>Ajuda</h2><ul><li><button type="button" data-prank>Enviaments i devolucions</button></li><li><button type="button" data-prank>Contacte</button></li><li><button type="button" data-prank>Preguntes freqüents</button></li></ul></div>
+      <div><h2>Subscriu-te</h2><p style="margin:0 0 12px">Rep les novetats de la botiga</p>
+        <form id="newsForm"><label class="news-label" for="newsEmail">Correu electrònic</label><div class="news"><input id="newsEmail" type="email" required autocomplete="email" placeholder="nom@exemple.cat"><button type="submit" aria-label="Subscriu-te">→</button></div></form></div>
+    </div>
+    <div class="legal"><span>© 2026 mulassa shop · Valls</span><div class="pays" aria-label="Mètodes de pagament acceptats">
+      <span class="pay" title="Visa"><svg viewBox="0 0 48 18" aria-label="Visa"><text x="24" y="14" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-style="italic" font-size="14" fill="#1a1f71" letter-spacing="-0.5">VISA</text></svg></span>
+      <span class="pay" title="Mastercard"><svg viewBox="0 0 36 22" aria-label="Mastercard"><circle cx="13" cy="11" r="8" fill="#eb001b"/><circle cx="23" cy="11" r="8" fill="#f79e1b" fill-opacity=".9"/></svg></span>
+      <span class="pay" title="Bizum"><svg viewBox="0 0 54 18" aria-label="Bizum"><circle cx="8" cy="9" r="5" fill="#05c3dd"/><path d="M6.2 9l1.3 1.4 2.5-2.8" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><text x="16" y="13" font-family="Arial,sans-serif" font-weight="700" font-size="11.5" fill="#0b2e4e">bizum</text></svg></span>
+      <span class="pay" title="PayPal"><svg viewBox="0 0 58 18" aria-label="PayPal"><text x="4" y="13.5" font-family="Arial,sans-serif" font-weight="800" font-style="italic" font-size="12.5" fill="#003087">Pay</text><text x="27" y="13.5" font-family="Arial,sans-serif" font-weight="800" font-style="italic" font-size="12.5" fill="#009cde">Pal</text></svg></span>
+      <span class="pay" title="Apple Pay"><svg viewBox="0 0 52 18" aria-label="Apple Pay"><path d="M12.7 5.2c.6-.7 1-1.7.9-2.7-.9.1-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.2zm.9 1.4c-1.4-.1-2.6.8-3.2.8-.7 0-1.7-.7-2.8-.7-1.4 0-2.8.8-3.5 2.1-1.5 2.6-.4 6.4 1.1 8.5.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.8-.7s1.7.7 2.8.7c1.2 0 1.9-1 2.6-2.1.8-1.2 1.2-2.4 1.2-2.4s-2.3-.9-2.3-3.5c0-2.2 1.8-3.2 1.9-3.3-1-1.5-2.6-1.5-3.3-1.5z" fill="#111" transform="translate(1 0) scale(.76)"/><text x="18" y="13" font-family="-apple-system,Arial,sans-serif" font-weight="600" font-size="11.5" fill="#111">Pay</text></svg></span>
+    </div></div>
+  </div>
+</footer>
+
+<div id="cart" inert><div class="scrim" data-close></div>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+    <div class="top"><h2 id="cartTitle">Cistella</h2><button type="button" class="icon" data-close aria-label="Tanca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="shipbar" id="shipbar"></div>
+    <div class="lines" id="lines"></div>
+    <div class="bottom" id="bottom"></div>
+  </aside>
+</div>
+<div class="prank" id="prank" role="dialog" aria-modal="true" aria-labelledby="prankT" inert>
+  <div class="rain" id="rain" aria-hidden="true"></div>
+  <div class="prank-scroll"><div class="box" id="prankBox">
+    <div class="llufa" aria-hidden="true">
+      <svg class="swing" viewBox="0 0 200 272">
+        <g fill="#2e0610" opacity=".55" transform="translate(5 7)"><use href="#half"/><use href="#half" transform="matrix(-1 0 0 1 200 0)"/></g>
+        <g clip-path="url(#cut)">
+          <path fill="#f6edda" d="M0 0h200v272H0z"/>
+          <g transform="rotate(-7 100 136)" fill="#3b342c" font-family="Georgia,serif">
+            <g stroke="#3b342c" stroke-width="1.7" opacity=".42" id="ink"></g>
+            <path d="M-10 157h220M-10 188h220" stroke="#3b342c" stroke-width="1"/>
+            <path fill="#f6edda" d="M-10 158h220v29H-10z"/>
+            <text x="96" y="180" text-anchor="middle" font-size="21" font-weight="700">28 DES.</text>
+          </g>
+          <path fill="#5b3a1c" opacity=".13" d="M100 0h100v272H100z"/>
+          <path d="M99.3 0v272" stroke="#fff" stroke-width="1.4" opacity=".8"/>
+          <path d="M100.7 0v272" stroke="#5b3a1c" stroke-width="1" opacity=".35"/>
+        </g>
+      </svg>
+      <svg class="tape" viewBox="0 0 200 272"><path transform="rotate(4 100 12)" fill="#ffe9ad" opacity=".82" d="M66 1l3 3-3 3 3 3-3 3 3 3-3 3 3 3-2 2h66l-3-3 3-3-3-3 3-3-3-3 3-3-3-3 2-2z"/></svg>
+    </div>
+    <div class="text">
+      <h2 id="prankT">Innocent!</h2>
+      <div class="rest">
+        <p class="lead">Aquesta botiga és una innocentada</p>
+        <p>No hi ha dessuadores (encara), però faig els jocs de mulassa.cat gratuïts, sense anuncis i de codi obert. Si et ve de gust ajudar-me a afegir-hi noves bèsties i nous jocs, fes-te mecenes a l'Aixeta</p>
+        <a class="btn" href="https://mulassa.aixeta.cat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>Fes-te mecenes a l'Aixeta</span></a><br>
+        <button type="button" class="back" id="prankBack">Torna a la botiga</button>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<script>
+// shortcut: només aparença, sense comandes ni pagaments; cal una botiga real (Shopify, etc.) abans de vendre
+const P = {
+  mulassa: {name: 'Dessuadora Mulassa', price: 59, imgs: ['mulassa-1-frontal','mulassa-2-esquena','mulassa-3-detall','mulassa-4-posat'],
+    desc: 'La peça que faltava per poder fer el ball de la Mulassa al febrer sense agafar una pulmonia. Confeccionada en vellut granat de gramatge alt, reprodueix la gualdrapa clàssica amb serrell daurat cosit a les espatlles i l\'escut de Valls brodat amb fil metal·litzat sobre el requadre verd. Té prou presència per entrar a qualsevol sopar d\'empresa sense donar explicacions',
+    specs: [
+      '<strong>Teixit:</strong> vellut gruixut de 320 g/m² (80% cotó, 20% polièster)',
+      '<strong>Brodat:</strong> escut de Valls amb fil daurat metal·litzat sobre pegat de vellut verd',
+      '<strong>Detalls:</strong> serrell daurat cosit a doble puntada a les espatlles, a prova de cercavila',
+      '<strong>Acabats:</strong> caputxa folrada, cordons amb puntes daurades i butxaca cangur (hi caben el mòbil i un parell de castanyes)',
+      '<strong>Origen:</strong> dissenyada a Valls i brodada en taller local',
+    ],
+    care: 'Rentar del revés a 30 °C en programa suau. No fer servir assecadora ni planxar directament el serrell'},
+  bou: {name: 'Dessuadora Bou', price: 59, imgs: ['bou-1-frontal','bou-2-esquena','bou-3-detall','bou-4-posat'],
+    desc: 'La versió del Bou Tradicional de Valls, per als que prefereixen el verd oliva i un punt més de contundència. Vellut gruixut amb caiguda pesada, serrell daurat a les espatlles i l\'escut de Valls brodat al pit. No porta banyes incorporades, però imposa igualment quan entres a la plaça del Blat',
+    specs: [
+      '<strong>Teixit:</strong> vellut verd oliva de 320 g/m² (80% cotó, 20% polièster)',
+      '<strong>Brodat:</strong> escut de Valls en alta definició al pit',
+      '<strong>Detalls:</strong> serrell daurat a les espatlles i punys de canalé reforçats',
+      '<strong>Acabats:</strong> caputxa doble i butxaca frontal àmplia',
+      '<strong>Disponibilitat:</strong> talla XS esgotada (algú s\'ha avançat)',
+    ],
+    care: 'Rentar del revés a 30 °C en programa suau. No assecar a màquina ni planxar el brodat'},
+};
+// [id, nom, preu, col·lecció, amb talles, descripció, specs, extres]
+[
+  ['jersei-nadal', 'Jersei lleig de la Mulassa', 49, 'merch', 1,
+    'El clàssic jersei d\'hivern que ningú admet que vol però tothom acaba robant del sofà. Teixit en punt jacquard de doble fil amb la Mulassa i el Bou Tradicional envoltats de flocs de neu i avets. Abriga de debò i assegura tema de conversa en qualsevol dinar familiar de Reis',
+    [
+      '<strong>Composició:</strong> 60% cotó pentinat, 40% acrílic suau (no pica al coll)',
+      '<strong>Teixit:</strong> punt jacquard de 12 galgues, dibuix teixit i no estampat',
+      '<strong>Disseny:</strong> cenefa de la Mulassa, el Bou Tradicional, avets i estrelles per davant i per darrere',
+      '<strong>Tall:</strong> clàssic unisex amb coll, punys i cintura elàstics',
+    ],
+    {care: 'Rentar a màquina en programa de llana a 30 °C i assecar en pla per mantenir la forma'}],
+  ['ulleres', 'Ulleres de sol de la Mulassa', 29, 'merch', 0,
+    'Les ulleres de pasta gruixuda que llueix la Mulassa quan surt de festa, adaptades a cranis humans. Muntura lleugera d\'acetat polit a mà i lents fosques amb protecció UV400 real. Ideals per al sol de Santa Úrsula o per dissimular el dia després',
+    [
+      '<strong>Protecció:</strong> lents categoria 3 amb filtre UV400 (100% UVA/UVB)',
+      '<strong>Muntura:</strong> acetat de cel·lulosa amb frontisses metàl·liques de 5 punts',
+      '<strong>Mides:</strong> frontal 144 mm, pont 18 mm, varetes 145 mm (talla única universal)',
+      '<strong>Inclou:</strong> funda rígida de vellut granat brodada i drap de microfibra',
+    ]],
+  ['cadena-bou-v2', 'Cadena d\'or BOU', 39, 'merch', 0,
+    'La peça de joieria urbana que el Bou Tradicional de Valls no es treu ni per dormir. Baules tipus cubana gruixudes i penjoll amb "BOU" en tipografia gòtica encastat amb zirconites. Pesa prou per notar que la portes, però no tant com per necessitar un fisioterapeuta',
+    [
+      '<strong>Material:</strong> aliatge d\'acer inoxidable 316L amb doble bany d\'or de 18 quirats',
+      '<strong>Penjoll:</strong> placa "BOU" de 6,5 × 3,2 cm amb 48 zirconites cúbiques tallades',
+      '<strong>Cadena:</strong> baula cubana de 12 mm d\'amplada i 60 cm de llargada, tancament de caixa',
+      '<strong>Pes:</strong> 185 g (certificada per fer soroll en caminar)',
+      '<strong>Presentació:</strong> caixa negra folrada de vellut',
+    ]],
+  ['tassa-mutassa', 'Mutassa', 14, 'merch', 0,
+    'Una tassa de ceràmica blanca de paret gruixuda amb la Mulassa del Memory i el joc de paraules que feia anys que demanava existir. Aguanta el cafè amb llet de les set del matí, el tallat de mitja tarda i fins i tot un carajillo d\'esmorzar de forquilla',
+    [
+      '<strong>Capacitat:</strong> 330 ml (11 oz)',
+      '<strong>Material:</strong> ceràmica esmaltada d\'alta resistència',
+      '<strong>Impressió:</strong> il·lustració oficial del Memory per sublimació, resistent a ratllades',
+      '<strong>Ús:</strong> apta per al microones i el rentaplats (més de 1.000 rentades)',
+    ]],
+  ['arracades', 'Arracades de borla', 19, 'merch', 0,
+    'Inspirades directament en els guarniments de la brida de la Mulassa, reduïts a escala humana. Bola metàl·lica daurada i borla de fil de seda sintètica vermella amb caiguda lleugera que es mou al ritme de les gralles',
+    [
+      '<strong>Materials:</strong> llautó hipoal·lergènic banyat en or i borla de viscosa vermella',
+      '<strong>Tancament:</strong> pressió de papallona en acer quirúrgic sense níquel',
+      '<strong>Mides:</strong> 5,5 cm de llargada total',
+      '<strong>Pes:</strong> 4,2 g per arracada (no estiren el lòbul encara que ballis tota la nit)',
+    ]],
+  ['pitet-calcotada', 'Pitet de calçotada', 9, 'merch', 0,
+    'L\'única barrera legal entre la salsa de calçots i la teva dessuadora nova. Teixit gruixut de cotó amb tractament repel·lent a les taques i la Mulassa amb un calçot a la boca perquè ningú dubti d\'on ets quan t\'asseus a taula',
+    [
+      '<strong>Teixit:</strong> cotó 100% de 220 g/m² amb acabat repel·lent de líquids i salsa',
+      '<strong>Mides:</strong> 62 × 42 cm, cobertura completa de pit i falda',
+      '<strong>Subjecció:</strong> cintes llargues de cotó per lligar al coll sense ofegar',
+      '<strong>Reutilitzable:</strong> rentable a 60 °C (s\'acaba tenyint de romesco igualment, però amb dignitat)',
+    ],
+    {care: 'Rentar a màquina fins a 60 °C. Millor posar-lo en remull abans que s\'assequi el carbó del calçot'}],
+  ['delantal', 'Davantal del Bou Tradicional', 22, 'merch', 0,
+    'Per a qui comanda el foc a la calçotada o a la barbacoa de diumenge. Confeccionat en lona negra de cotó gruixut amb el Bou Tradicional a la graella estampat al pit. Protegeix d\'espurnes, esquitxos d\'oli i consells no sol·licitats dels convidats',
+    [
+      '<strong>Teixit:</strong> sarga de cotó 100% de 280 g/m² en negre mat',
+      '<strong>Butxaques:</strong> doble butxaca davantera (hi caben les pinces, el drap i el mòbil)',
+      '<strong>Ajust:</strong> tira de coll regulable amb sivella metàl·lica i cintes llargues a la cintura',
+      '<strong>Mides:</strong> 85 × 70 cm, talla única unisex',
+    ],
+    {care: 'Rentar a 40 °C del revés. No planxar directament sobre l\'estampat'}],
+  ['mitjons', 'Mitjons de serrell', 12, 'merch', 0,
+    'Mitjons de canya alta en granat Mulassa amb l\'escut de Valls teixit al lateral i un petit serrell daurat cosit a la vora superior. Fets de cotó pentinat amb taló i puntera reforçats per aguantar quilòmetres de cercavila sense fer butllofes',
+    [
+      '<strong>Composició:</strong> 80% cotó pentinat, 17% poliamida, 3% elastà',
+      '<strong>Talla:</strong> única elàstica (equivalent a 38-45 EU)',
+      '<strong>Detalls:</strong> serrell daurat cosit a la vora (no s\'enganxa amb les sabates)',
+      '<strong>Confort:</strong> costura plana a la puntera i planta lleugerament encoixinada',
+    ],
+    {care: 'Rentar del revés a 30 °C en bossa de roba delicada per cuidar el serrell'}],
+  ['iman', 'Imant de nevera', 5, 'merch', 0,
+    'El cap de la Mulassa amb les ulleres posades en relleu suau, llest per aguantar la llista de la compra, el calendari de festes o una factura que fa setmanes que ignores. Imant de neodimi al darrere perquè no rellisqui mai',
+    [
+      '<strong>Mides:</strong> 7,5 × 6 cm, gruix de 4 mm',
+      '<strong>Material:</strong> PVC flexible en relleu 2,5D amb colors sòlids',
+      '<strong>Imant:</strong> neodimi encastat, aguanta fins a 6 fulls de paper alhora',
+    ]],
+  ['clauer', 'Clauer de la Mulassa', 8, 'merch', 0,
+    'Clauer metàl·lic d\'esmalt dur amb el perfil de la Mulassa i una borla vermella penjant de l\'anella. Fa prou volum per trobar les claus al fons de la motxilla a les fosques sense haver de buidar-la sencera',
+    [
+      '<strong>Materials:</strong> aliatge de zinc banyat en or, esmalt cloisonné i borla de fil vermell',
+      '<strong>Mides:</strong> medalla de 4,2 cm, llargada total amb anella 9,5 cm',
+      '<strong>Tancament:</strong> anella partida reforçada i mosquetó giratori',
+    ]],
+  ['pins', 'Joc de 3 pins', 15, 'merch', 0,
+    'Tres pins d\'esmalt dur amb acabats daurats: la Mulassa, el Bou Tradicional i l\'escut de Valls. Es venen junts perquè no hagis de triar bàndol a la solapa de la jaqueta, la motxilla o la gorra',
+    [
+      '<strong>Contingut:</strong> 3 pins (Mulassa, Bou i escut de Valls) en cartró expositor',
+      '<strong>Mides:</strong> entre 2,5 i 3 cm cadascun',
+      '<strong>Acabat:</strong> esmalt dur polit a ras de metall, contorns daurats',
+      '<strong>Tancament:</strong> agulla amb doble tanca de goma negra (no es clava ni es perd)',
+    ]],
+  ['adhesius', 'Full d\'adhesius', 6, 'merch', 0,
+    'Un full A5 ple d\'adhesius troquelats de la Mulassa i el Bou Tradicional en totes les seves facetes. Impresos en vinil gruixut laminat, resisteixen l\'aigua, el sol i el pas pel portàtil, l\'ampolla o el casc de la bici',
+    [
+      '<strong>Contingut:</strong> 10 adhesius troquelats independents en format A5',
+      '<strong>Material:</strong> vinil blanc de 100 micres amb laminat mat anti-UV',
+      '<strong>Resistència:</strong> impermeables i rentables, no deixen residu en treure\'ls',
+    ]],
+  ['tote', 'Bossa de tela', 16, 'merch', 0,
+    'Bossa de cotó gruixut de color cru amb la Mulassa i el Bou Tradicional estampats junts, pensada per anar a comprar el pa, portar els llibres o carregar la compra de dissabte al mercat de Valls sense que es trenquin les nanses',
+    [
+      '<strong>Teixit:</strong> lona de cotó orgànic 100% de 310 g/m² (no és de les que es transparenten)',
+      '<strong>Mides:</strong> 38 × 42 cm amb fuelle inferior de 10 cm',
+      '<strong>Nanses:</strong> 65 cm cosides en creu per portar a l\'espatlla fins a 12 kg',
+      '<strong>Impressió:</strong> serigrafia a 4 tintes a base d\'aigua',
+    ],
+    {care: 'Rentar en fred del revés. No assecar a màquina per evitar que encongeixi'}],
+  ['gorra', 'Gorra Mulassa', 25, 'merch', 0,
+    'Gorra clàssica de sis panells folrada en vellut fi granat Mulassa amb l\'escut de Valls brodat en relleu al frontal. Per combinar-la amb la dessuadora o portar-la sola sense passar calor',
+    [
+      '<strong>Color:</strong> Granat Mulassa',
+      '<strong>Teixit:</strong> vellut de cotó 100% amb banda interior absorbent',
+      '<strong>Brodat:</strong> escut de Valls en relleu 3D amb fil daurat',
+      '<strong>Ajust:</strong> talla única (55-61 cm) amb sivella posterior de llautó envellit',
+    ],
+    {care: 'Netejar amb un drap humit i sabó neutre. No posar a la rentadora'}],
+  ['gorra-verda', 'Gorra Bou', 25, 'merch', 0,
+    'Gorra clàssica de sis panells folrada en vellut verd oliva del Bou Tradicional amb l\'escut de Valls brodat al frontal. Mateix patró i comoditat que la de la Mulassa, en versió Bou',
+    [
+      '<strong>Color:</strong> Verd Bou',
+      '<strong>Teixit:</strong> vellut de cotó 100% amb banda interior absorbent',
+      '<strong>Brodat:</strong> escut de Valls en relleu 3D amb fil daurat',
+      '<strong>Ajust:</strong> talla única (55-61 cm) amb sivella posterior de llautó envellit',
+    ],
+    {care: 'Netejar amb un drap humit i sabó neutre. No posar a la rentadora'}],
+  ['peluix-bou', 'Peluix del Bou Tradicional', 29, 'merch', 0,
+    'Ja estava bé que a Valls només tingués peluix la Mulassa. El Bou Tradicional de Valls per fi té la seva versió tova de 30 cm, fet amb el mateix estil artesanal que el clàssic peluix de Ca la Lluïseta: gualdrapa verd oliva, escut de Valls brodat, banyes encoixinades i ulls de botó. Pensat per equilibrar la prestatgeria de casa',
+    [
+      '<strong>Alçada:</strong> 30 cm',
+      '<strong>Materials:</strong> pelfa suau de pèl curt i farciment hipoal·lergènic reciclat',
+      '<strong>Detalls:</strong> gualdrapa verd oliva amb serrell groc, escut de Valls brodat i banyes toves',
+      '<strong>Seguretat:</strong> certificat CE, apte a partir de 3 anys (i per a adults que ja tenen la Mulassa)',
+    ],
+    {care: 'Rentar a mà amb aigua tèbia i deixar assecar a l\'aire'}],
+  ['samarreta-pill', 'Samarreta mulassa.cat', 29, 'jocs', 1,
+    'La samarreta negra bàsica amb la càpsula groga oficial de mulassa.cat estampada al pit. Sense dibuixos recarregats ni explicacions: qui sap què és somriu de lluny, i qui no ho sap acaba buscant-ho al mòbil al cap de cinc minuts',
+    [
+      '<strong>Teixit:</strong> cotó orgànic pentinat de 240 g/m² en negre carbó',
+      '<strong>Estampat:</strong> serigrafia de tinta groga opaca (#f5c518) amb la tipografia oficial de mulassa.cat',
+      '<strong>Acabats:</strong> coll rodó gruixut de canalé 1×1 i costures dobles reforçades',
+      '<strong>Tall:</strong> relaxat unisex de la XS a la XXL, pre-rentat perquè no encongeixi',
+    ],
+    {care: 'Rentar del revés a 30 °C amb colors foscos. No planxar sobre la càpsula'}],
+  ['samarreta-tap', 'Samarreta Tap Tap Dance', 29, 'jocs', 1,
+    'La samarreta oficial del joc principal: cotó gruixut en granat intens amb la Mulassa de vòxel estampada en gran al pit. Pensada per jugar a 152 BPM sense suar massa o per sortir al carrer com si res',
+    [
+      '<strong>Teixit:</strong> cotó orgànic pentinat de 240 g/m² (caiguda gruixuda i opaca)',
+      '<strong>Estampat:</strong> serigrafia d\'alta densitat al pit, sense text ni logos',
+      '<strong>Acabats:</strong> coll rodó gruixut de canalé 1×1 i costures dobles',
+      '<strong>Tall:</strong> relaxat unisex, pre-rentat perquè no encongeixi',
+    ],
+    {care: 'Rentar del revés a 30 °C. No planxar sobre l\'estampat'}],
+  ['samarreta-pop', 'Samarreta Mulassa Pop', 29, 'jocs', 1,
+    'Samarreta blau marí fosc amb la graella de dracs, la Mulassa i la bomba a punt d\'esclatar. Un recordatori constant que l\'últim moviment abans de perdre sempre semblava bona idea',
+    [
+      '<strong>Teixit:</strong> cotó orgànic pentinat de 240 g/m² en blau marí fosc',
+      '<strong>Estampat:</strong> serigrafia multicolor resistent a rentades i a partides perdudes',
+      '<strong>Acabats:</strong> coll reforçat i etiqueta interior estampada (no pica)',
+      '<strong>Tall:</strong> relaxat unisex de la XS a la XXL',
+    ],
+    {care: 'Rentar del revés a 30 °C. No fer servir assecadora'}],
+  ['samarreta-lane', 'Samarreta Mulassa Lane', 29, 'jocs', 1,
+    'Negra com la nit de la carretera cap al campanar de Valls, amb l\'escena nocturna del joc estampada al pit. La més discreta de la col·lecció si la mires de lluny, la més reconeixible quan t\'hi acostes',
+    [
+      '<strong>Teixit:</strong> cotó orgànic pentinat de 240 g/m² en negre carbó',
+      '<strong>Estampat:</strong> serigrafia amb tintes opaques per a fons fosc',
+      '<strong>Acabats:</strong> espatlles lleugerament caigudes i coll de canalé gruixut',
+      '<strong>Tall:</strong> relaxat unisex de la XS a la XXL',
+    ],
+    {care: 'Rentar del revés a 30 °C amb colors foscos'}],
+  ['samarreta-memory', 'Samarreta Mulassa Memory', 29, 'jocs', 1,
+    'Samarreta verd bosc amb les quatre cartes del bestiari (l\'Àliga, el Bou Tradicional, l\'Ós i el Drac) al pit. Si algú et pregunta on era la parella del Drac, pots fer veure que te\'n recordes perfectament',
+    [
+      '<strong>Teixit:</strong> cotó orgànic pentinat de 240 g/m² en verd bosc',
+      '<strong>Estampat:</strong> serigrafia nítida amb les quatre cartes del bestiari',
+      '<strong>Acabats:</strong> costures laterals reforçades i coll rodó estable',
+      '<strong>Tall:</strong> relaxat unisex de la XS a la XXL',
+    ],
+    {care: 'Rentar del revés a 30 °C. No planxar el dibuix'}],
+  ['samarreta-alchemy', 'Samarreta Mulassa Alchemy', 29, 'jocs', 1,
+    'Samarreta morat albergínia amb la Mulassa remenant el calderó de Mulassa Alchemy entre calçots, timbals i el campanar a la finestra. Pensada per a qui barreja foc, pedra i festa fins a desbloquejar l\'últim element del laboratori',
+    [
+      '<strong>Teixit:</strong> cotó orgànic pentinat de 240 g/m² en morat albergínia fosc',
+      '<strong>Estampat:</strong> serigrafia multicolor amb la Mulassa, el calderó i l\'arc de pedra',
+      '<strong>Acabats:</strong> coll rodó gruixut de canalé 1×1 i costures dobles reforçades',
+      '<strong>Tall:</strong> relaxat unisex de la XS a la XXL',
+    ],
+    {care: 'Rentar del revés a 30 °C. No planxar sobre l\'estampat'}],
+  ['set-campanar', 'Set Campanar de Valls', 249, 'sets', 0,
+    'Una reproducció a escala del campanar de Sant Joan i l\'església parroquial, pensada per a constructors amb paciència i un prestatge alt. Inclou la base de la plaça, els contraforts, la torre octogonal i la corona metàl·lica superior. No cal fer els 197 graons a peu, però muntar-lo ocupa un cap de setmana sencer',
+    [
+      '<strong>Peces:</strong> 3.652 peces LEGO® originals seleccionades una a una',
+      '<strong>Dimensions muntat:</strong> 56,5 cm d\'alçada × 32 cm d\'amplada × 28 cm de fons',
+      '<strong>Temps estimat:</strong> entre 12 i 16 hores de muntatge tranquil',
+      '<strong>Inclou:</strong> manual digital pas a pas, llista completa i inventari per a BrickLink',
+      '<strong>Edat recomanada:</strong> 18+ (per la quantitat de peces petites i el risc de perdre\'n una sota el sofà)',
+    ]],
+  ['set-mulassa', 'Set Mulassa', 59, 'sets', 0,
+    'La Mulassa del joc traslladada a peces de construcció en estil vòxel, amb la gualdrapa granat, el requadre verd, l\'escut i el cap articulat. Pensat per muntar en una tarda i deixar-lo exposat sobre la peanya negra',
+    [
+      '<strong>Peces:</strong> 486 peces LEGO® originals',
+      '<strong>Dimensions muntat:</strong> 16 cm d\'alçada × 14 cm de llargada',
+      '<strong>Detalls:</strong> coll mòbil, orelles orientables i base expositora negra inclosa',
+      '<strong>Inclou:</strong> caixa de col·leccionista i instruccions il·lustrades pas a pas',
+    ]],
+  ['set-bou', 'Set Bou', 59, 'sets', 0,
+    'El Bou Tradicional de Valls en format construcció vòxel, respectant el verd oliva de la gualdrapa, les banyes blanques i l\'anella daurada al morro. Mateixa escala que la Mulassa i el Drac perquè facin cercavila a l\'estanteria',
+    [
+      '<strong>Peces:</strong> 512 peces LEGO® originals',
+      '<strong>Dimensions muntat:</strong> 15 cm d\'alçada × 15 cm de llargada',
+      '<strong>Detalls:</strong> banyes construïdes amb peces corbes, anella mòbil i peanya negra',
+      '<strong>Inclou:</strong> caixa de col·leccionista i instruccions il·lustrades pas a pas',
+    ]],
+  ['set-drac', 'Set Drac', 59, 'sets', 0,
+    'El Drac de Valls del joc fet amb peces, amb els seus dos caps independents, les ales plegables i els punts de foc translúcids per simular les carretilles. El més agraït de muntar si t\'agraden els colors vius',
+    [
+      '<strong>Peces:</strong> 564 peces LEGO® originals',
+      '<strong>Dimensions muntat:</strong> 17 cm d\'alçada × 21 cm d\'envergadura amb ales obertes',
+      '<strong>Detalls:</strong> dos caps articulats, ales mòbils i peces de flama taronja translúcida',
+      '<strong>Inclou:</strong> caixa de col·leccionista i instruccions il·lustrades pas a pas',
+    ]],
+  ['tanga-mulassa', 'Tanga Mulassa', 19, 'interior', 1,
+    'Roba interior festiva per a ella que demostra que l\'orgull vallenc no s\'acaba a la roba de carrer. Vellut elàstic granat molt suau al tacte, amb un petit escut de Valls brodat al davant i serrell daurat discret als laterals. Còmode de portar i impossible d\'oblidar',
+    [
+      '<strong>Teixit:</strong> vellut elàstic (92% polièster, 8% elastà) amb pont interior 100% cotó',
+      '<strong>Detalls:</strong> escut de Valls mini-brodat i serrell daurat suau als costats',
+      '<strong>Presentació:</strong> caixa de regal discreta (no posa "Tanga Mulassa" per fora)',
+      '<strong>Tall:</strong> ajust anatòmic per a dona, de la XS a la XXL',
+    ],
+    {care: 'Rentar a mà amb aigua freda o en bossa de roba delicada. No assecar a màquina',
+      sizesNote: 'Tallatge femení estàndard (XS: 34, S: 36, M: 38, L: 40, XL: 42, XXL: 44). Per higiene, no s\'admeten devolucions un cop obert el precinte'}],
+  ['picardies-mulassa', 'Picardies Mulassa', 39, 'interior', 1,
+    'Picardies de setí fluid en granat Mulassa amb el requadre verd i un rivet de serrell daurat a la vora inferior. Lleuger, amb caiguda elegant i tirants regulables. Pensat per portar la festa major fins a l\'última hora de la nit',
+    [
+      '<strong>Teixit:</strong> setí suau de caiguda fluida (95% polièster setinat, 5% elastà)',
+      '<strong>Detalls:</strong> tirants fins regulables, detall en verd Mulassa i serrell daurat fi a la vora',
+      '<strong>Presentació:</strong> embolicat en paper de seda dins de caixa de regal',
+      '<strong>Tall:</strong> ajust lleugerament evasé per a dona, de la XS a la XXL',
+    ],
+    {care: 'Rentar a mà a 30 °C. Planxar a temperatura baixa pel revés',
+      sizesNote: 'Tallatge femení estàndard (XS a XXL). Si dubtes entre dues talles, tria la més gran per a una caiguda més solta'}],
+  ['tanga-bou', 'Tanga Bou', 19, 'interior', 1,
+    'La peça més agosarada de tot el catàleg, pensada per a ell. Vellut verd Bou amb la cara del Bou Tradicional estampada al frontal i dues banyetes toves cosides als costats. Si busques un regal d\'amic invisible que faci silenci absolut quan s\'obre, ja l\'has trobat',
+    [
+      '<strong>Teixit:</strong> vellut elàstic suau (92% polièster, 8% elastà) amb folre interior de cotó',
+      '<strong>Detalls:</strong> cara del Bou Tradicional impresa i banyetes encoixinades cosides a mà',
+      '<strong>Cintura:</strong> goma elàstica ampla que no estreny',
+      '<strong>Presentació:</strong> caixa de regal opaca',
+    ],
+    {care: 'Rentar a mà en fred. No assecar a màquina',
+      sizesNote: 'Tallatge masculí estàndard (XS a XXL). Per higiene, no s\'admeten devolucions un cop obert el precinte'}],
+  ['boxer-bou', 'Calçotets Bou', 22, 'interior', 1,
+    'Calçotets tipus bòxer de cotó orgànic verd oliva amb estampat repetit de caps de Bou i corones de Valls. Còmodes de veritat per al dia a dia, amb cintura elàstica suau que no s\'enrotlla i sense costures molestes',
+    [
+      '<strong>Composició:</strong> 95% cotó orgànic pentinat, 5% elastà (190 g/m²)',
+      '<strong>Disseny:</strong> estampat complet de caps de Bou i corones de Valls',
+      '<strong>Cintura:</strong> banda elàstica negra de 3,5 cm amb interior apelfat',
+      '<strong>Confort:</strong> camal de llargada mitjana que no puja en caminar',
+    ],
+    {care: 'Rentar a màquina a 30 °C. No fer servir lleixiu',
+      sizesNote: 'Tallatge masculí estàndard (XS a XXL). Per higiene, no s\'admeten devolucions un cop obert el precinte'}],
+  ['squishy-mulassa', 'Squishy Mulassa', 12, 'merch', 0,
+    'Una Mulassa d\'escuma de poliuretà tova de 10 cm, en format kawaii i asseguda, que recupera la forma a càmera lenta després d\'estrènyer-la. Ideal per tenir a l\'escriptori durant reunions eternes que podrien haver estat un correu',
+    [
+      '<strong>Alçada:</strong> 10 cm',
+      '<strong>Material:</strong> escuma de poliuretà de recuperació lenta (slow-rise), no tòxica',
+      '<strong>Detalls:</strong> brida amb borles, ulleres i dessuadora granat pintades a mà',
+      '<strong>Edat recomanada:</strong> a partir de 6 anys (no és comestible, encara que ho sembli)',
+    ]],
+  ['squishy-bou', 'Squishy Bou', 12, 'merch', 0,
+    'El Bou Tradicional en versió squishy d\'escuma tova de 10 cm, amb banyes arrodonides, ulleres i cadena. Especialment recomanat per estrènyer amb força cada vegada que perds una ratxa a Mulassa Pop o et fallen les notes al tram ràpid',
+    [
+      '<strong>Alçada:</strong> 10 cm',
+      '<strong>Material:</strong> escuma de poliuretà de recuperació lenta (slow-rise), resistent a pessics',
+      '<strong>Detalls:</strong> banyes, ulleres, dessuadora verda i cadena',
+      '<strong>Ús:</strong> antiestrès d\'escriptori; torna a la forma original en uns 5 segons',
+    ]],
+  ['calendari', 'Calendari 2027', 15, 'merch', 0,
+    'Dotze mesos acompanyats per la Mulassa i el Bou Tradicional en situacions que van de la calçotada de gener a la platja d\'agost i Santa Úrsula a l\'octubre. Inclou marcats tots els festius de Catalunya i les dates clau del calendari vallenc',
+    [
+      '<strong>Format:</strong> A3 desplegat (29,7 × 42 cm), relligat amb espiral metàl·lica i penjador',
+      '<strong>Paper:</strong> estucat mat gruixut de 250 g/m² (no traspassa el bolígraf)',
+      '<strong>Contingut:</strong> 12 il·lustracions inèdites i graella àmplia per apuntar coses',
+      '<strong>Dates:</strong> festius oficials de Catalunya, Fira de Santa Úrsula i festa major de Sant Joan',
+    ]],
+].forEach(([id, name, price, cat, sized, desc, specs, extra]) => {
+  const has3 = ['jersei-nadal','tassa-mutassa','samarreta-pill','samarreta-tap','samarreta-lane','set-campanar','set-mulassa','set-bou'].includes(id);
+  P[id] = {name, price, cat, sized, desc, specs, ...extra, imgs: has3 ? [id, `${id}-2`, `${id}-3`] : [id, `${id}-2`]};
+});
+P.mulassa.cat = P.bou.cat = 'dessuadores'; P.mulassa.sized = P.bou.sized = P.mulassa.hoodie = P.bou.hoodie = 1;
+const COLS = {jocs: 'Samarretes', sets: 'Sets de construcció', dessuadores: 'Dessuadores', interior: 'Roba interior', merch: 'Marxandatge'};
+const BEST = ['mulassa', 'bou', 'set-campanar', 'cadena-bou-v2'];
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const ids = cat => Object.keys(P).filter(id => !cat || P[id].cat === cat);
+const grid = cat => `<div class="grid">${ids(cat).map(card).join('')}</div>`;
+const listGrid = arr => `<div class="grid">${arr.map(card).join('')}</div>`;
+const SIZES = ['XS','S','M','L','XL','XXL'], SOLD = {bou: ['XS']};
+const eur = n => n.toLocaleString('ca-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €';
+const img = n => `/img/${n}.jpg?v=16`;
+const $ = s => document.querySelector(s);
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+let cart = [];
+try {
+  const saved = JSON.parse(sessionStorage.getItem('mulassa_shop_cart') || '[]');
+  if (Array.isArray(saved)) cart = saved.filter(l => l && has(P, l.id) && l.q > 0);
+} catch {}
+const saveCart = () => { try { sessionStorage.setItem('mulassa_shop_cart', JSON.stringify(cart)); } catch {} };
+
+function card(id) {
+  const p = P[id];
+  return `<a class="card" href="/p/${id}"><div class="media">
+    <img src="${img(p.imgs[0])}" alt="" loading="lazy" decoding="async"><img src="${img(p.hoodie ? p.imgs[3] : p.imgs[1])}" alt="" loading="lazy" decoding="async"></div>
+    <h3>${p.name}</h3><div class="price">${eur(p.price)}</div></a>`;
+}
+const feats = `<section class="block wrap" aria-label="Avantatges"><div class="feats-grid">
+  <div><svg class="feat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h14v11H1z"/><path d="M15 8h4l4 4v3h-8V8z"/><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/></svg><h3>Enviament en 48–72 h</h3><p>A Catalunya i la resta de la península</p></div>
+  <div><svg class="feat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><h3>Devolucions en 30 dies</h3><p>Excepte roba interior desprecintada</p></div>
+  <div><svg class="feat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4.5 4 4.5-6 4.5 6L21 8l-2 10H5L3 8z"/><path d="M6 21h12"/></svg><h3>Dissenyat a Valls</h3><p>Inspirat en el Seguici de Valls</p></div></div></section>`;
+
+const catStrip = `<nav class="cat-strip" aria-label="Categories ràpides"><div class="wrap">${Object.entries(COLS).map(([k, v]) => `<a class="chip" href="/col/${k}">${v}</a>`).join('')}</div></nav>`;
+const crownsSvg = `<svg class="crowns" viewBox="0 0 156 42" aria-hidden="true" fill="currentColor">
+  <g transform="translate(0 7) scale(.72)"><path d="M6 9l12 9 3-13 11 13L43 5l3 13 12-9-5 20Q32 24 11 29Z"/><path d="M11 32q21-5 42 0l-1 5q-20-5-40 0z"/><circle fill="var(--velvet)" cx="32" cy="22" r="2.5"/></g>
+  <g transform="translate(46 0)"><path d="M6 9l12 9 3-13 11 13L43 5l3 13 12-9-5 20Q32 24 11 29Z"/><path d="M11 32q21-5 42 0l-1 5q-20-5-40 0z"/><path fill="var(--velvet)" d="m32 19 3 3-3 3-3-3z"/><circle fill="var(--velvet)" cx="16" cy="23" r="2"/><circle fill="var(--velvet)" cx="48" cy="23" r="2"/></g>
+  <g transform="translate(110 7) scale(.72)"><path d="M6 9l12 9 3-13 11 13L43 5l3 13 12-9-5 20Q32 24 11 29Z"/><path d="M11 32q21-5 42 0l-1 5q-20-5-40 0z"/><circle fill="var(--velvet)" cx="32" cy="22" r="2.5"/></g>
+</svg>`;
+
+const views = {
+  home: () => `
+    <section class="hero"><div class="duo"><img src="${img('mulassa-4-posat')}" alt=""><img src="${img('bou-4-posat')}" alt=""></div>
+      <div class="txt">${crownsSvg}<h1>Vesteix <em>la festa</em></h1><p>Les dessuadores de la Mulassa i el Bou Tradicional de Valls</p><a class="btn light" href="/col">Mira la col·lecció</a></div></section>
+    ${catStrip}
+    <section class="block wrap"><h2>Més venuts</h2>${listGrid(BEST)}</section>
+    <section class="block wrap"><h2>Samarretes</h2>${grid('jocs')}</section>
+    <section class="block wrap"><h2>Sets de construcció</h2>${grid('sets')}</section>
+    <section class="block wrap"><h2>Dessuadores</h2>${grid('dessuadores')}</section>
+    <section class="block wrap"><h2>Roba interior</h2>${grid('interior')}</section>
+    <section class="block wrap"><h2>Marxandatge</h2>${grid('merch')}</section>
+    ${feats}`,
+  col: cat => {
+    const valid = cat && has(COLS, cat);
+    return `${catStrip}<section class="block wrap"><h1 class="page-title">${valid ? COLS[cat] : 'Tots els productes'}</h1>${grid(valid ? cat : '')}</section>${feats}`;
+  },
+  cerca: raw => {
+    const q = decodeURIComponent(raw || '').trim();
+    const nq = norm(q);
+    const hits = nq ? Object.keys(P).filter(id => norm(`${P[id].name} ${COLS[P[id].cat] || ''}`).includes(nq)) : Object.keys(P);
+    return `<section class="block wrap"><h1 class="page-title">${q ? `Resultats per a «${q.replace(/[<>&"]/g, '')}»` : 'Tots els productes'}</h1>
+      ${hits.length ? listGrid(hits) : '<p class="searchbar-empty">No hem trobat cap producte amb aquesta cerca</p>'}</section>${feats}`;
+  },
+  historia: () => `<section class="block wrap split"><img src="${img('bou-3-detall')}" alt="Detall del brodat de la dessuadora del Bou Tradicional">
+    <div><h1 class="page-title">La nostra història</h1><p>Som de Valls i vivim la festa tot l'any. Aquestes dessuadores neixen de la Mulassa i el Bou Tradicional, dues figures del Seguici de Valls, perquè puguis portar-les a sobre també quan no hi ha cercavila</p><a class="btn" href="/col">Mira la col·lecció</a></div></section>`,
+  p: id => {
+    if (!id || !has(P, id)) return views.home();
+    const p = P[id];
+    const sizesHtml = p.sized ? `<p class="label" id="sizeLabel">Talla</p><div class="sizes" role="group" aria-labelledby="sizeLabel">${SIZES.map(s => `<button type="button" data-size="${s}" aria-pressed="${s === 'M'}" ${(SOLD[id] || []).includes(s) ? 'disabled aria-label="Talla ' + s + ', esgotada"' : ''}>${s}</button>`).join('')}</div>` : '';
+    const rel = [...ids(p.cat), ...BEST, ...Object.keys(P)].filter((x, i, a) => x !== id && a.indexOf(x) === i).slice(0, 4);
+    return `<div class="wrap"><nav class="crumbs" aria-label="Fil d'Ariadna"><a href="/">Inici</a> / <a href="/col/${p.cat}">${COLS[p.cat]}</a> / ${p.name}</nav>
+    <div class="pdp"><div class="gallery"><div class="main"><img id="main" src="${img(p.imgs[0])}" alt="${p.name}, vista 1"></div>
+      <div class="thumbs">${p.imgs.length < 2 ? '' : p.imgs.map((n, i) => `<button type="button" data-img="${n}" data-idx="${i + 1}" aria-current="${!i}" aria-label="${p.name}, imatge ${i + 1}"><img src="${img(n)}" alt="" decoding="async"></button>`).join('')}</div></div>
+    <div class="info"><h1>${p.name}</h1>
+      <div class="price">${eur(p.price)}</div><p class="tax">Impostos inclosos. Enviament calculat al pagament</p>
+      ${sizesHtml}
+      <p class="label" id="qtyLabel">Quantitat</p><div class="qty" role="group" aria-labelledby="qtyLabel"><button type="button" id="qMinus" data-q="-1" aria-label="Redueix la quantitat" disabled>−</button><output id="q" aria-live="polite">1</output><button type="button" data-q="1" aria-label="Augmenta la quantitat">+</button></div>
+      <p class="stock">En estoc, a punt per enviar · Arriba abans de Reis</p>
+      <button type="button" class="btn ghost" id="add">Afegeix a la cistella</button><button type="button" class="btn" id="buy">Compra ara</button>
+      <button type="button" class="share-btn" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg><span>Comparteix aquest producte</span></button>
+      <details open><summary>Descripció</summary><p>${p.desc}${p.cat === 'sets' ? '<br><br><small>Concepte no oficial. LEGO® és una marca del Grup LEGO, que no patrocina ni avala aquest producte</small>' : ''}</p></details>
+      ${p.specs ? `<details open><summary>Característiques</summary><ul class="specs">${p.specs.map(s => `<li>${s}</li>`).join('')}</ul></details>` : ''}
+      ${p.care ? `<details><summary>Cura</summary><p>${p.care}</p></details>` : ''}
+      ${p.sized ? `<details><summary>Talles</summary><p>${p.sizesNote || 'Tall unisex i ample. Si dubtes entre dues talles, tria la petita'}</p></details>` : ''}
+      <details><summary>Enviaments i devolucions</summary><p>Enviament en 48–72 h. Gratuït a partir de 60 €. Tens 30 dies per a devolucions</p></details>
+    </div></div></div>
+    <section class="block wrap"><h2>També et pot agradar</h2>${listGrid(rel)}</section>${feats}`;
+  },
+};
+
+function updateNav(hash) {
+  const clean = hash || '#/';
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    const active = a.getAttribute('href') === clean;
+    if (active) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+}
+
+let stickyObs = null;
+function clearSticky() {
+  if (stickyObs) { stickyObs.disconnect(); stickyObs = null; }
+  const bar = $('#stickyAtc');
+  bar.classList.remove('show');
+  bar.setAttribute('aria-hidden', 'true');
+}
+
+let currentRoute = null, currentProd = null;
+const scrollPos = new Map();
+
+// Analítica first-party sense cookies ni rastrejadors de tercers (POST /api/ev -> Cloudflare D1)
+const track = (() => {
+  try {
+    const sp = new URLSearchParams(location.search);
+    if (sp.get('internal') === '1') localStorage.setItem('mulassa.shop.internal', '1');
+    else if (sp.get('internal') === '0') localStorage.removeItem('mulassa.shop.internal');
+  } catch {}
+  let sid = '';
+  try {
+    sid = sessionStorage.getItem('mulassa.shop.sid') || (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
+    sessionStorage.setItem('mulassa.shop.sid', sid);
+  } catch { sid = 's' + Date.now().toString(36); }
+  let refHost = '';
+  try {
+    if (document.referrer) {
+      const h = new URL(document.referrer).hostname;
+      if (h && h !== location.hostname) refHost = h;
+    }
+  } catch {}
+  let refSent = false;
+  return (ev, data = {}) => {
+    try {
+      if (localStorage.getItem('mulassa.shop.internal') === '1') return;
+      if (/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname) && !location.search.includes('track=1')) return;
+      const body = { sid, ev, path: cleanPath(location.pathname), ...data };
+      if (!refSent && refHost) { body.ref = refHost; refSent = true; }
+      fetch('/api/ev', { method: 'POST', body: JSON.stringify(body), keepalive: true }).catch(() => {});
+    } catch {}
+  };
+})();
+
+function cleanPath(p) {
+  let s = (p || '/').replace(/\/index\.html$/, '').replace(/\/+$/, '');
+  return s || '/';
+}
+function getPath() {
+  if (location.hash && location.hash.startsWith('#/')) {
+    const clean = cleanPath(location.hash.slice(1));
+    history.replaceState(history.state, '', clean);
+    return clean;
+  }
+  return cleanPath(location.pathname);
+}
+function navigate(url) {
+  const u = new URL(url, location.origin);
+  const next = cleanPath(u.pathname) + u.search;
+  const cur = cleanPath(location.pathname) + location.search;
+  if (next === cur) {
+    setMenu(false);
+    closeCart(false, true);
+    scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  if (currentRoute) scrollPos.set(currentRoute, scrollY);
+  history.pushState({ route: next }, '', next);
+  route(false);
+}
+
+function route(restoreScroll = false) {
+  const path = getPath();
+  const fullKey = path + location.search;
+  if (currentRoute && currentRoute !== fullKey) scrollPos.set(currentRoute, scrollY);
+  closeAllOverlays(false);
+  clearSticky();
+  const [, v, id] = path.split('/');
+  const key = v && has(views, v) ? v : 'home';
+  const param = key === 'cerca' ? (new URLSearchParams(location.search).get('q') || id || '') : id;
+  $('#view').innerHTML = views[key](param);
+  currentProd = (key === 'p' && id && has(P, id)) ? id : null;
+  if (currentProd) {
+    document.title = `${P[id].name} · mulassa shop`;
+    bindPdp(id);
+    track('product_view', { prod: id });
+  } else if (key === 'col' && id && has(COLS, id)) {
+    document.title = `${COLS[id]} · mulassa shop`;
+  } else if (key === 'historia') {
+    document.title = 'La nostra història · mulassa shop';
+  } else if (key === 'cerca') {
+    document.title = 'Cerca · mulassa shop';
+    if (param) track('search', { meta: param });
+  } else {
+    document.title = 'mulassa shop';
+  }
+  track('page_view');
+  updateNav(path);
+  currentRoute = fullKey;
+  const targetY = restoreScroll ? (scrollPos.get(fullKey) || 0) : 0;
+  requestAnimationFrame(() => scrollTo(0, targetY));
+}
+
+function bindPdp(id) {
+  let size = P[id].sized ? 'M' : '', q = 1;
+  const thumbs = $('.thumbs');
+  if (thumbs) thumbs.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const m = $('#main');
+    m.src = img(b.dataset.img);
+    m.alt = `${P[id].name}, vista ${b.dataset.idx}`;
+    document.querySelectorAll('.thumbs button').forEach(x => x.setAttribute('aria-current', x === b));
+  };
+  const sizes = $('.sizes');
+  if (sizes) sizes.onclick = e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    size = b.dataset.size;
+    document.querySelectorAll('.sizes button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  };
+  $('.qty').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    q = Math.max(1, q + +b.dataset.q);
+    $('#q').value = q;
+    $('#qMinus').disabled = q === 1;
+  };
+  $('#add').onclick = () => { add(id, size, q); track('add_to_cart', { prod: id, meta: `${size || 'U'}x${q}` }); openCart($('#add')); };
+  $('#buy').onclick = () => { add(id, size, q); track('buy_click', { prod: id, meta: 'pdp_buy' }); checkout($('#buy'), 'pdp_buy', id); };
+  $('#shareBtn').onclick = async () => {
+    const shareUrl = `${location.origin}/p/${id}`;
+    const btnSpan = $('#shareBtn span');
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `${P[id].name} · mulassa shop`, text: `${P[id].name} (${eur(P[id].price)})`, url: shareUrl });
+        track('share', { prod: id, meta: 'native' });
+      } catch {}
+      return;
+    }
+    try { await navigator.clipboard.writeText(shareUrl); } catch {
+      const ta = document.createElement('textarea'); ta.value = shareUrl; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch {} ta.remove();
+    }
+    track('share', { prod: id, meta: 'copy' });
+    btnSpan.textContent = 'Enllaç copiat!';
+    setTimeout(() => { if (btnSpan) btnSpan.textContent = 'Comparteix aquest producte'; }, 1800);
+  };
+  $('#sName').textContent = P[id].name;
+  $('#sPrice').textContent = eur(P[id].price);
+  $('#sAdd').onclick = () => { add(id, size, q); track('add_to_cart', { prod: id, meta: `${size || 'U'}x${q}:sticky` }); openCart($('#sAdd')); };
+  if ('IntersectionObserver' in window) {
+    const buyEl = $('#buy'), bar = $('#stickyAtc');
+    stickyObs = new IntersectionObserver(entries => {
+      const hidden = !entries[0].isIntersecting && buyEl.getBoundingClientRect().top < 0;
+      bar.classList.toggle('show', hidden);
+      bar.setAttribute('aria-hidden', String(!hidden));
+    }, { threshold: 0 });
+    stickyObs.observe(buyEl);
+  }
+}
+
+function add(id, size, q) {
+  const l = cart.find(x => x.id === id && x.size === size);
+  l ? l.q += q : cart.push({id, size, q});
+  saveCart();
+  renderCart();
+}
+
+function renderCart() {
+  const n = cart.reduce((a, l) => a + l.q, 0), total = cart.reduce((a, l) => a + l.q * P[l.id].price, 0);
+  const FREE = 60, left = Math.max(0, FREE - total), pct = Math.min(100, (total / FREE) * 100);
+  $('#count').hidden = !n; $('#count').textContent = n;
+  $('#cartBtn').setAttribute('aria-label', n ? `Cistella (${n})` : 'Cistella');
+  const sb = $('#shipbar');
+  sb.classList.toggle('done', n > 0 && left === 0);
+  sb.innerHTML = n ? `<p>${left > 0 ? `Només et ${left === 1 ? 'falta' : 'falten'} ${eur(left)} per a l'enviament gratuït` : 'Ja tens l\'enviament gratuït!'}</p><div class="track"><div class="fill" style="width:${pct}%"></div></div>` : '';
+  $('#lines').innerHTML = n ? cart.map((l, i) => `<div class="line"><img src="${img(P[l.id].imgs[0])}" alt="">
+    <div>${P[l.id].name}${l.size ? `<br><span style="color:var(--muted)">Talla ${l.size}</span>` : ''}<div class="line-ctl"><div class="cqty"><button type="button" data-step="${i}:-1" aria-label="Redueix unitats">−</button><span>${l.q}</span><button type="button" data-step="${i}:1" aria-label="Augmenta unitats">+</button></div><button type="button" class="rm" data-rm="${i}">Elimina</button></div></div><div>${eur(l.q * P[l.id].price)}</div></div>`).join('')
+    : '<div class="empty">La cistella és buida<br><a class="btn" href="/col" data-close>Continua comprant</a></div>';
+  $('#bottom').innerHTML = n ? `<div class="sum"><span>Subtotal</span><strong>${eur(total)}</strong></div>
+    <p class="tax">Impostos inclosos. Enviament calculat al pagament</p><button type="button" class="btn" style="width:100%" id="checkout">Finalitza la compra</button>` : '';
+}
+
+const frac = n => n - Math.floor(n);
+$('#ink').innerHTML = Array.from({ length: 48 }, (_, i) => [-12, 60, 132].map((x, c) => {
+  const y = -14 + i * 6.4, k = frac((i * 3 + c) * .618);
+  return `<path d="M${x} ${y}h${k > .85 ? 38 : 64}" stroke-dasharray="${5 + k * 9} 2.5 ${12 - k * 6} 2.5 8 2.5"/>`;
+}).join('')).join('');
+
+function rain() {
+  const W = innerWidth, box = $('#prankBox').getBoundingClientRect(), title = $('#prankT').getBoundingClientRect();
+  const narrow = box.left < 100 && title.top > 150;
+  const to = Math.max(80, title.top - 90);
+  const n = Math.round(Math.min(28, Math.max(16, W / 46)));
+  $('#rain').innerHTML = Array.from({ length: n }, (_, i) => {
+    const x = frac(.1 + i * .7549) * W, phase = frac(i * .5698), k = frac(i * .414 + .2), sway = 18 + k * 26;
+    const near = narrow && i % 3 === 0;
+    let w = near ? 30 + k * 14 : 30 + k * 44;
+    const reach = w * .75 + sway, clear = near || x + reach < box.left || x - reach > box.right;
+    if (clear && !near) w *= 1.15;
+    const color = clear ? (k > .5 ? '#f6edda' : '#dfb9a9') : (k > .5 ? '#98304a' : '#8b2236');
+    const d = near ? 7 - k * 2 : 15 - k * 6;
+    return `<i class="${near ? 'near' : ''}" style="--x:${x}px;--w:${w}px;--c:${color};--a:${sway}px;--r:${frac(i * .77) * 70 - 35}deg;--d:${d}s;--s:${1.7 + frac(i * .33) * 1.1}s;--del:-${(phase * d).toFixed(2)}s;--to:${to}px;--y:${near ? phase * (to - 40) + 'px' : phase * 100 + 'vh'}"><b><svg><use href="#mini"/></svg></b></i>`;
+  }).join('');
+}
+
+const focusables = el => [...el.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x => x.offsetParent !== null);
+let lastTrigger = null;
+
+function setMenu(open) {
+  if (open) {
+    closeSearch();
+    document.documentElement.style.setProperty('--menu-top', Math.round($('#hdr').getBoundingClientRect().bottom) + 'px');
+  }
+  document.body.classList.toggle('menu-open', open);
+  $('#menuBtn').setAttribute('aria-expanded', String(open));
+}
+function closeSearch() {
+  $('#searchBar').hidden = true;
+  $('#searchBtn').setAttribute('aria-expanded', 'false');
+}
+let overlayPushed = false;
+function openCart(trigger) {
+  setMenu(false);
+  closeSearch();
+  lastTrigger = trigger || document.activeElement;
+  if (!document.body.classList.contains('open') && !overlayPushed) {
+    history.pushState({ overlay: 'cart', route: currentRoute }, '', location.href);
+    overlayPushed = true;
+  }
+  $('#cart').inert = false;
+  document.body.classList.add('open', 'modal-open');
+  const closeBtn = $('#cart [data-close].icon');
+  if (closeBtn) closeBtn.focus();
+}
+function closeCart(restoreFocus = true, popHistory = true) {
+  if (!document.body.classList.contains('open')) return;
+  document.body.classList.remove('open');
+  $('#cart').inert = true;
+  if (!$('#prank').classList.contains('on')) document.body.classList.remove('modal-open');
+  if (popHistory && overlayPushed && history.state?.overlay === 'cart') {
+    overlayPushed = false;
+    history.back();
+  }
+  if (restoreFocus && lastTrigger && lastTrigger.focus) lastTrigger.focus();
+}
+// Innocentada del 28-12: en voler comprar, la botiga es destapa
+function checkout(trigger, source = 'other', prod = currentProd) {
+  setMenu(false);
+  closeSearch();
+  closeCart(false, false);
+  lastTrigger = trigger || lastTrigger || document.activeElement;
+  track('prank_shown', { meta: source, ...(prod ? { prod } : {}) });
+  if (!overlayPushed) {
+    history.pushState({ overlay: 'prank', route: currentRoute }, '', location.href);
+    overlayPushed = true;
+  } else {
+    history.replaceState({ overlay: 'prank', route: currentRoute }, '', location.href);
+  }
+  const prank = $('#prank');
+  prank.inert = false;
+  prank.classList.remove('on');
+  void prank.offsetWidth;
+  prank.classList.add('on');
+  rain();
+  document.body.classList.add('modal-open');
+  const cta = prank.querySelector('.btn');
+  if (cta) cta.focus();
+}
+function closePrank(restoreFocus = true, popHistory = true) {
+  const prank = $('#prank');
+  if (!prank.classList.contains('on')) return;
+  prank.classList.remove('on');
+  prank.inert = true;
+  document.body.classList.remove('modal-open');
+  if (popHistory && overlayPushed && history.state?.overlay === 'prank') {
+    overlayPushed = false;
+    history.back();
+  }
+  if (restoreFocus && lastTrigger && lastTrigger.focus) lastTrigger.focus();
+}
+function closeAllOverlays(popHistory = true) {
+  setMenu(false);
+  closePrank(false, popHistory);
+  closeCart(false, popHistory);
+  if (!popHistory) overlayPushed = false;
+}
+
+let lastW = innerWidth;
+addEventListener('resize', () => {
+  if (innerWidth !== lastW) {
+    lastW = innerWidth;
+    if ($('#prank').classList.contains('on')) rain();
+  }
+});
+
+$('#prankBack').onclick = () => closePrank();
+$('#prank .btn').onclick = () => track('aixeta_click', currentProd ? { prod: currentProd } : {});
+$('#cartBtn').onclick = () => openCart($('#cartBtn'));
+$('#accountBtn').onclick = () => checkout($('#accountBtn'), 'account');
+$('#menuBtn').onclick = () => setMenu(!document.body.classList.contains('menu-open'));
+$('#menuScrim').onclick = () => setMenu(false);
+$('#navLinks').onclick = e => { if (e.target.closest('a')) setMenu(false); };
+$('#searchBtn').onclick = () => {
+  const opening = $('#searchBar').hidden;
+  setMenu(false);
+  $('#searchBar').hidden = !opening;
+  $('#searchBtn').setAttribute('aria-expanded', String(opening));
+  if (opening) $('#searchInput').focus();
+};
+$('#searchClose').onclick = () => { closeSearch(); $('#searchBtn').focus(); };
+$('#searchForm').onsubmit = e => {
+  e.preventDefault();
+  const q = $('#searchInput').value.trim();
+  closeSearch();
+  navigate(q ? `/cerca?q=${encodeURIComponent(q)}` : '/col');
+};
+$('#newsForm').onsubmit = e => {
+  e.preventDefault();
+  checkout($('#newsForm button'), 'newsletter');
+};
+document.querySelectorAll('[data-prank]').forEach(btn => btn.onclick = () => checkout(btn, 'footer'));
+$('#cart').onclick = e => {
+  const closeEl = e.target.closest('[data-close]');
+  if (closeEl) closeCart(!closeEl.matches('a'), !closeEl.matches('a'));
+  const st = e.target.closest('[data-step]');
+  if (st) {
+    const [idx, d] = st.dataset.step.split(':').map(Number);
+    if (cart[idx]) {
+      cart[idx].q += d;
+      if (cart[idx].q <= 0) cart.splice(idx, 1);
+      saveCart(); renderCart();
+    }
+  }
+  const rm = e.target.closest('[data-rm]');
+  if (rm) {
+    const idx = +rm.dataset.rm;
+    cart.splice(idx, 1);
+    saveCart();
+    renderCart();
+    const next = document.querySelector(`[data-rm="${Math.min(idx, cart.length - 1)}"]`) || $('#cart [data-close].icon');
+    if (next) next.focus();
+  }
+  if (e.target.id === 'checkout') {
+    const firstProd = cart[0]?.id || currentProd;
+    track('buy_click', { meta: 'cart_checkout', ...(firstProd ? { prod: firstProd } : {}) });
+    checkout(e.target, 'cart_checkout', firstProd);
+  }
+};
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if ($('#prank').classList.contains('on')) { e.preventDefault(); closePrank(); }
+    else if (document.body.classList.contains('open')) { e.preventDefault(); closeCart(); }
+    else if (document.body.classList.contains('menu-open')) { e.preventDefault(); setMenu(false); $('#menuBtn').focus(); }
+    else if (!$('#searchBar').hidden) { e.preventDefault(); closeSearch(); $('#searchBtn').focus(); }
+    return;
+  }
+  if (e.key !== 'Tab') return;
+  const dialog = $('#prank').classList.contains('on') ? $('#prank') : document.body.classList.contains('open') ? $('#cart .drawer') : null;
+  if (!dialog) return;
+  const items = focusables(dialog);
+  if (!items.length) return;
+  if (e.shiftKey && document.activeElement === items[0]) { e.preventDefault(); items[items.length - 1].focus(); }
+  else if (!e.shiftKey && document.activeElement === items[items.length - 1]) { e.preventDefault(); items[0].focus(); }
+});
+
+document.addEventListener('click', e => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+  const a = e.target.closest('a[href]');
+  if (!a || a.target || a.hasAttribute('download')) return;
+  const href = a.getAttribute('href');
+  if (!href || (!href.startsWith('/') && !href.startsWith('#/'))) return;
+  e.preventDefault();
+  navigate(href.startsWith('#/') ? href.slice(1) : href);
+});
+
+addEventListener('popstate', () => {
+  const st = history.state;
+  const fullKey = getPath() + location.search;
+  if (overlayPushed && !st?.overlay) {
+    overlayPushed = false;
+    closePrank(true, false);
+    closeCart(true, false);
+    if (fullKey === currentRoute) return;
+  }
+  if (fullKey !== currentRoute) route(true);
+});
+
+route(false); renderCart();
+</script>
+</body>
+</html>

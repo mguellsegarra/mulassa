@@ -31,20 +31,21 @@
 </script>
 <title>mulassa shop</title>
 <meta name="description" content="Botiga oficial de la Mulassa i el Bou Tradicional de Valls: dessuadores, samarretes, sets de construcció i marxandatge">
-<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://mulassa-shop.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ca_ES">
+<meta property="og:url" content="https://mulassa-shop.pages.dev/">
 <meta property="og:title" content="mulassa shop">
 <meta property="og:description" content="Dessuadores, samarretes, sets de construcció i marxandatge de la Mulassa i el Bou Tradicional de Valls">
-<meta property="og:image" content="https://mulassa-shop.pages.dev/img/mulassa-4-posat.jpg">
+<meta property="og:image" content="https://mulassa-shop.pages.dev/img/mulassa-4-posat.jpg?v=16">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237a1426'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='36' fill='%23fff2d6'%3EM%3C/text%3E%3C/svg%3E">
-<link rel="preload" href="fonts/assistant.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/baloo2-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/assistant.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/baloo2-800.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:"Assistant";font-style:normal;font-weight:400 700;font-display:swap;src:url("fonts/assistant.woff2") format("woff2")}
+@font-face{font-family:"Assistant";font-style:normal;font-weight:400 700;font-display:swap;src:url("/fonts/assistant.woff2") format("woff2")}
 @font-face{font-family:"Assistant Fallback";src:local("Arial"),local("Helvetica Neue");size-adjust:88%;ascent-override:116%;descent-override:32.6%;line-gap-override:0%}
-@font-face{font-family:"Baloo 2";font-style:normal;font-weight:800;font-display:swap;src:url("fonts/baloo2-800.woff2") format("woff2")}
+@font-face{font-family:"Baloo 2";font-style:normal;font-weight:800;font-display:swap;src:url("/fonts/baloo2-800.woff2") format("woff2")}
 @font-face{font-family:"Baloo 2 Fallback";src:local("Arial Rounded MT Bold"),local("Arial Black"),local("Arial");size-adjust:98%;ascent-override:110%;descent-override:53.5%;line-gap-override:0%}
 :root{
   color-scheme:light;
@@ -175,7 +176,10 @@ footer li a:hover,footer li button:hover{text-decoration:underline;text-underlin
 .qty button{width:44px;height:44px;border:0;background:none;font-size:20px;color:var(--ink)}
 .qty output{width:44px;display:grid;place-items:center;font-size:16px}
 .info .btn{display:flex;width:100%;margin-bottom:12px}
-.info #buy{margin-bottom:24px}
+.info #buy{margin-bottom:12px}
+.share-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-bottom:24px;padding:8px 16px;background:none;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:14px;font-weight:600}
+.share-btn:hover{border-color:var(--accent);color:var(--accent)}
+.share-btn svg{width:17px;height:17px;flex:none}
 .stock{font-size:14px;color:var(--stock);font-weight:600;margin:0 0 16px}
 details{border-top:1px solid var(--line)}
 details:last-of-type{border-bottom:1px solid var(--line)}
@@ -235,7 +239,8 @@ details ul.specs strong{color:var(--ink);font-weight:600}
 .prank h2{font:800 clamp(56px,17vw,76px)/.95 "Baloo 2","Baloo 2 Fallback",sans-serif;margin:0 0 12px;color:#fff}
 .prank p{margin:0;text-wrap:balance;font-size:17px;line-height:1.45}
 .prank .lead{font-size:20px;line-height:1.3;font-weight:700;margin-bottom:10px}
-.prank .btn{margin-top:24px;min-height:52px;padding:10px 28px;background:var(--cream);color:#591324;border-color:var(--cream);font-weight:700}
+.prank .btn{margin-top:24px;min-height:52px;padding:10px 28px;background:var(--cream);color:#591324;border-color:var(--cream);font-weight:700;gap:10px}
+.prank .btn svg{width:20px;height:20px;flex:none;fill:#b81d38}
 .prank .back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;padding:8px 16px;background:none;border:0;color:var(--cream);font-size:15px;text-decoration:underline;text-underline-offset:3px}
 .prank :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .llufa{position:relative;width:min(168px,24dvh);aspect-ratio:200/272;flex:none}
@@ -338,16 +343,16 @@ details ul.specs strong{color:var(--ink);font-weight:600}
     <nav aria-label="Navegació principal">
       <button type="button" class="icon menu-btn" id="menuBtn" aria-label="Menú" aria-expanded="false" aria-controls="navLinks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
       <div class="nav-links" id="navLinks">
-        <a href="#/">Inici</a>
-        <a href="#/col/jocs">Samarretes</a>
-        <a href="#/col/sets">Sets</a>
-        <a href="#/col/dessuadores">Dessuadores</a>
-        <a href="#/col/interior">Roba interior</a>
-        <a href="#/col/merch">Marxandatge</a>
-        <a href="#/historia">La nostra història</a>
+        <a href="/">Inici</a>
+        <a href="/col/jocs">Samarretes</a>
+        <a href="/col/sets">Sets</a>
+        <a href="/col/dessuadores">Dessuadores</a>
+        <a href="/col/interior">Roba interior</a>
+        <a href="/col/merch">Marxandatge</a>
+        <a href="/historia">La nostra història</a>
       </div>
     </nav>
-    <a class="logo" href="#/">mulassa <span>shop</span></a>
+    <a class="logo" href="/">mulassa <span>shop</span></a>
     <button type="button" class="icon" id="theme" aria-label="Canvia de tema">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path class="moon" d="M20.5 14.2A9 9 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7Z"/>
@@ -375,7 +380,7 @@ details ul.specs strong{color:var(--ink);font-weight:600}
 <footer>
   <div class="wrap">
     <div class="foot">
-      <div><h2>Botiga</h2><ul><li><a href="#/col/jocs">Samarretes</a></li><li><a href="#/col/sets">Sets de construcció</a></li><li><a href="#/col/dessuadores">Dessuadores</a></li><li><a href="#/col/interior">Roba interior</a></li><li><a href="#/col/merch">Marxandatge</a></li><li><a href="#/historia">La nostra història</a></li><li><button type="button" data-prank>Guia de talles</button></li></ul></div>
+      <div><h2>Botiga</h2><ul><li><a href="/col/jocs">Samarretes</a></li><li><a href="/col/sets">Sets de construcció</a></li><li><a href="/col/dessuadores">Dessuadores</a></li><li><a href="/col/interior">Roba interior</a></li><li><a href="/col/merch">Marxandatge</a></li><li><a href="/historia">La nostra història</a></li><li><button type="button" data-prank>Guia de talles</button></li></ul></div>
       <div><h2>Ajuda</h2><ul><li><button type="button" data-prank>Enviaments i devolucions</button></li><li><button type="button" data-prank>Contacte</button></li><li><button type="button" data-prank>Preguntes freqüents</button></li></ul></div>
       <div><h2>Subscriu-te</h2><p style="margin:0 0 12px">Rep les novetats de la botiga</p>
         <form id="newsForm"><label class="news-label" for="newsEmail">Correu electrònic</label><div class="news"><input id="newsEmail" type="email" required autocomplete="email" placeholder="nom@exemple.cat"><button type="submit" aria-label="Subscriu-te">→</button></div></form></div>
@@ -422,9 +427,9 @@ details ul.specs strong{color:var(--ink);font-weight:600}
     <div class="text">
       <h2 id="prankT">Innocent!</h2>
       <div class="rest">
-        <p class="lead">Portes la llufa penjada des que has entrat</p>
-        <p>La dessuadora encara no existeix, però la nostra il·lusió per fer créixer la Mulassa sí. Si ens vols ajudar a seguir creant jocs de festa major, fes-nos costat a l'Aixeta</p>
-        <a class="btn" href="https://mulassa.aixeta.cat">Dona suport a la Mulassa</a><br>
+        <p class="lead">Aquesta botiga és una innocentada</p>
+        <p>No hi ha dessuadores (encara), però faig els jocs de mulassa.cat gratuïts, sense anuncis i de codi obert. Si et ve de gust ajudar-me a afegir-hi noves bèsties i nous jocs, fes-te mecenes a l'Aixeta</p>
+        <a class="btn" href="https://mulassa.aixeta.cat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>Fes-te mecenes a l'Aixeta</span></a><br>
         <button type="button" class="back" id="prankBack">Torna a la botiga</button>
       </div>
     </div>
@@ -755,7 +760,7 @@ const grid = cat => `<div class="grid">${ids(cat).map(card).join('')}</div>`;
 const listGrid = arr => `<div class="grid">${arr.map(card).join('')}</div>`;
 const SIZES = ['XS','S','M','L','XL','XXL'], SOLD = {bou: ['XS']};
 const eur = n => n.toLocaleString('ca-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €';
-const img = n => `img/${n}.jpg?v=16`;
+const img = n => `/img/${n}.jpg?v=16`;
 const $ = s => document.querySelector(s);
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
@@ -768,7 +773,7 @@ const saveCart = () => { try { sessionStorage.setItem('mulassa_shop_cart', JSON.
 
 function card(id) {
   const p = P[id];
-  return `<a class="card" href="#/p/${id}"><div class="media">
+  return `<a class="card" href="/p/${id}"><div class="media">
     <img src="${img(p.imgs[0])}" alt="" loading="lazy" decoding="async"><img src="${img(p.hoodie ? p.imgs[3] : p.imgs[1])}" alt="" loading="lazy" decoding="async"></div>
     <h3>${p.name}</h3><div class="price">${eur(p.price)}</div></a>`;
 }
@@ -777,7 +782,7 @@ const feats = `<section class="block wrap" aria-label="Avantatges"><div class="f
   <div><svg class="feat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><h3>Devolucions en 30 dies</h3><p>Excepte roba interior desprecintada</p></div>
   <div><svg class="feat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4.5 4 4.5-6 4.5 6L21 8l-2 10H5L3 8z"/><path d="M6 21h12"/></svg><h3>Dissenyat a Valls</h3><p>Inspirat en el Seguici de Valls</p></div></div></section>`;
 
-const catStrip = `<nav class="cat-strip" aria-label="Categories ràpides"><div class="wrap">${Object.entries(COLS).map(([k, v]) => `<a class="chip" href="#/col/${k}">${v}</a>`).join('')}</div></nav>`;
+const catStrip = `<nav class="cat-strip" aria-label="Categories ràpides"><div class="wrap">${Object.entries(COLS).map(([k, v]) => `<a class="chip" href="/col/${k}">${v}</a>`).join('')}</div></nav>`;
 const crownsSvg = `<svg class="crowns" viewBox="0 0 156 42" aria-hidden="true" fill="currentColor">
   <g transform="translate(0 7) scale(.72)"><path d="M6 9l12 9 3-13 11 13L43 5l3 13 12-9-5 20Q32 24 11 29Z"/><path d="M11 32q21-5 42 0l-1 5q-20-5-40 0z"/><circle fill="var(--velvet)" cx="32" cy="22" r="2.5"/></g>
   <g transform="translate(46 0)"><path d="M6 9l12 9 3-13 11 13L43 5l3 13 12-9-5 20Q32 24 11 29Z"/><path d="M11 32q21-5 42 0l-1 5q-20-5-40 0z"/><path fill="var(--velvet)" d="m32 19 3 3-3 3-3-3z"/><circle fill="var(--velvet)" cx="16" cy="23" r="2"/><circle fill="var(--velvet)" cx="48" cy="23" r="2"/></g>
@@ -787,7 +792,7 @@ const crownsSvg = `<svg class="crowns" viewBox="0 0 156 42" aria-hidden="true" f
 const views = {
   home: () => `
     <section class="hero"><div class="duo"><img src="${img('mulassa-4-posat')}" alt=""><img src="${img('bou-4-posat')}" alt=""></div>
-      <div class="txt">${crownsSvg}<h1>Vesteix <em>la festa</em></h1><p>Les dessuadores de la Mulassa i el Bou Tradicional de Valls</p><a class="btn light" href="#/col">Mira la col·lecció</a></div></section>
+      <div class="txt">${crownsSvg}<h1>Vesteix <em>la festa</em></h1><p>Les dessuadores de la Mulassa i el Bou Tradicional de Valls</p><a class="btn light" href="/col">Mira la col·lecció</a></div></section>
     ${catStrip}
     <section class="block wrap"><h2>Més venuts</h2>${listGrid(BEST)}</section>
     <section class="block wrap"><h2>Samarretes</h2>${grid('jocs')}</section>
@@ -808,13 +813,13 @@ const views = {
       ${hits.length ? listGrid(hits) : '<p class="searchbar-empty">No hem trobat cap producte amb aquesta cerca</p>'}</section>${feats}`;
   },
   historia: () => `<section class="block wrap split"><img src="${img('bou-3-detall')}" alt="Detall del brodat de la dessuadora del Bou Tradicional">
-    <div><h1 class="page-title">La nostra història</h1><p>Som de Valls i vivim la festa tot l'any. Aquestes dessuadores neixen de la Mulassa i el Bou Tradicional, dues figures del Seguici de Valls, perquè puguis portar-les a sobre també quan no hi ha cercavila</p><a class="btn" href="#/col">Mira la col·lecció</a></div></section>`,
+    <div><h1 class="page-title">La nostra història</h1><p>Som de Valls i vivim la festa tot l'any. Aquestes dessuadores neixen de la Mulassa i el Bou Tradicional, dues figures del Seguici de Valls, perquè puguis portar-les a sobre també quan no hi ha cercavila</p><a class="btn" href="/col">Mira la col·lecció</a></div></section>`,
   p: id => {
     if (!id || !has(P, id)) return views.home();
     const p = P[id];
     const sizesHtml = p.sized ? `<p class="label" id="sizeLabel">Talla</p><div class="sizes" role="group" aria-labelledby="sizeLabel">${SIZES.map(s => `<button type="button" data-size="${s}" aria-pressed="${s === 'M'}" ${(SOLD[id] || []).includes(s) ? 'disabled aria-label="Talla ' + s + ', esgotada"' : ''}>${s}</button>`).join('')}</div>` : '';
     const rel = [...ids(p.cat), ...BEST, ...Object.keys(P)].filter((x, i, a) => x !== id && a.indexOf(x) === i).slice(0, 4);
-    return `<div class="wrap"><nav class="crumbs" aria-label="Fil d'Ariadna"><a href="#/">Inici</a> / <a href="#/col/${p.cat}">${COLS[p.cat]}</a> / ${p.name}</nav>
+    return `<div class="wrap"><nav class="crumbs" aria-label="Fil d'Ariadna"><a href="/">Inici</a> / <a href="/col/${p.cat}">${COLS[p.cat]}</a> / ${p.name}</nav>
     <div class="pdp"><div class="gallery"><div class="main"><img id="main" src="${img(p.imgs[0])}" alt="${p.name}, vista 1"></div>
       <div class="thumbs">${p.imgs.length < 2 ? '' : p.imgs.map((n, i) => `<button type="button" data-img="${n}" data-idx="${i + 1}" aria-current="${!i}" aria-label="${p.name}, imatge ${i + 1}"><img src="${img(n)}" alt="" decoding="async"></button>`).join('')}</div></div>
     <div class="info"><h1>${p.name}</h1>
@@ -823,6 +828,7 @@ const views = {
       <p class="label" id="qtyLabel">Quantitat</p><div class="qty" role="group" aria-labelledby="qtyLabel"><button type="button" id="qMinus" data-q="-1" aria-label="Redueix la quantitat" disabled>−</button><output id="q" aria-live="polite">1</output><button type="button" data-q="1" aria-label="Augmenta la quantitat">+</button></div>
       <p class="stock">En estoc, a punt per enviar · Arriba abans de Reis</p>
       <button type="button" class="btn ghost" id="add">Afegeix a la cistella</button><button type="button" class="btn" id="buy">Compra ara</button>
+      <button type="button" class="share-btn" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg><span>Comparteix aquest producte</span></button>
       <details open><summary>Descripció</summary><p>${p.desc}${p.cat === 'sets' ? '<br><br><small>Concepte no oficial. LEGO® és una marca del Grup LEGO, que no patrocina ni avala aquest producte</small>' : ''}</p></details>
       ${p.specs ? `<details open><summary>Característiques</summary><ul class="specs">${p.specs.map(s => `<li>${s}</li>`).join('')}</ul></details>` : ''}
       ${p.care ? `<details><summary>Cura</summary><p>${p.care}</p></details>` : ''}
@@ -850,26 +856,97 @@ function clearSticky() {
   bar.setAttribute('aria-hidden', 'true');
 }
 
-function route() {
-  closeAllOverlays();
+let currentRoute = null, currentProd = null;
+const scrollPos = new Map();
+
+// Analítica first-party sense cookies ni rastrejadors de tercers (POST /api/ev -> Cloudflare D1)
+const track = (() => {
+  try {
+    const sp = new URLSearchParams(location.search);
+    if (sp.get('internal') === '1') localStorage.setItem('mulassa.shop.internal', '1');
+    else if (sp.get('internal') === '0') localStorage.removeItem('mulassa.shop.internal');
+  } catch {}
+  let sid = '';
+  try {
+    sid = sessionStorage.getItem('mulassa.shop.sid') || (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
+    sessionStorage.setItem('mulassa.shop.sid', sid);
+  } catch { sid = 's' + Date.now().toString(36); }
+  let refHost = '';
+  try {
+    if (document.referrer) {
+      const h = new URL(document.referrer).hostname;
+      if (h && h !== location.hostname) refHost = h;
+    }
+  } catch {}
+  let refSent = false;
+  return (ev, data = {}) => {
+    try {
+      if (localStorage.getItem('mulassa.shop.internal') === '1') return;
+      if (/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname) && !location.search.includes('track=1')) return;
+      const body = { sid, ev, path: cleanPath(location.pathname), ...data };
+      if (!refSent && refHost) { body.ref = refHost; refSent = true; }
+      fetch('/api/ev', { method: 'POST', body: JSON.stringify(body), keepalive: true }).catch(() => {});
+    } catch {}
+  };
+})();
+
+function cleanPath(p) {
+  let s = (p || '/').replace(/\/index\.html$/, '').replace(/\/+$/, '');
+  return s || '/';
+}
+function getPath() {
+  if (location.hash && location.hash.startsWith('#/')) {
+    const clean = cleanPath(location.hash.slice(1));
+    history.replaceState(history.state, '', clean);
+    return clean;
+  }
+  return cleanPath(location.pathname);
+}
+function navigate(url) {
+  const u = new URL(url, location.origin);
+  const next = cleanPath(u.pathname) + u.search;
+  const cur = cleanPath(location.pathname) + location.search;
+  if (next === cur) {
+    setMenu(false);
+    closeCart(false, true);
+    scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  if (currentRoute) scrollPos.set(currentRoute, scrollY);
+  history.pushState({ route: next }, '', next);
+  route(false);
+}
+
+function route(restoreScroll = false) {
+  const path = getPath();
+  const fullKey = path + location.search;
+  if (currentRoute && currentRoute !== fullKey) scrollPos.set(currentRoute, scrollY);
+  closeAllOverlays(false);
   clearSticky();
-  const [, v, id] = location.hash.split('/');
+  const [, v, id] = path.split('/');
   const key = v && has(views, v) ? v : 'home';
-  $('#view').innerHTML = views[key](id);
-  if (key === 'p' && id && has(P, id)) {
+  const param = key === 'cerca' ? (new URLSearchParams(location.search).get('q') || id || '') : id;
+  $('#view').innerHTML = views[key](param);
+  currentProd = (key === 'p' && id && has(P, id)) ? id : null;
+  if (currentProd) {
     document.title = `${P[id].name} · mulassa shop`;
     bindPdp(id);
+    track('product_view', { prod: id });
   } else if (key === 'col' && id && has(COLS, id)) {
     document.title = `${COLS[id]} · mulassa shop`;
   } else if (key === 'historia') {
     document.title = 'La nostra història · mulassa shop';
   } else if (key === 'cerca') {
     document.title = 'Cerca · mulassa shop';
+    if (param) track('search', { meta: param });
   } else {
     document.title = 'mulassa shop';
   }
-  updateNav(location.hash);
-  scrollTo(0, 0);
+  track('page_view');
+  updateNav(path);
+  currentRoute = fullKey;
+  const targetY = restoreScroll ? (scrollPos.get(fullKey) || 0) : 0;
+  requestAnimationFrame(() => scrollTo(0, targetY));
 }
 
 function bindPdp(id) {
@@ -894,11 +971,29 @@ function bindPdp(id) {
     $('#q').value = q;
     $('#qMinus').disabled = q === 1;
   };
-  $('#add').onclick = () => { add(id, size, q); openCart($('#add')); };
-  $('#buy').onclick = () => { add(id, size, q); checkout($('#buy')); };
+  $('#add').onclick = () => { add(id, size, q); track('add_to_cart', { prod: id, meta: `${size || 'U'}x${q}` }); openCart($('#add')); };
+  $('#buy').onclick = () => { add(id, size, q); track('buy_click', { prod: id, meta: 'pdp_buy' }); checkout($('#buy'), 'pdp_buy', id); };
+  $('#shareBtn').onclick = async () => {
+    const shareUrl = `${location.origin}/p/${id}`;
+    const btnSpan = $('#shareBtn span');
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `${P[id].name} · mulassa shop`, text: `${P[id].name} (${eur(P[id].price)})`, url: shareUrl });
+        track('share', { prod: id, meta: 'native' });
+      } catch {}
+      return;
+    }
+    try { await navigator.clipboard.writeText(shareUrl); } catch {
+      const ta = document.createElement('textarea'); ta.value = shareUrl; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch {} ta.remove();
+    }
+    track('share', { prod: id, meta: 'copy' });
+    btnSpan.textContent = 'Enllaç copiat!';
+    setTimeout(() => { if (btnSpan) btnSpan.textContent = 'Comparteix aquest producte'; }, 1800);
+  };
   $('#sName').textContent = P[id].name;
   $('#sPrice').textContent = eur(P[id].price);
-  $('#sAdd').onclick = () => { add(id, size, q); openCart($('#sAdd')); };
+  $('#sAdd').onclick = () => { add(id, size, q); track('add_to_cart', { prod: id, meta: `${size || 'U'}x${q}:sticky` }); openCart($('#sAdd')); };
   if ('IntersectionObserver' in window) {
     const buyEl = $('#buy'), bar = $('#stickyAtc');
     stickyObs = new IntersectionObserver(entries => {
@@ -927,7 +1022,7 @@ function renderCart() {
   sb.innerHTML = n ? `<p>${left > 0 ? `Només et ${left === 1 ? 'falta' : 'falten'} ${eur(left)} per a l'enviament gratuït` : 'Ja tens l\'enviament gratuït!'}</p><div class="track"><div class="fill" style="width:${pct}%"></div></div>` : '';
   $('#lines').innerHTML = n ? cart.map((l, i) => `<div class="line"><img src="${img(P[l.id].imgs[0])}" alt="">
     <div>${P[l.id].name}${l.size ? `<br><span style="color:var(--muted)">Talla ${l.size}</span>` : ''}<div class="line-ctl"><div class="cqty"><button type="button" data-step="${i}:-1" aria-label="Redueix unitats">−</button><span>${l.q}</span><button type="button" data-step="${i}:1" aria-label="Augmenta unitats">+</button></div><button type="button" class="rm" data-rm="${i}">Elimina</button></div></div><div>${eur(l.q * P[l.id].price)}</div></div>`).join('')
-    : '<div class="empty">La cistella és buida<br><a class="btn" href="#/col" data-close>Continua comprant</a></div>';
+    : '<div class="empty">La cistella és buida<br><a class="btn" href="/col" data-close>Continua comprant</a></div>';
   $('#bottom').innerHTML = n ? `<div class="sum"><span>Subtotal</span><strong>${eur(total)}</strong></div>
     <p class="tax">Impostos inclosos. Enviament calculat al pagament</p><button type="button" class="btn" style="width:100%" id="checkout">Finalitza la compra</button>` : '';
 }
@@ -970,28 +1065,44 @@ function closeSearch() {
   $('#searchBar').hidden = true;
   $('#searchBtn').setAttribute('aria-expanded', 'false');
 }
+let overlayPushed = false;
 function openCart(trigger) {
   setMenu(false);
   closeSearch();
   lastTrigger = trigger || document.activeElement;
+  if (!document.body.classList.contains('open') && !overlayPushed) {
+    history.pushState({ overlay: 'cart', route: currentRoute }, '', location.href);
+    overlayPushed = true;
+  }
   $('#cart').inert = false;
   document.body.classList.add('open', 'modal-open');
   const closeBtn = $('#cart [data-close].icon');
   if (closeBtn) closeBtn.focus();
 }
-function closeCart(restoreFocus = true) {
+function closeCart(restoreFocus = true, popHistory = true) {
   if (!document.body.classList.contains('open')) return;
   document.body.classList.remove('open');
   $('#cart').inert = true;
   if (!$('#prank').classList.contains('on')) document.body.classList.remove('modal-open');
+  if (popHistory && overlayPushed && history.state?.overlay === 'cart') {
+    overlayPushed = false;
+    history.back();
+  }
   if (restoreFocus && lastTrigger && lastTrigger.focus) lastTrigger.focus();
 }
 // Innocentada del 28-12: en voler comprar, la botiga es destapa
-function checkout(trigger) {
+function checkout(trigger, source = 'other', prod = currentProd) {
   setMenu(false);
   closeSearch();
-  closeCart(false);
+  closeCart(false, false);
   lastTrigger = trigger || lastTrigger || document.activeElement;
+  track('prank_shown', { meta: source, ...(prod ? { prod } : {}) });
+  if (!overlayPushed) {
+    history.pushState({ overlay: 'prank', route: currentRoute }, '', location.href);
+    overlayPushed = true;
+  } else {
+    history.replaceState({ overlay: 'prank', route: currentRoute }, '', location.href);
+  }
   const prank = $('#prank');
   prank.inert = false;
   prank.classList.remove('on');
@@ -1002,18 +1113,23 @@ function checkout(trigger) {
   const cta = prank.querySelector('.btn');
   if (cta) cta.focus();
 }
-function closePrank(restoreFocus = true) {
+function closePrank(restoreFocus = true, popHistory = true) {
   const prank = $('#prank');
   if (!prank.classList.contains('on')) return;
   prank.classList.remove('on');
   prank.inert = true;
   document.body.classList.remove('modal-open');
+  if (popHistory && overlayPushed && history.state?.overlay === 'prank') {
+    overlayPushed = false;
+    history.back();
+  }
   if (restoreFocus && lastTrigger && lastTrigger.focus) lastTrigger.focus();
 }
-function closeAllOverlays() {
+function closeAllOverlays(popHistory = true) {
   setMenu(false);
-  closePrank(false);
-  closeCart(false);
+  closePrank(false, popHistory);
+  closeCart(false, popHistory);
+  if (!popHistory) overlayPushed = false;
 }
 
 let lastW = innerWidth;
@@ -1025,8 +1141,9 @@ addEventListener('resize', () => {
 });
 
 $('#prankBack').onclick = () => closePrank();
+$('#prank .btn').onclick = () => track('aixeta_click', currentProd ? { prod: currentProd } : {});
 $('#cartBtn').onclick = () => openCart($('#cartBtn'));
-$('#accountBtn').onclick = () => checkout($('#accountBtn'));
+$('#accountBtn').onclick = () => checkout($('#accountBtn'), 'account');
 $('#menuBtn').onclick = () => setMenu(!document.body.classList.contains('menu-open'));
 $('#menuScrim').onclick = () => setMenu(false);
 $('#navLinks').onclick = e => { if (e.target.closest('a')) setMenu(false); };
@@ -1040,16 +1157,18 @@ $('#searchBtn').onclick = () => {
 $('#searchClose').onclick = () => { closeSearch(); $('#searchBtn').focus(); };
 $('#searchForm').onsubmit = e => {
   e.preventDefault();
-  location.hash = `#/cerca/${encodeURIComponent($('#searchInput').value.trim())}`;
+  const q = $('#searchInput').value.trim();
   closeSearch();
+  navigate(q ? `/cerca?q=${encodeURIComponent(q)}` : '/col');
 };
 $('#newsForm').onsubmit = e => {
   e.preventDefault();
-  checkout($('#newsForm button'));
+  checkout($('#newsForm button'), 'newsletter');
 };
-document.querySelectorAll('[data-prank]').forEach(btn => btn.onclick = () => checkout(btn));
+document.querySelectorAll('[data-prank]').forEach(btn => btn.onclick = () => checkout(btn, 'footer'));
 $('#cart').onclick = e => {
-  if (e.target.closest('[data-close]')) closeCart();
+  const closeEl = e.target.closest('[data-close]');
+  if (closeEl) closeCart(!closeEl.matches('a'), !closeEl.matches('a'));
   const st = e.target.closest('[data-step]');
   if (st) {
     const [idx, d] = st.dataset.step.split(':').map(Number);
@@ -1068,7 +1187,11 @@ $('#cart').onclick = e => {
     const next = document.querySelector(`[data-rm="${Math.min(idx, cart.length - 1)}"]`) || $('#cart [data-close].icon');
     if (next) next.focus();
   }
-  if (e.target.id === 'checkout') checkout(e.target);
+  if (e.target.id === 'checkout') {
+    const firstProd = cart[0]?.id || currentProd;
+    track('buy_click', { meta: 'cart_checkout', ...(firstProd ? { prod: firstProd } : {}) });
+    checkout(e.target, 'cart_checkout', firstProd);
+  }
 };
 
 document.addEventListener('keydown', e => {
@@ -1088,8 +1211,29 @@ document.addEventListener('keydown', e => {
   else if (!e.shiftKey && document.activeElement === items[items.length - 1]) { e.preventDefault(); items[0].focus(); }
 });
 
-addEventListener('hashchange', route);
-route(); renderCart();
+document.addEventListener('click', e => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+  const a = e.target.closest('a[href]');
+  if (!a || a.target || a.hasAttribute('download')) return;
+  const href = a.getAttribute('href');
+  if (!href || (!href.startsWith('/') && !href.startsWith('#/'))) return;
+  e.preventDefault();
+  navigate(href.startsWith('#/') ? href.slice(1) : href);
+});
+
+addEventListener('popstate', () => {
+  const st = history.state;
+  const fullKey = getPath() + location.search;
+  if (overlayPushed && !st?.overlay) {
+    overlayPushed = false;
+    closePrank(true, false);
+    closeCart(true, false);
+    if (fullKey === currentRoute) return;
+  }
+  if (fullKey !== currentRoute) route(true);
+});
+
+route(false); renderCart();
 </script>
 </body>
 </html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Estadístiques · mulassa shop</title>
+<style>
+:root{--bg:#f6efdf;--paper:#fcf6e9;--soft:#ece1cc;--line:#d5c6ad;--ink:#30201c;--muted:#665549;--accent:#821c32;--ok:#2c6e2f;--r:10px}
+@media (prefers-color-scheme:dark){:root{--bg:#1e1918;--paper:#292221;--soft:#332a27;--line:#55463e;--ink:#faecd7;--muted:#d0bfae;--accent:#f4c27c;--ok:#8fd19e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+h1{font:700 26px/1.2 Georgia,serif;color:var(--accent);margin:0}
+h2{font:600 18px/1.3 Georgia,serif;color:var(--accent);margin:28px 0 12px}
+.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);font:600 14px inherit;cursor:pointer}
+.btn.ghost{background:var(--paper);color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.kpi .v{font-size:28px;font-weight:700;line-height:1.1;color:var(--ink)}
+.kpi .l{font-size:13px;color:var(--muted);margin-top:4px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{background:var(--soft);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.funnel{display:grid;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.step{display:grid;grid-template-columns:160px 1fr 84px;gap:12px;align-items:center;font-size:14px}
+.bar{height:10px;background:var(--soft);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media (max-width:680px){.grid-2{grid-template-columns:1fr}.step{grid-template-columns:120px 1fr 72px}}
+.auth{max-width:420px;margin:64px auto;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:12px}
+.auth input{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:16px inherit}
+.err{color:#b81d38;font-size:14px;margin:0}
+.muted{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const app = document.getElementById('app');
+const params = new URLSearchParams(location.search);
+let key = params.get('k') || sessionStorage.getItem('mulassa_stats_k') || '';
+if (params.get('k')) {
+  sessionStorage.setItem('mulassa_stats_k', key);
+  history.replaceState(null, '', '/stats');
+}
+
+const pct = (a, b) => b ? `${Math.round((a / b) * 100)} %` : '0 %';
+
+function askKey(msg = '') {
+  app.innerHTML = `<form class="auth" id="f"><h1>mulassa shop · Estadístiques</h1>
+    <p class="muted" style="margin:0">Introdueix la clau privada per veure les dades</p>
+    <input type="password" id="k" required placeholder="Clau d'accés" autocomplete="current-password">
+    ${msg ? `<p class="err">${msg}</p>` : ''}
+    <button class="btn" type="submit">Entra</button></form>`;
+  document.getElementById('f').onsubmit = e => {
+    e.preventDefault();
+    key = document.getElementById('k').value.trim();
+    sessionStorage.setItem('mulassa_stats_k', key);
+    load();
+  };
+}
+
+async function load() {
+  if (!key) return askKey();
+  app.innerHTML = '<p class="muted">Carregant estadístiques…</p>';
+  try {
+    const r = await fetch(`/api/stats?k=${encodeURIComponent(key)}`, { cache: 'no-store' });
+    if (r.status === 401) { sessionStorage.removeItem('mulassa_stats_k'); return askKey('Clau incorrecta'); }
+    if (!r.ok) return askKey(`Error del servidor (${r.status})`);
+    const d = await r.json();
+    const t = d.totals || {}, f = d.funnel || {};
+    const v = f.visited || 0;
+    const steps = [
+      ['Visites (sessions)', f.visited || 0],
+      ['Miren un producte', f.viewed_product || 0],
+      ['Afegeixen a cistella', f.added_cart || 0],
+      ['Veuen «Innocent!»', f.saw_prank || 0],
+      ['Cliquen a l\'Aixeta', f.clicked_aixeta || 0],
+    ];
+    app.innerHTML = `
+      <header>
+        <div><h1>mulassa shop · Estadístiques</h1><div class="muted">Actualitzat: ${new Date(d.updatedAt).toLocaleString('ca-ES')}</div></div>
+        <div style="display:flex;gap:8px"><button class="btn ghost" id="ref">Actualitza</button><a class="btn ghost" href="/" style="text-decoration:none;display:inline-flex;align-items:center">Botiga</a></div>
+      </header>
+      <div class="kpis">
+        <div class="kpi"><div class="v">${t.sessions || 0}</div><div class="l">Sessions úniques</div></div>
+        <div class="kpi"><div class="v">${t.page_views || 0}</div><div class="l">Pàgines vistes</div></div>
+        <div class="kpi"><div class="v">${t.add_to_cart || 0}</div><div class="l">Afegits a cistella</div></div>
+        <div class="kpi"><div class="v">${t.prank_shown || 0}</div><div class="l">«Innocent!» vistos</div></div>
+        <div class="kpi"><div class="v">${t.aixeta_clicks || 0}</div><div class="l">Clics a l'Aixeta</div></div>
+        <div class="kpi"><div class="v">${t.shares || 0}</div><div class="l">Comparticions</div></div>
+      </div>
+
+      <h2>Embut de la innocentada</h2>
+      <div class="funnel">${steps.map(([label, n]) => `<div class="step"><span>${label}</span><div class="bar"><i style="width:${v ? Math.round((n / v) * 100) : 0}%"></i></div><span style="text-align:right"><strong>${n}</strong> (${pct(n, v)})</span></div>`).join('')}</div>
+
+      <h2>Productes més demanats</h2>
+      <div class="card"><table><thead><tr><th>Producte</th><th class="num">Vistes</th><th class="num">Cistella</th><th class="num">Compra</th><th class="num">Compartit</th></tr></thead>
+      <tbody>${(d.topProducts || []).length ? d.topProducts.map(p => `<tr><td><a href="/p/${p.prod}" style="color:inherit">${p.prod}</a></td><td class="num">${p.views}</td><td class="num">${p.cart}</td><td class="num">${p.buy}</td><td class="num">${p.shares}</td></tr>`).join('') : '<tr><td colspan="5" class="muted">Encara no hi ha dades</td></tr>'}</tbody></table></div>
+
+      <div class="grid-2">
+        <div><h2>Com s'ha disparat «Innocent!»</h2><div class="card"><table><thead><tr><th>Origen</th><th class="num">Vegades</th></tr></thead>
+        <tbody>${(d.prankSources || []).length ? d.prankSources.map(s => `<tr><td>${s.source}</td><td class="num">${s.n}</td></tr>`).join('') : '<tr><td colspan="2" class="muted">Sense dades</td></tr>'}</tbody></table></div></div>
+        <div><h2>D'on arriben (referrers)</h2><div class="card"><table><thead><tr><th>Domini</th><th class="num">Sessions</th></tr></thead>
+        <tbody>${(d.referrers || []).length ? d.referrers.map(r => `<tr><td>${r.ref}</td><td class="num">${r.sessions}</td></tr>`).join('') : '<tr><td colspan="2" class="muted">Directe / WhatsApp</td></tr>'}</tbody></table></div></div>
+      </div>
+
+      <h2>Per dia</h2>
+      <div class="card"><table><thead><tr><th>Dia</th><th class="num">Sessions</th><th class="num">Pàgines</th><th class="num">Innocent!</th><th class="num">Aixeta</th></tr></thead>
+      <tbody>${(d.byDay || []).length ? d.byDay.map(x => `<tr><td>${x.day}</td><td class="num">${x.sessions}</td><td class="num">${x.page_views}</td><td class="num">${x.pranks}</td><td class="num">${x.aixeta}</td></tr>`).join('') : '<tr><td colspan="5" class="muted">Sense dades</td></tr>'}</tbody></table></div>
+    `;
+    document.getElementById('ref').onclick = load;
+  } catch (err) {
+    askKey('Error de connexió');
+  }
+}
+load();
+</script>
+</body>
+</html>
