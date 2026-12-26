@@ -275,8 +275,7 @@ Nothing in it may be imported statically unless it is tiny: the published game d
 - `mock-leaderboard.js` — the in-memory leaderboard behind `?mock`/`?final`/`?demo`: the real service over a fake client
   (`mock-client.js`) and a seeded world (`demo-data.js`), both loaded on its first call.
 - Loaded with `import()` only when asked for: `account-review.js` (`?final&review=`), `cam-edit.js` (`?cam`),
-  `sizes-edit.js` (`?sizes`), `reel-proposal.js` (`?reel=A|B|C`: the showreel and "Mira el ball" play a proposal from
-  `tools/dev/reel-review/proposals.js`, naming each shot).
+  `sizes-edit.js` (`?sizes`).
 - `perf.js` (`?perf`), `debug.js`, `final-test.js` (`?final`).
 
 ## `tools/`
@@ -290,20 +289,8 @@ Nothing in it may be imported statically unless it is tiny: the published game d
   - `ui/` (`build-escuts.mjs`: the selector pills' town arms as PNGs, `public/escuts/` + `src/ui/escut-files.js`,
     committed; `npm run build:escuts` after any change to an arm).
   - `dev/` (below).
-- `tools/dev/` — the dev-only HTML pages and their code, served by `npm run dev` at `/tools/dev/…`, never built
-  (`vite build` reads `index.html` only):
-  - Editors: `editor.html` + `tools/dev/music-editor/`; `bou-clip.html`, the Bou's music video editor (the game in a frame
-    playing "Mira el ball", which it films with `src/figures/bou/bou-clip.js`'s cameras; the owner's notes go to
-    `tools/dev/bou-timeline/notes.json`, view `clip`, through that tool's dev backend).
-  - Comparisons: `drac-compare.html` + `drac-compare/`, `mulassa-compare.html` + `bestiari-compare/`.
-  - The Mulassa: `mulassa.html` (the model and its song dance, ?from=N), `mulassa-contrast.html`,
-    `notes-propostes.html` + `notes-propostes/` (the Mulassa's three charts against three proposals, playable, with a
-    per-level note editor that exports JSON).
-  - The Bou: `bou-dance.html`, `bou-review.html`, `notes.html` (the Bou's audio with the score note sounding, per voice,
-    to point at one).
-  - Others: `colla-preview.html`, `musics.html` (the musicians, orbiting them as they play), `reel-review.html` (the
-    showreel and "Mira el ball" live at several viewports side by side, with its shot plan, refs M1…, D1…, over the
-    dance parts).
+- `tools/dev/` — dev-only HTML tools served by `npm run dev` at `/tools/dev/…`, never built (`vite build` reads `index.html` only):
+  - `editor.html` + `tools/dev/music-editor/` (the music form editor).
 
 ## Generated files and generators
 
@@ -313,8 +300,7 @@ Nothing in it may be imported statically unless it is tiny: the published game d
 - `src/brand/` (`logo.js`, `mulassa.svg`, `m.svg`, `mulassa-<game>.svg`) — **generated** by `tools/brand/logo.py` (never hand-edit): the
   MULASSA logo from Baloo's own outlines; it also rewrites the logo in `tap/index.html`, `index.html`, `pop/index.html`, the apps'
   launcher logo (iOS `mulassa_logo.imageset`, Android `drawable/mulassa_logo.xml`) and the README header. Then
-  `tools/brand/icons.py` writes every app icon (iOS, Android, `public/jocs-icon-*.png`) and `tools/social/og/build.py` the
-  link previews. `tests/ui/title-lettering.mjs` fails when a copy is stale.
+  `tools/brand/icons.py` writes every app icon (iOS, Android, `public/jocs-icon-*.png`). `tests/ui/title-lettering.mjs` fails when a copy is stale.
 - `src/song-mulassa.json` — **generated** (never hand-edit): bpm, beats, sections, finale, end, notes
   `[t, don|ka, level, big, holdEnd]` (`holdEnd`: a time, 0, or one per level), hashed audio URLs.
 - `src/song-bou.json` — **generated** by `node tools/music/build_bou_chart.mjs` from the approved package in

@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 export const PUBLIC_MEDIA_DIRS = [
+  'fonts', 'sfx', 'captures', 'videos',
   'song-notes', 'fons', 'photo-icons', 'share',
   'jocs/menu', 'jocs/pop', 'jocs/memory', 'jocs/alchemy',
 ];
@@ -13,8 +14,8 @@ export const PUBLIC_MEDIA_FILES = [
   'news-lane.jpg', 'news-memory.jpg', 'news-alchemy.jpg',
 ];
 
-const MEDIA_EXT = /\.(?:webp|png|jpe?g|svg|mp4)$/i;
-const MEDIA_REF_RE = /(?<![A-Za-z0-9._-])(\/(?:(?:song-notes|fons|photo-icons|share|jocs\/(?:menu|pop|memory|alchemy))\/[A-Za-z0-9._/-]+\.(?:webp|png|jpe?g|svg|mp4)|news-[a-z0-9-]+\.jpg|campanar-valls\.svg|uaf-logo\.jpg))(?![?A-Za-z0-9._-])/gi;
+const MEDIA_EXT = /\.(?:webp|png|jpe?g|svg|mp4|woff2|mp3)$/i;
+const MEDIA_REF_RE = /(?<![A-Za-z0-9._-])(\/(?:(?:fonts|sfx|captures|videos|song-notes|fons|photo-icons|share|jocs\/(?:menu|pop|memory|alchemy))\/[A-Za-z0-9._/-]+\.(?:webp|png|jpe?g|svg|mp4|woff2|mp3)|news-[a-z0-9-]+\.jpg|campanar-valls\.svg|uaf-logo\.jpg))(?![?A-Za-z0-9._-])/gi;
 
 const shortHash = buf => createHash('sha1').update(buf).digest('hex').slice(0, 8);
 
@@ -70,6 +71,12 @@ export function versionPublicMedia(publicDir = 'public') {
     apply: 'build',
     config() {
       return { define: { __MEDIA_DIR_HASH__: JSON.stringify(load().dirs) } };
+    },
+    transform: {
+      order: 'pre',
+      handler(code, id) {
+        return /\.css(?:$|\?)/.test(id) ? { code: versionMediaRefs(code, load().files), map: null } : null;
+      },
     },
     transformIndexHtml: {
       order: 'post',

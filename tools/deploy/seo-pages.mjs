@@ -4,6 +4,7 @@ import { mkdir, writeFile, readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { PAGES, pageLangs, editionPath, writePageVariants, slug } from './page-variants.mjs';
+import { collectPublicMedia, versionMediaRefs } from './version-public-media.mjs';
 import { langSegment, localHref } from '../../packages/plassa/src/locale.js';
 
 const SITE = 'https://mulassa.cat';
@@ -140,6 +141,7 @@ async function notFoundPage(c, code) {
 export async function writeSeoPages(dist, content) {
   content ??= await loadContent();
   const langs = Object.keys(content);
+  const { files: mediaFiles } = collectPublicMedia(fileURLToPath(new URL('../../public', import.meta.url)));
   await mkdir(resolve(dist, 'about'), { recursive: true });
   await writeFile(resolve(dist, 'index.md'), homeMd(content.ca, 'ca'));
   await mkdir(resolve(dist, 'tap'), { recursive: true });
@@ -149,8 +151,8 @@ export async function writeSeoPages(dist, content) {
     await writeFile(resolve(dist, base(l).slice(1), 'about/index.md'), toMd(content[l].projecte, content[l].ui, l));
     if (l !== 'ca' && pageLangs(PAGES.jocs).includes(l)) await writeFile(resolve(dist, base(l).slice(1), 'index.md'), homeMd(content[l], l));
     const notFound = await notFoundPage(content[l], l);
-    if (notFound) await writeFile(resolve(dist, base(l).slice(1), '404.html'), notFound);
-    await writeFile(resolve(dist, base(l).slice(1), 'about/index.html'), toHtml(content[l].projecte, l, content[l], langs, content.ca));
+    if (notFound) await writeFile(resolve(dist, base(l).slice(1), '404.html'), versionMediaRefs(notFound, mediaFiles));
+    await writeFile(resolve(dist, base(l).slice(1), 'about/index.html'), versionMediaRefs(toHtml(content[l].projecte, l, content[l], langs, content.ca), mediaFiles));
   }
   await writeFile(resolve(dist, 'sitemap.xml'), sitemapXml(langs));
   await writeFile(resolve(dist, 'llms.txt'), llmsTxt(await readFile(new URL('../../public/llms.txt', import.meta.url), 'utf8'), content));

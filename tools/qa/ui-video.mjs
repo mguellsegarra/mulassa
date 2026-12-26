@@ -64,7 +64,7 @@ const COLLECT = ({ catWords, shared, lang }) => {
   const nFonts = () => [...document.fonts].filter(f => f.status === 'loaded').length;
   document.fonts?.addEventListener?.('loadingdone', e => send('font', { loaded: nFonts(), faces: e.fontfaces.map(f => `${f.family} ${f.weight}`).slice(0, 4) }));
   const born = performance.now();
-  const FF = ['body', '#loader', '.btn', '#select-name', '.sel-card', '#select-info'];
+  const FF = ['body', '#loader', '.btn', '#hs-title', '.hs-song', '#home-select'];
   let ffPrev = '';
   const visibleText = () => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), o = []; for (let n = w.nextNode(); n; n = w.nextNode()) { const e = n.parentElement; if (n.textContent.trim() && e.checkVisibility?.() && !e.closest('.sr-only, [lang=ca], script, style')) o.push(n.textContent); } return o.join(' '); }; // not the sr-only summary, not the deliberate Catalan note
   const CAT = new Set(catWords), SH = new Set(shared[lang.split('-')[0]] ?? []), isPseudo = /pseudo/.test(lang), isCa = lang === 'ca';
@@ -79,7 +79,7 @@ const COLLECT = ({ catWords, shared, lang }) => {
   }, 120);
   const seen = new WeakMap();
   setInterval(() => {
-    const els = document.querySelectorAll('dialog, #loader, #lang-tip, #lang-notice, #select, #select-info, #select-bottom, #select-act, #select-strip, #select-nav, .sel-card, #pause, #results-actions, #hud-top, .btn');
+    const els = document.querySelectorAll('dialog, #loader, #lang-tip, #lang-notice, #select, #home-select, #hs-top, #hs-step-hd, #hs-body, .hs-foot, .hs-song, .hs-fig-row, .hs-lvl, #pause, #results-actions, #hud-top, .btn');
     for (let i = 0; i < els.length && i < 200; i++) {
       const e = els[i], cs = getComputedStyle(e), s = `${cs.display === 'none' ? 'n' : 'v'}|${cs.visibility}|${Math.round(cs.opacity * 5) / 5}`, p = seen.get(e);
       if (p !== undefined && p !== s) send('vis', { n: sel(e), from: p, to: s });
@@ -101,17 +101,11 @@ async function swipe(h, x0, y0, x1, y1, steps = 8) {
     await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   } else { const m = h.page.mouse; await m.move(x0, y0); await m.down(); for (let i = 1; i <= steps; i++) { await m.move(x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps); await nap(16); } await m.up(); }
 }
-const rectOf = (h, s) => h.page.evaluate(x => { const r = document.querySelector(x)?.getBoundingClientRect(); return r && r.width ? { x: r.x, y: r.y, w: r.width, h: r.height } : null; }, s);
-async function carousel(h, dir) { // one card to the right (dir 1) or left (-1): swipe on touch, the capsule's arrow with a fine pointer
-  if (isTouch(h)) { const r = await rectOf(h, '#select-strip'); if (r) await swipe(h, r.x + r.w / 2 + dir * 90, r.y + r.h / 2, r.x + r.w / 2 - dir * 90, r.y + r.h / 2); }
-  else await click(h, dir > 0 ? '#select-forward' : '#select-prev');
-  await nap(1100);
-}
 const dialogOpen = h => h.page.evaluate(() => Boolean(document.querySelector('dialog[open]'))).catch(() => false);
 const MOTION = {
-  S02: async h => { await carousel(h, 1); await carousel(h, 1); await carousel(h, -1); },
-  S03: async h => { await click(h, '#select-level button:nth-child(1)'); await nap(700); await click(h, '#select-level button:nth-child(3)'); await nap(700); await click(h, '#select-figures-back'); await nap(1200); },
-  S04: async h => { await click(h, '.sel-pill:not([data-town="tarragona"])'); await nap(1400); },
+  S02: async h => { await click(h, '.hs-song[data-song-id="drac-valls"]'); await nap(1100); await click(h, '.hs-song[data-song-id="mulassa-valls"]'); await nap(1100); },
+  S03: async h => { await click(h, '.hs-lvl[data-level="0"]'); await nap(700); await click(h, '.hs-lvl[data-level="2"]'); await nap(700); await click(h, '#hs-sec'); await nap(1200); },
+  S04: async h => { await click(h, '#hs-m-town-btn'); await nap(300); await click(h, '[data-town-opt="valls"]'); await nap(1400); },
   S05: async h => { await h.page.keyboard.down('w'); await nap(900); await h.page.keyboard.up('w'); const r = h.page.viewportSize(); await swipe(h, r.width * 0.7, r.height * 0.5, r.width * 0.5, r.height * 0.5); await nap(800); await press(h, 'Escape'); await nap(1200); },
   S10: async h => { for (const k of ['f', 'j', 'f', 'j']) { await press(h, k); await nap(450); } },
   S12: async h => { await nap(1800); },

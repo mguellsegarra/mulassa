@@ -2,8 +2,7 @@
 // Recorre una volta sencera per figura al selector sense UI i escriu, cada 2 temps: on és, a quina velocitat va, cap on va
 // respecte de la càmera de joc (0° = cap a la lent, ±90° = travessa el pla, 180° = se'n va; positiu = cap a la dreta de la
 // pantalla) i quant gira (rad/temps). Al final, el gir màxim de la càmera dins d'un mateix pla (rad/s; el límit de mareig és 0,15).
-//   npm run dev, i després: node tools/qa/reel-motion.mjs [--figs=mulassa,drac] [--reel=A] [--url=http://localhost:5178]
-// --reel: una proposta de tools/dev/reel-review/proposals.js en lloc del showreel del joc.
+//   npm run dev, i després: node tools/qa/reel-motion.mjs [--figs=mulassa,drac] [--url=http://localhost:5178]
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launchBrowser, PW_DIR } from './capture-lib.mjs';
@@ -17,21 +16,24 @@ const wrap = d => ((d + 540) % 360) - 180, deg = r => r * 180 / Math.PI;
 
 for (const fig of FIGS) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }), page = await ctx.newPage();
-  await page.goto(`${URL0}/tap/?mute&mock&figura=${fig}${args.reel ? `&reel=${args.reel}` : ''}`);
+  await page.goto(`${URL0}/tap/?mute&mock&figura=${fig}`);
   await page.waitForFunction(() => window.__dbg?.G?.state, null, { timeout: 60000 });
   await page.evaluate(async () => {
-    (await import('/src/ui/reel-idle.js')).REEL_IDLE.after = 0;
     if (window.__dbg.G.state === 'splash') (await import('/src/game/flow.js')).unlock();
     await new Promise(r => setTimeout(r, 2500));
     document.querySelectorAll('dialog[open]').forEach(d => d.close());
-    const { REEL, SHOWREELS } = await import('/src/game/showreel.js');
-    REEL.anchor = SHOWREELS[REEL.id].start + REEL.acc; // from beat 0: one whole loop
+    const { REEL } = await import('/src/game/showreel.js');
+    document.querySelector('.hs-song.on [data-watch-song], [data-watch-song]')?.click();
+    const until = Date.now() + 10000;
+    while (!REEL.on && Date.now() < until) await new Promise(r => setTimeout(r, 50));
+    if (!REEL.on) throw new Error('showreel did not start');
   });
   const rows = [], t0 = Date.now();
   let last = -1, prev = null, camMax = 0, camAt = 0;
   while (Date.now() - t0 < 200000) {
     const r = await page.evaluate(async () => {
       const [{ REEL, SHOWREELS }, { figureRoot }] = await Promise.all([import('/src/game/showreel.js'), import('/src/figures/objects.js')]);
+      if (!REEL.on || !REEL.id) return null;
       const root = figureRoot(REEL.id), cam = window.__dbg.camera, v = cam.position.clone(), d = cam.getWorldDirection(v.clone());
       root.updateMatrixWorld(true);
       let n = 0, x = 0, z = 0; // the visible body's middle (the pivot can sit off it)
@@ -39,7 +41,7 @@ for (const fig of FIGS) {
       const e = root.matrixWorld.elements;
       return { b: REEL.beat, x: x / n, z: z / n, yaw: Math.atan2(e[8], e[10]), shot: SHOWREELS[REEL.id].shots.findLastIndex(s => s[0] <= REEL.beat), d: [d.x, d.y, d.z], t: performance.now() / 1000 };
     });
-    if (r.b < last - 50) break;
+    if (!r || r.b < last - 50) break;
     last = r.b; rows.push(r);
     if (prev && prev.shot === r.shot && r.t > prev.t) {
       const a = Math.acos(Math.min(1, prev.d[0] * r.d[0] + prev.d[1] * r.d[1] + prev.d[2] * r.d[2])) / (r.t - prev.t);
@@ -48,7 +50,7 @@ for (const fig of FIGS) {
     prev = r;
     await page.waitForTimeout(80);
   }
-  console.log(`\n== ${fig}${args.reel ? ` · proposta ${args.reel}` : ''}\n temps  posició       m/temps  cap a (vs càmera)  gir rad/temps`);
+  console.log(`\n== ${fig}\n temps  posició       m/temps  cap a (vs càmera)  gir rad/temps`);
   for (let b = 0; b <= last; b += 2) {
     const w = rows.filter(r => r.b >= b && r.b < b + 2).sort((p, q) => p.b - q.b); // (the beat can step back while it catches up the music)
     if (w.length < 2) continue;

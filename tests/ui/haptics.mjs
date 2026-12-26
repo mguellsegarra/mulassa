@@ -19,13 +19,14 @@ test('Android: one call with the kind\'s pattern, the blast the longest', () => 
   assert.equal(clicks, 0);
 });
 
-test('iPhone: the switch ticks once for a tap, twice for a miss, four times for the blast', async () => {
+test('iPhone: the switch ticks once for a tap, twice for a miss, four times for the blast', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   globalThis.navigator = {};
   for (const [kind, ticks] of [['hit', 1], ['miss', 2], ['boom', 4]]) {
     clicks = 0;
     haptic(kind);
     assert.equal(clicks, 1, `${kind}: the first tick inside the tap`);
-    await new Promise(go => setTimeout(go, ticks * 100 + 20));
+    t.mock.timers.tick(ticks * 100 + 20);
     assert.equal(clicks, ticks, kind);
   }
 });

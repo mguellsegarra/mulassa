@@ -27,7 +27,8 @@ function draw(t) {
 const shoeW = i => rig.legs[i].shoe.getWorldPosition(new THREE.Vector3());
 
 // ---- (1)
-for (const fps of [30, 60, 120]) {
+const FULL = Boolean(process.env.CHECK_FULL);
+for (const fps of FULL ? [30, 60, 120] : [60]) {
   let slide = 0, jump = 0, prevRoot = null;
   const was = [null, null];
   for (let k = 0, t = t0; t <= t1; t = t0 + ++k / fps) {
@@ -47,7 +48,8 @@ for (const fps of [30, 60, 120]) {
 
 // ---- (2)
 const snap = () => [rig.body.matrixWorld.elements, ...rig.legs.map(l => l.shoe.matrixWorld.elements), rig.legs[0].pants.children[0].geometry.attributes.position.array.slice(0, 60)].flatMap(a => [...a]);
-const times = Array.from({ length: 300 }, (_, k) => t0 + (t1 - t0) * ((k * 7919) % 300) / 300); // a shuffled order
+const nSeeks = FULL ? 300 : 24;
+const times = Array.from({ length: nSeeks }, (_, k) => t0 + (t1 - t0) * ((k * 7919) % nSeeks) / nSeeks); // a shuffled order
 const fresh = times.map(t => { const r = buildDrac(), g = new THREE.Group(); g.add(r.root); placeDance(g, FRONT); g.scale.setScalar(DRAC_SCALE);
   const ref = dracTime.refAt(t), beat = dracTime.beatAt(t), P = poseAt(newDracPose(), ref, beat);
   grooveDrac(P, beat, ref, 1); poseDracDance(r, P, beat, ref, 1, feetAt); g.updateMatrixWorld(true);
