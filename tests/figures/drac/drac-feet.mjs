@@ -22,7 +22,8 @@ const { REST, SOLE } = await import('../../../src/figures/drac/drac-feet.js');
 const { timeAtBeat, beatAtTime } = await import('../../../src/core/beat-grid.js');
 const song = JSON.parse((await import('node:fs')).readFileSync(new URL('../../../src/song-drac.json', import.meta.url)));
 
-const drac = buildDrac(), pose = newDracPose(), FRONTS = [0, 0.7, Math.PI / 2];
+const FULL = Boolean(process.env.CHECK_FULL);
+const drac = buildDrac(), pose = newDracPose(), FRONTS = FULL ? [0, 0.7, Math.PI / 2] : [0.7];
 const shoeMesh = drac.legs.map(l => l.shoe.children[0]), pantsMesh = drac.legs.map(l => l.pants.children[0]);
 shoeMesh[0].geometry.computeBoundingBox();
 const bb = shoeMesh[0].geometry.boundingBox;
@@ -36,7 +37,7 @@ const pts = () => SOLE_PTS.map(() => new THREE.Vector3());
 
 // ---- (1) + (2): planted shoes stay put, moving shoes are up. Real frames: the song's through its tempo map (song
 // seconds -> beat), the practice's at the base tempo
-for (const [label, fn, b0, b1] of [['song', dracPose, -4, END_BEAT + 6], ['practice', dracPractice, -20, 36]]) for (const front of FRONTS) for (const fps of [30, 60, 120]) {
+for (const [label, fn, b0, b1] of [['song', dracPose, -4, END_BEAT + 6], ['practice', dracPractice, -20, 36]]) for (const front of FRONTS) for (const fps of FULL ? [30, 60, 120] : [60]) {
   const step = song.bpm / 60 / fps, down = [pts(), pts()], now = [pts(), pts()], grounded = [false, false], seen = [false, false], peak = [0, 0];
   const t0 = timeAtBeat(song.beats, b0), next = label === 'song' ? (b, i) => beatAtTime(song.beats, t0 + i / fps) : b => b + step;
   let contacts = 0, slide = 0, low = Infinity; // low: the least peak of a step whose sole travels over 0.6 m
@@ -88,8 +89,8 @@ let worst = { shoe: Infinity, pants: Infinity };
 // Since the long D.S. the game dances the song with figures/drac/drac-pose.js and its cloth carrier (tests/drac-compare*.mjs);
 // this beat dance and its straight trousers only serve the selector walker (beats 42-114) and the practice, so its
 // leg-collision / joint sweep stops at A3 (beat 128): its untouched D3 row crossed the legs at 164-170, never played.
-const SHOWN_END = 128;
-for (const [fn, b0, b1] of [[dracPose, -2, SHOWN_END], [dracPractice, 0, 16]]) for (const front of FRONTS) for (let b = b0; b < b1; b += 0.01) {
+const SHOWN_END = 128, obbStep = FULL ? 0.01 : 0.04;
+for (const [fn, b0, b1] of [[dracPose, -2, SHOWN_END], [dracPractice, 0, 16]]) for (const front of FRONTS) for (let b = b0; b < b1; b += obbStep) {
   pose3(fn, b, front);
   const s = Math.min(...SHOE.flatMap(x => SHOE.map(y => gap(obb(shoeMesh[0], x), obb(shoeMesh[1], y)))));
   const p = gap(obb(pantsMesh[0], cream[0]), obb(pantsMesh[1], cream[1]));

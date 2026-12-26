@@ -17,7 +17,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 // Quick and broad, then the longest, so they don't start last and leave the run waiting on them.
 const FIRST = [
   'check.mjs', 'tests/build/modules.mjs', 'tests/figures/drac/drac-compare-comic.mjs',
-  'tests/render/render-quality.mjs', 'tests/figures/drac/drac-groove.mjs', 'tests/figures/drac/drac-feet.mjs',
+  'tests/render/render-quality.mjs', 'tests/jocs/pop-splash-no-cq.mjs', 'tests/figures/drac/drac-groove.mjs', 'tests/figures/drac/drac-feet.mjs',
   'tests/db/short-ranking-db.mjs', 'tests/build/unreleased-figure.mjs', 'tests/figures/drac/drac-parts.mjs',
   'tests/build/bundle-size.mjs', 'tests/db/db-backup.mjs', 'tests/figures/drac/drac-natural-steps.mjs',
   'tests/figures/drac/drac-dance.mjs', 'tests/services/alias-rules.mjs',

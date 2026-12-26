@@ -198,7 +198,12 @@ console.log('tablets: the panel makes room for the first three only when needed 
   fadeFacts.board(null, true, false, 'ós:Jo#1'); fades.at(-1).done(); await tick();
   fadeFacts.board({ pos: 3, total: 4, rows: rows.slice(0, 4) }, true, false, 'ós:Jo#1');
   assert(/3/.test(head()) && fades.length === 4, 'no answer when the card is out: it waits unseen, and a prompt answer comes in with one fade');
-  fadeFacts.board(null, true, false, 'aliga:Jo#1'); fades.at(-1).done(); await tick(); await new Promise(r => setTimeout(r, 400));
+  { const realSetTimeout = globalThis.setTimeout, queued = [];
+    globalThis.setTimeout = (fn, ms) => { queued.push([fn, ms]); return queued.length; };
+    try {
+      fadeFacts.board(null, true, false, 'aliga:Jo#1'); fades.at(-1).done(); await Promise.resolve(); await Promise.resolve();
+      while (queued.length) queued.shift()[0]();
+    } finally { globalThis.setTimeout = realSetTimeout; } }
   assert(head() === 'Classificació' && fades.length === 6, 'a slow answer: the placeholder fades in after the wait');
   fadeFacts.board({ pos: 5, total: 7, rows: rows.slice(0, 7) }, true, false, 'aliga:Jo#1');
   assert.deepEqual(fades.at(-1).frames.opacity, [1, 0], 'its first answer fades the placeholder out (the card must not grow or shrink in sight)');

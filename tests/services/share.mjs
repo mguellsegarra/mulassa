@@ -217,12 +217,17 @@ console.log('share: captions, fallbacks, eligibility, privacy and link preview o
   // Comparteix never opens by itself, not even for a record: only its button opens it
   {
     nodes.clear();
-    const ui = setupShare({ focusIn() {}, doc, nav: phone, store: { get: () => null, set() {} }, fonts: null,
-      url: { createObjectURL: () => 'blob:card', revokeObjectURL() {} }, settle: () => Promise.resolve() });
-    ui.results(true, run({ diff: 0, pct: 95, newRecord: true, t: 20 }), null); await new Promise(r => setTimeout(r, 1500));
-    assert(!doc.getElementById('share-menu').open, 'a record: the sheet stays closed');
-    doc.getElementById('results-share').listeners.click();
-    assert(doc.getElementById('share-menu').open, 'its button opens it');
+    const realSetTimeout = globalThis.setTimeout, pending = [];
+    globalThis.setTimeout = (fn, ms) => { pending.push([fn, ms]); return pending.length; };
+    try {
+      const ui = setupShare({ focusIn() {}, doc, nav: phone, store: { get: () => null, set() {} }, fonts: null,
+        url: { createObjectURL: () => 'blob:card', revokeObjectURL() {} }, settle: () => Promise.resolve() });
+      ui.results(true, run({ diff: 0, pct: 95, newRecord: true, t: 20 }), null);
+      for (let i = 0; i < 20; i++) { await Promise.resolve(); while (pending.length) pending.shift()[0](); }
+      assert(!doc.getElementById('share-menu').open, 'a record: the sheet stays closed');
+      doc.getElementById('results-share').listeners.click();
+      assert(doc.getElementById('share-menu').open, 'its button opens it');
+    } finally { globalThis.setTimeout = realSetTimeout; }
   }
   // the nickname switch and the other format redraw the card behind a steady primary: no «Preparant…» flash, even for a
   // slow encode (the photo is already loaded); same label, icon (mode) and state; a tap during the redraw
@@ -250,9 +255,14 @@ console.log('share: captions, fallbacks, eligibility, privacy and link preview o
     assert(shared.length === 2 && shared[1].files[0] !== before, 'the waiting tap shares the new card as soon as it is ready');
     assert.equal(look(), ready);
     let slow = gate = [];
-    doc.getElementById('share-nick').listeners.change();
-    await new Promise(r => setTimeout(r, 350));
-    assert.equal(look(), ready, 'a slow redraw encode: still no «Preparant…»');
+    const realSetTimeout = globalThis.setTimeout, queued = [];
+    globalThis.setTimeout = (fn, ms) => { queued.push([fn, ms]); return queued.length; };
+    try {
+      doc.getElementById('share-nick').listeners.change();
+      for (let i = 0; i < 20 && !slow.length; i++) await new Promise(r => realSetTimeout(r, 0));
+      while (queued.length) queued.shift()[0]();
+      assert.equal(look(), ready, 'a slow redraw encode: still no «Preparant…»');
+    } finally { globalThis.setTimeout = realSetTimeout; }
     gate = null; slow.shift()(); await new Promise(r => setTimeout(r, 0)); await new Promise(r => setTimeout(r, 0));
     assert.equal(look(), ready);
     slow = gate = [];

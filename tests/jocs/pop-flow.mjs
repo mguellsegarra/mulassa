@@ -89,21 +89,37 @@ toPlay();
   flow.step(.3);
   assert.equal(words(), 1, 'at its time on the game clock');
 
-  calls.length = 0;
-  carretilla();
-  flow.pause();
-  assert.equal($('pause-menu').attrs['data-unasked'], true, 'a pause by itself (page left, stalled clock): a stray tap neither quits nor resumes it (#plassa/backdrop.js)');
-  await new Promise(go => setTimeout(go, 700)); // a wall-clock timer would have fired by now
-  for (let n = 0; n < 20; n++) flow.step(.05);
-  assert.equal(words(), 0, 'a pause holds the word: the clock stands still');
-  flow.showMenu();
-  await new Promise(go => setTimeout(go, 100));
-  flow.start();
-  toPlay();
-  for (let n = 0; n < 40; n++) flow.step(.05);
-  assert.equal(words(), 0, 'a quit drops it: the next run never shows the last one\'s');
-  flow.pause(true);
-  assert.equal($('pause-menu').attrs['data-unasked'], false, 'the ⏸ button or Escape: its backdrop and buttons work at once');
+  const realSetTimeout = globalThis.setTimeout, realClearTimeout = globalThis.clearTimeout;
+  let clock = 0, tid = 0; const timers = new Map();
+  globalThis.setTimeout = (fn, ms = 0) => { const id = ++tid; timers.set(id, { at: clock + ms, fn }); return id; };
+  globalThis.clearTimeout = id => timers.delete(id);
+  const advance = ms => {
+    const end = clock + ms;
+    while (true) {
+      let next = null;
+      for (const [id, t] of timers) if (t.at <= end && (!next || t.at < next.at)) next = { id, ...t };
+      if (!next) break;
+      timers.delete(next.id); clock = next.at; next.fn();
+    }
+    clock = end;
+  };
+  try {
+    calls.length = 0;
+    carretilla();
+    flow.pause();
+    assert.equal($('pause-menu').attrs['data-unasked'], true, 'a pause by itself (page left, stalled clock): a stray tap neither quits nor resumes it (#plassa/backdrop.js)');
+    advance(700); // a wall-clock timer would have fired by now
+    for (let n = 0; n < 20; n++) flow.step(.05);
+    assert.equal(words(), 0, 'a pause holds the word: the clock stands still');
+    flow.showMenu();
+    advance(100);
+    flow.start();
+    toPlay();
+    for (let n = 0; n < 40; n++) flow.step(.05);
+    assert.equal(words(), 0, 'a quit drops it: the next run never shows the last one\'s');
+    flow.pause(true);
+    assert.equal($('pause-menu').attrs['data-unasked'], false, 'the ⏸ button or Escape: its backdrop and buttons work at once');
+  } finally { globalThis.setTimeout = realSetTimeout; globalThis.clearTimeout = realClearTimeout; }
 }
 flow.showMenu();
 
@@ -119,14 +135,26 @@ flow.showMenu();
   g.on('defuse', cell(1));
   g.on('burn', cell(1), { gained: 1 });
   Object.assign(cell(7), { kind: 'mula', prev: 'drac', age: 1, left: .001, life: 5 });
-  shown.length = 0;
-  flow.step(.05);
-  assert.equal(flow.mode, 'ending');
-  for (let n = 0; n < 10; n++) flow.step(.05); // the blast ages the cells: the detail was taken before it
-  await new Promise(go => setTimeout(go, 1300));
-  const { d } = shown[0];
-  assert.deepEqual([d.close, d.cmax, d.ch, d.gd, d.df, d.burn, d.prev, d.hits], [1, 3, 1, [0, 0, 1], 1, 1, 'drac', 1]);
-  assert(d.age < 1100, `age at the end, not at the sheet (${d.age})`);
+  const realSetTimeout = globalThis.setTimeout, realClearTimeout = globalThis.clearTimeout;
+  let clock = 0, tid = 0; const timers = new Map();
+  globalThis.setTimeout = (fn, ms = 0) => { const id = ++tid; timers.set(id, { at: clock + ms, fn }); return id; };
+  globalThis.clearTimeout = id => timers.delete(id);
+  try {
+    shown.length = 0;
+    flow.step(.05);
+    assert.equal(flow.mode, 'ending');
+    for (let n = 0; n < 10; n++) flow.step(.05); // the blast ages the cells: the detail was taken before it
+    const end = clock + 1300;
+    while (true) {
+      let next = null;
+      for (const [id, t] of timers) if (t.at <= end && (!next || t.at < next.at)) next = { id, ...t };
+      if (!next) break;
+      timers.delete(next.id); clock = next.at; next.fn();
+    }
+    const { d } = shown[0];
+    assert.deepEqual([d.close, d.cmax, d.ch, d.gd, d.df, d.burn, d.prev, d.hits], [1, 3, 1, [0, 0, 1], 1, 1, 'drac', 1]);
+    assert(d.age < 1100, `age at the end, not at the sheet (${d.age})`);
+  } finally { globalThis.setTimeout = realSetTimeout; globalThis.clearTimeout = realClearTimeout; }
 }
 flow.showMenu();
 await close();

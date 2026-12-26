@@ -69,9 +69,10 @@ try {
     assert.deepEqual(versions.map(v=>v.extras_max),extras[version]);
     assert(versions.every(v=>v.active));
     for (let d=0; d<3; d++) {
-      // Exhaust the accepted integer range: detects both rounding and coefficient drift from the JS model.
+      // Sample the integer range in plain check (step 97 + boundaries); exhaust every integer in check:full.
+      const step = process.env.CHECK_FULL ? 1 : 97;
       const parity=await query(`select raw,leaderboard_private.comparable_score($1,$2,raw) score
-        from generate_series(0,$3) raw`,[version,d,maxima[version][d]]);
+        from (select generate_series(0,$3,$4) raw union select unnest(array[0,1,2,$3-2,$3-1,$3])) s`,[version,d,maxima[version][d],step]);
       for (const r of parity) assert.equal(r.score,comparableScore(r.raw,d,version));
       const id=await player(`Publish${version===old?'Old':'Short'}${d}`);
       await as(id);
