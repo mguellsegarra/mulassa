@@ -59,24 +59,45 @@ async function toSelect(h) {
   await until(h, () => window.__dbg.G.state === 'select' && document.getElementById('select')?.checkVisibility?.(), null, 40000);
   await wait(h, 2200);
 }
-const backToStepOne = async h => { if ((await state(h)) === 'splash') await toSelect(h); await closeAll(h); if (await has(h, '#select-figures-back')) await $c(h, '#select-figures-back').catch(() => {}); await wait(h, 400); };
+const backToStepOne = async h => {
+  if ((await state(h)) === 'splash') await toSelect(h);
+  await closeAll(h);
+  while (await has(h, '#hs-sec')) { await $c(h, '#hs-sec').catch(() => {}); await wait(h, 300); }
+  if (await has(h, '[data-start-by="songs"]:not(.on)')) { await $c(h, '[data-start-by="songs"]').catch(() => {}); await wait(h, 300); }
+  await wait(h, 400);
+};
+const toLevelStep = async h => {
+  await backToStepOne(h);
+  if (await has(h, '.hs-song[data-song-id="mulassa-valls"]')) { await $c(h, '.hs-song[data-song-id="mulassa-valls"]').catch(() => {}); await wait(h, 400); }
+  for (let i = 0; i < 4 && await h.page.evaluate(() => document.getElementById('select')?.dataset.step !== 'level'); i++) {
+    await $c(h, '#hs-pri');
+    await wait(h, 600);
+  }
+  await wait(h, 800);
+};
+const openHowto = async h => {
+  await closeAll(h);
+  if (await has(h, '#howto')) await $c(h, '#howto');
+  else { await toLevelStep(h); await $c(h, '[data-open-howto]'); }
+  await open(h, 'howto-menu');
+};
 const dialogFlow = (btn, id, from = '#settings') => async h => { await closeAll(h); await $c(h, from); await open(h, 'settings-menu'); if (btn) { await $c(h, btn); await open(h, id); } await wait(h, 900); };
 
 const SELECT = [
   { code: 'S01', name: 'Splash («TOCA AQUÍ PER ENTRAR»)', how: 'càrrega de la pàgina; espera la coberta aixecada', run: async h => { await wait(h, 800); }, boot: 'splash' },
-  { code: 'S02', name: 'Selector, pas 1 (Mulassa)', how: 'Enter a la splash → G.state=select', run: async h => { await toSelect(h); } },
+  { code: 'S02', name: 'Selector, pas 1 (cançons)', how: 'Enter a la splash → G.state=select', run: async h => { await toSelect(h); } },
   { code: 'S06', name: '⚙ Configuració (amb selector d’idioma)', how: 'clic a #settings', run: dialogFlow(null, 'settings-menu') },
   { code: 'S08', name: 'Ajusta la sincronia', how: '⚙ → #settings-sync', run: dialogFlow('#settings-sync', 'sync-menu') },
   { code: 'S21', name: 'Privadesa', how: '⚙ → #settings-privacy', run: dialogFlow('#settings-privacy', 'privacy-menu') },
-  { code: 'S07', name: 'Com es juga', how: 'clic a #howto (o #select-howto)', run: async h => { await closeAll(h); await $c(h, (await has(h, '#howto')) ? '#howto' : '#select-howto'); await open(h, 'howto-menu'); await wait(h); } },
-  { code: 'S20', name: 'Feedback (Bústia)', how: 'clic a #feedback', run: async h => { await closeAll(h); await $c(h, '#feedback'); await open(h, 'feedback-menu'); await wait(h); } },
-  { code: 'S03', name: 'Selector, pas 2 (nivells)', how: 'pas 1 → #select-next («TRIA DIFICULTAT»)', run: async h => { await backToStepOne(h); await $c(h, '#select-next'); await wait(h, 1400); } },
-  { code: 'S04', name: 'Figura pendent (informació inline)', how: 'pas 1 → pastilla d’una vila amb figures pendents (Tarragona)', run: async h => { await backToStepOne(h); await $c(h, '.sel-pill[data-town="tarragona"]'); await wait(h, 2200); } },
-  { code: 'S05', name: 'Mode foto (joc lliure)', how: 'pas 1 amb figura jugable → #select-free', run: async h => { await closeAll(h); await $c(h, '.sel-card:not(.aviat)'); await wait(h, 900); await $c(h, '#select-free'); await wait(h, 2500); } },
+  { code: 'S07', name: 'Com es juga', how: 'nivells → [data-open-howto] (o #howto)', run: async h => { await openHowto(h); await wait(h); } },
+  { code: 'S20', name: 'Feedback (Bústia)', how: '⚙ → #settings-feedback', run: async h => { await closeAll(h); await $c(h, '#settings'); await open(h, 'settings-menu'); await $c(h, '#settings-feedback'); await until(h, () => document.getElementById('feedback-menu')?.open || document.getElementById('gate-menu')?.open); await wait(h); } },
+  { code: 'S03', name: 'Selector, nivells', how: 'pas 1 → #hs-pri («Tria dificultat»)', run: async h => { await toLevelStep(h); } },
+  { code: 'S04', name: 'Figura pendent (galeria de figures)', how: 'pas 1 → Figures → [data-open-all-figs] → Tarragona', run: async h => { await backToStepOne(h); await $c(h, '[data-start-by="figures"]'); await wait(h, 500); await $c(h, '[data-open-all-figs]'); await open(h, 'hs-modal'); await $c(h, '#hs-m-town-btn'); await wait(h, 300); await $c(h, '[data-town-opt="tarragona"]'); await wait(h, 1200); } },
+  { code: 'S05', name: 'Mode foto (joc lliure)', how: 'Com es juga → #howto-walk', run: async h => { await openHowto(h); await $c(h, '#howto-walk'); await wait(h, 2500); } },
 ];
 const SELECT_FINE = [ // variant: punter fi en un viewport de mòbil
   { code: 'S02', variant: 'fine', name: 'Selector, pas 1 amb punter fi', how: 'com S02 però amb ratolí (sense hasTouch)', run: async h => { await toSelect(h); } },
-  { code: 'S03', variant: 'fine', name: 'Selector, pas 2 amb punter fi', how: 'com S03 però amb ratolí', run: async h => { await toSelect(h); await $c(h, '#select-next'); await wait(h, 1400); } },
+  { code: 'S03', variant: 'fine', name: 'Selector, nivells amb punter fi', how: 'com S03 però amb ratolí', run: async h => { await toLevelStep(h); } },
 ];
 const SELECT_RM = [{ code: 'S02', variant: 'rm', name: 'Selector, pas 1 amb moviment reduït', how: 'com S02 amb prefers-reduced-motion', run: async h => { await toSelect(h); } }];
 const HINTS = [
@@ -122,7 +143,7 @@ export const SCENES = [
     { ...review('S14', 'feed', 'Compartir (Publicació 4:5)', 'final', 'share-menu'), how: 'Comparteix → #share-format-feed', run: async h => { await $c(h, '#share-format-feed'); await wait(h, 3500); } }] },
   { group: 'review-board', scenes: [review('S15', '', 'Classificació', 'board', 'board-menu'),
     { ...review('S30', '', 'Classificació després del salt (#board-jump)', 'board', 'board-menu'), how: '?final&review=board → clic a #board-jump (al capdamunt: l’enllaç passa a «A la meva fila»)', run: async h => { await $c(h, '#board-jump'); await wait(h, 1600); } }] },
-  { group: 'podium', scenes: [{ code: 'S29', name: 'Selector, pas 2: podi del nivell amb el teu nom', how: '?mock&board=me → pas 2 (#select-podium, només ≥ 600×600)', run: async h => { await toSelect(h); await open(h, 'stats-notice-menu').catch(() => {}); await $c(h, '#stats-notice-ok').catch(() => {}); await wait(h, 600); await $c(h, '#select-next'); await until(h, () => !document.getElementById('select-podium')?.hidden, null, 15000).catch(() => {}); await wait(h, 1400); } }],
+  { group: 'podium', scenes: [{ code: 'S29', name: 'Selector: classificació de la cançó amb el teu nom', how: '?mock&board=me → selector (.hs-board .hs-ranked)', run: async h => { await toSelect(h); await open(h, 'stats-notice-menu').catch(() => {}); await $c(h, '#stats-notice-ok').catch(() => {}); await wait(h, 600); if (await has(h, '.hs-song[data-song-id="mulassa-valls"]')) await $c(h, '.hs-song[data-song-id="mulassa-valls"]').catch(() => {}); await until(h, () => !!document.querySelector('.hs-song.on .hs-board .hs-ranked'), null, 15000).catch(() => {}); await wait(h, 1400); } }],
     query: 'mock&board=me', vps: ['V6', 'V7', 'V8', 'V9'], vpsOther: ['V7'], storage: { 'gpu-hint': 'off', 'ios-hint': 'off' } },
   { group: 'review-profile', scenes: [review('S16', '', 'Perfil', 'profile-guest', 'account-menu')] },
   { group: 'review-seasons', scenes: [review('S17', '', 'Saló de la fama', 'seasons', 'seasons-menu')] },
@@ -137,7 +158,7 @@ export const SCENES = [
     boot: 'splash', noLang: true, locale: 'es-ES', storage: { 'gpu-hint': 'off' }, vps: STRESS_VPS, langs: ['ca'] },
   { group: 'lang-notice', scenes: [{ code: 'S27', name: 'Avís d’idioma no carregat (ja)', how: '?lang=ja amb el paquet del català bloquejat → #lang-notice', run: async h => { await until(h, () => document.getElementById('lang-notice'), null, 40000); await h.page.evaluate(() => { document.getElementById('loader').style.display = 'none'; }); await wait(h, 300); } }], // the cover is lifted by hand: it would hide the 6 s notice
     boot: 'blockLocale', forceLang: 'ja', vps: STRESS_VPS, langs: ['ca'] },
-  { group: 'rotate', scenes: [{ code: 'S28', name: 'Coberta «gira el mòbil» (tàctil)', how: 'context tàctil (hasTouch) en un viewport horitzontal/tauleta + mode foto', run: async h => { await toSelect(h); await $c(h, '#select-free').catch(() => {}); await wait(h, 2000); } }],
+  { group: 'rotate', scenes: [{ code: 'S28', name: 'Coberta «gira el mòbil» (tàctil)', how: 'context tàctil (hasTouch) en un viewport horitzontal/tauleta', run: async h => { await toSelect(h); await wait(h, 2000); } }],
     pointer: 'touch', vps: ['V4', 'V5', 'V6'], vpsOther: ['V4'], query: 'mock', storage: { 'gpu-hint': 'off', 'ios-hint': 'off' } },
 ];
 
@@ -325,7 +346,7 @@ function AUDIT({ lang, loader, catWords, shared }) {
   }
   // --- balanced layout (uipolish/scripts/measure-rows.js): margins and dead bands in the leaf cards
   if (window.measureRows) {
-    const cands = modal ? [...modal.children].filter(c => vis(c) && [...c.children].filter(vis).length >= 3) : ['#select-info', '#select-bottom', '#select-act'].map(s => document.querySelector(s)).filter(e => e && vis(e));
+    const cands = modal ? [...modal.children].filter(c => vis(c) && [...c.children].filter(vis).length >= 3) : ['#home-select .hs-col', '#hs-body', '.hs-foot'].map(s => document.querySelector(s)).filter(e => e && vis(e));
     cands.slice(0, 8).forEach((el, i) => {
       el.setAttribute('data-mr', i); let m; try { m = window.measureRows(`[data-mr="${i}"]`); } catch { m = null; } el.removeAttribute('data-mr');
       if (!m || m.error || !m.gaps || m.gaps.length < 3 || m.overflow > 2 || m.gaps.some(x => x < -1)) return; // a scrolling or clipped card has no honest rhythm
@@ -457,7 +478,7 @@ function writeReport(db) {
   if (rows.length > 400) L.push('', `(… ${rows.length - 400} grups més a findings.json)`);
   L.push('', '## Límits coneguts', '', '- El text del canvas (HUD) només s’audita com a cadenes (claus, català, pseudo, glifs absents, esprits tallats), no com a posició final a la pantalla: es veu a les captures.',
     '- «Català en una pàgina d’un altre idioma» és una heurística de paraules; els noms propis i les dades de prova poden donar falsos positius (gravetat baixa/mitjana).',
-    '- Els marges i buits morts usen `~/.agents/skills/uipolish/scripts/measure-rows.js` només a les targetes fulla (diàleg i els seus fills, `#select-info`, `#select-bottom`, `#select-act`).',
+    '- Els marges i buits morts usen `~/.agents/skills/uipolish/scripts/measure-rows.js` només a les targetes fulla (diàleg i els seus fills, `#home-select .hs-col`, `#hs-body`, `.hs-foot`).',
     '- Cap escena fabrica una partida real: S11/S12 van amb `?autoplay`, S13/S14/S15–S22 amb `?final`/`?stars` i el mock en memòria.');
   const fixes = join(OUT, 'fixes.md'); // the triage's B (already at HEAD) and C (tool false positives) with their reasons, kept by hand in fixes.md
   const fixes2 = join(OUT, 'fixes-integrat.md'); // F2: the merged state's triage, ahead of F1's

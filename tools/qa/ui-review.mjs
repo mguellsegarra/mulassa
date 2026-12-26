@@ -53,7 +53,22 @@ const perfil = async h => { await settings(h); await click(h, '#settings-profile
 const profileStep = btn => async h => { await perfil(h); await click(h, btn); await open(h, 'profile-menu'); await wait(h); };
 const mailStep = (address = 'prova@exemple.cat', code = false) => async h => { await profileStep('#profile-main')(h); await type(h, '#profile-email', address); await click(h, '#profile-send');
   await until(h, () => document.getElementById('profile-code')?.checkVisibility() && !document.getElementById('profile-send').disabled); if (code) { await type(h, '#profile-code', code); await click(h, '#profile-send'); await until(h, () => document.getElementById('profile-status').textContent); } await wait(h); };
-const level2 = async h => { await select(h); await click(h, '#select-next'); await wait(h, 1400); await clearGreeting(h); }; // the greeting can arrive late, over the step
+const level2 = async h => {
+  await select(h);
+  if (await h.page.evaluate(() => !!document.querySelector('.hs-song[data-song-id="mulassa-valls"]'))) {
+    await click(h, '.hs-song[data-song-id="mulassa-valls"]'); await wait(h, 400);
+  }
+  for (let i = 0; i < 4 && await h.page.evaluate(() => document.getElementById('select')?.dataset.step !== 'level'); i++) {
+    await click(h, '#hs-pri'); await wait(h, 600);
+  }
+  await wait(h, 800); await clearGreeting(h); // the greeting can arrive late, over the step
+};
+const openGallery = async (h, town = null) => {
+  await select(h);
+  await click(h, '[data-start-by="figures"]'); await wait(h, 500);
+  await click(h, '[data-open-all-figs]'); await open(h, 'hs-modal');
+  if (town) { await click(h, '#hs-m-town-btn'); await wait(h, 300); await click(h, `[data-town-opt="${town}"]`); await wait(h, 900); }
+};
 const practice = async h => { await select(h); await dbg(h, 'startPractice'); await wait(h, 6000); };
 const pause = async h => { await practice(h); await h.page.keyboard.press('Escape'); await open(h, 'pause-menu'); await wait(h); };
 const results = async h => { await until(h, () => document.querySelector('#results-actions')?.checkVisibility?.(), null, 40000); await wait(h, 3500); };
@@ -88,17 +103,17 @@ export const SCREENS = [
   S(F1, 'E09', ACC.guest, 'Avís d\'insígnies: sense correu confirmat (s\'obre sol)', rev('badge-news-guest'), review, '#badge-news-menu', { greeting: true }),
   S(F1, 'E10', ACC.verified, 'Avís d\'insígnies → tria la insígnia', rev('badge-news-confirmed'), async h => { await review(h); await click(h, '#badge-news-go'); await open(h, 'badge-menu'); await wait(h); }, '#badge-menu', { greeting: true }),
 
-  ...Object.entries({ new: 'S01', guest: 'S02', verified: 'S03' }).map(([a, id]) => S(F2, id, ACC[a], 'Selector, pas 1 (figura)', acc(a), select, '#select-next', { storage: { ...OFF, 'stats-notice': '1' } })),
-  S(F2, 'S04', ACC.new, 'Selector, pas 2 (nivells), sense resultats', acc('new'), level2, '#select-play'),
-  S(F2, 'S05', ACC.verified, 'Selector, pas 2 amb rècord i posició', 'demo&account=verified&board=me', level2, '#select-play'),
-  S(F2, 'S06', ACC.verified, 'Selector, pas 1 del Drac', 'mock&account=verified&figura=drac', select, '#select-next'),
-  S(F2, 'S07', 'tots', 'Figura pendent (panell)', 'mock', async h => { await select(h); await click(h, '.sel-pill[data-town="tarragona"]'); await wait(h, 2200); }, '#select-pending'),
-  S(F2, 'S09', ACC.verified, 'Figura pendent: ofereix material', acc('verified'), async h => { await select(h); await click(h, '.sel-pill[data-town="tarragona"]'); await wait(h, 1500); await click(h, '#aviat-material'); await open(h, 'feedback-menu'); await wait(h); }, '#feedback-menu'),
-  S(F2, 'S10', ACC.verified, 'Figura pendent: proposa una figura', acc('verified'), async h => { await select(h); await click(h, '.sel-card:last-child'); await wait(h, 1500); await click(h, '#aviat-propose'); await open(h, 'feedback-menu'); await wait(h); }, '#feedback-menu'),
-  S(F2, 'S11', ACC.guest, 'Posar un cor sense correu confirmat', acc('guest'), async h => { await select(h); await click(h, '.sel-pill[data-town="tarragona"]'); await wait(h, 1500); await click(h, '#aviat-heart'); await open(h, 'gate-menu'); await wait(h); }, '#gate-menu'),
-  S(F2, 'S12', ACC.new, 'Posar un cor sense perfil', acc('new'), async h => { await select(h); await click(h, '.sel-pill[data-town="tarragona"]'); await wait(h, 1500); await click(h, '#aviat-heart'); await open(h, 'gate-menu'); await wait(h); }, '#gate-menu'),
-  S(F2, 'S13', ACC.new, 'Cor sense perfil: crea el perfil i segueix al correu', acc('new'), async h => { await select(h); await click(h, '.sel-pill[data-town="tarragona"]'); await wait(h, 1500); await click(h, '#aviat-heart'); await open(h, 'gate-menu'); await click(h, '#gate-go'); await open(h, 'profile-menu'); await type(h, '#profile-alias', 'Timbaler321'); await click(h, '#profile-send'); await until(h, () => document.getElementById('profile-email')?.checkVisibility()); await wait(h); }, '#profile-email'),
-  S(F2, 'S08', 'tots', 'Com es juga', 'mock', async h => { await select(h); await click(h, '#select-howto'); await open(h, 'howto-menu'); await wait(h); }, '#howto-menu'),
+  ...Object.entries({ new: 'S01', guest: 'S02', verified: 'S03' }).map(([a, id]) => S(F2, id, ACC[a], 'Selector, pas 1 (cançons)', acc(a), select, '#hs-pri', { storage: { ...OFF, 'stats-notice': '1' } })),
+  S(F2, 'S04', ACC.new, 'Selector, nivells, sense resultats', acc('new'), level2, '.hs-lvl'),
+  S(F2, 'S05', ACC.verified, 'Selector, nivells amb rècord i posició', 'demo&account=verified&board=me', level2, '.hs-lvl'),
+  S(F2, 'S06', ACC.verified, 'Selector, pas 1 del Drac', 'mock&account=verified&figura=drac', select, '#hs-pri'),
+  S(F2, 'S07', 'tots', 'Figura pendent (galeria)', 'mock', async h => { await openGallery(h, 'tarragona'); await wait(h, 1000); }, '#hs-m-detail'),
+  S(F2, 'S09', ACC.verified, 'Figura pendent: ofereix material', acc('verified'), async h => { await openGallery(h, 'tarragona'); await click(h, '[data-pend-help]'); await open(h, 'feedback-menu'); await wait(h); }, '#feedback-menu'),
+  S(F2, 'S10', ACC.verified, 'Figura pendent: proposa una figura', acc('verified'), async h => { await openGallery(h); await click(h, '[data-pend-propose]'); await open(h, 'feedback-menu'); await wait(h); }, '#feedback-menu'),
+  S(F2, 'S11', ACC.guest, 'Posar un cor sense correu confirmat', acc('guest'), async h => { await openGallery(h, 'tarragona'); await click(h, '#hs-m-detail [data-heart-id]'); await open(h, 'gate-menu'); await wait(h); }, '#gate-menu'),
+  S(F2, 'S12', ACC.new, 'Posar un cor sense perfil', acc('new'), async h => { await openGallery(h, 'tarragona'); await click(h, '#hs-m-detail [data-heart-id]'); await open(h, 'gate-menu'); await wait(h); }, '#gate-menu'),
+  S(F2, 'S13', ACC.new, 'Cor sense perfil: crea el perfil i segueix al correu', acc('new'), async h => { await openGallery(h, 'tarragona'); await click(h, '#hs-m-detail [data-heart-id]'); await open(h, 'gate-menu'); await click(h, '#gate-go'); await open(h, 'profile-menu'); await type(h, '#profile-alias', 'Timbaler321'); await click(h, '#profile-send'); await until(h, () => document.getElementById('profile-email')?.checkVisibility()); await wait(h); }, '#profile-email'),
+  S(F2, 'S08', 'tots', 'Com es juga', 'mock', async h => { await level2(h); await click(h, '[data-open-howto]'); await open(h, 'howto-menu'); await wait(h); }, '#howto-menu'),
 
   ...Object.entries({ new: 'C01', verified: 'C02' }).map(([a, id]) => S(F3, id, ACC[a], 'Configuració', acc(a), settings, '#settings-menu')),
   S(F3, 'C04', 'tots', 'Ajusta la sincronia: inici', 'mock', fromSettings('#settings-sync', 'sync-menu'), '#sync-menu'),
@@ -126,7 +141,7 @@ export const SCREENS = [
   S(F5, 'J03', 'tots', 'Pausa: confirmació de sortida', 'mock', async h => { await pause(h); await click(h, '#exit'); await wait(h, 700); }, '#pause-confirmation'),
   S(F5, 'J04', 'tots', 'Partida', 'mock&autoplay&from=40', async h => { await select(h); await dbg(h, 'choose', 1); await wait(h, 5000); }, '#pause', { storage: SEEN }),
   S(F5, 'J05', 'tots', 'Col·lapse', 'mock&autoplay&from=40', async h => { await select(h); await dbg(h, 'choose', 1); await wait(h, 5000); await dbg(h, 'collapse'); await wait(h, 1800); }, 'canvas', { storage: SEEN }),
-  S(F5, 'J06', 'tots', 'Demostració: fulla final', 'mock', async h => { await select(h); await click(h, '#select-watch'); await wait(h, 2500); await dbg(h, 'finish'); await open(h, 'watch-menu'); await wait(h); }, '#watch-menu', { storage: SEEN }),
+  S(F5, 'J06', 'tots', 'Demostració: fulla final', 'mock', async h => { await select(h); if (await h.page.evaluate(() => !!document.querySelector('.hs-song[data-song-id="mulassa-valls"]'))) { await click(h, '.hs-song[data-song-id="mulassa-valls"]'); await wait(h, 400); } await click(h, '.hs-song.on [data-watch-song]'); await wait(h, 2500); await dbg(h, 'finish'); await open(h, 'watch-menu'); await wait(h); }, '#watch-menu', { storage: SEEN }),
 
   S(F6, 'R01', 'tots', 'Resultats, 0 estrelles', 'stars=0', results, '#results-actions'),
   S(F6, 'R02', 'tots', 'Resultats, 2 estrelles', 'stars=2', results, '#results-actions'),

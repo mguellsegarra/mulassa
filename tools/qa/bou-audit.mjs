@@ -1,7 +1,6 @@
 #!/usr/bin/env node
-// Dev tool (never built): the Bou's moving parts audited in motion for fusions and flicker, as the dev viewer
-// (tools/dev/bou.html) poses it: the game's whole dance on its song (figures/bou/bou-motion.js: path, turns, planned steps,
-// the tail), the head's gags on the beat. Every box the model is built from is recorded (Vox.box), the moving ones are carried into the body's
+// Dev tool (never built): the Bou's moving parts audited in motion for fusions and flicker, dancing the game's whole
+// dance on its song (figures/bou/bou-motion.js: path, turns, planned steps, the tail), the head's gags on the beat. Every box the model is built from is recorded (Vox.box), the moving ones are carried into the body's
 // frame each sample, and two checks run:
 // - fusion: a moving box entering a box of another part deeper than it does at rest (SAT on oriented boxes);
 // - flicker: two faces of different colour, coplanar and overlapping, in the rest pose (z-fighting).
