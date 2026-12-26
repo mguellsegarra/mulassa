@@ -11,6 +11,12 @@ assert.equal(drawsIn(60), 0, 'then a second of it draws nothing');
 document.hidden = true; drawsIn(1); document.hidden = false;
 assert(drawsIn(4) > 0, 'back on the tab it is drawn again');
 assert.equal(drawsIn(60), 0);
+run('innerWidth += 100; resizeIfChanged();'); // the event's own resize, before any frame sees the new size
+assert(drawsIn(4) > 0, 'a resize blanks the canvas: it is drawn again');
+assert.equal(drawsIn(60), 0, 'and rests again');
+run('resize();'); // a turn re-measures even at the same size
+assert(drawsIn(4) > 0, 'a resize to the same size is drawn again too');
+assert.equal(drawsIn(60), 0);
 run('G.resuming = 1e9;');
 assert(drawsIn(10) >= 5, 'the 3, 2, 1 draws');
 console.log('a paused run rests, and draws again when it must ok');
