@@ -15,11 +15,6 @@
   "ui.badge.entry": "Cambiar a insignia",
   "ui.badge.title": "Escolle unha insignia",
   "ui.badge.editTip": "Cambia aquí a túa insignia!",
-  "ui.badgeNews.confirmed.title": "Escolle xa a túa insignia",
-  "ui.badgeNews.confirmed.text": "Lévaa xunto ao teu nome, nas clasificacións e nas tarxetas",
-  "ui.badgeNews.confirmed.go": "Próbao",
-  "ui.badgeNews.guest.title": {"one": "{n} insignia agárdate", "other": "{n} insignias agárdante"},
-  "ui.badgeNews.guest.text": "Grupos, vilas, bandeiras e asociacións. Confirma o correo e escolle a túa",
   "ui.board.alias.1": "Timbaler",
   "ui.board.alias.2": "Portador",
   "ui.board.alias.3": "Gegant",
@@ -452,8 +447,6 @@
   "ui.material.placeholder": "Cóntanos que tes e onde o podemos atopar…",
   "ui.entity.placeholder": "Cóntanos que che gustaría facer…",
   "ui.help.title": "Quero axudar",
-  "ui.hearts.tip.singular": "Un corazón para ti!",
-  "ui.hearts.tip.plural": "Un corazón para vós!",
   "ui.hearts.failed": "Non se puido gardar. Téntao de novo",
   "ui.code.open": "Abrir GitHub",
   "ui.news.title": "Agora, minixogos!",
@@ -465,5 +458,10 @@
   "ui.news.memoryDesc": "Fai parellas coas figuras do cortexo",
   "ui.news.alchemyDesc": "Combina elementos e crea novos",
   "ui.news.play": "Xoga",
-  "ui.news.playGame": "Xoga a {name}"
+  "ui.news.playGame": "Xoga a {name}",
+  "ui.homeSelect.towns": "Localidades",
+  "ui.homeSelect.changeFigure": "Cambia de figura",
+  "ui.homeSelect.play": "A BAILAR!",
+  "ui.homeSelect.watch": "Mira o baile",
+  "ui.homeSelect.github": "Colabora en GitHub"
 }

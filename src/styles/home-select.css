@@ -30,8 +30,8 @@ body[data-home-shown] :is(#free, #music, #settings) { zoom: 1 !important; }
   body[data-home-shown] :is(#free, #music, #settings) { zoom: 1.22 !important; }
 }
 
-/* Hide legacy selector nodes while home-v2 owns #select. On mobile (<900px) keep the top-left .sel-logo inline with corner buttons; on desktop/tablet show our big .hs-logo inside .hs-col. */
-#select[data-home-v2] > :is(#select-towns, #select-info, #select-pending, #select-bottom, .sel-logo-line) { display: none !important; }
+/* On mobile (<900px) keep the top-left .sel-logo inline with corner buttons; on desktop/tablet show our big .hs-logo inside .hs-col. */
+#select[data-home-v2] > .sel-logo-line { display: none !important; }
 @media (min-width: 900px) and (min-height: 600px) {
   #select[data-home-v2] > .sel-logo { display: none !important; }
 }

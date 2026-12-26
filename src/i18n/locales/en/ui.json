@@ -15,11 +15,6 @@
   "ui.badge.entry": "Change badge",
   "ui.badge.title": "Choose a badge",
   "ui.badge.editTip": "Change your badge here!",
-  "ui.badgeNews.confirmed.title": "You can now choose a badge",
-  "ui.badgeNews.confirmed.text": "Wear it next to your name, on leaderboards and on player cards",
-  "ui.badgeNews.confirmed.go": "Try it",
-  "ui.badgeNews.guest.title": {"one": "{n} badge awaits you", "other": "{n} badges await you"},
-  "ui.badgeNews.guest.text": "Groups, towns, flags and clubs. Confirm your email and pick yours",
   "ui.board.alias.1": "Timbaler",
   "ui.board.alias.2": "Portador",
   "ui.board.alias.3": "Gegant",
@@ -452,8 +447,6 @@
   "ui.material.placeholder": "Tell us what you have and where to find it…",
   "ui.entity.placeholder": "Tell us what you'd like to do…",
   "ui.help.title": "I want to help",
-  "ui.hearts.tip.singular": "A heart for you!",
-  "ui.hearts.tip.plural": "A heart for you all!",
   "ui.hearts.failed": "Couldn't save it. Try again",
   "ui.code.open": "Open GitHub",
   "ui.news.title": "Mini-games are here!",
@@ -465,5 +458,10 @@
   "ui.news.memoryDesc": "Match the parade figures",
   "ui.news.alchemyDesc": "Combine elements to make new ones",
   "ui.news.play": "Play",
-  "ui.news.playGame": "Play {name}"
+  "ui.news.playGame": "Play {name}",
+  "ui.homeSelect.towns": "Towns",
+  "ui.homeSelect.changeFigure": "Change figure",
+  "ui.homeSelect.play": "LET’S DANCE!",
+  "ui.homeSelect.watch": "Watch the dance",
+  "ui.homeSelect.github": "Contribute on GitHub"
 }

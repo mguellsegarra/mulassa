@@ -15,11 +15,6 @@
   "ui.badge.entry": "Cambia la insignia",
   "ui.badge.title": "Elige una insignia",
   "ui.badge.editTip": "¡Cambia aquí tu insignia!",
-  "ui.badgeNews.confirmed.title": "Ya puedes elegir una insignia",
-  "ui.badgeNews.confirmed.text": "Llévala junto a tu nombre, en las clasificaciones y en las tarjetas",
-  "ui.badgeNews.confirmed.go": "Pruébalo",
-  "ui.badgeNews.guest.title": {"one": "Te espera {n} insignia", "other": "Te esperan {n} insignias"},
-  "ui.badgeNews.guest.text": "Collas, pueblos, banderas y entidades. Confirma tu correo y elige la tuya",
   "ui.board.alias.1": "Timbaler",
   "ui.board.alias.2": "Portador",
   "ui.board.alias.3": "Gegant",
@@ -452,8 +447,6 @@
   "ui.material.placeholder": "Cuéntanos qué tienes y dónde podemos encontrarlo…",
   "ui.entity.placeholder": "Cuéntanos qué te gustaría hacer…",
   "ui.help.title": "Quiero ayudar",
-  "ui.hearts.tip.singular": "¡Un corazón para ti!",
-  "ui.hearts.tip.plural": "¡Un corazón para vosotros!",
   "ui.hearts.failed": "No se ha podido guardar. Vuelve a intentarlo",
   "ui.code.open": "Abrir GitHub",
   "ui.news.title": "¡Ahora, minijuegos!",
@@ -465,5 +458,10 @@
   "ui.news.memoryDesc": "Empareja las figuras del cortejo",
   "ui.news.alchemyDesc": "Combina elementos y crea nuevos",
   "ui.news.play": "Juega",
-  "ui.news.playGame": "Juega a {name}"
+  "ui.news.playGame": "Juega a {name}",
+  "ui.homeSelect.towns": "Pueblos",
+  "ui.homeSelect.changeFigure": "Cambia de figura",
+  "ui.homeSelect.play": "¡A BAILAR!",
+  "ui.homeSelect.watch": "Mira el baile",
+  "ui.homeSelect.github": "Colabora en GitHub"
 }

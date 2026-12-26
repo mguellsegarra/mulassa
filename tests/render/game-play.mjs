@@ -144,7 +144,7 @@ run(`var preWatch = { chip, stored }; stored = {}; songNow = 0; var watchSfx = [
     sfx(k) { watchSfx.push(k); }, start() { this.t0 = 0; return Promise.resolve(true); }, now: () => songNow };
   offsetMs = 0; G.state = 'select'; G.paused = false;
   var toLevels = 0; Object.assign(sheets.select, { figure: selectedFigure, pending: false, toLevels() { toLevels++; } }); // (the selector is stubbed here)`);
-nodes.get('select-watch').listeners.click();
+run('sheets.watch.start();');
 assert(run("G.state === 'play' && G.watch && G.diff === 1 && !G.practice"), 'Com es juga starts the demo on NORMAL, never the practice');
 assert.equal(nodes.get('watch-song').textContent, run('selectedFigure.song'), 'the label names the dance');
 run(`var watchFirst = G.chart.find(n => !n.balloon && !n.big && !n.end); songNow = watchFirst.t; press('L', { timeStamp: 0 });`);
@@ -163,7 +163,7 @@ keyHandlers.forEach(h => h({ code: 'Space', target: { tagName: 'BUTTON' }, preve
 assert.equal(run('G.state'), 'results', 'Space acts on the sheet, not on the results behind it');
 nodes.get('watch-play').listeners.click();
 assert(run("G.state === 'select' && !G.watch && toLevels === 1 && sheets.select.shown") && !nodes.get('watch-menu').open, '«Juga-hi»: the selector, on its level step');
-nodes.get('select-watch').listeners.click(); run('togglePause();');
+run('sheets.watch.start();'); run('togglePause();');
 assert(run('G.paused && G.watch') && nodes.get('pause-sync').hidden, 'its pause has no sync');
 assert.equal(nodes.get('restart-label').textContent, 'Torna a començar');
 const demoChart = run('G.chart');
@@ -172,7 +172,7 @@ assert(run('!G.paused && G.watch') && run('G.chart') !== demoChart, 'restart nee
 run('togglePause();'); nodes.get('exit').listeners.click();
 assert(run("G.state === 'select' && !G.watch && !G.paused"), 'neither does leaving');
 // «Fes un tomb» over the demo: the only way into free play on a phone (the selector's song row has no room for it)
-nodes.get('select-watch').listeners.click(); run('updateControls();');
+run('sheets.watch.start();'); run('updateControls();');
 assert.equal(nodes.get('watch-walk').hidden, false, '«Fes un tomb» shows over the playing demo');
 run('togglePause(); updateControls();');
 assert.equal(nodes.get('watch-walk').hidden, true, 'and hides under its pause');

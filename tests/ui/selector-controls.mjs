@@ -14,12 +14,11 @@ assert(chrome > layer, 'original toolbar buttons sit above the selector and both
 assert(!/id="select-(board|back)"/.test(html), 'no title-loop back button');
 // No corner podium: the ranking line under the song opens Classificacions, ⚙ keeps its row
 assert(!/id="leaders"/.test(html) && !/#leaders/.test(css + readFileSync(new URL('../../src/styles/base.css', import.meta.url), 'utf8') + readFileSync(new URL('../../src/styles/feedback.css', import.meta.url), 'utf8')), 'no #leaders anywhere');
-assert(!html.includes('id="aviat-menu"') && !html.includes('id="aviat-close"'), 'pending information is part of the selector, with no dialog');
-assert.match(html, /<section id="select-pending"/);
+assert(!html.includes('id="aviat-menu"') && !html.includes('id="aviat-close"'), 'pending information has no legacy dialog');
 assert.match(css, /body\.view-mode #select/);
 // The selector's logo: the title's lettering top-left, inside #select (photo mode hides it with the selector), never a control.
 const logoTag = html.match(/<svg class="sel-logo"[^>]*>/)?.[0] ?? '';
-assert(html.indexOf('class="sel-logo"') > html.indexOf('<section id="select"') && html.indexOf('class="sel-logo"') < html.indexOf('id="select-towns"'), 'the logo is the selector\'s first child');
+assert(html.indexOf('class="sel-logo"') > html.indexOf('<section id="select"'), 'the logo lives inside the selector');
 assert(/aria-hidden="true"/.test(logoTag) && /focusable="false"/.test(logoTag), 'the logo is decorative (the page H1 names the game)');
 assert.match(css, /#select > \.sel-logo \{[^}]*pointer-events: none/);
 // Portrait phones: three 44 px buttons right-aligned with --cb-g between them; the logo gets the rest (12 px edges, 10 px to
@@ -428,25 +427,4 @@ console.log('practice/game input routing: keyboard, mouse/touch pad and bubbling
   let pinch = false; for (const f of handlers.gesturestart || []) f({ preventDefault() { pinch = true; } });
   assert(pinch, "Safari's pinch never zooms the page");
   console.log('double-tap zoom guard ok');
-}
-
-// The strip's arrow capsule: the screen's middle, unless a town pill shares its band there (667×375: the pills' own row).
-{
-  const { navX } = await import('../../src/ui/select-strip.js');
-  const box = (left, top, right, bottom) => ({ getBoundingClientRect: () => ({ left, top, right, bottom, width: right - left }) });
-  const carousel = box(0, 120, 667, 300), win = { innerWidth: 667 };
-  assert.equal(navX(win, { children: [box(12, 72, 100, 116)] }, carousel, 1), 333.5, 'no pill under it: the middle');
-  assert.equal(navX(win, { children: [box(12, 72, 100, 116), box(110, 72, 390, 116)] }, carousel, 1), 458, 'a pill under the middle: just right of it');
-  assert.equal(navX(win, { children: [box(110, 4, 390, 48)] }, carousel, 1), 333.5, 'pills in the header, far above: the middle');
-  assert.equal(navX(win, { children: [box(300, 72, 660, 116)] }, carousel, 1), 603, 'never past the screen edge');
-  assert.equal(navX({ innerWidth: 668 }, { children: [] }, box(287, 352, 668, 502), 1), 190.5, 'a pending card takes the left: the middle of the strip\'s room, not the screen\'s, which falls on the card');
-}
-{ // the FLIP (pending → playable): the primary slides; Ball lliure, hidden before, waits for the slide and fades in instead of popping over it
-  const { setupFlip } = await import('../../src/ui/select-flip.js');
-  const btn = (x, w) => ({ x, w, anims: [], getBoundingClientRect() { return { left: this.x, top: 0, width: this.w, height: this.w && 48 }; }, getAnimations() { return []; }, animate(k, o) { this.anims.push(k); return { finished: Promise.resolve(), cancel() {} }; } });
-  const next = btn(155, 315), free = btn(0, 0), win = { performance: { now: () => 0 }, getComputedStyle: () => ({ zoom: '1' }) };
-  const flip = setupFlip({ win, root: {}, els: () => [next, free], reduced: () => false });
-  flip.snap(true); next.x = 78; free.x = 383; free.w = 185; flip.play();
-  assert.ok(next.anims[0]?.transform, 'the primary slides from its old place');
-  assert.deepEqual(free.anims[0]?.opacity, [0, 0, 1], 'the newly shown button fades in after the slide, never pops in at once');
 }

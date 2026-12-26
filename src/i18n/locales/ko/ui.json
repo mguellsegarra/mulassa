@@ -15,11 +15,6 @@
   "ui.badge.entry": "배지 바꾸기",
   "ui.badge.title": "배지 선택",
   "ui.badge.editTip": "여기서 배지를 바꿀 수 있어요!",
-  "ui.badgeNews.confirmed.title": "이제 배지를 고를 수 있어요",
-  "ui.badgeNews.confirmed.text": "이름 옆에 달아 순위표와 플레이어 카드에 표시해 보세요",
-  "ui.badgeNews.confirmed.go": "골라 보기",
-  "ui.badgeNews.guest.title": {"other": "배지 {n}개가 기다려요"},
-  "ui.badgeNews.guest.text": "축제 단체, 마을, 깃발, 협회 배지가 있어요. 이메일을 인증하고 골라 보세요",
   "ui.board.alias.1": "Timbaler",
   "ui.board.alias.2": "Portador",
   "ui.board.alias.3": "Gegant",
@@ -440,8 +435,6 @@
   "ui.material.placeholder": "어떤 자료가 있고 어디서 볼 수 있는지 알려줘요…",
   "ui.entity.placeholder": "어떤 일을 하고 싶은지 알려줘요…",
   "ui.help.title": "돕고 싶어요",
-  "ui.hearts.tip.singular": "너에게 하트를!",
-  "ui.hearts.tip.plural": "너희에게 하트를!",
   "ui.hearts.failed": "저장하지 못했어요. 다시 시도해 주세요",
   "ui.code.open": "GitHub 열기",
   "ui.news.title": "미니게임이 왔어요!",
@@ -453,5 +446,10 @@
   "ui.news.memoryDesc": "축제 인형의 짝을 찾아요!",
   "ui.news.alchemyDesc": "원소를 합쳐 새로운 걸 만들어요",
   "ui.news.play": "시작",
-  "ui.news.playGame": "{name} 시작"
+  "ui.news.playGame": "{name} 시작",
+  "ui.homeSelect.towns": "지역",
+  "ui.homeSelect.changeFigure": "캐릭터 바꾸기",
+  "ui.homeSelect.play": "춤춰봐요!",
+  "ui.homeSelect.watch": "춤 보기",
+  "ui.homeSelect.github": "GitHub에서 함께 만들기"
 }

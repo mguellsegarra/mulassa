@@ -15,7 +15,7 @@ export function setupHomeSelectModal({
   keyboard = () => false, hearts, sfx = () => {}, onPick = () => {}, onWrite = () => {},
 }) {
   const groups = figureGroups();
-  const towns = escapeHtml(tr('html.selectTowns.aria'));
+  const towns = escapeHtml(tr('ui.homeSelect.towns'));
   const modalEl = doc.createElement('dialog');
   modalEl.id = 'hs-modal';
   modalEl.className = 'sheet';

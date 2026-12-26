@@ -15,11 +15,6 @@
   "ui.badge.title": "Tria una insígnia",
   "ui.badge.editTip": "Aquí pots canviar la insígnia!",
   "ui.badge.towns": "Poblacions",
-  "ui.badgeNews.confirmed.title": "Ja pots triar una insígnia",
-  "ui.badgeNews.confirmed.text": "Porta-la al costat del teu nom, a les classificacions i a les targetes",
-  "ui.badgeNews.confirmed.go": "Prova-ho",
-  "ui.badgeNews.guest.title": {"one": "{n} insígnia t’espera", "other": "{n} insígnies t’esperen"},
-  "ui.badgeNews.guest.text": "Colles, pobles, banderes i entitats. Confirma el correu i tria la teva",
   "ui.board.alias.1": "Timbaler",
   "ui.board.alias.2": "Portador",
   "ui.board.alias.3": "Gegant",
@@ -452,8 +447,6 @@
   "ui.material.placeholder": "Explica'ns què tens i on ho podem trobar…",
   "ui.entity.placeholder": "Explica'ns què t'agradaria fer…",
   "ui.help.title": "Vull ajudar",
-  "ui.hearts.tip.singular": "Un cor per a tu!",
-  "ui.hearts.tip.plural": "Un cor per a vosaltres!",
   "ui.hearts.failed": "No s'ha pogut desar. Torna-ho a provar",
   "ui.code.open": "Obre GitHub",
   "ui.news.title": "Ara, minijocs!",
@@ -465,5 +458,10 @@
   "ui.news.memoryDesc": "Fes parelles amb el Seguici",
   "ui.news.alchemyDesc": "Combina elements i crea’n de nous",
   "ui.news.play": "Juga",
-  "ui.news.playGame": "Juga a {name}"
+  "ui.news.playGame": "Juga a {name}",
+  "ui.homeSelect.towns": "Pobles",
+  "ui.homeSelect.changeFigure": "Canvia de figura",
+  "ui.homeSelect.play": "A BALLAR!",
+  "ui.homeSelect.watch": "Mira el ball",
+  "ui.homeSelect.github": "Col·labora a GitHub"
 }

@@ -15,11 +15,6 @@
   "ui.badge.entry": "バッジを変更",
   "ui.badge.title": "バッジを選ぶ",
   "ui.badge.editTip": "ここでバッジを変えられるよ！",
-  "ui.badgeNews.confirmed.title": "バッジを選べます",
-  "ui.badgeNews.confirmed.text": "名前の横にバッジを付けて、ランキングやプレイヤーカードに表示できます",
-  "ui.badgeNews.confirmed.go": "試してみる",
-  "ui.badgeNews.guest.title": {"other": "{n}種類のバッジが待っています"},
-  "ui.badgeNews.guest.text": "祭りの団体、町、旗、協会のバッジ。メールアドレスを確認して、お気に入りを選びましょう",
   "ui.board.alias.1": "Timbaler",
   "ui.board.alias.2": "Portador",
   "ui.board.alias.3": "Gegant",
@@ -440,8 +435,6 @@
   "ui.material.placeholder": "どんな資料があり、どこで見られるか教えてね…",
   "ui.entity.placeholder": "やってみたいことを教えてね…",
   "ui.help.title": "手伝いたい",
-  "ui.hearts.tip.singular": "君にハートを！",
-  "ui.hearts.tip.plural": "みんなにハートを！",
   "ui.hearts.failed": "保存できませんでした。もう一度試してね",
   "ui.code.open": "GitHubを開く",
   "ui.news.title": "ミニゲーム登場！",
@@ -453,5 +446,10 @@
   "ui.news.memoryDesc": "パレードの人形で絵合わせ！",
   "ui.news.alchemyDesc": "要素を合わせて新しいものを作ろう",
   "ui.news.play": "あそぶ",
-  "ui.news.playGame": "{name}であそぶ"
+  "ui.news.playGame": "{name}であそぶ",
+  "ui.homeSelect.towns": "町",
+  "ui.homeSelect.changeFigure": "仲間を変更",
+  "ui.homeSelect.play": "踊ろう！",
+  "ui.homeSelect.watch": "踊りを見る",
+  "ui.homeSelect.github": "GitHubで協力する"
 }

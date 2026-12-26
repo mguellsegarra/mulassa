@@ -29,10 +29,8 @@ import { setupShare } from './share-ui.js';
 import { reportAccount } from '../services/account-report.js';
 import { setupProfile } from './profile-ui.js';
 import { setupBadges } from './badge-picker.js';
-import { setupBadgeNews } from './badge-news.js';
 import { setupConfirmGate } from './confirm-gate.js';
 import { setupHearts } from './figure-hearts.js';
-import { setupHeartTip } from './heart-tip.js';
 import { setupGamesTip } from './games-tip.js';
 import { setupBadgeTip } from './badge-tip.js';
 import { setupFeedback } from './feedback-ui.js';
@@ -143,7 +141,7 @@ const service = mockService || leaderboard, kv = finalStore || store;
 if (mockService) statsSync.use(mockService);
 statsSync.holdWhile(() => G.state === 'play');
 // the statistics' notice was on the sheet that created this profile (Crea, the first publication): it may send now
-const acceptStats = () => (sheets.badgeNews?.holdVisit(), Promise.resolve(service.ownerId())).then(id => { if (id) markStatsNoticeSeen(id); statsSync.acceptNotice(); }, () => {});
+const acceptStats = () => Promise.resolve(service.ownerId()).then(id => { if (id) markStatsNoticeSeen(id); statsSync.acceptNotice(); }, () => {});
 const card = setupCard({ focusIn, service });
 sheets.card = card;
 const seasons = setupSeasons({ focusIn, service, onCard: p => card.open(p),
@@ -171,7 +169,7 @@ if (mockBoard) markTestMode(); // «MODE PROVA»: synthetic rows remain clearly 
 if (FINAL?.review != null) import('../dev/account-review.js').then(m => m.startReview({ state: FINAL.review, board: () => board,
   openProfile: () => account.open(), openBoard: (o = {}) => board.openBoard(null, o), openSeasons: f => seasons.open(f),
   showSeasonEnd: async () => { const n = await seasonEnd.news(); if (!n) throw new Error('no ended season to tell'); seasonEnd.show(n); },
-  openCard: p => card.open(p), openBadgeNews: () => refreshIdentity(service, kv).then(() => sheets.badgeNews.show(() => select.refocus())), renameReady: () => until(() => profile.renaming) }));
+  openCard: p => card.open(p), renameReady: () => until(() => profile.renaming) }));
 // The player's profile (src/ui/profile-ui.js): recover / link an e-mail / choose another name (released) / sign out / delete, from the block
 // at the top of «Perfil» (src/ui/account-ui.js, the corner row's person); closing a step goes back to Perfil. «Recupera’l» on the
 // publish sheet recovers, then the publication opens again. ?final / ?mock: the same sheets over the mock service and the
@@ -194,8 +192,6 @@ const until = (test, ms = 20000) => new Promise((resolve, reject) => { const t0 
 let cardGreeted = false;
 // a bare selector: also no sheet outside sheetUp (the gate, the pending card's), so nothing the greeting tells lands on one
 const selectorFree = () => G.state === 'select' && !sheetUp() && !viewMode && !document.hidden && !document.querySelector('dialog[open]');
-const badgeNews = setupBadgeNews({ focusIn, service, store: mockBoard ? { get: () => null, set() {} } : kv, ...(!mockBoard && { notices: seenNotices }), badges: sheets.badges, profile, idle: selectorFree, refresh: () => refreshIdentity(service, kv, { fresh: true }) }); // the mock: every load can show it again
-sheets.badgeNews = badgeNews;
 const hint = setupDeviceHint({ focusIn, store, softwareGl, // the device tips, last: after the profile's own news
   account: () => (ownerKey(kv) ? (savedName(kv).verified ? 'linked' : 'guest') : 'none'), confirm: back => { profile.open('link', back); if (!profile.isOpen) back?.(); } }); // offline the profile sheet stays shut: focus back to the selector
 sheets.hint = hint;
@@ -215,7 +211,7 @@ for (const type of ['pointerdown', 'keydown', 'wheel']) document.addEventListene
   lastTouchAt = performance.now(); clearTimeout(greetCalmT); greetCalmT = setTimeout(() => greeting.greet(), GREET_CALM_MS + 50);
 }, { capture: true, passive: true });
 const greetCalm = () => selectorFree() && !select.pending && performance.now() - lastTouchAt >= GREET_CALM_MS;
-const greeting = setupGreeting({ asked: () => heartTip.update(), stats: statsSync, seasonEnd, account, hint, // no badgeNews: design took the badges' news off the opening greeting (Dec 2026)
+const greeting = setupGreeting({ stats: statsSync, seasonEnd, account, hint,
   newGame: news, identity: () => refreshIdentity(service, kv), back: () => select.refocus(),
   free: greetCalm,
   extra: () => {
@@ -225,16 +221,15 @@ const greeting = setupGreeting({ asked: () => heartTip.update(), stats: statsSyn
     return true;
   } });
 service.onAccount?.(() => { hearts.accountChanged(); refreshIdentity(service, kv, { fresh: true }).then(() => share.refreshName()); greeting.accountChanged(); });
-document.addEventListener('close', () => { greeting.poke(); heartTip.update(); }, true); // dialogs' close does not bubble
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { greeting.poke(); heartTip.update(); } }); // an answer that landed in a hidden tab was dropped: ask again
+document.addEventListener('close', () => { greeting.poke(); }, true); // dialogs' close does not bubble
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { greeting.poke(); } }); // an answer that landed in a hidden tab was dropped: ask again
 settingsMenu.addEventListener('close', () => { if (!sync.open && !board.open && !document.querySelector('dialog[open]') && (G.state === 'select')) document.activeElement?.blur(); }); // (close fires a task later: a sheet opened from here has its focus by then)
 // Bústia de la plaça: opened from Configuració or a pending figure; one shared Turnstile.
 const feedback = setupFeedback({ focusIn, captcha: board.captcha, accessToken: () => service.accessToken() });
 const needConfirmed = setupConfirmGate({ focusIn, identity: () => service.identity(), hasProfile: async () => !!ownerKey(kv) || !!(await service.profile?.())?.alias, openProfile: (what, back, opts) => profile.open(what, back, opts) });
-const hearts = setupHearts({ service, needConfirmed, onChange: () => { select.paintHearts(); heartTip.update(); } });
+const hearts = setupHearts({ service, needConfirmed, onChange: () => { select.paintHearts(); } });
 setupBadgeTip();
 const gamesTip = setupGamesTip({ store: kv });
-const heartTip = setupHeartTip({ store, hearts, figure: () => (select.pending ? null : select.figure), busy: () => sheetUp() || viewMode || !greeting.answered });
 const writeToBox = (request, back) => needConfirmed(request.kind === 'general' ? 'feedback' : request.kind, () => feedback.show(back, request));
 sheets.feedback = feedback;
 const select = setupHomeSelect({ store, keyboard: () => keyboardNav, busy: () => sheetUp() || viewMode,
@@ -243,9 +238,9 @@ const select = setupHomeSelect({ store, keyboard: () => keyboardNav, busy: () =>
   sfx: k => chip?.sfx(k), onSelect: f => { setSelectedFigure(f, { keepSong: true }); greeting.greet(); }, onSong: s => setSelectedSong(s),
   onPlay: (level, figure, songEntry) => { if (songEntry) setSelectedSong(songEntry); setSelectedFigure(figure, { keepSong: true }); choose(level); },
   onHowto: () => { howtoMenu.showModal(); focusIn(howtoMenu, 'howto-ok'); },
-  onWatch: () => document.getElementById('select-watch')?.click(),
+  onWatch: () => sheets.watch?.start(),
   onWalk: () => enterFree(),
-  onWrite: request => writeToBox(request, () => select.refocus()), onSound: showMusic, hearts, onPanel: () => requestAnimationFrame(() => setTimeout(() => { heartTip.update(); gamesTip.update(); })) });
+  onWrite: request => writeToBox(request, () => select.refocus()), onSound: showMusic, hearts, onPanel: () => requestAnimationFrame(() => setTimeout(() => { gamesTip.update(); })) });
 hearts.load();
 sheets.select = select;
 sheets.lang = setupLang({ store, state: () => G.state }); // the language dropdown and the one-time suggestion
@@ -282,7 +277,6 @@ document.addEventListener('click', e => { if (e.target.closest?.('[data-privacy-
 document.getElementById('pause-sync').addEventListener('click', () => sync.show());
 document.getElementById('howto-practice').addEventListener('click', () => { howtoMenu.close(); startPractice(null); });
 document.getElementById('howto-walk').addEventListener('click', () => { howtoMenu.close(); enterFree(); });
-document.getElementById('select-walk').addEventListener('click', () => enterFree()); // free play beside «Mira el ball» (a desktop only: select-pending.css)
 document.getElementById('howto-ok').addEventListener('click', () => howtoMenu.close());
 document.getElementById('privacy-ok').addEventListener('click', () => privacyMenu.close());
 document.getElementById('skip').addEventListener('click', () => { if (G.practice && !G.paused) { chip.sfx('menu'); endPractice(); } });

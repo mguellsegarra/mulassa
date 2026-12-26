@@ -26,7 +26,6 @@ export function setupWatch({ select, busy, walk }) {
     select.visible(true); // (this frame, so the level step opens on a shown selector)
     select.toLevels();
   }
-  $('select-watch').addEventListener('click', start);
   $('watch-play').addEventListener('click', () => leave(true));
   $('watch-again').addEventListener('click', () => { menu.close(); startWatch(); });
   $('watch-figures').addEventListener('click', () => leave(false));
@@ -35,6 +34,7 @@ export function setupWatch({ select, busy, walk }) {
   menu.addEventListener('cancel', e => { e.preventDefault(); leave(false); }); // Escape: back to the menu, as the ×
   return {
     get open() { return menu.open; },
+    start,
     frame() { // every frame (ui/controls.js): the label while it plays; the sheet once the plaça has cheered a moment
       hide(tag, !(G.state === 'play' && G.watch));
       hide(walkBtn, !(G.state === 'play' && G.watch && !G.paused));

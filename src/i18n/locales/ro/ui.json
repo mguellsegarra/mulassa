@@ -15,11 +15,6 @@
   "ui.badge.entry": "Schimbă insigna",
   "ui.badge.title": "Alege o insignă",
   "ui.badge.editTip": "Schimbă insigna aici!",
-  "ui.badgeNews.confirmed.title": "Acum poți alege o insignă",
-  "ui.badgeNews.confirmed.text": "Arat-o lângă numele tău, în clasamente și pe fișele de jucător",
-  "ui.badgeNews.confirmed.go": "Încearcă",
-  "ui.badgeNews.guest.title": {"one": "{n} insignă te așteaptă", "few": "{n} insigne te așteaptă", "other": "{n} de insigne te așteaptă"},
-  "ui.badgeNews.guest.text": "Grupuri, sate, steaguri și asociații. Confirmă e-mailul și alege ce-ți place",
   "ui.board.alias.1": "Timbaler",
   "ui.board.alias.2": "Portador",
   "ui.board.alias.3": "Gegant",
@@ -464,8 +459,6 @@
   "ui.material.placeholder": "Spune-ne ce ai și unde putem găsi materialele…",
   "ui.entity.placeholder": "Spune-ne ce ai vrea să faci…",
   "ui.help.title": "Vreau să ajut",
-  "ui.hearts.tip.singular": "O inimă pentru tine!",
-  "ui.hearts.tip.plural": "O inimă pentru voi!",
   "ui.hearts.failed": "Nu s-a putut salva. Încearcă din nou",
   "ui.code.open": "Deschide GitHub",
   "ui.news.title": "Acum, minijocuri!",
@@ -477,5 +470,10 @@
   "ui.news.memoryDesc": "Găsește perechile din alai",
   "ui.news.alchemyDesc": "Combină elemente și descoperă",
   "ui.news.play": "Joacă",
-  "ui.news.playGame": "Joacă {name}"
+  "ui.news.playGame": "Joacă {name}",
+  "ui.homeSelect.towns": "Localități",
+  "ui.homeSelect.changeFigure": "Schimbă figura",
+  "ui.homeSelect.play": "LA DANS!",
+  "ui.homeSelect.watch": "Vezi dansul",
+  "ui.homeSelect.github": "Contribuie pe GitHub"
 }

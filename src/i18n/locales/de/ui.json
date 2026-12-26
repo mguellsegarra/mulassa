@@ -15,11 +15,6 @@
   "ui.badge.entry": "Abzeichen ändern",
   "ui.badge.title": "Abzeichen wählen",
   "ui.badge.editTip": "Hier änderst du dein Abzeichen!",
-  "ui.badgeNews.confirmed.title": "Wähle jetzt dein Abzeichen",
-  "ui.badgeNews.confirmed.text": "Zeig es neben deinem Namen, in Ranglisten und auf Karten",
-  "ui.badgeNews.confirmed.go": "Ausprobieren",
-  "ui.badgeNews.guest.title": {"one": "{n} Abzeichen wartet auf dich", "other": "{n} Abzeichen warten auf dich"},
-  "ui.badgeNews.guest.text": "Gruppen, Orte, Flaggen, Vereine. Bestätige deine E-Mail und wähle eins",
   "ui.board.alias.1": "Timbaler",
   "ui.board.alias.2": "Portador",
   "ui.board.alias.3": "Gegant",
@@ -452,8 +447,6 @@
   "ui.material.placeholder": "Sag uns, was du hast und wo wir es finden…",
   "ui.entity.placeholder": "Sag uns, was du gerne machen möchtest…",
   "ui.help.title": "Ich möchte helfen",
-  "ui.hearts.tip.singular": "Ein Herz für dich!",
-  "ui.hearts.tip.plural": "Ein Herz für euch!",
   "ui.hearts.failed": "Konnte nicht gespeichert werden. Versuch es noch einmal",
   "ui.code.open": "GitHub öffnen",
   "ui.news.title": "Jetzt Minispiele!",
@@ -465,5 +458,10 @@
   "ui.news.memoryDesc": "Finde die Paare im Festzug",
   "ui.news.alchemyDesc": "Kombiniere Elemente zu neuen",
   "ui.news.play": "Spielen",
-  "ui.news.playGame": "{name} spielen"
+  "ui.news.playGame": "{name} spielen",
+  "ui.homeSelect.towns": "Orte",
+  "ui.homeSelect.changeFigure": "Figur wechseln",
+  "ui.homeSelect.play": "LOS, TANZ!",
+  "ui.homeSelect.watch": "Tanz ansehen",
+  "ui.homeSelect.github": "Auf GitHub mitmachen"
 }
