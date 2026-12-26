@@ -16,7 +16,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { VPS, bootPage, build, serve } from './ui-inventory.mjs';
-import { lock, PW_DIR } from './capture-lib.mjs';
+import { CHROME, lock, PW_DIR } from './capture-lib.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map(a => { const [k, v = '1'] = a.replace(/^--/, '').split('='); return [k, v]; }));
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..'), REVIEW = join(ROOT, 'docs/i18n-ui-inventory/revisio'), OUT = args.baseline ? join(REVIEW, 'base') : REVIEW, SHOTS = join(OUT, 'shots');
@@ -345,7 +345,7 @@ async function main() {
   build();
   const { srv, port } = await serve();
   await lock();
-  const real = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--mute-audio'] });
+  const real = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--mute-audio'] });
   let soft = null; // E07 només surt amb WebGL per programari
   const db = existsSync(dbFile) ? JSON.parse(readFileSync(dbFile, 'utf8')) : [];
   let next = 0, done = 0;

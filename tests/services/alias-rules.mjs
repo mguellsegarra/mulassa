@@ -4,7 +4,7 @@
 // the refusal messages (which part is the problem, and what to do), and the seed + cleanup SQL.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PGlite } from '@electric-sql/pglite';
+import { emptyDb } from '../../supabase/tests/pglite.mjs';
 import { checkAlias, ALIAS_TERMS, ALIAS_ALLOW, ALIAS_MESSAGES, SERVER_ACCEPTS_EXTRAS, termMessage } from '../../src/services/alias-rules.js';
 import { normalizeAlias } from '../../src/services/leaderboard-rules.js';
 
@@ -148,7 +148,7 @@ const SEED_AUTH = `create role anon; create role authenticated; create role serv
   create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   grant usage on schema auth to anon, authenticated; grant execute on function auth.uid() to anon, authenticated;`;
 const live = ['supabase/migrations/202609270001_leaderboards.sql', 'supabase/migrations/202609270002_retention.sql'];
-const db = new PGlite();
+const db = await emptyDb();
 try {
   await db.exec(SEED_AUTH);
   for (const f of live) await db.exec(sql(f));

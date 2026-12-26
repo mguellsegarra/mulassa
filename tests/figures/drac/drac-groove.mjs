@@ -39,13 +39,14 @@ const V = new THREE.Vector3(), M = new THREE.Matrix4();
 function depth(A, B) {
   let worst = 0;
   for (const b of B) {
+    const boxes = b.userData.boxes.map(x => [lo(x), hi(x)]); // once a mesh, not once a vertex
     M.copy(b.matrixWorld).invert();
     for (const a of A) {
       const p = a.geometry.attributes.position;
       for (let k = 0; k < p.count; k += 3) {
         V.fromBufferAttribute(p, k).applyMatrix4(a.matrixWorld).applyMatrix4(M);
-        for (const x of b.userData.boxes) {
-          const l = lo(x), h = hi(x), d = Math.min(V.x - l[0], h[0] - V.x, V.y - l[1], h[1] - V.y, V.z - l[2], h[2] - V.z);
+        for (const [l, h] of boxes) {
+          const d = Math.min(V.x - l[0], h[0] - V.x, V.y - l[1], h[1] - V.y, V.z - l[2], h[2] - V.z);
           if (d > worst) worst = d;
         }
       }

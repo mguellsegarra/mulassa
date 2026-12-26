@@ -294,7 +294,8 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
   const pwEntry = `${PW_DIR}/node_modules/playwright/index.mjs`;
   const { chromium } = await import(existsSync(pwEntry) ? pathToFileURL(pwEntry).href : 'playwright');
   mkdirSync(outDir, { recursive: true });
-  const browser = await chromium.launch({ channel: 'chrome', headless: true, chromiumSandbox: true });
+  const { CHROME } = await import('../capture-lib.mjs');
+  const browser = await chromium.launch({ executablePath: CHROME, headless: true, chromiumSandbox: true });
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const result = { device: 'local-dry-run-chrome', flows: [] };
   const save = () => writeFileSync(`${outDir}/mulassa-perf.json`, JSON.stringify(result, null, 2));

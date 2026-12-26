@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PGlite } from '@electric-sql/pglite';
+import { emptyDb } from '../../supabase/tests/pglite.mjs';
 
-const db = new PGlite();
+const db = await emptyDb();
 try {
   await db.exec(`create role anon; create role authenticated; create role service_role;
     create schema auth; create table auth.users(id uuid primary key, is_anonymous boolean, email_confirmed_at timestamptz, created_at timestamptz default now(), last_sign_in_at timestamptz);
@@ -113,7 +113,7 @@ finally { await db.close(); }
 // Production on 2026-09-28: 0003 (check_alias_free, alias_key, the unique index) was never applied, the rest was, so
 // submit_result failed with 42883 for everyone. 0011 restores it: publishing works, a taken nickname is refused again.
 {
-  const prod = new PGlite();
+  const prod = await emptyDb();
   try {
     await prod.exec(`create role anon; create role authenticated; create role service_role;
       create schema auth; create table auth.users(id uuid primary key, is_anonymous boolean, email_confirmed_at timestamptz, created_at timestamptz default now(), last_sign_in_at timestamptz);

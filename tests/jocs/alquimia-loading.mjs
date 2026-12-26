@@ -17,6 +17,12 @@ test('discovery lights cover all the card art without a canvas readback', () => 
   assert.equal(tints.vapor, '#dfe8f2', 'pale light for grey or white art');
 });
 
+test('the page module never awaits at its top level', () => {
+  // the built settings chunk imports the entry back, so it only evaluates once the entry has: awaited there, neither ends
+  const main = readFileSync('src/jocs/games/alquimia/main.js', 'utf8');
+  assert.doesNotMatch(main, /^(?:(?:const|let) [^=\n]+= *)?await\b/m);
+});
+
 test("every menu painting is preloaded, and every preload exists", () => {
   assert.equal(menuArt.length, 2, 'portrait and landscape');
   for (const url of menuArt) assert(preloaded.includes(url), `${url} is preloaded`);

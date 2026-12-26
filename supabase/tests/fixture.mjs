@@ -1,11 +1,11 @@
 // In-memory, synthetic fixtures only. No environment credentials or network clients.
 import { readFileSync, readdirSync } from 'node:fs';
-import { PGlite } from '@electric-sql/pglite';
+import { emptyDb } from './pglite.mjs';
 const dir = new URL('../migrations/', import.meta.url);
 export const migrations = readdirSync(dir).filter(f => f.endsWith('.sql')).sort();
 export const sql = f => readFileSync(new URL(f, dir), 'utf8');
 export async function fixture() {
-  const db = new PGlite();
+  const db = await emptyDb();
   const q = async (s, p = []) => (await db.query(s, p)).rows;
   await db.exec(`create role anon; create role authenticated; create role service_role;
     create schema auth; create table auth.users(id uuid primary key,is_anonymous boolean,email text,
