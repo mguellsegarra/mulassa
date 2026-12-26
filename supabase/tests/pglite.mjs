@@ -4,16 +4,21 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 
-const { version } = JSON.parse(readFileSync(new URL('../../node_modules/@electric-sql/pglite/package.json', import.meta.url), 'utf8'));
-const CACHE = new URL('../../node_modules/.cache/', import.meta.url), EMPTY = new URL(`pglite-${version}-empty.tar`, CACHE);
+export const pgliteVersion = JSON.parse(readFileSync(new URL('../../node_modules/@electric-sql/pglite/package.json', import.meta.url), 'utf8')).version;
+export const pgliteCacheDir = new URL('../../node_modules/.cache/', import.meta.url);
+const EMPTY = new URL(`pglite-${pgliteVersion}-empty.tar`, pgliteCacheDir);
+
+export async function cachedDb(file, build) {
+  let saved;
+  try { saved = readFileSync(file); } catch (err) { if (err.code !== 'ENOENT') throw err; }
+  if (saved) return PGlite.create({ loadDataDir: new Blob([saved]) });
+  const db = await build(), tar = await db.dumpDataDir('none');
+  mkdirSync(pgliteCacheDir, { recursive: true });
+  const partial = new URL(`${file.href}.${process.pid}`); // tests start in parallel: a reader never sees half a file
+  writeFileSync(partial, Buffer.from(await tar.arrayBuffer())); renameSync(partial, file);
+  return db;
+}
 
 export async function emptyDb() {
-  let saved;
-  try { saved = readFileSync(EMPTY); } catch (err) { if (err.code !== 'ENOENT') throw err; }
-  if (saved) return PGlite.create({ loadDataDir: new Blob([saved]) });
-  const db = await PGlite.create(), tar = await db.dumpDataDir('none');
-  mkdirSync(CACHE, { recursive: true });
-  const partial = new URL(`${EMPTY.href}.${process.pid}`); // tests start in parallel: a reader never sees half a file
-  writeFileSync(partial, Buffer.from(await tar.arrayBuffer())); renameSync(partial, EMPTY);
-  return db;
+  return cachedDb(EMPTY, () => PGlite.create());
 }
