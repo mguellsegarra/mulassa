@@ -123,7 +123,7 @@ const submit = $ => $('publish-form').fire('submit');
   const retry = board.standing(); T.alls[4].resolve([]);
   assert.deepEqual(strip(await retry), { pos: null, total: null });
   const drac = board.standing('drac-valls'); T.alls[5].resolve([{ position: 3, is_self: true, total: 12 }]);
-  assert.deepEqual(strip(await drac), { pos: 3, total: 12 }); assert.deepEqual(calls.lists.at(-1), { figure: 'drac-valls' }, 'the Drac\'s place on its own board');
+  assert.deepEqual(strip(await drac), { pos: 3, total: 12 }); assert.deepEqual(calls.lists.at(-1), { figure: 'drac-valls', limit: 10 }, 'the Drac\'s place on its own board');
 }
 { // Only the Medley's list can offer to publish this run, even if the player switches to the dancer's list.
   const { board, $, setRun, calls, T, figDrac } = make({ currentFigure: () => 'drac-valls' });

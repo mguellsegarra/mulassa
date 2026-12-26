@@ -1,10 +1,11 @@
 // The selector's reads of the boards (select-standings.js, select-podium.js); null: no answer.
 
 // Each selector visit reads the current session's rank on that figure's open board. Never reuse another profile's answer.
+// The selector card shows at most the top 10 rows plus the caller's row and neighbours (which offset 0 appends on the server).
 export async function standingOf(service, f = 'mulassa-valls') {
   if (!service.configured) return null;
   try {
-    const rows = (await service.listAll({ figure: f })) ?? [];
+    const rows = (await service.listAll({ figure: f, limit: 10 })) ?? [];
     const self = rows.find(r => r.is_self);
     return { pos: Number(self?.position) || null, total: Number(self?.total ?? rows[0]?.total) || null, // rows: the selector's card (select-standings.js)
       rows }; // its names go through appendName, as here
