@@ -5,15 +5,16 @@
 //   node tools/music/render_lane_run.mjs [--base=http://127.0.0.1:5191] [--seconds=90] [--song=<id>,<id>] [--band=lane] [--out=lane-live] [--speed=<m/s>] [--bpm=<n>] [--soft] [--songfile=/tmp/<file>.js] [--level=<0-4>] [--bass=<gain>] [--nodrums]
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { CHROME, PW_DIR } from '../qa/capture-lib.mjs';
 
 const arg = (name, fallback) => process.argv.find(a => a.startsWith(`--${name}=`))?.split('=')[1] ?? fallback;
 const base = arg('base', 'http://127.0.0.1:5191'), seconds = Number(arg('seconds', 90)), RATE = 44100;
 const band = arg('band', 'lane'), out = arg('out', 'lane-live'), speed = Number(arg('speed', 0)), bpm = Number(arg('bpm', 0)), soft = process.argv.includes('--soft'), songfile = arg('songfile', ''), from = Number(arg('level', 0)), low = Number(arg('bass', 1)), still = process.argv.includes('--nodrums'); // --nodrums: no percussion at all // --level: voices in from the start; --bass: its gain // --songfile=/tmp/x.js: a tune not in the catalogue (default export) // --speed: held, no crash; --bpm: a fixed tempo; --soft: below
 const dir = new URL('../../tmp/audio/lane/', import.meta.url).pathname;
 mkdirSync(dir, { recursive: true });
-const { chromium } = await import(`${process.env.PLAYWRIGHT_DIR ?? '/tmp/ui-inv-pw'}/node_modules/playwright/index.mjs`); // as tools/qa/
+const { chromium } = await import(`${PW_DIR}/node_modules/playwright/index.mjs`); // as tools/qa/
 
-const browser = await chromium.launch({ channel: 'chrome', headless: true, chromiumSandbox: true });
+const browser = await chromium.launch({ executablePath: CHROME, headless: true, chromiumSandbox: true });
 try {
   const page = await browser.newPage();
   page.on('pageerror', e => { throw e; });

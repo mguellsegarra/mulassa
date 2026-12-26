@@ -2,10 +2,10 @@
 // result per player (202609280001); then pages, the caller's row ±5 and the number of ranked players (202609280005).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PGlite } from '@electric-sql/pglite';
+import { emptyDb } from '../../supabase/tests/pglite.mjs';
 
 const sql = f => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
-const db = new PGlite();
+const db = await emptyDb();
 await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth;
   create table auth.users(id uuid primary key, is_anonymous boolean not null default false, created_at timestamptz default now(), updated_at timestamptz default now(), last_sign_in_at timestamptz default now());
   create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
@@ -90,4 +90,5 @@ await as(31);
 await db.query("update leaderboard_private.profiles set last_write_at = now() - interval '1 minute' where user_id = $1", [u(31)]);
 await db.query("select * from public.submit_result('mulassa-v1', 1, 100, 40, $1, 31000, 20, 'Setmana')", [J[1] - 140]); // the owner keeps it
 await assert.rejects(db.query("insert into leaderboard_private.profiles(user_id, alias) values ($1, 'P-20')", [u(1)]), /duplicate key|unique/, 'the index backs it up');
+await db.close(); // left open, its internal timer holds the process for 10 s
 console.log('leaderboard all, on sóc, no week and unique nicknames ok');

@@ -2,12 +2,12 @@
 // Eina de dev (no entra al build): captura d'una sessió del joc amb la GPU real (Chrome + Metal), no SwiftShader.
 // Sortida a --out (def. /tmp/mulassa-capture/<hora>): frames.csv (ms de cada rAF), summary.json, video.mp4 i spike-N.jpg
 // (contact sheet al voltant dels pitjors frames). Un lock a /tmp fa que els agents facin cua: només un Chrome GPU alhora.
-// Ús: node tools/qa/capture.mjs --url='http://localhost:5178/tap/?mute&autoplay&from=40' [--seconds=20] [--vp=393x852] [--dpr=2] [--touch] [--tap] [--pw=/tmp/ui-inv-pw] [--js='codi un cop carregat']
+// Ús: node tools/qa/capture.mjs --url='http://localhost:5178/tap/?mute&autoplay&from=40' [--seconds=20] [--vp=393x852] [--dpr=2] [--touch] [--tap] [--pw=~/.cache/mulassa-playwright] [--js='codi un cop carregat']
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync, readFileSync, rmSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { lock, launchBrowser } from './capture-lib.mjs';
+import { lock, launchBrowser, PW_DIR } from './capture-lib.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map(a => { const [k, ...v] = a.replace(/^--/, '').split('='); return [k, v.length ? v.join('=') : '1']; }));
 if (!args.url) { console.error('cal --url=…'); process.exit(2); }
@@ -25,7 +25,7 @@ const PROBE = () => {
 const pct = (a, p) => a[Math.min(a.length - 1, Math.floor(a.length * p))];
 await lock();
 mkdirSync(out, { recursive: true });
-const { chromium } = await import(pathToFileURL(join(args.pw ?? '/tmp/ui-inv-pw', 'node_modules/playwright/index.mjs')).href);
+const { chromium } = await import(pathToFileURL(join(args.pw ?? PW_DIR, 'node_modules/playwright/index.mjs')).href);
 const browser = await launchBrowser(chromium);
 try {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: dpr, isMobile: !!args.touch, hasTouch: !!args.touch, recordVideo: { dir: out, size: { width: W, height: H } } });

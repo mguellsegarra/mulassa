@@ -5,7 +5,7 @@
 // clip cannot stutter however slow the machine is. (A real-time capture stored frames grabbed late, early or twice.)
 // What the page animates with CSS, timers or audio still runs on the wall clock: a recipe hides it or leaves it out.
 // The clip loops without a jump: its last FADE frames dissolve into its first ones, and it starts after them.
-// Usage: node tools/qa/record-clip.mjs tools/qa/clips/<recipe>.mjs [--only=<clip name>] [--pw=/tmp/ui-inv-pw] [--out=public/jocs/menu/video]
+// Usage: node tools/qa/record-clip.mjs tools/qa/clips/<recipe>.mjs [--only=<clip name>] [--pw=~/.cache/mulassa-playwright] [--out=public/jocs/menu/video]
 // A recipe exports { url, seconds, css, crf, prepare(page), clips: [{ name, viewport: [w, h], crop: [x, y, w, h], size: [w, h], css }] }; each clip gets
 // <name>.mp4 at `size` and <name>.jpg, the clip's first frame (the poster the selector shows while the clip loads).
 import { spawn } from 'node:child_process';
@@ -13,7 +13,7 @@ import { once } from 'node:events';
 import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { launchBrowser } from './capture-lib.mjs';
+import { launchBrowser, PW_DIR } from './capture-lib.mjs';
 
 const FPS = 30, TICK = 1000 / 60, FADE = 12;
 // in the page: real frames until hold(), then only step()'s
@@ -56,7 +56,7 @@ if (import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const args = Object.fromEntries(process.argv.slice(3).map(a => { const [k, ...v] = a.replace(/^--/, '').split('='); return [k, v.join('=') || '1']; }));
   if (!process.argv[2]) { console.error('usage: node tools/qa/record-clip.mjs <recipe.mjs> [--only=name] [--out=dir]'); process.exit(2); }
   const recipe = await import(pathToFileURL(resolve(process.argv[2])).href);
-  const { chromium } = await import(pathToFileURL(join(args.pw ?? '/tmp/ui-inv-pw', 'node_modules/playwright/index.mjs')).href);
+  const { chromium } = await import(pathToFileURL(join(args.pw ?? PW_DIR, 'node_modules/playwright/index.mjs')).href);
   const browser = await launchBrowser(chromium);
   try { await recordClips(browser, recipe, args.out ?? 'public/jocs/menu/video', args.only); } finally { await browser.close(); }
 }

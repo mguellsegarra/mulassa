@@ -9,15 +9,15 @@
 // opacitat/visibilitat) envia cada fet amb la seva hora; després ffmpeg analitza els fotogrames (en blanc, parpelleigs de lluminositat).
 // Ho escriu tot a docs/i18n-ui-inventory/video/{findings-video.json, M…mp4, frames/*.jpg}; README-video.md amb --report.
 //
-// Ús (Playwright NOMÉS sota /tmp/ui-inv-pw; ffmpeg només si ja hi és):
-//   node tools/qa/ui-video.mjs [--pw=/tmp/ui-inv-pw] [--no-build] [--scenes=S02,S03] [--vps=V3,V7] [--langs=ca,de] [--soft]
+// Ús (Playwright NOMÉS sota ~/.cache/mulassa-playwright; ffmpeg només si ja hi és):
+//   node tools/qa/ui-video.mjs [--pw=~/.cache/mulassa-playwright] [--no-build] [--scenes=S02,S03] [--vps=V3,V7] [--langs=ca,de] [--soft]
 //       [--list] [--report] [--out=<dir>] [--src=<dir> --dist=<dir> (referència «abans»)] [--tag=abans]
 //   Cobertura per defecte: V3 (tàctil) en ca de ja ru es pseudo; V7 (punter fi) en ca de ja ru; V5 (852×393) en ca.
 import { spawnSync, execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, readdirSync, statSync, copyFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { lock, launchBrowser } from './capture-lib.mjs';
+import { lock, launchBrowser, PW_DIR, pwInstall } from './capture-lib.mjs';
 import { SCENES, VPS, plan, codeOf, build, serve, bootPage, CAT_WORDS } from './ui-inventory.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -266,8 +266,8 @@ async function main() {
   const save = () => { db.generated = new Date().toISOString().slice(0, 16).replace('T', ' '); writeFileSync(dbFile, JSON.stringify(db, null, 1)); };
   const units = planVideo();
   if (args.list) { for (const u of units) for (const s of u.scenes) console.log(mCode(codeOf(s, u.vp, u.lang))); console.log(`${units.reduce((n, u) => n + u.scenes.length, 0)} vídeos en ${units.length} càrregues`); return; }
-  const pwPath = join(args.pw ?? '/tmp/ui-inv-pw', 'node_modules/playwright/index.mjs');
-  if (!existsSync(pwPath)) throw new Error('Playwright no és a /tmp/ui-inv-pw');
+  const pwPath = join(args.pw ?? PW_DIR, 'node_modules/playwright/index.mjs');
+  if (!existsSync(pwPath)) throw new Error(`Playwright no és a ${pwPath}: ${pwInstall(args.pw)}`);
   const { chromium } = await import(pathToFileURL(pwPath).href);
   build();
   const { srv, port } = await serve();

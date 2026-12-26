@@ -1000,3 +1000,4 @@ const find = (el, test) => (test(el) ? el : el.children.map(c => find(c, test)).
   assert(!/torneig|tornejos/i.test(privacy), 'no tournament claims in the privacy text');
 }
 console.log('classificacions sheets ok');
+process.exit(); // the publish sheet's 2.5 s timers would hold it

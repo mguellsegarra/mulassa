@@ -4,15 +4,16 @@
 // every stylesheet the way that Safari parses it: a cq length is an unknown unit (the declaration is dropped, and
 // `@supports not (width: 1cqw)` matches), `container-type` an unknown property and `@container` an unknown at-rule.
 // The plain pass keeps the cq layout, so the fallback must not touch modern browsers. Needs Playwright (PLAYWRIGHT_DIR,
-// default /tmp/ui-inv-pw) and Chrome: skipped otherwise. SwiftShader, no GPU lock: it measures layout, not frames.
+// default in tools/qa/capture-lib.mjs) and Chrome: skipped otherwise. SwiftShader, no GPU lock: it measures layout, not frames.
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createServer } from 'vite';
+import { PW_DIR } from '../../tools/qa/capture-lib.mjs';
 
-const pw = process.env.PLAYWRIGHT_DIR ?? '/tmp/ui-inv-pw', entry = join(pw, 'node_modules/playwright/index.mjs');
-if (!existsSync(entry)) { console.log(`pop splash no-cq: skipped (no Playwright at ${pw})`); process.exit(0); }
+const entry = join(PW_DIR, 'node_modules/playwright/index.mjs');
+if (!existsSync(entry)) { console.log(`pop splash no-cq: skipped (no Playwright at ${PW_DIR})`); process.exit(0); }
 const { chromium } = await import(pathToFileURL(entry).href);
 
 const withoutCq = css => css

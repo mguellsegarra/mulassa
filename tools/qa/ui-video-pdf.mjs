@@ -4,17 +4,18 @@
 //
 // Llegeix docs/i18n-ui-inventory/video/{findings-video.json (abans), findings-video-despres.json (opcional), triatge.json, frames/} i escriu
 // docs/i18n-ui-inventory/inventari-video.pdf (A4, paginat) via HTML → Chromium `page.pdf`. Les miniatures (JPEG via `sips`) viuen a /tmp/ui-vid-thumbs.
-//   node tools/qa/ui-video-pdf.mjs [--pw=/tmp/ui-inv-pw] [--tmp=/tmp/ui-vid-thumbs]
+//   node tools/qa/ui-video-pdf.mjs [--pw=~/.cache/mulassa-playwright] [--tmp=/tmp/ui-vid-thumbs]
 import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { VPS } from './ui-inventory.mjs';
 import { groupOf } from './ui-video-triage.mjs';
+import { PW_DIR } from './capture-lib.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = Object.fromEntries(process.argv.slice(2).map(a => { const [k, v = '1'] = a.replace(/^--/, '').split('='); return [k, v]; }));
-const DIR = join(ROOT, 'docs/i18n-ui-inventory'), VID = join(DIR, 'video'), TMP = args.tmp ?? '/tmp/ui-vid-thumbs', PW = args.pw ?? '/tmp/ui-inv-pw';
+const DIR = join(ROOT, 'docs/i18n-ui-inventory'), VID = join(DIR, 'video'), TMP = args.tmp ?? '/tmp/ui-vid-thumbs', PW = args.pw ?? PW_DIR;
 const { chromium } = await import(pathToFileURL(join(PW, 'node_modules/playwright/index.mjs')).href);
 const rd = f => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null);
 const before = rd(join(VID, 'findings-video.json')), after = rd(join(VID, 'findings-video-despres.json')), notes = rd(join(VID, 'triatge.json')) ?? { rules: [], fixes: [] };

@@ -333,7 +333,8 @@ Nothing in it may be imported statically unless it is tiny: the published game d
 - `check.mjs` (chart invariants) + `tests/` (node, no browser), by area: `figures/<mulassa|drac|bou|common>/`, `game/`,
   `render/`, `ui/`, `services/`, `db/`, `build/`.
 - `tests/run.mjs` finds every test by itself (a file no other test imports; check.mjs and `tests/build/modules.mjs` first,
-  Python tests listed; run in parallel, real-browser and self-timing tests alone at the end). `build/modules.mjs` checks
+  Python tests listed; run in parallel, real-browser and self-timing tests alone at the end). A whole-suite run stops if one
+  of the sub-second static checks (`STATIC` there) fails; a run filtered by path does not. `build/modules.mjs` checks
   the shape of `src/`.
 - `tests/render/render-quality.mjs` runs the game's systems together in a mocked DOM (`game-context.mjs`:
   `nodes.get(id)`, `run(code)`) for HUD/sheet/game contracts, one file per area run in its order on one shared game.

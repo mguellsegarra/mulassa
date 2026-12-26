@@ -6,11 +6,11 @@
 // --reel: una proposta de tools/dev/reel-review/proposals.js en lloc del showreel del joc.
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { launchBrowser } from './capture-lib.mjs';
+import { launchBrowser, PW_DIR } from './capture-lib.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, '').split('=')).map(([k, v]) => [k, v ?? true]));
 const URL0 = args.url ?? 'http://localhost:5178', FIGS = (args.figs ?? 'mulassa,drac').split(',');
-const { chromium } = await import(pathToFileURL(join(args.pw ?? '/tmp/ui-inv-pw', 'node_modules/playwright/index.mjs')).href);
+const { chromium } = await import(pathToFileURL(join(args.pw ?? PW_DIR, 'node_modules/playwright/index.mjs')).href);
 const browser = await launchBrowser(chromium);
 const CAM_AZ = -81; // scene/stage.js: the play camera's azimuth, degrees
 const wrap = d => ((d + 540) % 360) - 180, deg = r => r * 180 / Math.PI;

@@ -25,6 +25,7 @@ a.clip.show(card('tap', true));
 assert(a.video.src === '/v/tap.mp4' && a.video.playing, 'a live game\'s clip loads and plays at once');
 assert(a.video.has('due') && !a.shown, 'the clip is not shown while it loads: never an empty video');
 assert.equal(a.clip.poster(card('tap', true)), '/v/tap.jpg', '…the hero\'s still is the clip\'s own first frame meanwhile');
+assert.equal(a.clip.poster({ dataset: { video: '/v/tap.mp4?v=417bb52c' } }), '/v/tap.jpg', '…and never the clip itself, whose URL a build versions');
 assert.equal(a.clip.poster(card('aviat-1', false)), undefined, 'a game with no clip keeps its picture');
 assert(a.video.hero.has('clip') && !a.video.hero.has('playing'), 'the hero holds its still under the loading clip');
 await null;

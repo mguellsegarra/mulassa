@@ -107,26 +107,31 @@ const sheetsLoad = settings().catch(() => null);
 const sheetsCode = Promise.race([sheetsLoad, new Promise(go => setTimeout(go, 4000, null))]);
 // The music comes in under the lines too, so the tap is heard at once; on a slow network it stops holding the cover after 8 s.
 const music = Promise.race([prepareAudio(), new Promise(go => setTimeout(go, 8000))]);
-await Promise.race([ready, new Promise(r => setTimeout(r, 10e3))]);
-await Promise.all([game.warm(), sheetsCode.then(sheets => sheets?.warm())]);
-await music;
-await lines.finished();
-requestAnimationFrame(() => {
-  document.documentElement.classList.add('ready');
-  setTimeout(hideBoot, 400); // as Pop's and Memory's: faded out, then out of the page's paint, its animations stopped
-  errors.start();
-  report.ready(window);
-  warmIcons(stored());
-  // the tap the music needs (tap-start.js), as Memory's: the logo and button over the painting; then the rest fades in
-  waitForTap({
-    label: t('home.tap'),
-    onGo: () => { unlock(); $('play').disabled = false; },
-    into: document.querySelector('.alq-menu-actions'),
-    title: document.querySelector('.alq-title-logo'),
-    onIn: () => {
-      ranking.flushSync();
-      sheetsLoad.then(m => { if (game.mode === 'menu') m?.deviceHint(); }); // an app's own browser: its tip, over the menu
-      showLangSuggest({ here: () => game.mode === 'menu' }); // a first visit in another language
-    },
+// The built settings chunk imports this entry back: awaited at the top level it waited for this very await, and every boot sat
+// out the 4 s above. As in Lane, the module finishes first.
+async function showMenu() {
+  await Promise.race([ready, new Promise(r => setTimeout(r, 10e3))]);
+  await Promise.all([game.warm(), sheetsCode.then(sheets => sheets?.warm())]);
+  await music;
+  await lines.finished();
+  requestAnimationFrame(() => {
+    document.documentElement.classList.add('ready');
+    setTimeout(hideBoot, 400); // as Pop's and Memory's: faded out, then out of the page's paint, its animations stopped
+    errors.start();
+    report.ready(window);
+    warmIcons(stored());
+    // the tap the music needs (tap-start.js), as Memory's: the logo and button over the painting; then the rest fades in
+    waitForTap({
+      label: t('home.tap'),
+      onGo: () => { unlock(); $('play').disabled = false; },
+      into: document.querySelector('.alq-menu-actions'),
+      title: document.querySelector('.alq-title-logo'),
+      onIn: () => {
+        ranking.flushSync();
+        sheetsLoad.then(m => { if (game.mode === 'menu') m?.deviceHint(); }); // an app's own browser: its tip, over the menu
+        showLangSuggest({ here: () => game.mode === 'menu' }); // a first visit in another language
+      },
+    });
   });
-});
+}
+showMenu();
