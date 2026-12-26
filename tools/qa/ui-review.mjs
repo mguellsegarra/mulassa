@@ -16,7 +16,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { VPS, bootPage, build, serve } from './ui-inventory.mjs';
-import { CHROME, lock } from './capture-lib.mjs';
+import { CHROME, lock, PW_DIR } from './capture-lib.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map(a => { const [k, v = '1'] = a.replace(/^--/, '').split('='); return [k, v]; }));
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..'), REVIEW = join(ROOT, 'docs/i18n-ui-inventory/revisio'), OUT = args.baseline ? join(REVIEW, 'base') : REVIEW, SHOTS = join(OUT, 'shots');
@@ -341,7 +341,7 @@ async function main() {
   }
   const units = planUnits(), dbFile = join(OUT, 'screens.json');
   if (args.list) { units.forEach(u => console.log(codeOf(u.s, u.vp))); console.log(`${SCREENS.length} pantalles, ${units.length} captures`); return; }
-  const { chromium } = await import(pathToFileURL(join(args.pw ?? '/tmp/ui-inv-pw', 'node_modules/playwright/index.mjs')).href);
+  const { chromium } = await import(pathToFileURL(join(args.pw ?? PW_DIR, 'node_modules/playwright/index.mjs')).href);
   build();
   const { srv, port } = await serve();
   await lock();

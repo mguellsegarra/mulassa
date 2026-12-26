@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync, unlinkSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { CHROME } from '../qa/capture-lib.mjs';
+import { CHROME, PW_DIR } from '../qa/capture-lib.mjs';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const OUT = join(ROOT, 'tmp/audio/lane');
@@ -21,7 +21,7 @@ if (!URL) {
   console.error('render_lane_band: give the lane-band page, --url=http://<dev-host>:<port>/tools/dev/lane-band.html or LANE_BAND_URL');
   process.exit(2);
 }
-const PW_DIR = args.pw ?? process.env.PW_DIR ?? '/tmp/ui-inv-pw';
+const PW = args.pw ?? process.env.PW_DIR ?? PW_DIR;
 const BANDS = (args.band ?? 'lane').split(',').filter(Boolean);
 const SONGS = (args.song ?? 'aligot,bequetero').split(',').filter(Boolean);
 const SECONDS = Number(args.seconds ?? 70);
@@ -32,9 +32,9 @@ async function runWithBrowser(work) {
   const helper = args.helper ?? process.env.SANDBOXED_BROWSER;
   if (helper && existsSync(helper)) {
     const { withSandboxedBrowser } = await import(pathToFileURL(helper).href);
-    return withSandboxedBrowser({ minimumChromeVersion: '130.0.0.0', playwrightFrom: PW_DIR }, work);
+    return withSandboxedBrowser({ minimumChromeVersion: '130.0.0.0', playwrightFrom: PW }, work);
   }
-  const { chromium } = await import(pathToFileURL(join(PW_DIR, 'node_modules/playwright/index.mjs')).href);
+  const { chromium } = await import(pathToFileURL(join(PW, 'node_modules/playwright/index.mjs')).href);
   const browser = await chromium.launch({ executablePath: CHROME, chromiumSandbox: true, headless: true });
   try { return await work(browser); } finally { await browser.close(); }
 }

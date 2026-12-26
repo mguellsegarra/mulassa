@@ -4,22 +4,13 @@
 // casters). V8's sampling heap profiler over the splash and the selector's idle reel must stay inside the budget below, and
 // no material may be re-evaluated for its program every frame (the shared depth material did it ~4 times a frame).
 // Raise a budget only with a measured reason, written in docs/agents/device-profiling.md. Needs Playwright
-// (PLAYWRIGHT_DIR, default /tmp/ui-inv-pw) and a Chromium: skipped with a message otherwise. Runs with `npm run check:gpu`.
+// (gpu-browser.mjs) and a Chromium: fails with the install command otherwise. Runs with `npm run check:gpu`.
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-import { pathToFileURL, fileURLToPath } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
-import { launchBrowser } from '../../tools/qa/capture-lib.mjs';
+import { openGpuBrowser } from './gpu-browser.mjs';
 
-const pw = process.env.PLAYWRIGHT_DIR ?? '/tmp/ui-inv-pw', entry = join(pw, 'node_modules/playwright/index.mjs');
-if (!existsSync(entry)) { console.log(`alloc budget: skipped (no Playwright at ${pw})`); process.exit(0); }
-const { chromium } = await import(pathToFileURL(entry).href);
-let browser;
-for (const soft of [false, true]) {
-  try { browser = await launchBrowser(chromium, { soft }); break; }
-  catch (err) { if (err.code === 'GPU_LOCK_BUSY') throw err; if (soft) { console.log(`alloc budget: skipped (no Chromium: ${String(err.message).split('\n')[0]})`); process.exit(0); } }
-}
+const { browser } = await openGpuBrowser('alloc budget');
 // MB/s allocated (sampled), measured 7.3 (splash) and 5.6 (idle reel) after the 2026-11-03 fixes, plus headroom
 const BUDGET = { splash: 9, idle: 7 };
 

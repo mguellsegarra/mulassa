@@ -8,9 +8,9 @@
 // A cada captura passa l'auditoria (DOM + text del canvas) i escriu docs/i18n-ui-inventory/findings.json i README.md.
 //
 // Ús (Playwright NOMÉS en un directori nou sota /tmp, mai al repo ni global):
-//   mkdir /tmp/ui-inv-pw && cd /tmp/ui-inv-pw && npm init -y && npm i playwright
+//   npm install --prefix ~/.cache/mulassa-playwright playwright
 //   node tools/qa/ui-inventory.mjs [opcions]
-//     --pw=<dir>        directori on és instal·lat playwright (defecte /tmp/ui-inv-pw)
+//     --pw=<dir>        directori on és instal·lat playwright (defecte ~/.cache/mulassa-playwright)
 //     --no-build        reutilitza /tmp/ui-inv-dist (si no, torna a construir)
 //     --scenes=S02,S13  només aquestes escenes        --vps=V1,V3   només aquests viewports
 //     --langs=ca,de     només aquests idiomes         --soft        SwiftShader per a tot (S24 «gpu» ho fa sola)
@@ -25,7 +25,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSy
 import { extname, join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { homedir } from 'node:os';
-import { lock, launchBrowser } from './capture-lib.mjs';
+import { lock, launchBrowser, PW_DIR, pwInstall } from './capture-lib.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = Object.fromEntries(process.argv.slice(2).map(a => { const [k, v = '1'] = a.replace(/^--/, '').split('='); return [k, v]; }));
@@ -476,8 +476,8 @@ async function main() {
   for (const g of SCENES) for (const s of g.scenes) db.how[s.code] ??= s.how;
   if (args.list) { for (const u of units) for (const s of u.scenes) console.log(codeOf(s, u.vp, u.lang)); console.log(`${total} captures en ${units.length} càrregues`); return; }
   if (args.report) { writeReport(db); console.log('README.md regenerat'); return; }
-  const pwDir = args.pw ?? '/tmp/ui-inv-pw', pwPath = join(pwDir, 'node_modules/playwright/index.mjs');
-  if (!existsSync(pwPath)) throw new Error(`Playwright no és a ${pwDir}: mkdir ${pwDir} && cd ${pwDir} && npm init -y && npm i playwright`);
+  const pwDir = args.pw ?? PW_DIR, pwPath = join(pwDir, 'node_modules/playwright/index.mjs');
+  if (!existsSync(pwPath)) throw new Error(`Playwright no és a ${pwDir}: ${pwInstall(pwDir)}`);
   const { chromium } = await import(pathToFileURL(pwPath).href);
   build();
   const measurePath = join(homedir(), '.agents/skills/uipolish/scripts/measure-rows.js');
