@@ -24,7 +24,8 @@
     "check": "node tests/run.mjs",
     "check:gpu": "node tests/run.mjs --gpu",
     "check:full": "node tests/run.mjs --full",
-    "check:leaderboard": "node tests/run.mjs --group=leaderboard"
+    "check:leaderboard": "node tests/run.mjs --group=leaderboard",
+    "evals": "node tools/evals/run.mjs"
   },
   "dependencies": {
     "@sentry/browser": "^11.0.0",

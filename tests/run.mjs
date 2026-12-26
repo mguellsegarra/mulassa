@@ -8,7 +8,7 @@
 // The GPU tests queue on one machine-wide lock (tools/qa/capture-lib.mjs), behind any capture: the plain run leaves them out.
 // `--gpu` runs only them; `--full` runs everything with CHECK_FULL=1, which also turns on the Drac's exhaustive sweeps. Naming one by path runs it.
 import { spawn } from 'node:child_process';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { availableParallelism, cpus } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,7 +37,12 @@ const walk = dir => { for (const f of readdirSync(dir)) { const p = join(dir, f)
 walk(join(root, 'tests'));
 walk(join(root, 'packages/plassa/tests')); // Plassa's own (packages/plassa/README.md)
 const imported = new Set([fileURLToPath(import.meta.url)]);
-for (const f of files) for (const [, spec] of readFileSync(f, 'utf8').matchAll(/(?:^import\s+|\sfrom\s+|import\(\s*)'(\.{1,2}\/[^']+\.mjs)'/gm)) imported.add(resolve(dirname(f), spec));
+const importers = new Map();
+for (const f of files) for (const [, spec] of readFileSync(f, 'utf8').matchAll(/(?:^import\s+|\sfrom\s+|import\(\s*)'(\.{1,2}\/[^']+\.mjs)'/gm)) {
+  const target = resolve(dirname(f), spec);
+  imported.add(target);
+  (importers.get(target) ?? importers.set(target, []).get(target)).push(relative(root, f));
+}
 const found = files.filter(f => !imported.has(f)).map(f => relative(root, f)).filter(f => !FIRST.includes(f)).sort();
 const TESTS = [...FIRST, ...found, ...PYTHON];
 const GROUPS = { leaderboard: ["tests/services/leaderboard.mjs", "tests/db/leaderboard-db.mjs", "tests/services/leaderboard-delete.mjs", "tests/services/alias-rules.mjs", "tests/services/leaderboard-all.mjs", "tests/services/seed-phaseout.mjs", "tests/game/score-ceiling.mjs", "tests/ui/board-ui.mjs", "tests/ui/profile-ui.mjs", "tests/services/captcha.mjs", "tests/db/short-ranking-db.mjs", "tests/db/record-by-score-db.mjs", "tests/game/score-scale.mjs", "tests/db/seasons-db.mjs", "tests/db/player-stats-db.mjs", "tests/services/medley-board.mjs", "tests/db/medley-board-db.mjs"] };
@@ -59,7 +64,20 @@ if (group && !GROUPS[group]) { console.error(`unknown group: ${group} (${Object.
 const pathOf = t => typeof t === 'string' ? t : t.py;
 const wanted = t => filters.length ? filters.some(f => pathOf(t).includes(f)) : gpu ? GPU.includes(pathOf(t)) : full || !GPU.includes(pathOf(t));
 const chosen = TESTS.filter(t => (!group || GROUPS[group].includes(pathOf(t))) && wanted(t));
-if (!chosen.length) { console.error('no test matches'); process.exit(2); }
+if (!chosen.length) {
+  const nested = filters.length ? [...importers.entries()].map(([p, by]) => [relative(root, p), by]).filter(([rel]) => filters.some(f => rel.includes(f))) : [];
+  if (nested.length) {
+    for (const [rel, by] of nested) console.error(`${rel} is imported by ${by.join(', ')} — run: node tests/run.mjs ${by[0].replace(/^tests\/|\.mjs$/g, '')}`);
+  } else {
+    console.error('no test matches');
+  }
+  process.exit(2);
+}
+const NEEDS_NODE_MODULES = /^(?:tests\/(?:db|render|figures|jocs)\/|tests\/build\/(?:pages|bundle-size|precompile))/;
+if (!existsSync(join(root, 'node_modules')) && chosen.some(t => typeof t === 'string' && NEEDS_NODE_MODULES.test(t))) {
+  console.error('node_modules is missing in this checkout/worktree. Run `npm ci` or symlink `node_modules` from the main checkout (and remove the symlink before committing).');
+  process.exit(2);
+}
 // Default: all cores in CI (dedicated runner); locally half the cores, fewer when other work (another agent's check, browsers)
 // uses the machine now. Measured, not loadavg(): that average remembers a burst for minutes, and left whole runs on one job with 12 of 18 cores idle.
 const cores = availableParallelism(), ticks = () => cpus().reduce(([idle, all], { times: t }) => [idle + t.idle, all + t.idle + t.user + t.nice + t.sys + t.irq], [0, 0]);
