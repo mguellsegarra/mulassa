@@ -16,7 +16,7 @@ const taker = () => {
   p.exited = new Promise(r => p.on('exit', r));
   return p;
 };
-const within = (promise, ms) => Promise.race([promise, new Promise(r => setTimeout(() => r(false), ms))]);
+const within = (promise, ms) => { let t; return Promise.race([promise, new Promise(r => { t = setTimeout(() => r(false), ms); })]).finally(() => clearTimeout(t)); };
 
 const a = taker();
 assert.equal(await within(a.held, 10000), true, 'reentrant: its holder takes it again at once');

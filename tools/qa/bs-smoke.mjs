@@ -9,14 +9,14 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { launchBrowser } from './capture-lib.mjs';
+import { launchBrowser, PW_DIR } from './capture-lib.mjs';
 
 const arg = name => process.argv.find(a => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const has = name => process.argv.includes(`--${name}`);
 const URL0 = arg('url') ?? 'https://beta.mulassa.cat/tap/';
 const MAIL = arg('mail'); // amb --mail el pas del correu espera el codi a <dir>/code.txt (algú el llegeix i l'hi deixa)
 const LOCAL = has('local');
-const pw = process.env.PLAYWRIGHT_DIR ?? '/tmp/ui-inv-pw';
+const pw = PW_DIR;
 const { chromium, _android } = await import(pathToFileURL(join(pw, 'node_modules/playwright/index.mjs')).href);
 const PW_VERSION = JSON.parse(readFileSync(join(pw, 'node_modules/playwright/package.json'), 'utf8')).version;
 const root = fileURLToPath(new URL('../..', import.meta.url));

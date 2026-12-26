@@ -1,25 +1,18 @@
 import { UNRELEASED_IDS } from '../../src/figures/index.js';
 // The production build plays: built with the real vite.config.js (an unreleased figure swapped out by
 // tools/deploy/unreleased-figure.mjs, which dev and every other test never run), a Mulassa run starts, the plaça moves
-// and nothing throws; the pending Bou's card shows on the way. Needs Playwright (PLAYWRIGHT_DIR, default /tmp/ui-inv-pw)
-// and a Chromium: skipped with a message otherwise.
+// and nothing throws; the pending Bou's card shows on the way. Needs Playwright (gpu-browser.mjs)
+// and a Chromium: fails with the install command otherwise.
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pathToFileURL, fileURLToPath } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { build, preview } from 'vite';
-import { launchBrowser } from '../../tools/qa/capture-lib.mjs';
+import { openGpuBrowser } from './gpu-browser.mjs';
 import { checkLanePause } from '../jocs/lane-pause.mjs';
 
-const pw = process.env.PLAYWRIGHT_DIR ?? '/tmp/ui-inv-pw', entry = join(pw, 'node_modules/playwright/index.mjs');
-if (!existsSync(entry)) { console.log(`prod play: skipped (no Playwright at ${pw})`); process.exit(0); }
-const { chromium } = await import(pathToFileURL(entry).href);
-let browser;
-for (const soft of [false, true]) {
-  try { browser = await launchBrowser(chromium, { soft }); break; }
-  catch (err) { if (err.code === 'GPU_LOCK_BUSY') throw err; if (soft) { console.log(`prod play: skipped (no Chromium: ${String(err.message).split('\n')[0]})`); process.exit(0); } }
-}
+const { browser } = await openGpuBrowser('prod play');
 
 const root = fileURLToPath(new URL('../..', import.meta.url)), outDir = mkdtempSync(join(tmpdir(), 'prod-play-'));
 let server;

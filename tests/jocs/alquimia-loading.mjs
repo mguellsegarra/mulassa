@@ -27,6 +27,17 @@ test('a first visit fetches the icons it can show, not the whole shelf', () => {
   assert(!inReach(['gone']).includes('gone'), 'an element that no longer exists is not fetched');
 });
 
+test('the bench rests under an open card', () => {
+  assert.match(css, /\.alq-col\[inert\] :is\(\.bub, \.alq-flames\) \{ animation-play-state: paused; \}/);
+  assert.doesNotMatch(readFileSync('src/jocs/games/alquimia/main.js', 'utf8'), /requestAnimationFrame\(frame\)/, 'nor does an empty frame loop keep the page awake');
+});
+
+test('the page module never awaits at its top level', () => {
+  // the built settings chunk imports the entry back, so it only evaluates once the entry has: awaited there, neither ends
+  const main = readFileSync('src/jocs/games/alquimia/main.js', 'utf8');
+  assert.doesNotMatch(main, /^(?:(?:const|let) [^=\n]+= *)?await\b/m);
+});
+
 test("every menu painting is preloaded, and every preload exists", () => {
   assert.equal(menuArt.length, 2, 'portrait and landscape');
   for (const url of menuArt) assert(preloaded.includes(url), `${url} is preloaded`);

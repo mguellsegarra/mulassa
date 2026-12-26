@@ -3,12 +3,12 @@
 // from every side at the moments that move most (mouth shut on a nod, the gape with the tongue out, the tail's big
 // flick), one contact sheet per moment and framing (whole body, head, tail). For the eye what bou-audit.mjs measures:
 // fusions, flicker, parts that look detached. Real GPU (Chrome + Metal), sharing capture.mjs's lock.
-// Usage: node tools/qa/bou-sweep.mjs [--url=http://localhost:5178] [--cap=a] [--out=output/bou-sweep] [--pw=/tmp/ui-inv-pw]
+// Usage: node tools/qa/bou-sweep.mjs [--url=http://localhost:5178] [--cap=a] [--out=output/bou-sweep] [--pw=~/.cache/mulassa-playwright]
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { lock, launchBrowser } from './capture-lib.mjs';
+import { lock, launchBrowser, PW_DIR } from './capture-lib.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map(a => { const [k, v = '1'] = a.replace(/^--/, '').split('='); return [k, v]; }));
 const base = args.url ?? 'http://localhost:5178', out = args.out ?? 'output/bou-sweep';
@@ -16,7 +16,7 @@ const FRAMES = {   // target, distance, the two heights (rad above the horizon),
   cos: [[0, 1.1, 0], 6.5, [.15, .7], 0], cap: [[0, 1.65, 1.8], 2.6, [.05, .6], 0], cua: [[0, 1.2, -1.6], 2.4, [.1, .7], Math.PI] };
 const AZ = 8;
 await lock(); mkdirSync(out, { recursive: true });
-const { chromium } = await import(pathToFileURL(join(args.pw ?? '/tmp/ui-inv-pw', 'node_modules/playwright/index.mjs')).href);
+const { chromium } = await import(pathToFileURL(join(args.pw ?? PW_DIR, 'node_modules/playwright/index.mjs')).href);
 const browser = await launchBrowser(chromium);
 try {
   const page = await browser.newPage({ viewport: { width: 480, height: 360 } });

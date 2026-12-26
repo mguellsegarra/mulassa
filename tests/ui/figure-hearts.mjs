@@ -79,3 +79,4 @@ console.log('figure hearts ok');
   assert.equal(lists, 2, 'another account reads its own'); assert.notEqual(answer, before); wrote = 1;
   assert.equal(wrote, 1); assert(!h.mine('bou'), 'the tap waited, then took back u2\'s own heart, not u1\'s');
 }
+process.exit(); // the failure notes' own 3.5 s timers would hold it

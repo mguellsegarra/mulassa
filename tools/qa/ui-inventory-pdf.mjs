@@ -7,16 +7,17 @@
 // Les miniatures (JPEG, via `sips` de macOS) i l'HTML intermedi es deixen fora del repo, a /tmp/ui-inv-thumbs.
 //
 // Ús (Playwright només en un directori sota /tmp, mai al repo ni global):
-//   node tools/qa/ui-inventory-pdf.mjs [--pw=/tmp/ui-inv-pw] [--dir=docs/i18n-ui-inventory] [--tmp=/tmp/ui-inv-thumbs]
+//   node tools/qa/ui-inventory-pdf.mjs [--pw=~/.cache/mulassa-playwright] [--dir=docs/i18n-ui-inventory] [--tmp=/tmp/ui-inv-thumbs]
 // Estat de les troballes (només si hi ha fixes*.md): «arreglat» si un dels dos anomena el seu selector o el seu codi de captura.
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { PW_DIR } from './capture-lib.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = Object.fromEntries(process.argv.slice(2).map(a => { const [k, v = '1'] = a.replace(/^--/, '').split('='); return [k, v]; }));
-const DIR = resolve(ROOT, args.dir ?? 'docs/i18n-ui-inventory'), TMP = args.tmp ?? '/tmp/ui-inv-thumbs', PW = args.pw ?? '/tmp/ui-inv-pw';
+const DIR = resolve(ROOT, args.dir ?? 'docs/i18n-ui-inventory'), TMP = args.tmp ?? '/tmp/ui-inv-thumbs', PW = args.pw ?? PW_DIR;
 const { chromium } = await import(pathToFileURL(join(PW, 'node_modules/playwright/index.mjs')).href);
 
 const data = JSON.parse(readFileSync(join(DIR, 'findings.json'), 'utf8'));
