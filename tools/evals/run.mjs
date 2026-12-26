@@ -65,13 +65,18 @@ function makeThrowawayClone(ref, symlinkNodeModules) {
   return { base, cloneDir };
 }
 
-function runLiveAgent(agentCmd, cloneDir, prompt, timeoutMs) {
-  const usesPromptPlaceholder = agentCmd.includes('{prompt}');
+export function runLiveAgent(agentCmd, cloneDir, prompt, timeoutMs) {
+  const usesPromptPlaceholder = agentCmd.includes('{prompt}') || agentCmd.includes('$EVAL_PROMPT') || agentCmd.includes('${EVAL_PROMPT}');
   const shellCmd = agentCmd
-    .replaceAll('{cwd}', cloneDir)
-    .replaceAll('{prompt}', prompt.replaceAll('"', '\\"'));
+    .replaceAll('"{cwd}"', '"$EVAL_CWD"')
+    .replaceAll("'{cwd}'", '"$EVAL_CWD"')
+    .replaceAll('{cwd}', '"$EVAL_CWD"')
+    .replaceAll('"{prompt}"', '"$EVAL_PROMPT"')
+    .replaceAll("'{prompt}'", '"$EVAL_PROMPT"')
+    .replaceAll('{prompt}', '"$EVAL_PROMPT"');
   const res = spawnSync('sh', ['-c', shellCmd], {
     cwd: cloneDir,
+    env: { ...process.env, EVAL_CWD: cloneDir, EVAL_PROMPT: prompt },
     input: usesPromptPlaceholder ? undefined : prompt,
     encoding: 'utf8',
     timeout: timeoutMs,
@@ -143,4 +148,4 @@ function main() {
   process.exit(passed === total ? 0 : 1);
 }
 
-main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

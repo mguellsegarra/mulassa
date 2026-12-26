@@ -27,6 +27,8 @@ its output and resulting checkout state:
 node tools/evals/run.mjs --mode=live --agent-cmd='your-agent-cli --cwd "{cwd}" --prompt "{prompt}"'
 ```
 
+`{cwd}` and `{prompt}` are passed via the `EVAL_CWD` and `EVAL_PROMPT` environment variables (never shell-interpolated), so backticks, `$()`, and quotes inside prompts are forwarded literally. Omit `{prompt}` to receive the prompt on `stdin` instead.
+
 Use `--symlink-node-modules=/path/to/node_modules` when live cases need dependencies without running `npm ci` in each throwaway clone.
 
 ## Cases

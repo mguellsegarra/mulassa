@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { runLiveAgent } from '../../tools/evals/run.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -17,4 +18,12 @@ const subRes = spawnSync(process.execPath, ['tests/run.mjs', 'render/game-flow']
 assert.equal(subRes.status, 2, 'filtering an imported sub-test exits 2');
 assert(subRes.stderr.includes('render-quality'), `expected render-quality hint, got: ${subRes.stderr}`);
 
-console.log(`evals ok: ${report.passed}/${report.total} cases passing, subtest hint ok`);
+// 3. Live agent prompt delivery passes shell metacharacters literally without executing them
+const trickyPrompt = 'Run `echo PWNED` and $(echo PWNED) with "$HOME" and \'quotes\'';
+for (const tpl of ['printf "%s" "{prompt}"', 'printf "%s" {prompt}', 'printf "%s" "$EVAL_PROMPT"']) {
+  const liveRes = runLiveAgent(tpl, root, trickyPrompt, 5000);
+  assert.equal(liveRes.status, 0, `runLiveAgent failed for ${tpl}: ${liveRes.stderr}`);
+  assert.equal(liveRes.stdout, trickyPrompt, `shell metacharacters were evaluated or mangled for ${tpl}`);
+}
+
+console.log(`evals ok: ${report.passed}/${report.total} cases passing, subtest hint ok, live prompt quoting ok`);
