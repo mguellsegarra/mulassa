@@ -1,0 +1,8 @@
+name = "mulassa-shop"
+compatibility_date = "2026-12-26"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mulassa-shop-stats"
+database_id = "ea13823f-5076-4ccf-a183-ae7a6ca1fb13"
