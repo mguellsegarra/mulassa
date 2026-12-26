@@ -95,8 +95,7 @@ const resumeClock = () => { if (game.mode === 'play' && document.visibilityState
 document.addEventListener('visibilitychange', resumeClock);
 window.addEventListener('focus', resumeClock);
 setupOrientation(() => {});
-const frame = now => { watchAudio(now); requestAnimationFrame(frame); };
-requestAnimationFrame(frame);
+setInterval(() => { if (!document.hidden) watchAudio(performance.now()); }, 250); // no frame loop: nothing here is drawn by script
 
 // The boot screen stays until the menu can show whole: its fonts and its painting (ten seconds at most), and a line read to its end.
 const art = getComputedStyle($('menu')).backgroundImage.match(/url\("?([^")]+)/)?.[1];

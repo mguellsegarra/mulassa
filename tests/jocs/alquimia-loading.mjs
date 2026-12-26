@@ -17,6 +17,11 @@ test('discovery lights cover all the card art without a canvas readback', () => 
   assert.equal(tints.vapor, '#dfe8f2', 'pale light for grey or white art');
 });
 
+test('the bench rests under an open card', () => {
+  assert.match(css, /\.alq-col\[inert\] :is\(\.bub, \.alq-flames\) \{ animation-play-state: paused; \}/);
+  assert.doesNotMatch(readFileSync('src/jocs/games/alquimia/main.js', 'utf8'), /requestAnimationFrame\(frame\)/, 'nor does an empty frame loop keep the page awake');
+});
+
 test('the page module never awaits at its top level', () => {
   // the built settings chunk imports the entry back, so it only evaluates once the entry has: awaited there, neither ends
   const main = readFileSync('src/jocs/games/alquimia/main.js', 'utf8');
