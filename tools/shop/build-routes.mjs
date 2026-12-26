@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import vm from 'node:vm';
 
 const SHOP_DIR = new URL('../../shop/', import.meta.url).pathname;
-const BASE = 'https://mulassa-shop.pages.dev';
+const BASE = 'https://shop.mulassa.cat';
 const src = readFileSync(join(SHOP_DIR, 'index.html'), 'utf8');
 
 const mStart = src.indexOf('const P = {');

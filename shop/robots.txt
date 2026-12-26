@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://mulassa-shop.pages.dev/sitemap.xml
+Sitemap: https://shop.mulassa.cat/sitemap.xml
