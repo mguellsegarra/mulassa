@@ -1,11 +1,11 @@
 // Synthetic, in-memory database only: historical rows survive a shared short/full board.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { PGlite } from '@electric-sql/pglite';
+import { emptyDb } from '../../supabase/tests/pglite.mjs';
 import { comparableScore } from '../../src/game/score-scale.js';
 import { ceilings, ceilingOf, perfectMax, loadSong, LEGACY_TAP_RATE } from '../../tools/data/score-ceiling.mjs';
 
-const db = new PGlite();
+const db = await emptyDb();
 const migration = '202610160001_short_song_rankings.sql';
 const migrations = new URL('../../supabase/migrations/', import.meta.url);
 const sql = f => readFileSync(new URL(f, migrations), 'utf8');

@@ -62,7 +62,7 @@ function surfaceProbe(mesh, indices, caps) {
         const ax = a.x - point.x, ay = a.y - point.y, az = a.z - point.z;
         const bx = b.x - point.x, by = b.y - point.y, bz = b.z - point.z;
         const cx = c.x - point.x, cy = c.y - point.y, cz = c.z - point.z;
-        const al = Math.hypot(ax, ay, az), bl = Math.hypot(bx, by, bz), cl = Math.hypot(cx, cy, cz);
+        const al = Math.sqrt(ax * ax + ay * ay + az * az), bl = Math.sqrt(bx * bx + by * by + bz * bz), cl = Math.sqrt(cx * cx + cy * cy + cz * cz); // not Math.hypot: several times slower in V8, and this is the sweep's inner loop
         const det = ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
         const den = al * bl * cl + (ax * bx + ay * by + az * bz) * cl + (bx * cx + by * cy + bz * cz) * al + (cx * ax + cy * ay + cz * az) * bl;
         angle += 2 * Math.atan2(det, den);

@@ -2,11 +2,20 @@
 // `soft` torna a SwiftShader (renderer per programari, p. ex. l'escena S24 de l'inventari, que ho necessita).
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// On viu Playwright: fora del repo i de /tmp (macOS hi esborra els fitxers vells i deixa la carpeta a mitges).
+export const PW_DIR = process.env.PLAYWRIGHT_DIR ?? join(homedir(), '.cache/mulassa-playwright');
+// (uninstall primer: a una instal·lació a mitges, npm install sol diu «up to date» i no la repara)
+export const pwInstall = (dir = PW_DIR) => `npm uninstall --prefix "${dir}" playwright; npm install --prefix "${dir}" playwright && "${dir}/node_modules/.bin/playwright" install chromium`;
 
 const LOCK = process.env.CAPTURE_LOCK ?? '/tmp/mulassa-capture.lock'; // (el test del lock en fa servir un altre)
 const WAIT_S = +(process.env.CAPTURE_LOCK_WAIT_S ?? 900); // a holder that hangs alive must not stop every other chat in silence
 let held = false;
+// Pass this as executablePath, never channel: 'chrome' (chrome.sh says why).
+export const CHROME = fileURLToPath(new URL('./chrome.sh', import.meta.url));
 
 const holderOf = pid => { try { return `pid ${pid}: ${execFileSync('ps', ['-o', 'command=', '-p', String(pid)], { encoding: 'utf8' }).trim().slice(0, 160)}`; } catch { return `pid ${pid || '?'}`; } };
 
@@ -32,5 +41,5 @@ export async function launchBrowser(chromium, { soft = false } = {}) {
   if (!soft) await lock();
   return soft
     ? chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] })
-    : chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--mute-audio'] });
+    : chromium.launch({ executablePath: CHROME, headless: true, args: ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--mute-audio'] });
 }

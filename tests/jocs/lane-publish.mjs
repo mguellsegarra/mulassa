@@ -83,6 +83,8 @@ try {
   const pop = await server.ssrLoadModule('/src/jocs/games/pop/ranking.js');
   const { setupRankingUI } = await server.ssrLoadModule('/src/jocs/ranking/ui.js');
   const { rankingMock } = await server.ssrLoadModule('/src/jocs/ranking/mock.js');
+  // the mock's 400 ms answers and the name prompt's 700 ms, ten times faster: same order, a tenth of the wait
+  const realTimeout = setTimeout; globalThis.setTimeout = (f, ms, ...rest) => realTimeout(f, ms / 10, ...rest);
 
   // --- 1. Error mapping: lane and pop ---
   for (const [name, svc, runOf] of [

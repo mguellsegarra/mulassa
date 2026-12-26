@@ -1,7 +1,7 @@
 // Draws the selector pills' town arms (src/ui/escuts.js) to PNGs, one per town and screen density: public/escuts/<town>.<hash>.<px>.png,
 // and the hashes to src/ui/escut-files.js (generated, never hand-edit). Run it after any change to an arm or to ESCUT_DPR:
 //   node tools/ui/build-escuts.mjs [--pw=/dir/with/node_modules/playwright] [--exe=/path/to/chrome-headless-shell]
-// (defaults: PLAYWRIGHT_DIR or /tmp/ui-inv-pw, and the browser that Playwright version downloaded)
+// (defaults: PLAYWRIGHT_DIR or ~/.cache/mulassa-playwright, and the browser that Playwright version downloaded)
 // The pixels come from the same route the browser took at boot (SVG as an image, drawn to a canvas, toBlob), on a GPU-raster canvas
 // as on a phone: a software canvas antialiases the edges differently (up to 100/255 on a ray's tip) and encodes a PNG twice the size.
 import { createHash } from 'node:crypto';
@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { TOWNS } from '../../src/game/figures.js';
 import { ESCUT_DPR, escutPx, escutSvg } from '../../src/ui/escuts.js';
+import { PW_DIR } from '../qa/capture-lib.mjs';
 
 const OUT = new URL('../../public/escuts/', import.meta.url), FILES = new URL('../../src/ui/escut-files.js', import.meta.url);
 // The arms' markup without the clip ids' counter, so the same drawing is the same hash whatever order it was asked for in.
@@ -20,7 +21,7 @@ export const escutIds = () => TOWNS.map(t => t.id).filter(id => escutSvg(id));
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const arg = k => process.argv.find(a => a.startsWith(`--${k}=`))?.slice(k.length + 3);
-  const pw = arg('pw') ?? process.env.PLAYWRIGHT_DIR ?? '/tmp/ui-inv-pw';
+  const pw = arg('pw') ?? PW_DIR;
   const { chromium } = await import(pathToFileURL(join(pw, 'node_modules/playwright/index.mjs')).href);
   const jobs = escutIds().flatMap(id => ESCUT_DPR.map(d => ({ id, px: escutPx(d), svg: escutSized(id, escutPx(d)) })));
   const gpu = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']; // the canvas rasters on a (software) GPU, as on a phone

@@ -251,7 +251,7 @@ autoplay), which orchestrate `hud/`, `scene/` and `ui/`.
   its own copy, which its server replay needs). Lane plays them: `games/lane/music.js` (the player: tempo and voices rise with
   her speed, a level enters on a phrase) through `games/lane/band.js` (the voices); `games/lane/sound.js` `music` binds it to
   the page (one tune a run, the ♪ switch, `?mute`). `tools/music/render_lane_run.mjs` renders a run's music to listen to.
-- `src/jocs/games/alquimia/` — Mulassa Alchemy, at `alchemy/index.html` (mulassa.cat/alchemy): `main.js` (composition root), `game.js` (menu and bench), `rules.js` + `recipes.js` + `other-ways.js` (content, pure), `hints.js`, `lesson.js`, `shelf.js` (element buttons), `overlays.js` (discovery and book), `book.js` (incremental layout), `coach.js`, `fx.js`, `icons.js`, `art.js`, `sound.js`, `settings.js` (⚙), `sources.js` (each fact's source), `locales/`.
+- `src/jocs/games/alquimia/` — Mulassa Alchemy, at `alchemy/index.html` (mulassa.cat/alchemy): `main.js` (composition root), `game.js` (menu and bench), `rules.js` + `recipes.js` + `other-ways.js` (content, pure), `reach.js` (what the next mix can make: the icons to fetch), `hints.js`, `lesson.js`, `shelf.js` (element buttons), `overlays.js` (discovery and book), `book.js` (incremental layout), `coach.js`, `fx.js`, `icons.js`, `art.js`, `sound.js`, `settings.js` (⚙), `sources.js` (each fact's source), `locales/`.
 - `src/jocs/games/<id>/` — a mini-game, its own page and its own code (docs/jocs/README.md). `pop/` is Mulassa Pop, at
   `pop/index.html` (mulassa.cat/pop):
   - `main.js` (composition root), `rules.js` (no drawing), `board.js` (the 3D board), `board-sparks.js`, `board-blast.js` (the game-over blast: its
@@ -333,7 +333,8 @@ Nothing in it may be imported statically unless it is tiny: the published game d
 - `check.mjs` (chart invariants) + `tests/` (node, no browser), by area: `figures/<mulassa|drac|bou|common>/`, `game/`,
   `render/`, `ui/`, `services/`, `db/`, `build/`.
 - `tests/run.mjs` finds every test by itself (a file no other test imports; check.mjs and `tests/build/modules.mjs` first,
-  Python tests listed; run in parallel, real-browser and self-timing tests alone at the end). `build/modules.mjs` checks
+  Python tests listed; run in parallel, real-browser and self-timing tests alone at the end). A whole-suite run stops if one
+  of the sub-second static checks (`STATIC` there) fails; a run filtered by path does not. `build/modules.mjs` checks
   the shape of `src/`.
 - `tests/render/render-quality.mjs` runs the game's systems together in a mocked DOM (`game-context.mjs`:
   `nodes.get(id)`, `run(code)`) for HUD/sheet/game contracts, one file per area run in its order on one shared game.

@@ -3,10 +3,10 @@
 // Position, total, the caller's ±5 and the pages all come from the same visible set.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PGlite } from '@electric-sql/pglite';
+import { emptyDb } from '../../supabase/tests/pglite.mjs';
 
 const sql = f => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
-const db = new PGlite();
+const db = await emptyDb();
 try {
   await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth;
     create table auth.users(instance_id uuid, id uuid primary key, aud text, role text, is_anonymous boolean not null default false,

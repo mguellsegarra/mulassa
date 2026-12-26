@@ -56,6 +56,7 @@ saveFound(log.collected(stored())); // what another tab's older list wrote over 
 let game = null;
 const applyMerged = mergedFound => {
   saveFound(mergedFound);
+  warmIcons(mergedFound);
   game?.refresh();
 };
 const ranking = setupAccount({ t, log, getFound: stored, applyMerged });
@@ -63,13 +64,13 @@ game = start($('menu'), $('app'), {
   onResume: () => log.resume(),
   onTap: () => log.tap(),
   onHint: () => log.recordHint(),
-  onDiscovery: (a, b, r) => { log.recordDiscovery(a, b, r); ranking.scheduleSync(); },
+  onDiscovery: (a, b, r) => { log.recordDiscovery(a, b, r); warmIcons(stored()); ranking.scheduleSync(); },
   onLeave: () => { log.pause(); ranking.flushSync(); },
   onReset: () => { log.reset(); if (document.visibilityState === 'visible') log.resume(); },
   getRank: ranking.getRank,
 });
 addEventListener('storage', e => { if (e.key === FOUND_KEY || e.key === null) game.refresh(); }); // another tab's discovery or reset
-addEventListener('online', () => retryIcons($('app')));
+addEventListener('online', () => { retryIcons($('app')); warmIcons(stored()); });
 const credits = setupCredits();
 const boardOpen = () => !$('board-menu').hidden || !$('card-menu').hidden || !$('credits-menu').hidden;
 const topCover = () => (!$('card-menu').hidden ? $('card-menu') : !$('board-menu').hidden ? $('board-menu') : !$('credits-menu').hidden ? $('credits-menu') : null);
@@ -95,8 +96,7 @@ const resumeClock = () => { if (game.mode === 'play' && document.visibilityState
 document.addEventListener('visibilitychange', resumeClock);
 window.addEventListener('focus', resumeClock);
 setupOrientation(() => {});
-const frame = now => { watchAudio(now); requestAnimationFrame(frame); };
-requestAnimationFrame(frame);
+setInterval(() => { if (!document.hidden) watchAudio(performance.now()); }, 250); // no frame loop: nothing here is drawn by script
 
 // The boot screen stays until the menu can show whole: its fonts and its painting (ten seconds at most), and a line read to its end.
 const art = getComputedStyle($('menu')).backgroundImage.match(/url\("?([^")]+)/)?.[1];
@@ -108,26 +108,31 @@ const sheetsLoad = settings().catch(() => null);
 const sheetsCode = Promise.race([sheetsLoad, new Promise(go => setTimeout(go, 4000, null))]);
 // The music comes in under the lines too, so the tap is heard at once; on a slow network it stops holding the cover after 8 s.
 const music = Promise.race([prepareAudio(), new Promise(go => setTimeout(go, 8000))]);
-await Promise.race([ready, new Promise(r => setTimeout(r, 10e3))]);
-await Promise.all([game.warm(), sheetsCode.then(sheets => sheets?.warm())]);
-await music;
-await lines.finished();
-requestAnimationFrame(() => {
-  document.documentElement.classList.add('ready');
-  setTimeout(hideBoot, 400); // as Pop's and Memory's: faded out, then out of the page's paint, its animations stopped
-  errors.start();
-  report.ready(window);
-  warmIcons(stored());
-  // the tap the music needs (tap-start.js), as Memory's: the logo and button over the painting; then the rest fades in
-  waitForTap({
-    label: t('home.tap'),
-    onGo: () => { unlock(); $('play').disabled = false; },
-    into: document.querySelector('.alq-menu-actions'),
-    title: document.querySelector('.alq-title-logo'),
-    onIn: () => {
-      ranking.flushSync();
-      sheetsLoad.then(m => { if (game.mode === 'menu') m?.deviceHint(); }); // an app's own browser: its tip, over the menu
-      showLangSuggest({ here: () => game.mode === 'menu' }); // a first visit in another language
-    },
+// The built settings chunk imports this entry back: awaited at the top level it waited for this very await, and every boot sat
+// out the 4 s above. As in Lane, the module finishes first.
+async function showMenu() {
+  await Promise.race([ready, new Promise(r => setTimeout(r, 10e3))]);
+  await Promise.all([game.warm(), sheetsCode.then(sheets => sheets?.warm())]);
+  await music;
+  await lines.finished();
+  requestAnimationFrame(() => {
+    document.documentElement.classList.add('ready');
+    setTimeout(hideBoot, 400); // as Pop's and Memory's: faded out, then out of the page's paint, its animations stopped
+    errors.start();
+    report.ready(window);
+    warmIcons(stored());
+    // the tap the music needs (tap-start.js), as Memory's: the logo and button over the painting; then the rest fades in
+    waitForTap({
+      label: t('home.tap'),
+      onGo: () => { unlock(); $('play').disabled = false; },
+      into: document.querySelector('.alq-menu-actions'),
+      title: document.querySelector('.alq-title-logo'),
+      onIn: () => {
+        ranking.flushSync();
+        sheetsLoad.then(m => { if (game.mode === 'menu') m?.deviceHint(); }); // an app's own browser: its tip, over the menu
+        showLangSuggest({ here: () => game.mode === 'menu' }); // a first visit in another language
+      },
+    });
   });
-});
+}
+showMenu();
