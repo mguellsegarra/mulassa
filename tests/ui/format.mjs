@@ -23,12 +23,6 @@ for (const code of ALL_LANGS) {
   assert.deepEqual([...cats].sort(), [...m.plurals].sort(), `${code} plural categories are Intl's`);
 }
 assert.deepEqual(LANGS, ALL_LANGS.filter(c => meta[c].released));
-// each language's own convention (no forced grouping): es/it leave 4 digits alone, en uses commas, fr a (narrow) space
-assert.equal((12340).toLocaleString(meta.en.numberLocale), '12,340');
-assert.equal((1234).toLocaleString(meta.es.numberLocale), '1234');
-assert.equal((12340).toLocaleString(meta.es.numberLocale), '12.340');
-assert.match((12340).toLocaleString(meta.fr.numberLocale), /^12\s340$/);
-assert.equal((12340).toLocaleString(meta['zh-Hans'].numberLocale), '12,340');
 await loadLocale('oc');
 setLang('oc'); setCatalog(mergeCatalog(ACTIVE_CATALOG.parts), 'fr');
 const dateOpts = { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' };

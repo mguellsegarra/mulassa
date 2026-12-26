@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 // Quick and broad, then the longest, so they don't start last and leave the run waiting on them.
-const FIRST = ['check.mjs', 'tests/build/modules.mjs', 'tests/render/render-quality.mjs', 'tests/figures/drac/drac-compare-comic.mjs', 'tests/db/short-ranking-db.mjs'];
+const FIRST = ['check.mjs', 'tests/build/modules.mjs', 'tests/render/render-quality.mjs', 'tests/jocs/pop-splash-no-cq.mjs', 'tests/figures/drac/drac-compare-comic.mjs', 'tests/db/short-ranking-db.mjs'];
 // Under a second together, and the ones a half-done edit breaks most: with one of them red the check has to run again anyway,
 // so the whole suite does not spend minutes of every core on it. A run filtered by path or group has no such gate.
 const STATIC = ['check.mjs', 'tests/build/modules.mjs', 'tests/ui/i18n.mjs', 'tests/build/css-costs.mjs'];

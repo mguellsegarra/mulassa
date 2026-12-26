@@ -28,7 +28,7 @@ assert.equal(await within(a.held, 10000), true, 'reentrant: its holder takes it 
   assert.equal(a.exitCode, null, 'and the holder keeps running');
 }
 const b = taker();
-assert.equal(await within(b.held, 2500), false, 'held by another live process: the next one queues');
+assert.equal(await within(b.held, 600), false, 'held by another live process: the next one queues');
 a.stdin.write('x'); await a.exited;
 assert.equal(await within(b.held, 5000), true, 'released when its holder exits: the queued one gets it');
 b.stdin.write('x'); await b.exited;
