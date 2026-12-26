@@ -6,7 +6,7 @@ const fix = '202612250001_board_linear_reads.sql', N = 1000;
 const { db, q, as, migrate, at } = await fixture();
 const id = i => `02000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
 try {
-  await migrate({ exclude: [fix] });
+  await migrate({ exclude: [fix, '202612260002_board_single_badge_lookup.sql'] });
   await at('2026-11-20 12:00 Europe/Madrid');
   // Scores repeat (ties go to accuracy, date and id); every fifth player has a second level; 40 seeds on the closed season
   await db.exec(`insert into auth.users(id,is_anonymous) select ('02000000-0000-4000-8000-'||lpad(i::text,12,'0'))::uuid,true from generate_series(1,${N}) i;

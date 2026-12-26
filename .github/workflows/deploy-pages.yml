@@ -43,9 +43,6 @@ jobs:
       VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
       # Reject a wrong release tag or beta target before any backend mutation.
       - name: Check the channel
         run: |
@@ -64,8 +61,12 @@ jobs:
     permissions:
       contents: read
       actions: read # look up earlier runs of this workflow
+    strategy:
+      fail-fast: true
+      matrix:
+        shard: [1, 2, 3]
     concurrency:
-      group: suite-${{ github.sha }}
+      group: suite-${{ github.sha }}-${{ matrix.shard }}
       queue: max
     steps:
       - uses: actions/checkout@v4
@@ -79,14 +80,23 @@ jobs:
         id: prior
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          SUITE_SHARD: ${{ matrix.shard }}
         run: node tools/deploy/suite-already-green.mjs
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3; the suite's Python tests run through uv
-        if: steps.prior.outputs.green != 'true'
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3; the suite's Python tests run on shard 1 through uv
+        if: steps.prior.outputs.green != 'true' && matrix.shard == 1
       - run: npm ci
         if: steps.prior.outputs.green != 'true'
+      - name: Restore PGlite snapshots
+        if: steps.prior.outputs.green != 'true'
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.cache
+          key: pglite-cache-${{ runner.os }}-${{ hashFiles('package-lock.json', 'supabase/migrations/*.sql') }}
+          restore-keys: |
+            pglite-cache-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       - name: Run the full suite
         if: steps.prior.outputs.green != 'true'
-        run: npm run check:full
+        run: npm run check:full -- --shard=${{ matrix.shard }}/3
 
   migrate:
     uses: ./.github/workflows/supabase-migrations.yml

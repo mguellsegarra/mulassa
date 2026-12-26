@@ -267,10 +267,11 @@ try {
       sentRuns.push({ fn, auth: headers.Authorization, seed: body.seed });
       return { data: { score: body.metres, best: 120, improved: true, position: 2 }, error: null };
     };
-    state.rpc = async fn => {
+    const boardCalls = [];
+    state.rpc = async (fn, args) => {
       if (fn === 'my_profile_v2') return { data: [{ alias: state.uid === 'user-B' ? 'Castellera777' : 'LaiaA', released: false, public_id: state.uid === 'user-B' ? 'pub-b' : 'pub-a' }], error: null };
       if (fn === 'my_lane') return { data: [{ score: 120, position: 2 }], error: null };
-      if (fn === 'get_lane_board') return { data: boardRows(), error: null };
+      if (fn === 'get_lane_board') { boardCalls.push(args); return { data: boardRows(), error: null }; }
       return { data: [], error: null };
     };
     // Simulate burst of two account events (verifyCode + onAuthStateChange)
@@ -282,6 +283,7 @@ try {
     assert.equal(lane.pending(), null, 'pending run cleared after sync');
     assert.equal(bestRaised, 120, 'device best raised from synced board standing');
     assert.equal(els['menu-top'].hidden, false, 'Home Top 3 shown');
+    assert.deepEqual(boardCalls[0], { p_offset: 0, p_limit: 3 }, 'Home Top 3 fetches only 3 rows');
     const meIndicesB = els['menu-top-list'].children.map((li, i) => (li.className.includes('me') ? i : -1)).filter(i => i >= 0);
     assert.deepEqual(meIndicesB, [1], 'Home Top 3 highlights user-B as .me');
 
