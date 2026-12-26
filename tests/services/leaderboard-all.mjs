@@ -90,4 +90,5 @@ await as(31);
 await db.query("update leaderboard_private.profiles set last_write_at = now() - interval '1 minute' where user_id = $1", [u(31)]);
 await db.query("select * from public.submit_result('mulassa-v1', 1, 100, 40, $1, 31000, 20, 'Setmana')", [J[1] - 140]); // the owner keeps it
 await assert.rejects(db.query("insert into leaderboard_private.profiles(user_id, alias) values ($1, 'P-20')", [u(1)]), /duplicate key|unique/, 'the index backs it up');
+await db.close(); // left open, its internal timer holds the process for 10 s
 console.log('leaderboard all, on sóc, no week and unique nicknames ok');
