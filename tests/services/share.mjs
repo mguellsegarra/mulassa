@@ -223,7 +223,7 @@ console.log('share: captions, fallbacks, eligibility, privacy and link preview o
       const ui = setupShare({ focusIn() {}, doc, nav: phone, store: { get: () => null, set() {} }, fonts: null,
         url: { createObjectURL: () => 'blob:card', revokeObjectURL() {} }, settle: () => Promise.resolve() });
       ui.results(true, run({ diff: 0, pct: 95, newRecord: true, t: 20 }), null);
-      while (pending.length) pending.shift()[0]();
+      for (let i = 0; i < 20; i++) { await Promise.resolve(); while (pending.length) pending.shift()[0](); }
       assert(!doc.getElementById('share-menu').open, 'a record: the sheet stays closed');
       doc.getElementById('results-share').listeners.click();
       assert(doc.getElementById('share-menu').open, 'its button opens it');

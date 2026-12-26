@@ -5,6 +5,7 @@ import { LEADERBOARD_VERSION, EXPECTED_JUDGMENTS, VERSION_RULES, normalizeAlias,
 import { createLeaderboardService, FIGURE_VERSIONS } from '../../src/services/leaderboard.js';
 import { rememberIdentity, dropLegacyIdentity, ownerKey, savedName, LEGACY_TAG_KEY, ALIAS_KEY } from '../../src/services/leaderboard-identity.js';
 import { captureLeaderboardResult, clearLeaderboardResult, getLeaderboardResult, subscribeLeaderboardResult, markLeaderboardDebugUse } from '../../src/services/leaderboard-result.js';
+import { standingOf } from '../../src/ui/board-reads.js';
 import { v1Song } from '../game/v1-song.mjs';
 const song = JSON.parse(readFileSync(new URL('../../src/song-mulassa.json', import.meta.url)));
 const judgedIn = chart => chart.reduce((sum,n) => sum + 1 + (n.end && !n.balloon ? 1 : 0),0);
@@ -59,6 +60,7 @@ await service.listAll(); assert.equal(auth,null,'public reading does not create 
 await service.listAll({offset:100,limit:500}); assert.deepEqual(log.at(-1),['get_leaderboard_all_v2',{p_version:LEADERBOARD_VERSION,p_period:'all',p_offset:100,p_limit:50}],'a later page; at most 50 a call');
 await service.listAll({offset:-3,limit:0}); assert.deepEqual(log.at(-1)[1].p_offset,0);
 await service.levelPodium({figure:'drac-valls',level:2}); assert.deepEqual(log.at(-1),['get_level_podium_v2',{p_version:FIGURE_VERSIONS['drac-valls'],p_difficulty:2}],'one level of the figure\'s own board');
+await standingOf(service, 'drac-valls'); assert.deepEqual(log.at(-1),['get_leaderboard_all_v2',{p_version:FIGURE_VERSIONS['drac-valls'],p_period:'all',p_offset:0,p_limit:10}],'the selector standing fetches only the top 10 (plus caller neighbours)');
 { const c3={...client,rpc:async()=>({data:null,error:{message:'boom'},status:500})};
   await assert.rejects(createLeaderboardService({configured:true,publishingEnabled:false,captchaRequired:true,getClient:async()=>c3}).listAll(),{code:'server',detail:'rpc:Error:500'},'the server answered with an error: not «connectar»');
   const c4={...client,rpc:async()=>({data:null,error:{message:'TypeError: Failed to fetch',details:'',hint:'',code:''},status:0})};
