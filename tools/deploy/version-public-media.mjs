@@ -72,6 +72,12 @@ export function versionPublicMedia(publicDir = 'public') {
     config() {
       return { define: { __MEDIA_DIR_HASH__: JSON.stringify(load().dirs) } };
     },
+    transform: {
+      order: 'pre',
+      handler(code, id) {
+        return /\.css(?:$|\?)/.test(id) ? { code: versionMediaRefs(code, load().files), map: null } : null;
+      },
+    },
     transformIndexHtml: {
       order: 'post',
       handler(html) {
