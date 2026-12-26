@@ -36,8 +36,22 @@ jobs:
       - run: |
           [ -n "$PROJECT_REF" ] || { echo "missing Supabase project"; exit 1; }
           if [ "${{ inputs.environment }}" != production ] && [ "$PROJECT_REF" = oajlkitufibpfvhgtqwr ]; then echo "beta must not deploy functions to production"; exit 1; fi
-          supabase functions deploy delete-player --project-ref "$PROJECT_REF" --use-api --yes
-          supabase functions deploy pop-score --project-ref "$PROJECT_REF" --use-api --yes
-          supabase functions deploy lane-score --project-ref "$PROJECT_REF" --use-api --yes
-          supabase functions deploy alchemy-score --project-ref "$PROJECT_REF" --use-api --yes
-          supabase functions deploy ev --project-ref "$PROJECT_REF" --use-api --yes
+          tmp=$(mktemp -d)
+          fns=(delete-player pop-score lane-score alchemy-score ev)
+          pids=()
+          for fn in "${fns[@]}"; do
+            supabase functions deploy "$fn" --project-ref "$PROJECT_REF" --use-api --yes >"$tmp/$fn.log" 2>&1 &
+            pids+=($!)
+          done
+          fail=0
+          for i in "${!fns[@]}"; do
+            fn="${fns[$i]}"
+            if ! wait "${pids[$i]}"; then
+              echo "::error::Failed to deploy Edge Function: $fn"
+              fail=1
+            fi
+            echo "=== $fn ==="
+            cat "$tmp/$fn.log"
+          done
+          rm -rf "$tmp"
+          exit "$fail"
