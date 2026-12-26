@@ -55,9 +55,42 @@ jobs:
             test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")" || { echo "tag $GITHUB_REF_NAME does not match package.json"; exit 1; }
           fi
 
+  # Every deploy needs this commit's full suite green. A release tag usually points at a commit main has just tested
+  # (or is testing): the per-commit queue makes the second run wait without a runner, then it reuses that result.
+  test:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read # look up earlier runs of this workflow
+    concurrency:
+      group: suite-${{ github.sha }}
+      queue: max
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Look for a green suite on this commit
+        id: prior
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/deploy/suite-already-green.mjs
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3; the suite's Python tests run through uv
+        if: steps.prior.outputs.green != 'true'
+      - run: npm ci
+        if: steps.prior.outputs.green != 'true'
+      - name: Run the full suite
+        if: steps.prior.outputs.green != 'true'
+        run: npm run check:full
+
   migrate:
     uses: ./.github/workflows/supabase-migrations.yml
-    needs: validate
+    needs: test
     with:
       environment: ${{ github.ref_type == 'tag' && 'production' || 'beta' }}
     secrets:
@@ -96,10 +129,9 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3; npm run check's Python tests run through uv
       - run: npm ci
-      # checks + vite build + the Pages allowlist artifact in dist/
-      - run: npm run build:pages
+      # vite build + the Pages allowlist artifact in dist/ (the test job already ran the checks)
+      - run: npm run build:dist
       # beta link previews show beta's own page and og.jpg; canonical and JSON-LD keep naming production
       - name: Point beta link previews at beta
         if: env.CHANNEL == 'beta'
