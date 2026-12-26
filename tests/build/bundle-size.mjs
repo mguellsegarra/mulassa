@@ -22,7 +22,22 @@ try {
     for (const [, body] of buttons) assert.equal(body.trim(), icon, `${page}: missing shared music SVG`);
   }
   assert(!readFileSync(join(out, 'alchemy/index.html'), 'utf8').includes('<!-- mulassa-sheets'), 'alchemy: mulassa.cat\'s sheets put in');
+  const tapHtml = readFileSync(join(out, 'tap/index.html'), 'utf8');
+  const tapFontFaces = [...tapHtml.matchAll(/@font-face\s*\{[^}]*url\(['"]?(\/fonts\/[^'")]+)['"]?\)/g)].map(m => m[1]);
+  assert(tapFontFaces.length > 0, 'tap/index.html: expected inline @font-face font URLs');
+  for (const url of tapFontFaces) {
+    assert.match(url, /^\/fonts\/[A-Za-z0-9._/-]+\.woff2\?v=[0-9a-f]{8}$/, `tap/index.html: unversioned @font-face URL ${url}`);
+  }
+  const unversionedFontRe = /\/fonts\/[A-Za-z0-9._/-]+\.woff2(?!\?v=[0-9a-f]{8}\b)/;
+  for (const page of ['index.html', 'tap/index.html', 'pop/index.html', 'lane/index.html', 'memory/index.html', 'alchemy/index.html']) {
+    const html = readFileSync(join(out, page), 'utf8');
+    assert(!unversionedFontRe.test(html), `${page}: unversioned /fonts/ URL`);
+  }
   const assets = join(out, 'assets');
+  for (const file of readdirSync(assets).filter(f => f.endsWith('.css'))) {
+    const css = readFileSync(join(assets, file), 'utf8');
+    assert(!unversionedFontRe.test(css), `assets/${file}: unversioned /fonts/ URL`);
+  }
   const sizes = readdirSync(assets).filter(f => f.endsWith('.js')).map(f => [f, gzipSync(readFileSync(join(assets, f)), { level: 9 }).length]).sort((a, b) => b[1] - a[1]);
   const [name, size] = sizes[0];
   console.log(`bundle: main chunk ${name} ${size} bytes gzip (budget ${MAIN_GZIP_MAX})`);

@@ -24,6 +24,14 @@ https://mulassa-tap-tap-dance.pages.dev/*
 /escuts/*
   Cache-Control: public, max-age=31536000, immutable
 # Content-versioned at build time (tools/deploy/version-public-media.mjs): ?v=<hash> on every URL, immutable for a year.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/sfx/*
+  Cache-Control: public, max-age=31536000, immutable
+/captures/*
+  Cache-Control: public, max-age=31536000, immutable
+/videos/*
+  Cache-Control: public, max-age=31536000, immutable
 /song-notes/*
   Cache-Control: public, max-age=31536000, immutable
 /fons/*
