@@ -22,14 +22,18 @@ for (const fig of FIGS) {
     if (window.__dbg.G.state === 'splash') (await import('/src/game/flow.js')).unlock();
     await new Promise(r => setTimeout(r, 2500));
     document.querySelectorAll('dialog[open]').forEach(d => d.close());
-    const { REEL, SHOWREELS } = await import('/src/game/showreel.js');
-    REEL.anchor = SHOWREELS[REEL.id].start + REEL.acc; // from beat 0: one whole loop
+    const { REEL } = await import('/src/game/showreel.js');
+    document.querySelector('.hs-song.on [data-watch-song], [data-watch-song]')?.click();
+    const until = Date.now() + 10000;
+    while (!REEL.on && Date.now() < until) await new Promise(r => setTimeout(r, 50));
+    if (!REEL.on) throw new Error('showreel did not start');
   });
   const rows = [], t0 = Date.now();
   let last = -1, prev = null, camMax = 0, camAt = 0;
   while (Date.now() - t0 < 200000) {
     const r = await page.evaluate(async () => {
       const [{ REEL, SHOWREELS }, { figureRoot }] = await Promise.all([import('/src/game/showreel.js'), import('/src/figures/objects.js')]);
+      if (!REEL.on || !REEL.id) return null;
       const root = figureRoot(REEL.id), cam = window.__dbg.camera, v = cam.position.clone(), d = cam.getWorldDirection(v.clone());
       root.updateMatrixWorld(true);
       let n = 0, x = 0, z = 0; // the visible body's middle (the pivot can sit off it)
@@ -37,7 +41,7 @@ for (const fig of FIGS) {
       const e = root.matrixWorld.elements;
       return { b: REEL.beat, x: x / n, z: z / n, yaw: Math.atan2(e[8], e[10]), shot: SHOWREELS[REEL.id].shots.findLastIndex(s => s[0] <= REEL.beat), d: [d.x, d.y, d.z], t: performance.now() / 1000 };
     });
-    if (r.b < last - 50) break;
+    if (!r || r.b < last - 50) break;
     last = r.b; rows.push(r);
     if (prev && prev.shot === r.shot && r.t > prev.t) {
       const a = Math.acos(Math.min(1, prev.d[0] * r.d[0] + prev.d[1] * r.d[1] + prev.d[2] * r.d[2])) / (r.t - prev.t);

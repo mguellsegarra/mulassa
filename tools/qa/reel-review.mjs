@@ -14,7 +14,7 @@ import { lock, launchBrowser, PW_DIR } from './capture-lib.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, '').split('=')).map(([k, v]) => [k, v ?? true]));
 const URL0 = args.url ?? 'http://localhost:5178', OUT = args.out ?? '/tmp/reel-review', PAR = +(args.par ?? 3);
-const FIGS = (args.figs ?? 'drac,mulassa').split(','), MODES = (args.modes ?? 'idle').split(',');
+const FIGS = (args.figs ?? 'drac,mulassa').split(','), MODES = (args.modes ?? 'watch').split(',');
 const VPS = (args.vps ?? '375x667,393x852,1024x768,1440x700,1920x1080').split(',').map(s => s.split('x').map(Number));
 const LIMIT = { body: 0.02, part: 0.1 };
 const { chromium } = await import(pathToFileURL(join(args.pw ?? PW_DIR, 'node_modules/playwright/index.mjs')).href);
@@ -26,7 +26,7 @@ const browser = await launchBrowser(chromium);
 const PROBE = async mode => {
   const [{ REEL }, cv, { figureRoot }, { sheets }, { playStage }] = await Promise.all(['/src/game/showreel.js', '/src/hud/canvas.js', '/src/figures/objects.js',
     '/src/ui/sheets.js', '/src/hud/layout.js'].map(u => import(u)));
-  if (mode === 'ui') dispatchEvent(new PointerEvent('pointermove')); // (keeps the UI up)
+  if (!REEL.on || !REEL.id || !REEL.shot) return { state: window.__dbg.G.state };
   const cam = window.__dbg.camera, root = figureRoot(REEL.id), part = REEL.shot.part, v = cam.position.clone();
   const target = part ? root.getObjectByName(part) ?? root : root, W = innerWidth, H = cv.HH * cv.K;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, behind = false;
@@ -64,9 +64,11 @@ async function run(fig, mode, [w, h]) {
     const { REEL, SHOWREELS } = await import('/src/game/showreel.js');
     await new Promise(r => setTimeout(r, 2000));
     document.querySelectorAll('dialog[open]').forEach(d => d.close());
+    document.querySelector('.hs-song.on [data-watch-song], [data-watch-song]')?.click(); // the song once through, from its beat 0
+    const until = Date.now() + 10000;
+    while (!REEL.on && Date.now() < until) await new Promise(r => setTimeout(r, 50));
     const reel = SHOWREELS[REEL.id];
-    if (mode === 'watch') document.querySelector('.hs-song.on [data-watch-song], [data-watch-song]')?.click(); // the song once through, from its beat 0
-    else REEL.anchor = reel.start + REEL.acc; // from beat 0: one whole loop
+    if (!reel) throw new Error('showreel did not start');
     return { shots: reel.shots, loop: reel.loop };
   }, [mode]);
   await page.waitForTimeout(1500); // (the first cut settled)
