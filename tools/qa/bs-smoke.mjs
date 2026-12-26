@@ -273,7 +273,7 @@ async function run(dev) {
     });
 
     await step('classificació', async () => {
-      for (const id of ['publish-menu', 'profile-menu', 'share-menu']) await page.evaluate(id => document.getElementById(id)?.open && document.getElementById(id).close(), id);
+      for (const id of ['captcha-menu', 'publish-menu', 'profile-menu', 'share-menu']) await page.evaluate(id => document.getElementById(id)?.open && document.getElementById(id).close(), id);
       await tap('#results-board');
       await waitVisible('#board-rows', 30000);
       await page.waitForFunction(() => document.querySelectorAll('#board-rows > *').length > 0, null, { timeout: 30000 });
@@ -286,7 +286,7 @@ async function run(dev) {
     // Comparteix: el full del sistema bloquejaria la sessió, així que es captura el que rep navigator.share.
     let link = null;
     await step('comparteix', async () => {
-      for (const id of ['publish-menu', 'profile-menu', 'board-menu']) await page.evaluate(id => document.getElementById(id)?.open && document.getElementById(id).close(), id);
+      for (const id of ['captcha-menu', 'publish-menu', 'profile-menu', 'board-menu']) await page.evaluate(id => document.getElementById(id)?.open && document.getElementById(id).close(), id);
       if (dev.ios) await page.evaluate(page.init);
       await tap('#results-share');
       await waitVisible('#share-menu[open]', 15000);

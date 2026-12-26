@@ -2,7 +2,7 @@
 # without the comments; the test phase runs the package's `npm test`. Docs: docs/agents/device-profiling.md.
 version: 0.1
 android_test_host: amazon_linux_2
-ios_test_host: macos_sequoia
+ios_test_host: macos_tahoe
 phases:
   install:
     commands:
