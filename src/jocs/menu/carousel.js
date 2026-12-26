@@ -50,7 +50,10 @@ export function setupGamesCarousel(doc = document) {
     (probe.decode?.() ?? Promise.resolve()).then(() => reveal(true), () => reveal(false));
   };
   wide.addEventListener?.('change', () => { showStill(); if (on >= 0) goTo(on, false); }); // the row keeps the chosen card across the breakpoint
-  for (const card of cards) { const poster = clip.poster(card); if (poster) new Image().src = poster; } // ready before a change of game
+  // ready before a change of game, once the first clip plays: on a slow network they would hold it back
+  by('games-hero-video')?.addEventListener?.('playing', () => {
+    for (const card of cards) { const poster = clip.poster(card); if (poster) new Image().src = poster; }
+  }, { once: true });
   const choose = i => {
     if (i === on) return;
     on = i;
