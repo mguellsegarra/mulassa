@@ -1,12 +1,12 @@
-// Validació del showreel (game/showreel.js) i de les propostes (tools/dev/reel-review/proposals.js): per figura, proposta, mode i
+// Validació del showreel (game/showreel.js): per figura, mode i
 // mida, recorre una volta sencera en temps real i, 4 cops per segon, projecta els vèrtexs del que el pla enquadra (tota la figura;
 // als primers plans, la part: el cap, la cua) i mesura quina part en queda fora de la zona lliure del mode:
 //   idle: el selector sense UI (tota la pantalla); ui: el selector amb UI (la franja lliure sheets.select.band; pot pujar fins a
 //   sota les píndoles, hardTop); watch: «Mira el ball» (sota el botó de pausa, playStage).
 // Desa la pitjor captura de cada pla i una pàgina HTML (files: plans; columnes: mides; vermell: tallat).
 //   npm run dev   (port 5178), i després:
-//   node tools/qa/reel-review.mjs [--figs=drac,mulassa,bou] [--modes=idle,ui,watch] [--props=,A,B,C,D] [--vps=375x667,1440x700] [--par=3]
-// --props: «» (buit) és el showreel actual. Llindar: un pla sencer amb >2% fora, un primer pla amb >10% fora.
+//   node tools/qa/reel-review.mjs [--figs=drac,mulassa,bou] [--modes=idle,ui,watch] [--vps=375x667,1440x700] [--par=3]
+// Llindar: un pla sencer amb >2% fora, un primer pla amb >10% fora.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -14,7 +14,7 @@ import { lock, launchBrowser, PW_DIR } from './capture-lib.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, '').split('=')).map(([k, v]) => [k, v ?? true]));
 const URL0 = args.url ?? 'http://localhost:5178', OUT = args.out ?? '/tmp/reel-review', PAR = +(args.par ?? 3);
-const FIGS = (args.figs ?? 'drac,mulassa').split(','), MODES = (args.modes ?? 'idle').split(','), PROPS = (typeof args.props === 'string' ? args.props : ',A,B,C').split(',');
+const FIGS = (args.figs ?? 'drac,mulassa').split(','), MODES = (args.modes ?? 'idle').split(',');
 const VPS = (args.vps ?? '375x667,393x852,1024x768,1440x700,1920x1080').split(',').map(s => s.split('x').map(Number));
 const LIMIT = { body: 0.02, part: 0.1 };
 const { chromium } = await import(pathToFileURL(join(args.pw ?? PW_DIR, 'node_modules/playwright/index.mjs')).href);
@@ -51,26 +51,24 @@ const PROBE = async mode => {
 };
 
 const results = [];
-async function run(fig, prop, mode, [w, h]) {
-  const phone = w < 600, touch = w <= 1024, tag = `${fig}-${prop || 'actual'}-${mode}-${w}x${h}`;
+async function run(fig, mode, [w, h]) {
+  const phone = w < 600, touch = w <= 1024, tag = `${fig}-${mode}-${w}x${h}`;
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: phone, hasTouch: touch });
   await ctx.addInitScript(() => { try { for (const k of ['gpu-hint', 'ios-hint']) localStorage.setItem(k, 'off'); } catch {} });
   const page = await ctx.newPage();
   page.on('pageerror', e => console.log(tag, 'pageerror', e.message));
   await page.goto(`${URL0}/tap/?mute&mock&figura=${fig}`);
   await page.waitForFunction(() => window.__dbg?.G?.state, null, { timeout: 60000 });
-  const info = await page.evaluate(async ([fig, prop, mode]) => {
-    if (mode === 'idle') (await import('/src/ui/reel-idle.js')).REEL_IDLE.after = 0; // the UI out at once: the shot has the whole screen
-    await (await import('/tools/dev/reel-review/proposals.js')).applyProposal(fig, prop, u => import(u));
+  const info = await page.evaluate(async ([mode]) => {
     if (window.__dbg.G.state === 'splash') (await import('/src/game/flow.js')).unlock();
     const { REEL, SHOWREELS } = await import('/src/game/showreel.js');
     await new Promise(r => setTimeout(r, 2000));
     document.querySelectorAll('dialog[open]').forEach(d => d.close());
     const reel = SHOWREELS[REEL.id];
-    if (mode === 'watch') document.getElementById('select-watch')?.click(); // the song once through, from its beat 0
+    if (mode === 'watch') document.querySelector('.hs-song.on [data-watch-song], [data-watch-song]')?.click(); // the song once through, from its beat 0
     else REEL.anchor = reel.start + REEL.acc; // from beat 0: one whole loop
     return { shots: reel.shots, loop: reel.loop };
-  }, [fig, prop, mode]);
+  }, [mode]);
   await page.waitForTimeout(1500); // (the first cut settled)
   const worst = info.shots.map(() => ({ out: 0, beat: null, file: null, part: null })), t0 = Date.now();
   let last = -1;
@@ -88,13 +86,13 @@ async function run(fig, prop, mode, [w, h]) {
     }
     await page.waitForTimeout(250);
   }
-  info.shots.forEach(([b, kind, how], i) => results.push({ fig, prop, mode, w, h, i, b, kind, how, ...worst[i] }));
+  info.shots.forEach(([b, kind, how], i) => results.push({ fig, mode, w, h, i, b, kind, how, ...worst[i] }));
   const bad = worst.filter(x => x.out > (x.part ? LIMIT.part : LIMIT.body)).length;
   console.log(tag, bad ? `${bad} plans tallen` : 'cap pla talla');
   await ctx.close();
 }
 
-const jobs = FIGS.flatMap(f => PROPS.flatMap(p => MODES.flatMap(m => VPS.map(v => () => run(f, p, m, v).catch(e => console.log(f, p, m, v.join('x'), 'error', e.message))))));
+const jobs = FIGS.flatMap(f => MODES.flatMap(m => VPS.map(v => () => run(f, m, v).catch(e => console.log(f, m, v.join('x'), 'error', e.message)))));
 await Promise.all(Array.from({ length: PAR }, async () => { while (jobs.length) await jobs.shift()(); }));
 await browser.close();
 writeFileSync(join(OUT, 'results.json'), JSON.stringify(results, null, 1));
@@ -104,14 +102,14 @@ const badOf = r => r.out > (r.part ? LIMIT.part : LIMIT.body);
 let html = `<!doctype html><meta charset="utf-8"><title>Showreel: es talla la figura?</title><style>body{font:13px system-ui;background:#111;color:#ddd;margin:16px}
 td,th{padding:4px 8px;text-align:left;vertical-align:top;border-bottom:1px solid #2a2a2a}.bad{color:#f66;font-weight:600}.ok{color:#8c8}img{display:block;height:160px;margin-top:4px}</style>
 <h1>Showreel: es talla la figura?</h1><p>Una volta sencera en temps real per mode (sense UI: tota la pantalla; amb UI: la franja lliure fins a sota les píndoles; «Mira el ball»: sota la pausa), 4 mostres per segon (sense comptar el fos de cada tall). Valor: la pitjor part de la caixa del que s'enquadra (la figura; als primers plans, la part) que queda fora de la zona lliure. Vermell: més del ${LIMIT.body * 100}% (pla sencer) o del ${LIMIT.part * 100}% (primer pla), amb la captura d'aquell moment.</p>`;
-for (const fig of FIGS) for (const prop of PROPS) for (const mode of MODES) {
-  const rows = results.filter(r => r.fig === fig && r.prop === prop && r.mode === mode);
+for (const fig of FIGS) for (const mode of MODES) {
+  const rows = results.filter(r => r.fig === fig && r.mode === mode);
   if (!rows.length) continue;
   const n = rows.filter(badOf).length;
-  html += `<h2>${esc(fig)} · ${prop ? `proposta ${prop}` : 'actual'} · ${{ idle: 'sense UI', ui: 'amb UI', watch: '«Mira el ball»' }[mode]} <span class="${n ? 'bad' : 'ok'}">${n ? `${n} talls` : 'cap tall'}</span></h2><table><tr><th>pla</th>${VPS.map(([w, h]) => `<th>${w}×${h}</th>`).join('')}</tr>`;
+  html += `<h2>${esc(fig)} · ${{ idle: 'sense UI', ui: 'amb UI', watch: '«Mira el ball»' }[mode]} <span class="${n ? 'bad' : 'ok'}">${n ? `${n} talls` : 'cap tall'}</span></h2><table><tr><th>pla</th>${VPS.map(([w, h]) => `<th>${w}×${h}</th>`).join('')}</tr>`;
   for (const s of [...new Set(rows.map(r => r.i))]) {
     const r0 = rows.find(r => r.i === s);
-    html += `<tr><th>${prop ? `${prop}-` : fig[0].toUpperCase()}${s + 1} · ${r0.b} ${r0.kind}</th>${VPS.map(([w, h]) => { const r = rows.find(q => q.i === s && q.w === w && q.h === h);
+    html += `<tr><th>${fig[0].toUpperCase()}${s + 1} · ${r0.b} ${r0.kind}</th>${VPS.map(([w, h]) => { const r = rows.find(q => q.i === s && q.w === w && q.h === h);
       return !r ? '<td>–</td>' : `<td class="${badOf(r) ? 'bad' : 'ok'}">${(r.out * 100).toFixed(0)}% fora${r.beat != null ? ` (temps ${r.beat.toFixed(0)})` : ''}${r.file ? `<img src="${r.file}">` : ''}</td>`; }).join('')}</tr>`;
   }
   html += '</table>';

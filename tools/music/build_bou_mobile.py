@@ -1,7 +1,7 @@
 """Render the v13 arrangement with a phone-audible kick, no drum on the first note, a full-level intro and the score's corrections
 (score.json's notationNotes: only those pitches move). No other event/timing edits.
 (Revision 18's techno kick through the run-up, bars 64-71, went with the disco floor to the final.)
-Revision 21 shortens the form: the score bars in DROP are not played (the owner's cut, tools/dev/bou-cut.html).
+Revision 21 shortens the form: the score bars in DROP are not played.
 Run: uv run --python 3.11 --with numpy==2.4.6 --with scipy==1.17.1 --with soundfile==0.14.0 --with mido==1.3.3 tools/music/build_bou_mobile.py
 The frozen v13 renderer must reproduce its approved MP3 before the remix is made.
 """
@@ -172,7 +172,7 @@ def main():
         # Keep the approved v13 package unchanged; the current mix lives only where the game serves it.
         (ROOT/'public/music'/path.name).write_bytes(path.read_bytes())
         (PACKAGE/'playback.json').write_text(json.dumps(report,indent=2)+'\n')
-        # timing.json's notes follow the corrected score too (the chart and tools/dev/notes.html read them)
+        # timing.json's notes follow the corrected score too (read by the chart builder)
         timing = json.loads((PACKAGE/'timing.json').read_text())
         key = lambda e: (e['voice'], e['sourceBar'], e['occurrence'], e['beat'], e['chord'])
         now = {key(e): e for e in moved}

@@ -126,11 +126,10 @@ async function run(dev) {
   const visible = sel => page.evaluate(s => { const e = document.querySelector(s); return !!e && !e.hidden && e.getClientRects().length > 0; }, sel);
   const waitVisible = (sel, timeout = 30000) => page.waitForFunction(s => { const e = document.querySelector(s); return !!e && !e.hidden && e.getClientRects().length > 0; }, sel, { timeout });
   const tap = async sel => { if (dev.ios) return page.locator(sel).click(); const b = await page.locator(sel).boundingBox(); if (!b) throw new Error(`${sel} sense caixa`); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
-  // Fora de la pantalla de repòs (el showreel surt sol al cap d'una estona): un toc al mig només si la tira no es veu.
-  const cardVisible = id => page.evaluate(id => { const e = document.querySelector(`.sel-card[data-id="${id}"]`); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && !e.closest('[hidden]'); }, id);
+  // Fora de la pantalla de repòs: un toc al mig només si el selector no es veu.
   const toSelector = async vp => {
-    for (let i = 0; i < 40 && !await visible('#select-strip'); i++) { if (i % 3 === 2) await page.mouse.click(vp.width / 2, vp.height * 0.45); await page.waitForTimeout(1000); }
-    if (!await visible('#select-strip')) throw new Error('el selector no surt');
+    for (let i = 0; i < 40 && !await visible('#home-select'); i++) { if (i % 3 === 2) await page.mouse.click(vp.width / 2, vp.height * 0.45); await page.waitForTimeout(1000); }
+    if (!await visible('#home-select')) throw new Error('el selector no surt');
     await page.waitForTimeout(800);
   };
   // Turnstile: normalment no surt res; si demana la casella, un sol toc (com una persona). Torna què ha passat.
@@ -144,7 +143,6 @@ async function run(dev) {
     }
     return null;
   };
-  const selected = () => page.evaluate(() => document.querySelector('.sel-card[aria-selected="true"]')?.dataset.id);
 
   try {
     ({ page, close } = await openDevice(dev));
@@ -165,31 +163,32 @@ async function run(dev) {
 
     if (!await step('selector', async () => {
       const vp = page.viewportSize() ?? await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
-      for (let i = 0; i < 5 && !await page.evaluate(() => !!document.querySelector('.sel-card[aria-selected="true"]')); i++) {
+      for (let i = 0; i < 5 && !await visible('#home-select'); i++) {
         await page.mouse.click(vp.width / 2, vp.height * 0.6); await page.waitForTimeout(1500);
       }
-      await page.waitForFunction(() => document.querySelector('.sel-card[aria-selected="true"]')?.dataset.id === 'mulassa-valls', null, { timeout: 30000 });
       await toSelector(vp);
+      await page.waitForFunction(() => !!document.querySelector('.hs-song[aria-selected="true"]'), null, { timeout: 30000 });
       return `${vp.width}×${vp.height}`;
     })) return;
 
-    const pickCard = async id => { // la tira es mou amb el dit: toca la targeta (Playwright la porta a la vista)
-      await page.locator(`.sel-card[data-id="${id}"]`).click({ timeout: 10000 });
-      await page.waitForFunction(id => document.querySelector('.sel-card[aria-selected="true"]')?.dataset.id === id, id, { timeout: 10000 });
-      await page.waitForTimeout(800);
+    const pickSong = async id => {
+      await page.locator(`.hs-song[data-song-id="${id}"]`).click({ timeout: 10000 });
+      await page.waitForFunction(id => document.querySelector('.hs-song[aria-selected="true"]')?.dataset.songId === id, id, { timeout: 10000 });
+      await page.waitForTimeout(600);
     };
-    await step('bou bloquejat', async () => {
+    await step('canvi de cançó', async () => {
       await toSelector(page.viewportSize() ?? await page.evaluate(() => ({ width: innerWidth, height: innerHeight })));
-      await pickCard('bou-tradicional-valls');
-      if (!await page.evaluate(() => document.getElementById('select-next').disabled)) throw new Error('el Bou es pot jugar');
-      await pickCard('mulassa-valls');
+      await pickSong('bou-tradicional-valls');
+      await pickSong('mulassa-valls');
     });
 
     if (!await step('entra a jugar (fàcil)', async () => {
-      await page.waitForFunction(() => !document.getElementById('select-next').disabled, null, { timeout: 10000 });
-      for (let i = 0; i < 10 && !await page.evaluate(() => document.getElementById('select-next').hidden); i++) { await tap('#select-next'); await page.waitForTimeout(700); }
-      await tap('#select-act button:visible >> nth=0');
-      await page.getByText('A BALLAR', { exact: false }).first().click({ force: true });
+      await page.waitForFunction(() => !document.getElementById('hs-pri')?.disabled, null, { timeout: 10000 });
+      for (let i = 0; i < 6 && await page.evaluate(() => document.getElementById('select')?.dataset.step !== 'level'); i++) { await tap('#hs-pri'); await page.waitForTimeout(700); }
+      await waitVisible('.hs-lvl[data-level="0"]', 10000);
+      await tap('.hs-lvl[data-level="0"]');
+      await page.waitForTimeout(300);
+      await tap('#hs-pri');
       await waitVisible('#pause, #skip', 60000);
       if (await visible('#skip')) { await tap('#skip'); await page.waitForTimeout(1500); return 'pràctica saltada'; }
     })) return;

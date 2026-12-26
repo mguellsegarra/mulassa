@@ -351,7 +351,7 @@ def main():
     hits['kick'].append((END, 1.0))
     bass.append((END, 4, 36))
     stabs.append((END, 'C'))
-    if os.environ.get('CHART_EVENTS'):  # CHART_EVENTS=<path>: what the audio plays, for tools/dev/notes-propostes; no audio
+    if os.environ.get('CHART_EVENTS'):  # CHART_EVENTS=<path>: dump audible events JSON without synthesizing audio
         r = lambda v: round(v, 3)
         json.dump({'note': 'Audible events of the Mulassa song, in beats: CHART_EVENTS=<this file> tools/music/build_taiko.py',
                    'audio': json.load(open('src/song-mulassa.json'))['audio'], 'end': END, 'plan': plan, 'big': sorted(BIG),
