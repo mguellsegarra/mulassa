@@ -13,6 +13,8 @@ export function initCampanarModel() {
     if (!o.isMesh) return;
     campanarMat ??= glowMaterial(o.material, campanarGlow, 'campanar-glow');
     o.material = campanarMat;
+    // Thin wall reliefs (clock, quoins, Gothic windows) shimmer under the sun's shadow map if self-shadowed; keep castShadow on the plaça.
+    o.receiveShadow = false;
   });
   scene.add(campanar.root);
 }
