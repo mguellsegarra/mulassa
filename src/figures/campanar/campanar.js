@@ -52,15 +52,15 @@ function buildCampanarSkirt(P, C, yTorso0) {
     }
     if (i === N - 1) sv.box(0, ty0 + 0.02 - ty1, 0, P.skirtBot - 0.10, 0.05, P.skirtBot * 0.92 - 0.10, C.inside, 0);
     if (i === 0) {
-      // Carrier's Gothic viewing window fully contained inside tier 0 (never overlaps tier 1)
-      const winY = -0.39, winZ = d / 2 + 0.018;
+      // Carrier's Gothic viewing window embedded cleanly into tier 0 (zero air gap, never overlaps tier 1)
+      const winY = -0.39, winZ = d / 2 + 0.006;
       sv.box(0, winY, winZ, 0.25, 0.28, 0.024, C.cream, 0);
       sv.box(0, winY + 0.28, winZ, 0.19, 0.045, 0.024, C.cream, 0);
       sv.box(0, winY + 0.325, winZ, 0.11, 0.035, 0.024, C.cream, 0);
-      sv.box(0, winY + 0.035, winZ + 0.017, 0.16, 0.18, 0.010, C.mesh, 0);
-      sv.box(-0.034, winY + 0.24, winZ + 0.017, 0.022, 0.022, 0.010, C.iron, 0);
-      sv.box(0.034, winY + 0.24, winZ + 0.017, 0.022, 0.022, 0.010, C.iron, 0);
-      sv.box(0, winY + 0.28, winZ + 0.017, 0.024, 0.024, 0.010, C.iron, 0);
+      sv.box(0, winY + 0.035, winZ + 0.013, 0.16, 0.18, 0.010, C.mesh, 0);
+      sv.box(-0.034, winY + 0.24, winZ + 0.013, 0.022, 0.022, 0.010, C.iron, 0);
+      sv.box(0.034, winY + 0.24, winZ + 0.013, 0.022, 0.022, 0.010, C.iron, 0);
+      sv.box(0, winY + 0.28, winZ + 0.013, 0.024, 0.024, 0.010, C.iron, 0);
     }
     g.add(sv.mesh());
     tiers.push({ g, baseY: ty1, weight: i === 0 ? 0 : i / (N - 1) });
@@ -77,8 +77,8 @@ function addCampanarTower(v, P, C, yTorso0) {
   const innerSpan = tw - 2 * cw + 0.024;
   for (const yBar of [yTorso0 + 0.002, yTorso0 + th - 0.066]) {
     for (const s of [-1, 1]) {
-      v.box(0, yBar, s * (tw / 2 + 0.009), innerSpan, 0.062, 0.016, C.cream, 0);
-      v.box(s * (tw / 2 + 0.009), yBar, 0, 0.016, 0.062, innerSpan, C.cream, 0);
+      v.box(0, yBar, s * (tw / 2 + 0.005), innerSpan, 0.062, 0.020, C.cream, 0);
+      v.box(s * (tw / 2 + 0.005), yBar, 0, 0.020, 0.062, innerSpan, C.cream, 0);
     }
   }
   const qCount = 5, qStep = (th - 0.22) / qCount, qH = qStep * 0.44, qW = tw * 0.13;
@@ -86,24 +86,24 @@ function addCampanarTower(v, P, C, yTorso0) {
     const qy = yTorso0 + 0.13 + i * qStep, xOff = tw / 2 - cw + 0.012 - qW / 2;
     for (const s of [-1, 1]) {
       for (const side of [-1, 1]) {
-        v.box(side * xOff, qy, s * (tw / 2 + 0.007), qW, qH, 0.012, C.cream, 0);
-        v.box(s * (tw / 2 + 0.007), qy, side * xOff, 0.012, qH, qW, C.cream, 0);
+        v.box(side * xOff, qy, s * (tw / 2 + 0.003), qW, qH, 0.016, C.cream, 0);
+        v.box(s * (tw / 2 + 0.003), qy, side * xOff, 0.016, qH, qW, C.cream, 0);
       }
     }
   }
-  // Upper-back pointed Gothic window on the tower rear (-Z, non-overlapping tiers)
-  const bwY = yTorso0 + th * 0.62, bwZ = -(tw / 2 + 0.010);
-  v.box(0, bwY, bwZ, 0.22, 0.27, 0.018, C.cream, 0);
-  v.box(0, bwY + 0.27, bwZ, 0.16, 0.05, 0.018, C.cream, 0);
-  v.box(0, bwY + 0.32, bwZ, 0.09, 0.04, 0.018, C.cream, 0);
-  v.box(0, bwY + 0.035, bwZ - 0.013, 0.14, 0.205, 0.010, C.skirtB, 0);
-  v.box(0, bwY + 0.24, bwZ - 0.013, 0.10, 0.06, 0.010, C.archDark, 0);
+  // Upper-back pointed Gothic window embedded cleanly into the tower rear (-Z, zero air gap)
+  const bwY = yTorso0 + th * 0.62, bwZ = -(tw / 2 + 0.006);
+  v.box(0, bwY, bwZ, 0.22, 0.27, 0.022, C.cream, 0);
+  v.box(0, bwY + 0.27, bwZ, 0.16, 0.05, 0.022, C.cream, 0);
+  v.box(0, bwY + 0.32, bwZ, 0.09, 0.04, 0.022, C.cream, 0);
+  v.box(0, bwY + 0.035, bwZ - 0.012, 0.14, 0.205, 0.010, C.skirtB, 0);
+  v.box(0, bwY + 0.24, bwZ - 0.012, 0.10, 0.06, 0.010, C.archDark, 0);
 
-  // Clean smaller clock at ~68% chest height (staggered Z, zero coplanar faces)
-  const clockY = yTorso0 + th * 0.68, clockR = tw * 0.155, clockZ = tw / 2 + 0.004;
-  campanarDiscZ(v, 0, clockY, clockZ, clockR + 0.022, 0.016, C.cream);
-  v.box(0, clockY, clockZ + 0.036, 0.012, clockR * 0.56, 0.006, C.clockMark, 0);
-  v.box(-clockR * 0.15, clockY - 0.008, clockZ + 0.043, clockR * 0.36, 0.012, 0.006, C.clockMark, 0);
+  // Clean smaller clock at ~68% chest height (embedded into wall, staggered Z, zero air gap or coplanar faces)
+  const clockY = yTorso0 + th * 0.68, clockR = tw * 0.155, clockZ = tw / 2 - 0.004;
+  campanarDiscZ(v, 0, clockY, clockZ, clockR + 0.022, 0.022, C.cream);
+  v.box(0, clockY, clockZ + 0.032, 0.012, clockR * 0.56, 0.008, C.clockMark, 0);
+  v.box(-clockR * 0.15, clockY - 0.008, clockZ + 0.037, clockR * 0.36, 0.012, 0.008, C.clockMark, 0);
   // Fixed shoulder bridges on upper torso corners
   for (const s of [-1, 1]) v.box(s * (tw / 2 + 0.052), yTorso0 + th - 0.13, 0, 0.13, 0.11, 0.12, C.arm, 0);
   return { clockY, clockR, clockZ };
@@ -138,7 +138,7 @@ export function buildCampanar() {
   body.add(v.mesh());
 
   const clockVox = new Vox();
-  campanarDiscZ(clockVox, 0, clockY, clockZ + 0.021, clockR, 0.010, C.clockDay);
+  campanarDiscZ(clockVox, 0, clockY, clockZ + 0.018, clockR, 0.012, C.clockDay);
   const clockMesh = clockVox.mesh();
   body.add(clockMesh);
 
