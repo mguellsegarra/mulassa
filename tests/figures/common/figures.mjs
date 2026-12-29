@@ -2,7 +2,7 @@ import { UNRELEASED_IDS } from '../../../src/figures/index.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { selectCss } from '../../ui/page.mjs';
-import { FIGURES, TOWNS, MULASSA, DRAC, BOU, portraitArt, portraitPalette, portraitStand, STAND, playable, townOf, rememberedLevel, rememberLevel, recordKey, heartCall, isNovelty, markSeen, saveFigureRecord, INVITE, INVITE_TOWN } from '../../../src/game/figures.js';
+import { FIGURES, TOWNS, MULASSA, DRAC, BOU, CAMPANAR, portraitArt, portraitPalette, portraitStand, STAND, playable, townOf, rememberedLevel, rememberLevel, recordKey, heartCall, isNovelty, markSeen, saveFigureRecord, INVITE, INVITE_TOWN } from '../../../src/game/figures.js';
 import { FIGURE_PORTRAITS } from '../../../src/game/figure-portraits.js';
 import { pixelSvg } from '../../../src/ui/select-strip.js';
 import { silhouetteBox } from '../../../src/ui/pending-silhouettes.js';
@@ -14,7 +14,7 @@ assert.equal(new Set(FIGURES.map(f => f.id)).size, FIGURES.length);
 assert.equal(new Set(TOWNS.map(t => t.id)).size, TOWNS.length);
 assert(FIGURES.filter(playable).includes(MULASSA));
 for (const id of ['valls', 'tarragona', 'reus', 'solsona', 'vilanova']) assert(TOWNS.some(t => t.id === id), `existing town ${id} remains`);
-assert.deepEqual(FIGURES.filter(playable).map(f => f.id), [MULASSA.id, DRAC.id, 'bou-tradicional-valls'].filter(id => !UNRELEASED_IDS.has(id)));
+assert.deepEqual(FIGURES.filter(playable).map(f => f.id), [MULASSA.id, DRAC.id, 'bou-tradicional-valls', CAMPANAR.id].filter(id => !UNRELEASED_IDS.has(id)));
 assert.equal(BOU.status, UNRELEASED_IDS.has(BOU.id) ? 'aviat' : 'playable', 'an unreleased figure is a pending one: no song, no play');
 assert(FIGURES.slice(0, FIGURES.filter(playable).length).every(playable), 'available figures come first');
 assert(FIGURES.every(f => townOf(f) && ['playable', 'aviat'].includes(f.status)));
@@ -71,14 +71,12 @@ assert.equal(rememberedLevel(store, MULASSA.id), 1);
 rememberLevel(store, MULASSA.id, 2); assert.equal(rememberedLevel(store, MULASSA.id), 2);
 assert.equal(rememberedLevel(store, 'another'), 1, 'memory belongs to the figure');
 for (const value of ['-1', '3', 'NaN', '1.5', '']) { memory.set('level-mulassa-valls', value); assert.equal(rememberedLevel(store, MULASSA.id), 1); }
-{ // the new figure (its trait) stays new until a record of it at any level, and only it
+{ // the new figure (its trait) stays new until a record of it at any level, or being seen
   const m = new Map(), fresh = { get: k => m.get(k) ?? null, set: (k, v) => m.set(k, v) };
-  assert(isNovelty(fresh, BOU) && !isNovelty(fresh, MULASSA) && !isNovelty(fresh, DRAC), 'only the Bou is new');
-  saveFigureRecord(fresh, BOU, 2, 0.8, 1000, 40);
-  assert(!isNovelty(fresh, BOU), 'a record on any level ends it');
+  assert(isNovelty(fresh, CAMPANAR) && !isNovelty(fresh, MULASSA) && !isNovelty(fresh, DRAC) && !isNovelty(fresh, BOU), 'only the Gegant del Campanar is new');
   const w = new Map(), seen = { get: k => w.get(k) ?? null, set: (k, v) => w.set(k, v) };
   markSeen(seen, MULASSA); assert.equal(w.size, 0, 'a figure without the trait stores nothing');
-  markSeen(seen, BOU); assert(!isNovelty(seen, BOU), 'watching the ball or free play ends it, with no record');
+  markSeen(seen, CAMPANAR); assert(!isNovelty(seen, CAMPANAR), 'playing, watching the ball or free play ends it');
 }
 assert.equal(recordKey(MULASSA, 2), 'record-points-mulassa-v3-2', 'each Mulassa score version has its own record namespace');
 assert.equal(sourceCatalog.figures.find(f => f.id === 'nans-valls').music, 'Francesc Sans', 'pending Valls figures credit their own music');

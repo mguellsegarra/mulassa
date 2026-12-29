@@ -116,14 +116,14 @@ export function createLeaderboardService({ configured, publishingEnabled, captch
           podium: (r.podium ?? []).map(({ public_id: publicId, ...p }) => ({ ...p, publicId, released: p.released === true })) }));
       } catch (error) { throw translated(error); }
     },
-    // The public card of a player (get_player_card_v3: get_player_card and its _v2 hide the Medley from 1.6.x), opened by the opaque public_id a board row, podium or hall carries; never by
-    // name. null = no such player with results. { alias, verified, released, totals: { '<figure>/<version>/<level>': { runs,
+    // The public card of a player (get_player_card_v4: _v3 hides the Hivern 2027 songs from 1.7.x, older ones the Medley too),
+    // opened by the opaque public_id a board row, podium or hall carries; never by name. null = no such player with results.
     // completed, collapsed, seconds, perfect, good, miss, guapa, guapaTotal, balloons, holds, bestCombo, bestStars, best } },
     // podiums: [{ seasonId, version, position }] }.
     async playerCard(publicId) {
       if (!UUID.test(String(publicId ?? ''))) throw fail('invalid');
       try {
-        const r = (await rpc(await client(), 'get_player_card_v3', { p_public_id: publicId }))?.[0];
+        const r = (await rpc(await client(), 'get_player_card_v4', { p_public_id: publicId }))?.[0];
         return r ? { alias: r.alias, verified: r.verified === true, released: r.released === true, badgeId: r.badge_id ?? null, totals: r.totals ?? {},
           podiums: (r.podiums ?? []).map(p => ({ seasonId: p.season_id, version: p.version, position: p.position })) } : null;
       } catch (error) { throw translated(error); }

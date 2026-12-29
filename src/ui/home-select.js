@@ -1,7 +1,7 @@
 // 3-step song-first home selector (1. Cançó -> 2. Figura -> 3. Dificultat) over the live 3D plaça.
 // Implements the same API contract as setupSelect so camera framing, sheets, idle reel and free play work unchanged.
 import { FIGURES, MULASSA, playable, rememberedLevel, rememberLevel, INVITE } from '../game/figures.js';
-import { TAP_SONGS, songById, songAnalyticsId } from '../game/figure-song.js';
+import { songById } from '../game/figure-song.js';
 import { DIFFS } from '../game/chart.js';
 import { analytics } from '../services/analytics.js';
 import { Q } from '../core/env.js';
@@ -12,6 +12,11 @@ import { bindHomeSelectClicks } from './home-select-clicks.js';
 import { bindHomeSelectKeys } from './home-select-keys.js';
 import { createHomeRehearsal } from './home-select-rehearsal.js';
 import { createSongStandings } from './home-select-standings.js';
+import {
+  orderedLiveFigures, openSongById, openFreeSong, isSongLockedForFigure,
+  playableFigureForSong, compatibleSongForFigure, fallbackForClosedSong,
+  resolveNextStep, shouldKeepPreview, recordHomePick,
+} from './home-select-rules.js';
 
 export function setupHomeSelect({
   doc = document, win = globalThis, store, keyboard = () => false, busy = () => false,
@@ -22,23 +27,22 @@ export function setupHomeSelect({
   const DEMO = demo && Boolean((import.meta.env ?? {}).DEV);
   const root = doc.getElementById('select');
   root.setAttribute('data-home-v2', '');
-  const live = FIGURES.filter(playable);
+  const live = orderedLiveFigures();
 
   const ui = mountHomeSelectShell(doc, win, root);
-  const { topEl, stepHdEl, bodyEl, secBtn, priBtn } = ui;
+  const { bodyEl } = ui;
 
   const qStep = Q.get('step');
-  let startBy = qStep === 'figures' ? 'figures' : 'songs';
+  let startBy = qStep === 'songs' ? 'songs' : 'figures';
   let stepIndex = qStep === 'level' ? 3 : 1;
   let figure = live.find(f => f.id === firstFigure) ?? live[0] ?? MULASSA;
-  let songEntry = (firstFigure && songById(firstFigure)) || TAP_SONGS[0];
+  let songEntry = (firstFigure && openSongById(firstFigure)) || fallbackForClosedSong(startBy, figure);
   let lastPlayable = figure;
   let level = rememberedLevel(store, songEntry.id);
   let shown = false, rehearsing = false;
 
   const viewOf = () => viewAt(startBy, stepIndex);
-  const isSongLocked = entry => startBy === 'figures' && stepIndex === 2 && Boolean(entry.figureId) && entry.figureId !== figure.id;
-  const openSongFallback = () => TAP_SONGS.find(s => !s.figureId) ?? null;
+  const isSongLocked = entry => isSongLockedForFigure(startBy, stepIndex, figure, entry);
   const boards = createSongStandings({
     store, demo: DEMO, ranked, standing,
     update(entry, rows) {
@@ -65,12 +69,13 @@ export function setupHomeSelect({
   const modal = setupHomeSelectModal({
     doc, win, initialFigure: figure, keyboard, hearts, sfx, onWrite,
     onPick(f) {
+      figure = lastPlayable = f;
+      onSelect(figure);
       if (stepIndex === 1) {
         const own = songById(f.id);
         if (own) { preview.stop(false); switchSong(own); }
+        else if (startBy === 'figures') ensureCompatibleSongForFigure();
       }
-      figure = lastPlayable = f;
-      onSelect(figure);
       paintStep(false);
       if (keyboard()) ui.focusCurrent(viewOf());
     },
@@ -79,12 +84,7 @@ export function setupHomeSelect({
   const where = { at: () => [startBy, stepIndex], go(by, step) { startBy = by; stepIndex = step; } };
   const rehearsed = createHomeRehearsal(modal, { ...where, paint: () => sel.refresh() });
 
-  function recordPick(view, step) {
-    if (!shown || rehearsing) return;
-    if (view === 'songs') analytics.pick('song', songAnalyticsId(songEntry), step);
-    else if (view === 'level') analytics.pick('difficulty', level, step);
-    else if (!figure.invite) analytics.pick('figure', figure.id, step);
-  }
+  const recordPick = (view, step) => { if (shown && !rehearsing) recordHomePick(view, step, { songEntry, figure, level }); };
 
   function switchSong(next) {
     songEntry = next;
@@ -93,9 +93,15 @@ export function setupHomeSelect({
     loadStanding(songEntry);
   }
 
+  function dropClosedSong() {
+    if (openSongById(songEntry.id)) return;
+    preview.stop(false);
+    switchSong(fallbackForClosedSong(startBy, figure));
+    if (startBy === 'songs') ensurePlayableFigure(songEntry);
+  }
+
   function ensurePlayableFigure(entry) {
-    const own = entry?.figureId ? live.find(f => f.id === entry.figureId) : null;
-    const target = own ?? (playable(figure) ? figure : lastPlayable);
+    const target = playableFigureForSong(live, entry, figure, lastPlayable);
     if (target && (target !== figure || !playable(figure))) {
       figure = lastPlayable = target;
       onSelect(figure);
@@ -103,14 +109,12 @@ export function setupHomeSelect({
   }
 
   function ensureCompatibleSongForFigure() {
-    if (songEntry.figureId && songEntry.figureId !== figure.id) {
-      const own = songById(figure.id) ?? openSongFallback() ?? TAP_SONGS[0];
-      if (own) switchSong(own);
-    }
+    const next = compatibleSongForFigure(figure, songEntry);
+    if (next && next !== songEntry) switchSong(next);
   }
 
   function pickSong(id, advance = false) {
-    const next = songById(id);
+    const next = openSongById(id);
     if (!next || isSongLocked(next)) return;
     const changed = next.id !== songEntry.id;
     if (changed) {
@@ -158,12 +162,11 @@ export function setupHomeSelect({
   }
 
   function goStep(nextIdx) {
-    let clamped = Math.max(1, Math.min(3, nextIdx));
-    if (startBy === 'songs' && clamped === 2 && songEntry.figureId) clamped = stepIndex === 3 ? 1 : 3;
+    const clamped = resolveNextStep(startBy, stepIndex, nextIdx, songEntry);
     if (startBy === 'figures' && clamped === 2) ensureCompatibleSongForFigure();
     if (clamped === 3 && startBy === 'songs') ensurePlayableFigure(songEntry);
     if (clamped === 3 && !playable(figure)) return;
-    if (viewOf() === 'songs' && !(startBy === 'figures' && clamped === 2) && !(startBy === 'songs' && clamped === 1)) preview.stop(false);
+    if (viewOf() === 'songs' && !shouldKeepPreview(startBy, viewOf(), clamped)) preview.stop(false);
     sfx('menu');
     // Confirm the step we left, including the fixed figure skipped by an own-dance song.
     for (let i = stepIndex; i < clamped; i++) recordPick(viewAt(startBy, i), 'chosen');
@@ -208,7 +211,7 @@ export function setupHomeSelect({
   const sel = {
     get shown() { return shown && !rehearsing; }, get stepIndex() { return stepIndex; }, get startBy() { return startBy; },
     get figure() { return figure; }, get song() { return songEntry; }, get level() { return level; },
-    live, view: viewOf, isSongLocked, goStep, pickSong, pickFigure, pickLevel, setStartBy, fallbackSong: openSongFallback,
+    live, view: viewOf, isSongLocked, goStep, pickSong, pickFigure, pickLevel, setStartBy, fallbackSong: openFreeSong,
     useSong(target, withOwner = false) {
       const owner = withOwner && target.figureId ? live.find(f => f.id === target.figureId) : null;
       if (owner) {
@@ -224,22 +227,14 @@ export function setupHomeSelect({
       preview.stop(false); songEntry = target; onSong(songEntry); ensurePlayableFigure(songEntry);
       (walk ? onWalk : onWatch)();
     },
-    openBoard() {
-      if (!busy()) onBoard(songEntry);
+    openBoard() { if (!busy()) onBoard(songEntry); },
+    play() {
+      recordPick('level', 'chosen');
+      preview.stop(); rememberLevel(store, songEntry.id, level); sfx('menu'); onPlay(level, figure, songEntry);
     },
     refresh() { paint(); measure(); },
   };
-  bindHomeSelectClicks({ ui, sel, modal, preview, hearts, sfx, onHowto });
-  secBtn.addEventListener('click', () => { if (stepIndex > 1) goStep(stepIndex - 1); });
-  priBtn.addEventListener('click', () => {
-    if (priBtn.disabled || busy()) return;
-    if (stepIndex < 3) goStep(stepIndex + 1);
-    else {
-      recordPick('level', 'chosen');
-      preview.stop(); rememberLevel(store, songEntry.id, level); sfx('menu'); onPlay(level, figure, songEntry);
-    }
-  });
-
+  bindHomeSelectClicks({ ui, sel, modal, preview, hearts, busy, sfx, onHowto });
   bindHomeSelectKeys({ win, doc, root, ui, sel, modal, busy, sfx });
   win.addEventListener('resize', () => { if (shown) measure(); });
 
@@ -263,6 +258,7 @@ export function setupHomeSelect({
       root.toggleAttribute('data-shown', on);
       doc.body.toggleAttribute('data-home-shown', on); // the corner sheets' zoom, without a :has() over [hidden]
       if (!on) { modal.close(); ui.closeCompat(); preview.stop(false); if (root.contains(doc.activeElement)) doc.activeElement.blur(); return; }
+      dropClosedSong();
       if (viewOf() === 'songs' && startBy === 'songs') ensurePlayableFigure(songEntry);
       if (rehearsal) { rehearsed.frame(); return; }
       analytics.visit();
@@ -274,7 +270,7 @@ export function setupHomeSelect({
     },
     toLevels() { if (playable(figure)) goStep(3); },
     show(id) {
-      const entry = songById(id);
+      const entry = openSongById(id);
       if (!shown || !entry) return;
       preview.stop(false);
       switchSong(entry);
@@ -285,6 +281,14 @@ export function setupHomeSelect({
     },
     refocus() { if (shown && keyboard()) ui.focusCurrent(viewOf()); },
     reread() { boards.clear(); if (shown && viewOf() === 'songs') loadStanding(songEntry); },
+    // a song opened, closed or started ranking (midnight): a closed pick falls back, the list and boards are read again
+    rollover() {
+      boards.clear();
+      if (!shown || rehearsing) return; // a run in progress keeps its song; visible() swaps a closed one on the way back
+      dropClosedSong();
+      if (viewOf() === 'songs') loadStanding(songEntry);
+      paint(); measure();
+    },
     paintHearts() {
       if (shown && viewOf() === 'figures') ui.paintHearts(hearts);
       if (modal.isOpen) modal.paintHearts();

@@ -248,5 +248,23 @@ export const FIGURE_PORTRAITS = {
     ],
     palette: { c: '#38353f', h: '#26242c', r: '#c0283c', g: '#e0b03a', w: '#efe6d2', d: '#2a1a10' },
   },
+  // The Gegant del Campanar: vane & spire, cream belfry crown, comic face with bell earrings, stone tower with clock, ochre skirt.
+  'gegant-campanar-valls': {
+    art: [
+      '....iiii....',
+      '.....gg.....',
+      '....cccc....',
+      '...cccccc...',
+      '...skssks...',
+      '..bsmffmsb..',
+      '...cttttc...',
+      '..accllcca..',
+      '..atttttta..',
+      '.oookkkkooo.',
+      '.oooooooooo.',
+      '...dd..dd...',
+    ],
+    palette: { i: '#24262b', g: '#c99b38', c: '#ece6d8', s: '#d99e7c', k: '#1d1817', b: '#686e77', m: '#5e2121', f: '#f7f4ec', t: '#9c8a5c', a: '#b89f72', l: '#d8e3ef', o: '#d4ba8b', d: '#141417' },
+  },
   ...FAR_PORTRAITS,
 };

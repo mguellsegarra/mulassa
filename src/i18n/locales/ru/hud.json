@@ -43,6 +43,7 @@
   "hud.results.clearSub": "Площадь празднует твой танец!",
   "hud.results.failTitle": "ЕЩЁ РАЗ!",
   "hud.results.failSub": "Поймай ритм и верни задор площади",
+  "hud.results.rehearsal": "Репетиция · рейтинг откроется 1 января",
   "hud.results.good": "ОК",
   "hud.results.miss": "МИМО",
   "hud.results.streak": "СЕРИЯ",
@@ -61,5 +62,7 @@
   "hud.results.hintMove": "Следуй стрелке: влево или вправо",
   "hud.results.hintEarly": "Чуть спешишь: дождись доли",
   "hud.results.hintLate": "Опаздываешь: готовься к доле заранее",
-  "hud.results.hintClean": "Весь танец без ошибок!"
+  "hud.results.hintClean": "Весь танец без ошибок!",
+  "hud.card.altCampanar": "Gegant del Campanar из Вальса",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

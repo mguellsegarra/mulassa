@@ -57,7 +57,7 @@ const bucket = o => ({ runs: 0, completed: 0, collapsed: 0, seconds: 0, perfect:
   }, ['2026-10-18', '2026-10-19']);
   assert.deepEqual([d.runs, d.seconds, d.collapsed, d.guapa, d.guapaTotal, d.bestCombo], [13, 900, 1, 90, 112, 120]);
   assert.deepEqual(d.byFigure, { 'mulassa-valls': 11, 'drac-valls': 2 });
-  assert.deepEqual([d.stars, d.starsMax], [5, 36], 'three levels × three stars × four songs');
+  assert.deepEqual([d.stars, d.starsMax], [5, 72], 'three levels × three stars × eight songs');
   const medley = statsData({ 'medley-nadalenc/medley-nadalenc-v1/0': bucket({ runs: 1, completed: 1, bestStars: 3 }) }, []);
   assert.equal(medley.stars, 3, 'the Medley contributes once, regardless of the dancer');
   assert.deepEqual([d.errors.early, d.errors.late, d.errors.silent, d.errors.both], [30, 10, 20, 0]);
@@ -68,7 +68,7 @@ const bucket = o => ({ runs: 0, completed: 0, collapsed: 0, seconds: 0, perfect:
   const text = box.textContent;
   assert(/13 ballsMulassa\u00a011 · Drac\u00a02/.test(text) && /15 mina la plaça/.test(text) && /120la millor ratxa/.test(text) && /\d+%de precisió mitjana/.test(text), 'four facts');
   assert(/1Podi a Estrena 2026 · Mulassa/.test(text), 'the podiums as achievements');
-  assert(/1.100 PERFECTE · 112 BÉ · 64 ERROR/.test(text) && /La plaça s’ha quedat sense ànim 1 cop/.test(text) && /90 de 112 cops dobles/.test(text) && /5 de 36 estrelles/.test(text), 'public since judgements and falls too');
+  assert(/1.100 PERFECTE · 112 BÉ · 64 ERROR/.test(text) && /La plaça s’ha quedat sense ànim 1 cop/.test(text) && /90 de 112 cops dobles/.test(text) && /5 de 72 estrelles/.test(text), 'public since judgements and falls too');
   assert(!/Has jugat|seguits ara|rècord|Aviat|On se t’escapen/.test(text), 'a card: no days, no streaks, no errors per kind');
   const more = box.find(e => e.tag === 'button' && e.className.includes('stat-toggle')), panel = box.find(e => e.id === 'card-stats-more');
   assert(panel.hidden && more.attrs['aria-expanded'] === 'false' && more.attrs['aria-controls'] === 'card-stats-more' && /Més estadístiques/.test(more.textContent), 'a card: folded');

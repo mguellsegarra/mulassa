@@ -1,7 +1,7 @@
 // DOM shell, step painting, FLIP transitions, scroll fade, focus and 3D stage band measurement for the 3-step home selector.
 import { tr } from '../i18n/messages.js';
 import { playable } from '../game/figures.js';
-import { TAP_SONGS } from '../game/figure-song.js';
+import { openSongs } from '../game/figure-song.js';
 import { escutFallback } from './escuts.js';
 import { createHomeScroll } from './home-select-scroll.js';
 import {
@@ -33,7 +33,6 @@ export function mountHomeSelectShell(doc, win, root) {
   const shell = doc.createElement('div');
   shell.id = 'home-select';
   shell.className = 'hs-shell';
-  shell.style.setProperty('--hs-songs', TAP_SONGS.length);
   shell.innerHTML = `<div class="hs-wrap">
     <section class="hs-col" aria-live="polite">
       <div id="hs-logo" class="hs-logo" aria-hidden="true"></div>
@@ -150,7 +149,9 @@ export function mountHomeSelectShell(doc, win, root) {
       bodyEl.className = 'hs-body hs-song-list';
       bodyEl.setAttribute('role', 'listbox');
       bodyEl.setAttribute('aria-label', HS_TXT.songsTitle);
-      const ordered = TAP_SONGS.map(entry => ({ entry, locked: isSongLocked(entry) }));
+      const songs = openSongs();
+      shell.style.setProperty('--hs-songs', songs.length); // the list's height (home-select.css); midnight may change it
+      const ordered = songs.map(entry => ({ entry, locked: isSongLocked(entry) }));
       ordered.sort((a, b) => Number(a.locked) - Number(b.locked));
       bodyEl.innerHTML = ordered.map(({ entry, locked }) => {
         const recs = recordsOf(entry), { best } = bestOfSong(recs);

@@ -48,5 +48,6 @@
   "services.share.bou": "Am făcut Bou Tradicional de Valls să danseze cu {pct} reușite la {diff}. #Valls",
   "services.share.fail": "{mula} {pct} reușite la {diff}… Mulassa cere revanșa. Tu cum te-ai descurca? 💃",
   "services.share.record": "{mula}🔥 Record nou de puncte: {score} la {diff} ({pct} reușite), făcând Mulassa de Valls să danseze! 🎉",
-  "services.feedback.daily_limit": "Ai trimis deja 3 mesaje azi. Vei putea scrie din nou de la {time}"
+  "services.feedback.daily_limit": "Ai trimis deja 3 mesaje azi. Vei putea scrie din nou de la {time}",
+  "services.share.campanar": "Am făcut să danseze Gegant del Campanar din Valls cu {pct} precizie la {diff}. #Valls"
 }

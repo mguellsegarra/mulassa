@@ -271,6 +271,8 @@
   "ui.select.newSong": "Nouă",
   "ui.select.yourRecord": "Recordul tău",
   "ui.select.localOnly": "Pe acest dispozitiv",
+  "ui.select.rehearsal": "Repetiție",
+  "ui.select.rankedSoon": "Se deschide pe 1 ianuarie",
   "ui.select.listen": "Ascultă",
   "ui.select.stop": "Oprește",
   "ui.select.back": "Înapoi",
@@ -471,9 +473,15 @@
   "ui.news.alchemyDesc": "Combină elemente și descoperă",
   "ui.news.play": "Joacă",
   "ui.news.playGame": "Joacă {name}",
+  "ui.news.winterTitle": "Iarnă 2027",
+  "ui.news.winterText": "Patru melodii noi, fiecare cu clasamentul ei",
   "ui.homeSelect.towns": "Localități",
   "ui.homeSelect.changeFigure": "Schimbă figura",
   "ui.homeSelect.play": "LA DANS!",
   "ui.homeSelect.watch": "Vezi dansul",
-  "ui.homeSelect.github": "Contribuie pe GitHub"
+  "ui.homeSelect.github": "Contribuie pe GitHub",
+  "ui.photo.act.campanar.q": "salută",
+  "ui.photo.act.campanar.e": "rotire rapidă",
+  "ui.photo.moveCampanar": "Mișcă Gegant del Campanar",
+  "ui.photo.nowCampanar": "Acum miști Gegant del Campanar"
 }

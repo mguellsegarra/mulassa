@@ -43,6 +43,7 @@
   "hud.results.clearSub": "¡La plaza celebra tu baile!",
   "hud.results.failTitle": "¡OTRA VEZ!",
   "hud.results.failSub": "Practica el ritmo y recupera la plaza",
+  "hud.results.rehearsal": "Ensayo · la clasificación abre el 1 de enero",
   "hud.results.good": "BIEN",
   "hud.results.miss": "CHURRO",
   "hud.results.streak": "RACHA",
@@ -61,5 +62,7 @@
   "hud.results.hintMove": "Sigue la flecha: izquierda o derecha",
   "hud.results.hintEarly": "Te adelantas demasiado: espera el pulso",
   "hud.results.hintLate": "Llegas tarde: anticipa el pulso",
-  "hud.results.hintClean": "¡Baile completo sin errores!"
+  "hud.results.hintClean": "¡Baile completo sin errores!",
+  "hud.card.altCampanar": "el Gegant del Campanar de Valls",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

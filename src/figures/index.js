@@ -36,7 +36,14 @@ export const FIGURE_TRAITS = Object.freeze({
     sceneScale: 0.8, sceneReach: 0.9, domTheme: 'fig-bou',
     key: 'bou', drumroll: 'esquellot', article: 'masc', cardFile: 'bou-tradicional-de-valls.jpg', cardAlt: 'hud.card.altBou',
     shareKey: 'services.share.bou', shareLines: null, shareEmoji: null, playCam: 'mula', wideClearance: false, photoE: null,
-    photoBody: 'bou', springs: false, splashHost: false, splashPartner: false, splashSolo: true, landing: 0.9, frameLength: false, reelCalm: true, novelty: true, // reelCalm: the selector's showreel camera follows it slowly (scene/cameras.js)
+    // reelCalm: the selector's showreel camera follows it slowly (scene/cameras.js)
+    photoBody: 'bou', springs: false, splashHost: false, splashPartner: false, splashSolo: true, landing: 0.9, frameLength: false, reelCalm: true, novelty: false,
+  }),
+  'gegant-campanar-valls': Object.freeze({
+    sceneScale: 5.5 / 4.03, sceneReach: 0.9, domTheme: 'fig-campanar',
+    key: 'campanar', drumroll: 'balloon', article: 'masc', cardFile: 'gegant-del-campanar-de-valls.jpg', cardAlt: 'hud.card.altCampanar',
+    shareKey: 'services.share.campanar', shareLines: null, shareEmoji: null, playCam: 'campanar', wideClearance: false, photoE: null,
+    photoBody: 'campanar', springs: false, splashHost: false, splashPartner: false, splashSolo: true, landing: 1.1, frameLength: false, reelCalm: false, novelty: true, tallThumb: true,
   }),
 });
 // The Bou and its online board ship in 1.4.0; apply the board migration before the client.

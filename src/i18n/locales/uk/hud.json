@@ -43,6 +43,7 @@
   "hud.results.clearSub": "Площа святкує твій танець!",
   "hud.results.failTitle": "ЩЕ РАЗ!",
   "hud.results.failSub": "Лови ритм і повертай запал площі",
+  "hud.results.rehearsal": "Репетиція · результати відкриються 1 січня",
   "hud.results.good": "ДОБРЕ",
   "hud.results.miss": "ПРОМАХ",
   "hud.results.streak": "СЕРІЯ",
@@ -61,5 +62,7 @@
   "hud.results.hintMove": "За стрілкою: ліворуч або праворуч",
   "hud.results.hintEarly": "Трохи поспішаєш: зачекай удару",
   "hud.results.hintLate": "Запізнюєшся: готуйся до удару",
-  "hud.results.hintClean": "Увесь танець без помилок!"
+  "hud.results.hintClean": "Увесь танець без помилок!",
+  "hud.card.altCampanar": "Gegant del Campanar із Вальса",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

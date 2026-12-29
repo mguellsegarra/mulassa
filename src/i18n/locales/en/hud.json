@@ -43,6 +43,7 @@
   "hud.results.clearSub": "The square cheers your dance!",
   "hud.results.failTitle": "TRY AGAIN!",
   "hud.results.failSub": "Find the beat and win back the square",
+  "hud.results.rehearsal": "Rehearsal · leaderboard opens on 1 January",
   "hud.results.good": "GOOD",
   "hud.results.miss": "MISS",
   "hud.results.streak": "STREAK",
@@ -61,5 +62,7 @@
   "hud.results.hintMove": "Follow the arrow: left or right",
   "hud.results.hintEarly": "A little too early: wait for the beat",
   "hud.results.hintLate": "You’re late: get ready for the beat",
-  "hud.results.hintClean": "Dance complete with no misses!"
+  "hud.results.hintClean": "Dance complete with no misses!",
+  "hud.card.altCampanar": "the Gegant del Campanar de Valls",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

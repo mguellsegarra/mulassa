@@ -64,7 +64,7 @@ try {
     const folder = await fixture('public'), src = new URL('../../public/', import.meta.url);
     const held = (await readdir(src, { recursive: true, withFileTypes: true })).filter(e => e.isFile()).map(e => relative(fileURLToPath(src), join(e.parentPath, e.name)));
     for (const file of [...held, 'assets/c-CBLQHVae.js', 'assets/a-C4SbpsHA.png', 'assets/a-BVnP8Dox.mp3']) { await mkdir(join(folder, file, '..'), { recursive: true }); await writeFile(join(folder, file), ''); }
-    const songs = await Promise.all(['mulassa', 'drac', 'bou', 'medley-nadalenc'].map(async n => JSON.parse(await readFile(new URL(`../../src/song-${n}.json`, import.meta.url), 'utf8'))));
+    const songs = await Promise.all(['mulassa', 'drac', 'bou', 'medley-nadalenc', 'aligot', 'bequetero', 'polca-ours', 'polca-cervesa'].map(async n => JSON.parse(await readFile(new URL(`../../src/song-${n}.json`, import.meta.url), 'utf8'))));
     await preparePages(folder, [song, ...songs]);
   }
   // A client requiring a new schema must never reach Pages before its migration succeeds.

@@ -269,6 +269,8 @@
   "ui.select.newSong": "Berria",
   "ui.select.yourRecord": "Zure marka",
   "ui.select.localOnly": "Gailu honetan",
+  "ui.select.rehearsal": "Entsegua",
+  "ui.select.rankedSoon": "Urtarrilaren 1ean irekiko da",
   "ui.select.listen": "Entzun",
   "ui.select.stop": "Gelditu",
   "ui.select.back": "Atzera",
@@ -459,9 +461,15 @@
   "ui.news.alchemyDesc": "Elkartu elementuak, sortu berriak",
   "ui.news.play": "Jolastu",
   "ui.news.playGame": "Jolastu {name}-n",
+  "ui.news.winterTitle": "Negua 2027",
+  "ui.news.winterText": "Lau abesti berri, bakoitza bere sailkapenarekin",
   "ui.homeSelect.towns": "Herriak",
   "ui.homeSelect.changeFigure": "Aldatu figura",
   "ui.homeSelect.play": "DANTZARA!",
   "ui.homeSelect.watch": "Ikusi dantza",
-  "ui.homeSelect.github": "Lagundu GitHub bidez"
+  "ui.homeSelect.github": "Lagundu GitHub bidez",
+  "ui.photo.act.campanar.q": "agurtu",
+  "ui.photo.act.campanar.e": "bira azkarra",
+  "ui.photo.moveCampanar": "Mugitu Gegant del Campanar",
+  "ui.photo.nowCampanar": "Orain Gegant del Campanar mugitzen duzu"
 }

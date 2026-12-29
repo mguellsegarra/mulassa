@@ -5,7 +5,7 @@ import { makeDanceChart } from './chart.js';
 import { recordKey, markSeen } from './figures.js';
 import { comparableScore } from './score-scale.js';
 import { beatsRecord } from './records.js';
-import { song, selectedFigure, selectedSong, songAnalyticsId, readSongRecord, saveSongRecord, songRecordKey, countInAt, startCueAt, BEATS, beatAt, FINALE_T } from './figure-song.js';
+import { song, selectedFigure, selectedSong, songAnalyticsId, isRanked, readSongRecord, saveSongRecord, songRecordKey, countInAt, startCueAt, BEATS, beatAt, FINALE_T } from './figure-song.js';
 import { store } from '../platform/storage.js';
 import { errors } from '../services/errors.js';
 import { analytics } from '../services/analytics.js';
@@ -128,6 +128,7 @@ function beginRun(diff, chart) { // shared by the song and the practice: a clean
   if (!chip) { setChip(audioEngine()); chip.unlock(); } // never start without an audio engine
   G.diff = diff;
   G.figureId = selectedFigure.id; G.figureVersion = selectedSong.version;
+  G.runRanked = isRanked(selectedSong); // fixed at the start: a run across midnight keeps the board it began with
   chip.stop();
   chip.menu(false);
   chip.sfx('start');
@@ -255,10 +256,12 @@ export function finish(reason) {
   const recordScore = comparableScore(G.score, G.diff, G.figureVersion);
   G.newRecord = !AUTOPLAY && !FROM && !Q.has('canco') && STARS < 0 && reason !== 'collapse' && beatsRecord(value, recordScore, G.previous);
   if (G.newRecord && !FINAL) saveSongRecord(store, selectedSong, G.diff, value, G.score, G.maxCombo);
+  if (!FINAL && reason !== 'collapse') markSeen(store, selectedFigure);
   G.state = 'results';
   G.resT = clock;
   const run = { figureId: selectedFigure.id, version: G.figureVersion, score: recordScore, pct: Math.round(value), diff: G.diff, reason: G.reason, stars: G.stars, newRecord: G.newRecord, maxCombo: G.maxCombo, t: G.resT, practice: false,
-    song: selectedSong.figureId ? null : selectedSong.title }; // a song of no figure says its name: the figure alone would read as its own ball
+    song: selectedSong.figureId ? null : selectedSong.title, // a song of no figure says its name: the figure alone would read as its own ball
+    ranked: G.runRanked !== false };
   G.shareRun = run; // what «Comparteix» shows (share-ui.js); the leaderboard's snapshot above is untouched
   if (G.reason === 'clear') { G.chantT = clock; burst(M.pos.x, M.pos.y); chip.sfx('ovation'); }
   else chip.sfx(G.diff === 2 ? 'laugh' : 'menu');

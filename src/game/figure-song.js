@@ -3,17 +3,40 @@ import mulassaSong from '../song-mulassa.json' with { type: 'json' };
 import dracSong from '../song-drac.json' with { type: 'json' };
 import bouSong from '../song-bou.json' with { type: 'json' };
 import medleySong from '../song-medley-nadalenc.json' with { type: 'json' };
+import aligotSong from '../song-aligot.json' with { type: 'json' };
+import bequeteroSong from '../song-bequetero.json' with { type: 'json' };
+import polcaOursSong from '../song-polca-ours.json' with { type: 'json' };
+import polcaCervesaSong from '../song-polca-cervesa.json' with { type: 'json' };
 import { beatAtTime, timeAtBeat } from '../core/beat-grid.js';
-import { FIGURES, MULASSA, DRAC, BOU, recordKey, readFigureRecord, saveFigureRecord } from './figures.js';
-import { MEDLEY_BOARD_ID, MEDLEY_SCORE_VERSION } from './score-scale.js';
+import { FIGURES, MULASSA, DRAC, BOU, playable, recordKey, readFigureRecord, saveFigureRecord } from './figures.js';
+import { MEDLEY_BOARD_ID, MEDLEY_SCORE_VERSION, ONLINE_SCORE_VERSIONS } from './score-scale.js';
 import { setFigureTheme } from './figure-theme.js';
 import { traitsOf } from '../figures/index.js';
 
 const FIGURE_SONGS = { [MULASSA.id]: mulassaSong, [DRAC.id]: dracSong, [BOU.id]: bouSong };
-// Production songs shown on the home selector, newest release first: the Medley, then the Bou, Drac and Mulassa balls.
+// Hivern 2027 starts at midnight, Catalan time: the Medley leaves, three songs arrive and the Aligot's board opens.
+export const HIVERN_2027_AT = Date.parse('2027-01-01T00:00:00+01:00');
+// Every production song, newest release first. availableFrom/Until gate the selector; rankedFrom/Until gate the online board
+// (the server's versions.ranked_from/until). A song past its dates stays here: the Saló de la fama and old records still name it.
 export const TAP_SONGS = Object.freeze([
+  { id: 'aligot', title: 'Aligot', composer: 'Manel Saderra i Puigferrer', year: null,
+    data: aligotSong, figureId: null, cover: null, version: 'aligot-v1', novelty: true, rankedFrom: HIVERN_2027_AT,
+    motif: 'aligot', hero: ['#2f5d3a', '#142a1a'], accent: '#c8f08a' },
+  { id: 'bequetero', title: 'El Bequetero', composer: 'Gustavo Pascual Falcó', year: 1942, // i18n-ok: song title and composer are proper names
+    data: bequeteroSong, figureId: null, cover: null, version: 'bequetero-v1', novelty: true,
+    availableFrom: HIVERN_2027_AT, rankedFrom: HIVERN_2027_AT,
+    motif: 'bequetero', hero: ['#7a3b12', '#341808'], accent: '#ffb46e' },
+  { id: 'polca-ours', title: "Polca d'Ours", composerKey: 'ui.select.traditional', year: null,
+    data: polcaOursSong, figureId: null, cover: null, version: 'polca-ours-v1', novelty: true,
+    availableFrom: HIVERN_2027_AT, rankedFrom: HIVERN_2027_AT,
+    motif: 'polca-ours', hero: ['#3d4f6b', '#1a2333'], accent: '#d6e6ff' },
+  { id: 'polca-cervesa', title: 'Polca de la cervesa', composer: 'Jaromír Vejvoda', year: 1927, // i18n-ok: song title and composer are proper names
+    data: polcaCervesaSong, figureId: null, cover: null, version: 'polca-cervesa-v1', novelty: true,
+    availableFrom: HIVERN_2027_AT, rankedFrom: HIVERN_2027_AT,
+    motif: 'polca-cervesa', hero: ['#8a6a12', '#3a2c08'], accent: '#ffe27a' },
   { id: MEDLEY_BOARD_ID, title: 'Medley Nadalenc', composerKey: 'ui.select.traditional', year: null,
-    data: medleySong, figureId: null, cover: null, version: MEDLEY_SCORE_VERSION, novelty: true,
+    data: medleySong, figureId: null, cover: null, version: MEDLEY_SCORE_VERSION,
+    availableUntil: HIVERN_2027_AT, rankedUntil: HIVERN_2027_AT,
     motif: 'nadal', hero: ['#233b72', '#141e38'], accent: '#bceaff' },
   { id: BOU.id, title: BOU.song, composer: BOU.composer, year: BOU.year,
     data: bouSong, figureId: BOU.id, cover: '/share/bou-tradicional-valls.jpg', version: BOU.version,
@@ -25,6 +48,16 @@ export const TAP_SONGS = Object.freeze([
     data: mulassaSong, figureId: MULASSA.id, cover: '/share/mulassa-valls.jpg', version: MULASSA.version,
     motif: 'mulassa', hero: ['#6e1e2b', '#3a1319'], accent: '#ffcf4f' },
 ]);
+const withinWindow = (t, from, until) => (from == null || t >= from) && (until == null || t < until);
+// the songs the selector offers at `now`
+export const openSongs = (now = Date.now()) => TAP_SONGS.filter(s => withinWindow(now, s.availableFrom, s.availableUntil));
+// a run of this song may go on the online board at `now` (an open song before its rankedFrom is an «Assaig»)
+export const isRanked = (entry, now = Date.now()) => Boolean(entry && ONLINE_SCORE_VERSIONS.has(entry.version) && withinWindow(now, entry.rankedFrom, entry.rankedUntil));
+// the next instant a song opens, closes or starts ranking; null when no date is left
+export function nextSongBoundary(now = Date.now()) {
+  const next = TAP_SONGS.flatMap(s => [s.availableFrom, s.availableUntil, s.rankedFrom, s.rankedUntil]).filter(t => t != null && t > now);
+  return next.length ? Math.min(...next) : null;
+}
 export const songById = id => TAP_SONGS.find(s => s.id === id) ?? null;
 // Keep the short ids in the published analytics history. Independent songs have their own id.
 export const songAnalyticsId = entry => entry.figureId ? traitsOf(entry.figureId).key : entry.id;
@@ -55,10 +88,10 @@ export function setActiveSong(value) {
 }
 export function setFigureSong(value, { keepSong = false } = {}) {
   const figure = FIGURES.find(f => f.id === (typeof value === 'string' ? value : value?.id));
-  if (!figure || !FIGURE_SONGS[figure.id]) return false;
+  if (!figure || !playable(figure)) return false;
   selectedFigure = figure;
   setFigureTheme(traitsOf(figure.id).key); // buttons, words and colours follow the figure
-  if (!keepSong) applySongData(songById(figure.id) ?? TAP_SONGS[0]);
+  if (!keepSong) applySongData(songById(figure.id) ?? openSongs().find(s => !s.figureId) ?? TAP_SONGS[0]);
   return true;
 }
 export function songRecordKey(entry, level) {

@@ -13,11 +13,11 @@ const { recordPointsKey, saveRecord, bestRecord } = await import('../../src/game
 const { G, setSelectedFigure, setSelectedSong } = await import('../../src/game/state.js');
 const { DRAC_NIGHTS, dracNightWindows } = await import('../../src/figures/drac/drac-fx-rules.js');
 
-// Production song catalogue: the seasonal Medley Nadalenc first, then every playable figure's own ball.
+// Production song catalogue: the Hivern 2027 releases first, then Medley Nadalenc and every playable figure's own ball.
 assert.deepEqual(
   TAP_SONGS.map(s => s.id),
-  ['medley-nadalenc', BOU.id, DRAC.id, MULASSA.id],
-  'production catalogue lists Medley Nadalenc, Mulassa, Drac and Bou in order',
+  ['aligot', 'bequetero', 'polca-ours', 'polca-cervesa', 'medley-nadalenc', BOU.id, DRAC.id, MULASSA.id],
+  'production catalogue lists Hivern 2027 songs, Medley Nadalenc, Bou, Drac and Mulassa in order',
 );
 assert.equal(new Set(TAP_SONGS.map(s => s.id)).size, TAP_SONGS.length, 'song ids are unique');
 
@@ -44,7 +44,7 @@ assert.equal(medley.figureId, null, 'Medley Nadalenc has no own figure (no "Mira
 assert.equal(medley.composerKey, 'ui.select.traditional', 'Medley Nadalenc uses a localized traditional credit');
 assert.equal(medley.year, null, 'Medley Nadalenc is traditional with no year');
 assert.equal(medley.version, MEDLEY_SCORE_VERSION, 'Medley Nadalenc uses MEDLEY_SCORE_VERSION');
-assert.equal(medley.novelty, true, 'Medley Nadalenc is flagged as novelty');
+assert.equal(songById('aligot').novelty, true, 'Aligot is flagged as novelty');
 
 // Records keyed by song while keeping existing figure songs on their current storage keys.
 const makeStore = () => {

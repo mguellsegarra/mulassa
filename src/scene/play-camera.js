@@ -33,6 +33,10 @@ const CAMV = { fov: 54, h: 8.25, w: 8.4, stage: 0.42 };
 // from above): `room` keeps the camera's extra distance (dist) and its retreat with her inside the square; beyond, she
 // comes closer.
 const DRAC_CAM = { side: 0.5, depth: 0.9, dist: 1.12 }, MULA_CAM = { side: 1, depth: 0.9, dist: 1.12, room: true };
+// Tall narrow giants (Campanar): vertical slice scales with height (figureScale), while horizontal width stays compact so
+// portrait phones stay inside the plaça walls at the normal elevation instead of being lifted by insidePlaza().
+const CAMPANAR_CAM = { side: 0.85, depth: 0.9, dist: 1.0, room: true, w: 6.4, focusY: 2.3 };
+const PLAY_CAMS = { drac: DRAC_CAM, campanar: CAMPANAR_CAM };
 // The Bou's festa: carried round a 2.6 m ring, followed it came within 4 m of a desktop's lens and filled the screen
 // (step back). While its colla carries it the camera lets `hold` of its follow go (towards the plaça's
 // centre: all of it cropped the Bou at a phone's edge) and stands at least `dist` m off (a phone's camera is already
@@ -40,13 +44,15 @@ const DRAC_CAM = { side: 0.5, depth: 0.9, dist: 1.12 }, MULA_CAM = { side: 1, de
 const FESTA_CAM = { hold: 0.6, dist: 13, rise: 0.25 }; // rise: rad higher (26° -> ~40°), the public's snake round the plaça in view
 const CAM_T = { focus: 0.5, dist: 1.8, follow: 2.8, shift: 0.5, pos: 1.5 }; // seconds to (about) catch up. Constant (a spring whose stiffness changes while it is still far from its target whiplashes); the swoop in from the title camera is just this slow
 export function framePlayCamera(dt, mx, mz, snap = false) { // snap: jump straight to the settled framing (tests)
-  const area = playStage(), focusY = 1.4 * figureScale(), s = CAMS, calm = CAMDRAC !== 'segueix', F = traitsOf(selectedFigure.id).playCam === 'drac' ? DRAC_CAM : MULA_CAM;
+  const area = playStage(), s = CAMS, calm = CAMDRAC !== 'segueix', F = PLAY_CAMS[traitsOf(selectedFigure.id).playCam] ?? MULA_CAM;
+  const focusY = F.focusY ?? 1.4 * figureScale();
+  const slice = Math.max(CAMV.h * figureScale(), (F.w ?? CAMV.w * figureScale()) / camera.aspect);
   let far = calm ? F.dist : 1;
   if (calm) { // (the dance's centre is the plaça's: drac-layout.js placeDance, mula-layout.js placeMulaDance)
     const ax = Math.sin(CAM_AZ), az = Math.cos(CAM_AZ), along = mx * ax + mz * az;
     let depth = along * F.depth;
     if (F.room) { // the lens's settled horizontal reach (its distance sways DRIFT.dist, its heading DRIFT.az) against the square's edge
-      const reach = Math.max(CAMV.h, CAMV.w / camera.aspect) * figureScale() / (2 * Math.tan(CAMV.fov * Math.PI / 360)) * (1 + DRIFT.dist) * Math.cos(CAM_EL);
+      const reach = slice / (2 * Math.tan(CAMV.fov * Math.PI / 360)) * (1 + DRIFT.dist) * Math.cos(CAM_EL);
       const wall = (plaza.inner - 1.5) / Math.max(Math.abs(Math.sin(CAM_AZ - DRIFT.az)), Math.abs(ax));
       far = Math.max(1, Math.min(F.dist, wall / reach));
       if (depth > 0) depth = Math.min(depth, Math.max(0, wall - reach * far));
@@ -73,7 +79,7 @@ export function framePlayCamera(dt, mx, mz, snap = false) { // snap: jump straig
   const az = CAM_AZ + br * DRIFT.az * (0.65 * Math.sin(T / DRIFT.tAz) + 0.35 * Math.sin(T / DRIFT.tAz2 + 1.3))
     + DRIFT.follow * follow - DRIFT.oblique * obl;
   const el = CAM_EL + br * DRIFT.el * (0.7 * Math.sin(T / DRIFT.tEl + 0.7) + 0.3 * Math.sin(T / 9)) + FESTA_CAM.rise * festa;
-  let dT = Math.max(CAMV.h, CAMV.w / camera.aspect) * figureScale() / (2 * tan) * (1 + br * DRIFT.dist * Math.sin(T / DRIFT.tD)) * (G.collapseT ? 1.2 : 1) * (HH < 300 ? 1.2 : 1) * far; // (lying down she is wider; a short window has little stage above her: a little more room)
+  let dT = slice / (2 * tan) * (1 + br * DRIFT.dist * Math.sin(T / DRIFT.tD)) * (G.collapseT ? 1.2 : 1) * (HH < 300 ? 1.2 : 1) * far; // (lying down she is wider; a short window has little stage above her: a little more room)
   if (festa > 0) dT += Math.max(0, FESTA_CAM.dist * figureScale() - dT) * festa;
   if (snap) { s.x[0] = mx; s.x[1] = mz; s.x[2] = dT; }
   const fx = smoothDamp(s, 0, mx, CAM_T.focus, t), fz = smoothDamp(s, 1, mz, CAM_T.focus, t), d = smoothDamp(s, 2, dT, CAM_T.dist, t);

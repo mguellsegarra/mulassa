@@ -269,6 +269,8 @@
   "ui.select.newSong": "Nueva",
   "ui.select.yourRecord": "Tu récord",
   "ui.select.localOnly": "En este dispositivo",
+  "ui.select.rehearsal": "Ensayo",
+  "ui.select.rankedSoon": "Abre el 1 de enero",
   "ui.select.listen": "Escucha",
   "ui.select.stop": "Para",
   "ui.select.back": "Atrás",
@@ -459,9 +461,15 @@
   "ui.news.alchemyDesc": "Combina elementos y crea nuevos",
   "ui.news.play": "Juega",
   "ui.news.playGame": "Juega a {name}",
+  "ui.news.winterTitle": "Invierno 2027",
+  "ui.news.winterText": "Cuatro canciones nuevas, cada una con su clasificación",
   "ui.homeSelect.towns": "Pueblos",
   "ui.homeSelect.changeFigure": "Cambia de figura",
   "ui.homeSelect.play": "¡A BAILAR!",
   "ui.homeSelect.watch": "Mira el baile",
-  "ui.homeSelect.github": "Colabora en GitHub"
+  "ui.homeSelect.github": "Colabora en GitHub",
+  "ui.photo.act.campanar.q": "saluda",
+  "ui.photo.act.campanar.e": "vuelta rápida",
+  "ui.photo.moveCampanar": "Mueve el Gegant del Campanar",
+  "ui.photo.nowCampanar": "Ahora mueves el Gegant del Campanar"
 }

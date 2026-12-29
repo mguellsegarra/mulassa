@@ -43,6 +43,7 @@
   "hud.results.clearSub": "広場も大盛り上がり！",
   "hud.results.failTitle": "もう一度！",
   "hud.results.failSub": "リズムを練習して広場を元気に",
+  "hud.results.rehearsal": "リハーサル · ランキングは1月1日から",
   "hud.results.good": "グッド",
   "hud.results.miss": "ミス",
   "hud.results.streak": "コンボ",
@@ -61,5 +62,7 @@
   "hud.results.hintMove": "矢印に合わせて左か右へ",
   "hud.results.hintEarly": "少し早いよ。リズムを待とう",
   "hud.results.hintLate": "少し遅いよ。次の拍を意識して",
-  "hud.results.hintClean": "ノーミスでクリア！"
+  "hud.results.hintClean": "ノーミスでクリア！",
+  "hud.card.altCampanar": "バイスのGegant del Campanar",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

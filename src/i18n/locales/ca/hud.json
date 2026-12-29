@@ -43,6 +43,7 @@
   "hud.results.clearSub": "La plaça celebra el teu ball!",
   "hud.results.failTitle": "TORNEM-HI!",
   "hud.results.failSub": "Practica el ritme i recupera la plaça",
+  "hud.results.rehearsal": "Assaig · la classificació obre l’1 de gener",
   "hud.results.good": "BÉ",
   "hud.results.miss": "XURRO",
   "hud.results.streak": "RATXA",
@@ -61,5 +62,7 @@
   "hud.results.hintMove": "Segueix la fletxa: esquerra o dreta",
   "hud.results.hintEarly": "T’avances una mica massa: espera el pols",
   "hud.results.hintLate": "Arribes tard: anticipa el pols",
-  "hud.results.hintClean": "Ball complet sense errors!"
+  "hud.results.hintClean": "Ball complet sense errors!",
+  "hud.card.altCampanar": "el Gegant del Campanar de Valls",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

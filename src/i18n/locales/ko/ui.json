@@ -267,6 +267,8 @@
   "ui.select.newSong": "신곡",
   "ui.select.yourRecord": "내 최고 기록",
   "ui.select.localOnly": "이 기기에서만",
+  "ui.select.rehearsal": "리허설",
+  "ui.select.rankedSoon": "1월 1일에 열려요",
   "ui.select.listen": "미리 듣기",
   "ui.select.stop": "정지",
   "ui.select.back": "뒤로",
@@ -447,9 +449,15 @@
   "ui.news.alchemyDesc": "원소를 합쳐 새로운 걸 만들어요",
   "ui.news.play": "시작",
   "ui.news.playGame": "{name} 시작",
+  "ui.news.winterTitle": "겨울 2027",
+  "ui.news.winterText": "새로운 곡 4개, 곡마다 순위표가 있어요",
   "ui.homeSelect.towns": "지역",
   "ui.homeSelect.changeFigure": "캐릭터 바꾸기",
   "ui.homeSelect.play": "춤춰봐요!",
   "ui.homeSelect.watch": "춤 보기",
-  "ui.homeSelect.github": "GitHub에서 함께 만들기"
+  "ui.homeSelect.github": "GitHub에서 함께 만들기",
+  "ui.photo.act.campanar.q": "인사",
+  "ui.photo.act.campanar.e": "빠른 회전",
+  "ui.photo.moveCampanar": "Gegant del Campanar 움직이기",
+  "ui.photo.nowCampanar": "지금 Gegant del Campanar 조작 중"
 }

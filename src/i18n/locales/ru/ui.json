@@ -273,6 +273,8 @@
   "ui.select.newSong": "Новая",
   "ui.select.yourRecord": "Твой рекорд",
   "ui.select.localOnly": "На устройстве",
+  "ui.select.rehearsal": "Репетиция",
+  "ui.select.rankedSoon": "Откроется 1 января",
   "ui.select.listen": "Слушать",
   "ui.select.stop": "Стоп",
   "ui.select.back": "Назад",
@@ -483,9 +485,15 @@
   "ui.news.alchemyDesc": "Соединяй элементы и создавай новые",
   "ui.news.play": "Играть",
   "ui.news.playGame": "Играть в {name}",
+  "ui.news.winterTitle": "Зима 2027",
+  "ui.news.winterText": "Четыре новые песни, у каждой свой рейтинг",
   "ui.homeSelect.towns": "Города",
   "ui.homeSelect.changeFigure": "Сменить фигуру",
   "ui.homeSelect.play": "ТАНЦУЕМ!",
   "ui.homeSelect.watch": "Смотреть танец",
-  "ui.homeSelect.github": "Помочь на GitHub"
+  "ui.homeSelect.github": "Помочь на GitHub",
+  "ui.photo.act.campanar.q": "поклон",
+  "ui.photo.act.campanar.e": "быстрый оборот",
+  "ui.photo.moveCampanar": "Двигай Gegant del Campanar",
+  "ui.photo.nowCampanar": "Сейчас ты двигаешь Gegant del Campanar"
 }

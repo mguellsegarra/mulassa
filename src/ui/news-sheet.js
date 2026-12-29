@@ -6,6 +6,8 @@ import { tr } from '../i18n/messages.js';
 import { localHref } from '../i18n/locale.js';
 import { createSeenNotices } from '../services/seen-notices.js';
 import { mediaUrl } from '../core/media-url.js';
+import { HIVERN_2027_AT, songById } from '../game/figure-song.js';
+import { songNoteSvg } from './song-covers.js';
 const NEWS_POSTERS = { lane: '/news-lane.jpg', memory: '/news-memory.jpg', alchemy: '/news-alchemy.jpg' };
 const SEEN_KEY = 'news-seen';
 export const NEWS = [
@@ -15,6 +17,9 @@ export const NEWS = [
     { id: 'memory', name: 'Mulassa Memory', desc: 'ui.news.memoryDesc' },
   ] },
   { id: '1.7.0', title: 'ui.news.newGame', games: [{ id: 'alchemy', name: 'Mulassa Alchemy', desc: 'ui.news.alchemyDesc' }] },
+  // `from`: told (and marked seen) only from then on; before it the entry does not exist
+  { id: 'hivern-2027', from: HIVERN_2027_AT, title: 'ui.news.winterTitle', text: 'ui.news.winterText', go: 'ui.select.pickSong',
+    songs: ['aligot', 'bequetero', 'polca-ours', 'polca-cervesa'] },
 ];
 
 function newsGameCard(template, game) {
@@ -31,9 +36,21 @@ function newsGameCard(template, game) {
   return card;
 }
 
-export function setupNews({ focusIn, store, played, onGames, service = null, notices = createSeenNotices({ service, kv: store }), force = false, doc = document, news = NEWS }) {
+// a song as the news shows it: its cover, its title under it
+function newsSong(doc, entry) {
+  const li = doc.createElement('li'), art = doc.createElement('span'), name = doc.createElement('b');
+  art.className = 'news-song-art'; art.style.setProperty('--c1', entry.hero[0]); art.style.setProperty('--c2', entry.hero[1]);
+  art.innerHTML = songNoteSvg(entry); name.textContent = entry.title;
+  li.append(art, name);
+  return li;
+}
+
+export function setupNews({
+  focusIn, store, played, onGames, onSongs = () => {}, service = null,
+  notices = createSeenNotices({ service, kv: store }), force = false, doc = document, news: all = NEWS, now = () => Date.now(),
+}) {
   const by = id => doc.getElementById(id), menu = by('news-menu');
-  let back = null, toGames = false;
+  let back = null, toGames = false, songs = false, news = all;
   const seen = () => { try { const v = JSON.parse(store.get(SEEN_KEY)); return Array.isArray(v) ? v : []; } catch { return []; } };
   const noticeId = id => `news:${id}`;
   const markAll = owner => { store.set(SEEN_KEY, JSON.stringify(news.map(n => n.id))); for (const n of news) notices.mark(owner, noticeId(n.id)); }; // mark(null): device only
@@ -44,7 +61,7 @@ export function setupNews({ focusIn, store, played, onGames, service = null, not
   const spot = () => {
     const btn = by('free'), tip = btn?.nextElementSibling?.classList?.contains('games-tip') ? btn.nextElementSibling : null, win = doc.defaultView;
     menu.style.removeProperty?.('--spot'); tip?.classList.remove('games-tip-on');
-    if (!menu.open || !btn?.checkVisibility?.() || !win) return;
+    if (!menu.open || songs || !btn?.checkVisibility?.() || !win) return; // the songs' news points at the selector, not the games button
     tip?.classList.add('games-tip-on'); // held up while the sheet tells of it (it comes and goes otherwise)
     const rs = [btn, tip].filter(e => e?.checkVisibility?.()).map(e => e.getBoundingClientRect()), pad = 8;
     const x = Math.min(...rs.map(r => r.left)) - pad, y = Math.min(...rs.map(r => r.top)) - pad;
@@ -59,13 +76,15 @@ export function setupNews({ focusIn, store, played, onGames, service = null, not
   menu.addEventListener('close', () => {
     spot();
     const b = back, go = toGames; back = null; toGames = false;
-    if (go) onGames(); else b?.();
+    if (go) (songs ? onSongs : onGames)(); else b?.();
   });
   return {
     get isOpen() { return Boolean(menu?.open); },
     // true once shown; still(): the selector is still idle and its owner the same after the read
     async show(onBack = null, still = () => true) {
       if (menu.open) return false;
+      const t = now();
+      news = all.filter(n => !n.from || t >= n.from); // a dated entry before its day is not there: not told, not marked seen
       const owner = await reader(), here = seen();
       for (const id of here) if (owner && !notices.seen(owner, noticeId(id))) notices.mark(owner, noticeId(id)); // seen here before the registry: sent up once
       const unseen = force ? news : news.filter(n => !here.includes(n.id) && !(owner && notices.seen(owner, noticeId(n.id))));
@@ -74,10 +93,17 @@ export function setupNews({ focusIn, store, played, onGames, service = null, not
       const n = unseen[unseen.length - 1];
       by('news-title').textContent = tr(n.title);
       const cards = !n.text;
+      songs = Boolean(n.songs);
+      menu.classList?.toggle('news-with-songs', songs);
+      by('news-go').textContent = tr(n.go ?? 'html.news.go');
       menu.classList?.toggle('news-with-cards', cards);
       menu.setAttribute?.('aria-describedby', cards ? 'news-where' : 'news-text');
       by('news-text').textContent = cards ? '' : tr(n.text);
-      by('news-pics').replaceChildren(...n.games.map(g => { // the game's still, its name under it in the game's colour
+      if (songs) {
+        const list = doc.createElement('ul'); list.className = 'news-songs';
+        list.append(...n.songs.map(songById).filter(Boolean).map(e => newsSong(doc, e)));
+        by('news-pics').replaceChildren(list);
+      } else by('news-pics').replaceChildren(...n.games.map(g => { // the game's still, its name under it in the game's colour
         if (cards) return newsGameCard(by('news-card-template'), g);
         const fig = doc.createElement('figure'), img = doc.createElement('img'), name = doc.createElement('figcaption');
         img.src = mediaUrl(`/jocs/menu/cards/${g.id}.jpg`); img.alt = ''; img.width = 600; img.height = 750;

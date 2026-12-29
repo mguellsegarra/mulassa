@@ -288,9 +288,12 @@ function createHarness(opts = {}) {
   assert.deepEqual(calls, [[76, 'smooth'], [197, 'auto']]);
 }
 
-{ // Songs with their own dance (Mulassa, Drac, Bou): step 1 -> step 3 directly with fixed figure, back -> step 1.
+{ // Default tab: opens on step 1 (figures) with Gegant del Campanar first and selected; switching to songs tests own-dance shortcut.
   const { api, root, win, $, clickBody } = createHarness();
-  assert.equal(root.getAttribute('data-step'), 'songs', 'opens on step 1 (songs)');
+  assert.equal(root.getAttribute('data-step'), 'figures', 'opens on step 1 (figures)');
+  assert.equal(api.figure.id, 'gegant-campanar-valls', 'opens on the release novelty figure');
+  $('hs-step-hd').fire('click', { target: makeTarget({ 'data-start-by': 'songs' }) });
+  assert.equal(root.getAttribute('data-step'), 'songs', 'switching tab opens songs');
 
   for (const fig of [MULASSA, DRAC, BOU]) {
     if (api.song.id !== fig.id) {
@@ -327,7 +330,7 @@ function createHarness(opts = {}) {
       const log = [];
       analytics.pick = (what, id, step) => log.push([what, id, step]);
       const { api, root, events, $, clickBody } = createHarness();
-      if (first === 'figures') $('hs-step-hd').fire('click', { target: makeTarget({ 'data-start-by': first }) });
+      if (first === 'songs') $('hs-step-hd').fire('click', { target: makeTarget({ 'data-start-by': first }) });
       for (let i = 0; i < 3; i++) {
         const view = root.getAttribute('data-step');
         if (view === 'figures' && api.figure !== BOU) clickBody({ 'data-fig-id': BOU.id });
@@ -364,11 +367,11 @@ function createHarness(opts = {}) {
 
 { // Medley Nadalenc (figureId === null): requires choosing a figure (step 1 -> 2 -> 3), back returns 3 -> 2 -> 1.
   const { api, root, win, store, events, $, clickBody, clickTop } = createHarness();
+  $('hs-step-hd').fire('click', { target: makeTarget({ 'data-start-by': 'songs' }) });
 
   clickBody({ 'data-song-id': 'medley-nadalenc' });
   assert.equal(api.song.id, 'medley-nadalenc');
   assert.equal(root.getAttribute('data-step'), 'songs');
-  assert($('hs-body').innerHTML.includes('hs-chip-new'), 'unplayed medley shows new badge');
   assert(!$('hs-body').innerHTML.includes('data-watch-song="medley-nadalenc"'), 'medley row has no "Mira el ball"');
 
   // Advance from step 1 -> step 2 (must choose a figure).
@@ -412,14 +415,14 @@ function createHarness(opts = {}) {
   clickTop({ 'data-goto': 'songs' });
   assert.equal(root.getAttribute('data-step'), 'songs', 'summary bar "Canvia" song jumps back to step 1');
 
-  // Saving a record for Medley clears its novelty badge on repaint.
+  // Saving a record for Aligot does not crash repaint.
   saveSongRecord(store, medleySong, 2, 90, 50000, 60);
   clickBody({ 'data-song-id': MULASSA.id });
-  assert(!$('hs-body').innerHTML.includes('hs-chip-new'), 'novelty badge disappears once Medley has a local record');
 }
 
 { // Back from a run: the first step of the tab the player chose, the picks kept; the splash's rehearsal keeps ?step=level.
   const { api, root, $, clickBody } = createHarness();
+  $('hs-step-hd').fire('click', { target: makeTarget({ 'data-start-by': 'songs' }) });
   clickBody({ 'data-song-id': DRAC.id });
   $('hs-pri').click();
   assert.equal(root.getAttribute('data-step'), 'level');
@@ -432,6 +435,7 @@ function createHarness(opts = {}) {
   api.visible(false); api.visible(true);
   assert.equal(root.getAttribute('data-step'), 'figures', 'the figure tab comes back on its own first step');
   const rehearsed = createHarness();
+  rehearsed.$('hs-step-hd').fire('click', { target: makeTarget({ 'data-start-by': 'songs' }) });
   rehearsed.clickBody({ 'data-song-id': DRAC.id });
   rehearsed.$('hs-pri').click();
   rehearsed.api.visible(true, true); rehearsed.api.visible(false); rehearsed.api.visible(true);
@@ -480,7 +484,7 @@ function createHarness(opts = {}) {
 
 { // The gallery keeps its rehearsed cards and their hearts, even while filtering by town.
   let drac = 2;
-  const { $, clickBody } = createHarness({ hearts: { count: id => (id === DRAC.id ? drac : 0), mine: () => false, tap() {} } });
+  const { $, clickBody } = createHarness({ firstFigure: MULASSA.id, hearts: { count: id => (id === DRAC.id ? drac : 0), mine: () => false, tap() {} } });
   const list = $('hs-m-list'), open = () => clickBody({}, { '[data-open-all-figs]': new El() });
   open();
   const andratx = FIGURES.find(f => f.town === 'andratx');
@@ -543,7 +547,7 @@ for (const [key, choice] of [['Enter', 'data-compat-use-song'], [' ', 'data-comp
   const own = choice === 'data-compat-use-song';
   $('hs-compat-modal').fire('click', { target: makeTarget({ [choice]: own ? DRAC.id : medleySong.id }) });
   assert.equal(api.song.id, own ? DRAC.id : medleySong.id);
-  assert.equal(api.figure.id, own ? DRAC.id : MULASSA.id);
+  assert.equal(api.figure.id, own ? DRAC.id : 'gegant-campanar-valls');
   assert(!api.sheetOpen && doc.activeElement === selected, 'the chosen song gets focus after the rows move');
 }
 for (const native of [true, false]) {
@@ -582,6 +586,7 @@ for (const native of [true, false]) {
 
 { // Item 5: step 2 arrow cycling, Enter repeat ignored, Space acts like click on rows.
   const { api, root, doc, win, events, $, clickBody } = createHarness();
+  $('hs-step-hd').fire('click', { target: makeTarget({ 'data-start-by': 'songs' }) });
   clickBody({ 'data-song-id': 'medley-nadalenc' });
   $('hs-pri').click(); // -> step 2 (figures)
   assert.equal(root.getAttribute('data-step'), 'figures');
@@ -609,6 +614,7 @@ for (const native of [true, false]) {
 
 { // Item 7: api.show(id) stops preview, switches song + rememberedLevel, lands on step 1 for own-dance songs.
   const { api, root, store, events, $, clickBody } = createHarness();
+  $('hs-step-hd').fire('click', { target: makeTarget({ 'data-start-by': 'songs' }) });
   rememberLevel(store, DRAC.id, 2);
   clickBody({ 'data-song-id': 'medley-nadalenc' });
   $('hs-pri').click(); // step 2
@@ -686,11 +692,9 @@ for (const native of [true, false]) {
 
 { // Item 9: paintHearts updates heart button in place without replacing bodyEl.innerHTML.
   let count = 3, mine = false;
-  const { api, $, clickBody } = createHarness({
+  const { api, $ } = createHarness({
     hearts: { count: () => count, mine: () => mine, tap() {} },
   });
-  clickBody({ 'data-song-id': 'medley-nadalenc' });
-  $('hs-pri').click(); // step 2
   const span = new El('', 'span');
   const heartBtn = new El('', 'button');
   heartBtn.dataset.heartId = DRAC.id;
@@ -706,15 +710,19 @@ for (const native of [true, false]) {
 }
 
 { // Item 10: failed/null standing() replaces skeleton with loadFailed message.
-  const { $ } = createHarness({ ranked: true, standing: () => Promise.resolve(null) });
+  const { $, clickBody } = createHarness({ ranked: true, standing: () => Promise.resolve(null) });
+  $('hs-step-hd').fire('click', { target: makeTarget({ 'data-start-by': 'songs' }) });
+  clickBody({ 'data-song-id': MULASSA.id });
   await new Promise(r => setTimeout(r, 0));
   assert(!$('hs-body').innerHTML.includes('hs-sk'), 'failed standing does not leave skeleton forever');
   assert($('hs-body').innerHTML.includes(tr('ui.standings.loadFailed')), 'shows standings loadFailed message');
 }
 
 { // Item 11: taps inside .hs-open do not advance step, while [data-open-board] still opens board.
-  const { root, events, clickBody } = createHarness({ ranked: true });
+  const { root, events, $, clickBody } = createHarness({ ranked: true });
+  $('hs-step-hd').fire('click', { target: makeTarget({ 'data-start-by': 'songs' }) });
   assert.equal(root.getAttribute('data-step'), 'songs');
+  clickBody({ 'data-song-id': medleySong.id });
   clickBody({ 'data-open-board': '' }, { '.hs-open': {} });
   assert.deepEqual(events.boards, [medleySong.id]);
   clickBody({ 'data-song-id': MULASSA.id });

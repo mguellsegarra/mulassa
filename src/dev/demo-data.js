@@ -18,7 +18,13 @@ export const STAT_RULES = Object.freeze({
   'mulassa-v3': { seconds: 90.1, guapa: [11, 11, 11], balloons: 2, holds: [0, 5, 5] },
   [DRAC_SCORE_VERSION]: { seconds: 109.889, guapa: [12, 12, 16], balloons: 2, holds: [0, 1, 1] },
   [BOU_SCORE_VERSION]: { seconds: 140.8759, guapa: [12, 12, 12], balloons: 1, holds: [16, 27, 27] },
-  [MEDLEY_SCORE_VERSION]: { seconds: 82.9707, guapa: [18, 18, 18], balloons: 1, holds: [0, 5, 5] } });
+  [MEDLEY_SCORE_VERSION]: { seconds: 82.9707, guapa: [18, 18, 18], balloons: 1, holds: [0, 5, 5] },
+  'aligot-v1': { seconds: 77.7507, guapa: [12, 12, 12], balloons: 1, holds: [0, 5, 5] },
+  'bequetero-v1': { seconds: 62.1195, guapa: [10, 10, 10], balloons: 1, holds: [0, 3, 3] },
+  'polca-ours-v1': { seconds: 65.0425, guapa: [11, 11, 11], balloons: 1, holds: [0, 0, 0] },
+  'polca-cervesa-v1': { seconds: 73.7143, guapa: [12, 12, 12], balloons: 1, holds: [0, 5, 5] } });
+// the Hivern 2027 songs: boards from that season on (world 'later' only)
+const WINTER_VERSIONS = ['aligot-v1', 'bequetero-v1', 'polca-ours-v1', 'polca-cervesa-v1'];
 export const family = version => (version === 'mulassa-v1' || version === SHORT_SCORE_VERSION ? SHORT_SCORE_VERSION : version);
 export const figureOf = version => VERSION_RULES[version]?.figureId ?? 'mulassa-valls'; // v2-short and PREVIOUS_VERSION: the Mulassa
 export const aliasKey = a => fold(a).replace(/[^a-z0-9]/g, '');
@@ -160,10 +166,12 @@ export function buildWorld({ world = 'launch', board = null, drac = null, now = 
   } else if (world === 'later') {
     fill(1, PREVIOUS_VERSION, 47, 1, true); fill(1, 'mulassa-v3', 20, 2); fill(1, DRAC_SCORE_VERSION, 14, 1);
     fill(2, 'mulassa-v3', 15, 3); fill(2, DRAC_SCORE_VERSION, 6, 3); fill(2, BOU_SCORE_VERSION, 8, 3); // the Bou is new: open season only
+    fill(1, MEDLEY_SCORE_VERSION, 16, 1); // the Medley ranked in Tardor only: Saló de la fama
+    WINTER_VERSIONS.forEach((v, i) => fill(2, v, 12 - 2 * i, 3));
   } else {
     fill(1, 'mulassa-v3', 45, 1); fill(1, DRAC_SCORE_VERSION, 12, 1); fill(1, BOU_SCORE_VERSION, 10, 1);
   }
-  fill(cal.open, MEDLEY_SCORE_VERSION, 16, 1);
+  if (world !== 'later') fill(cal.open, MEDLEY_SCORE_VERSION, 16, 1);
   const openMulassa = boards.find(b => b.seasonId === cal.open && b.figure === 'mulassa-valls' && b.order === Math.max(...boards.filter(x => x.seasonId === cal.open && x.figure === 'mulassa-valls').map(x => x.order)));
   const openDrac = boards.find(b => b.seasonId === cal.open && b.figure === 'drac-valls');
   if (board === 'empty') boards.filter(b => b.seasonId === cal.open).forEach(b => (b.rows = []));

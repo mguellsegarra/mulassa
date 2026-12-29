@@ -43,6 +43,7 @@
   "hud.results.clearSub": "Der Platz feiert deinen Tanz!",
   "hud.results.failTitle": "NOCH MAL!",
   "hud.results.failSub": "Übe den Takt und hol den Platz zurück",
+  "hud.results.rehearsal": "Probe · Rangliste ab 1. Januar",
   "hud.results.good": "GUT",
   "hud.results.miss": "PATZER",
   "hud.results.streak": "SERIE",
@@ -61,5 +62,7 @@
   "hud.results.hintMove": "Folge dem Pfeil: links oder rechts",
   "hud.results.hintEarly": "Du bist zu früh dran: Warte auf den Takt",
   "hud.results.hintLate": "Du bist spät dran: Achte auf den Takt",
-  "hud.results.hintClean": "Tanz ohne Fehler geschafft!"
+  "hud.results.hintClean": "Tanz ohne Fehler geschafft!",
+  "hud.card.altCampanar": "der Gegant del Campanar de Valls",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

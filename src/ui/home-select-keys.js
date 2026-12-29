@@ -1,5 +1,5 @@
 // The home selector's keyboard: Escape closes or steps back, arrows move through songs, figures and levels, Enter plays on.
-import { TAP_SONGS } from '../game/figure-song.js';
+import { openSongs } from '../game/figure-song.js';
 import { DIFFS } from '../game/chart.js';
 
 export function bindHomeSelectKeys({ win, doc, root, ui, sel, modal, busy, sfx }) {
@@ -23,7 +23,7 @@ export function bindHomeSelectKeys({ win, doc, root, ui, sel, modal, busy, sfx }
     const v = sel.view();
     if (v === 'songs' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       e.preventDefault();
-      const allowed = TAP_SONGS.filter(s => !sel.isSongLocked(s));
+      const allowed = openSongs().filter(s => !sel.isSongLocked(s));
       const idx = Math.max(0, allowed.indexOf(sel.song));
       const next = allowed[(idx + (e.key === 'ArrowDown' ? 1 : -1) + allowed.length) % allowed.length];
       if (next) { sel.pickSong(next.id, false); ui.focusCurrent(v); }

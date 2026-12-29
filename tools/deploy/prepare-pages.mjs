@@ -74,6 +74,7 @@ export async function preparePages(directory, song) {
       || name === 'version.json' // vite.config.js buildStamp: the woken app's update check
       || name === 'uaf-logo.jpg' // /about/'s credits: the Unió Anelles de la Flama logo
       || name === 'share/bou-tradicional-valls.jpg' // the Bou's share photo, once it is released
+      || name === 'share/gegant-campanar-valls.jpg' // the Gegant del Campanar's share photo
       || ['robots.txt', 'sitemap.xml', 'llms.txt', 'index.md', 'tap/index.md', 'about/index.html', 'about/index.md'].includes(name); // tools/deploy/seo-pages.mjs + public/
     if (!allowed) throw new Error(`Unexpected deployment file: ${name}`);
     if ((await stat(resolve(root, name))).size > 25 * 1024 * 1024) {
@@ -88,7 +89,8 @@ export async function preparePages(directory, song) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const dist = fileURLToPath(new URL('../../dist', import.meta.url));
   const read = async name => JSON.parse(await readFile(new URL(`../../src/${name}`, import.meta.url), 'utf8'));
-  const songs = [await read('song-mulassa.json'), await read('song-drac.json'), await read('song-medley-nadalenc.json')];
+  const songs = await Promise.all(['song-mulassa.json', 'song-drac.json', 'song-medley-nadalenc.json',
+    'song-aligot.json', 'song-bequetero.json', 'song-polca-ours.json', 'song-polca-cervesa.json'].map(read));
   // an unreleased figure (src/figures/index.js) ships neither its song's audio nor its textures nor its share photo
   if (UNRELEASED_IDS.has('bou-tradicional-valls')) {
     for (const name of [(await read('song-bou.json')).audio.split('?')[0], 'share/bou-tradicional-valls.jpg']) await rm(resolve(dist, name), { force: true });

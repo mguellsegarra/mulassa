@@ -43,6 +43,7 @@
   "hud.results.clearSub": "광장이 함께 축하해요!",
   "hud.results.failTitle": "다시 해봐요!",
   "hud.results.failSub": "리듬을 익혀 광장을 되살려요",
+  "hud.results.rehearsal": "리허설 · 순위표는 1월 1일에 열려요",
   "hud.results.good": "좋음",
   "hud.results.miss": "앗!",
   "hud.results.streak": "연속",
@@ -61,5 +62,7 @@
   "hud.results.hintMove": "화살표를 따라 왼쪽이나 오른쪽으로 가요",
   "hud.results.hintEarly": "조금 빨라요. 박자를 기다려요",
   "hud.results.hintLate": "조금 늦어요. 박자를 미리 준비해요",
-  "hud.results.hintClean": "실수 없이 완주했어요!"
+  "hud.results.hintClean": "실수 없이 완주했어요!",
+  "hud.card.altCampanar": "발스의 Gegant del Campanar",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

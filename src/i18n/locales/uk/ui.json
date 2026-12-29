@@ -273,6 +273,8 @@
   "ui.select.newSong": "Нова",
   "ui.select.yourRecord": "Твій рекорд",
   "ui.select.localOnly": "На пристрої",
+  "ui.select.rehearsal": "Репетиція",
+  "ui.select.rankedSoon": "Відкриються 1 січня",
   "ui.select.listen": "Слухати",
   "ui.select.stop": "Стоп",
   "ui.select.back": "Назад",
@@ -483,9 +485,15 @@
   "ui.news.alchemyDesc": "Поєднуй елементи й створюй нові",
   "ui.news.play": "Грати",
   "ui.news.playGame": "Грати в {name}",
+  "ui.news.winterTitle": "Зима 2027",
+  "ui.news.winterText": "Чотири нові пісні, у кожної свої результати",
   "ui.homeSelect.towns": "Міста",
   "ui.homeSelect.changeFigure": "Змінити фігуру",
   "ui.homeSelect.play": "ДО ТАНЦЮ!",
   "ui.homeSelect.watch": "Дивитися танець",
-  "ui.homeSelect.github": "Долучитися на GitHub"
+  "ui.homeSelect.github": "Долучитися на GitHub",
+  "ui.photo.act.campanar.q": "уклін",
+  "ui.photo.act.campanar.e": "швидкий оберт",
+  "ui.photo.moveCampanar": "Рухай Gegant del Campanar",
+  "ui.photo.nowCampanar": "Зараз ти рухаєш Gegant del Campanar"
 }

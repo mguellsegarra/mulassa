@@ -20,7 +20,8 @@ export const setOffsetMs = v => (offsetMs = v);
 //     (misses in a row), guapo (the ENCERTS %), energy (l'ànim), energyWarn, energyMin and gotDouble (the lowest ànim and
 //     whether double points came, for run-detail.js), hold, activePhrase / phraseCounts, doublePoints,
 //     sec ('A' | 'B'), go (the first note's time), finale / eeeh / collapseT (the coda, its shout, the fall), previous / newRecord /
-//     recordKey / stars / reason / shareRun / resT (the result), practice, resuming, watch (the dance demo: the song
+//     recordKey / stars / reason / shareRun / resT (the result), runRanked (the song's board was open at the start;
+//     leaderboard-rules.js snapshotResult reads it), practice, resuming, watch (the dance demo: the song
 //     plays itself, nothing is judged for the player, saved or shared)
 //   what the screens show (eased or stamped with `clock`, read by hud/* and the crowd; the rules never read them; the
 //     beat counters clapBeat, finBeat and lastBeat are game/tick.js's)

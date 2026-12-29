@@ -48,5 +48,6 @@
   "services.share.bou": "He hecho bailar al Bou Tradicional de Valls con un {pct} de aciertos en {diff}. #Valls",
   "services.share.fail": "{mula} {pct} de aciertos en {diff}… La Mulassa me pide la revancha. ¿Y tú, cómo lo harías? 💃",
   "services.share.record": "{mula}🔥 ¡Nuevo récord de puntos: {score} en {diff} ({pct} de aciertos) haciendo bailar a la Mulassa de Valls! 🎉",
-  "services.feedback.daily_limit": "Hoy ya has hecho 3 envíos. Podrás volver a escribir a partir de las {time}"
+  "services.feedback.daily_limit": "Hoy ya has hecho 3 envíos. Podrás volver a escribir a partir de las {time}",
+  "services.share.campanar": "He hecho bailar al Gegant del Campanar de Valls con un {pct} de aciertos en {diff}. #Valls"
 }

@@ -61,7 +61,9 @@ export function drawResults() {
   H.fillStyle = 'rgba(42,26,16,0.4)'; H.fillRect(0, 0, W, HH);
   const lost = G.reason === 'collapse'; // a collapse is a defeat: no stars, no quality % (they would read as a pass)
   const row = 17, STAR_H = lost ? 0 : 76, rec = lost ? 0 : G.newRecord ? 34 : G.previous ? 22 : 8, url = 14; // url: the address
-  const song = G.shareRun?.song, songH = song ? 15 : 0; // a song of no figure (the Medley) says its name
+  const song = G.shareRun?.song; // a song of no figure (the Medley) says its name
+  const cue = G.shareRun?.ranked === false ? tr('hud.results.rehearsal') : ''; // an «Assaig»: kept on this device only
+  const songH = (song ? 15 : 0) + (cue ? 13 : 0);
   const pw = Math.min(340, W - 20), ph = (lost ? 154 : 184) + songH + STAR_H + rec + url, x0 = W / 2 - pw / 2;
   // Top to bottom: the card, the measured DOM row, the tip, TOCA PER TORNAR.
   const top = (SAFE.t + 8) / K, bottom = HH - (SAFE.b + 10) / K, rowH = resultsReserve() / K, rowGap = ROW_GAP / K, extra = BELOW_EXTRA / K;
@@ -84,6 +86,7 @@ export function drawResults() {
   text(sub, W / 2, y0 + 34, Math.min(9, (pw - 20) / textWidth(sub, 1)), C.cream);
   const rule = y => { H.fillStyle = 'rgba(245,197,24,0.35)'; H.fillRect(x0 + 12, y, pw - 24, 1); };
   if (song) text(song, W / 2, y0 + 50, Math.min(10, (pw - 20) / textWidth(song, 1)), C.gold);
+  if (cue) text(cue, W / 2, y0 + 50 + (song ? 14 : 0), Math.min(8, (pw - 20) / textWidth(cue, 1)), C.cream);
   const y1 = y0 + songH;
   rule(y1 + 46);
   // the stars are the hero: centred under the title, then the stats in full-width rows (like a mobile game's win card)

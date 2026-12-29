@@ -267,6 +267,8 @@
   "ui.select.newSong": "新歌",
   "ui.select.yourRecord": "个人最佳",
   "ui.select.localOnly": "仅限本机",
+  "ui.select.rehearsal": "彩排",
+  "ui.select.rankedSoon": "1月1日开放",
   "ui.select.listen": "试听",
   "ui.select.stop": "停止",
   "ui.select.back": "返回",
@@ -447,9 +449,15 @@
   "ui.news.alchemyDesc": "组合元素，创造新事物",
   "ui.news.play": "开始",
   "ui.news.playGame": "开始玩{name}",
+  "ui.news.winterTitle": "冬季 2027",
+  "ui.news.winterText": "四首新歌，每首都有自己的排行榜",
   "ui.homeSelect.towns": "城镇",
   "ui.homeSelect.changeFigure": "切换角色",
   "ui.homeSelect.play": "跳起来！",
   "ui.homeSelect.watch": "观看舞蹈",
-  "ui.homeSelect.github": "在GitHub参与开发"
+  "ui.homeSelect.github": "在GitHub参与开发",
+  "ui.photo.act.campanar.q": "行礼",
+  "ui.photo.act.campanar.e": "快速旋转",
+  "ui.photo.moveCampanar": "移动钟楼巨人",
+  "ui.photo.nowCampanar": "正在移动钟楼巨人"
 }

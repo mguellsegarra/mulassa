@@ -53,7 +53,7 @@ canvas { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 1
 #pad .lbl { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; height: calc(100% - 10px); aspect-ratio: 1; max-width: calc(100% - 14px); border: 6px solid #fff; border-radius: 50%; background: radial-gradient(circle at 50% 30%, var(--lt), var(--c) 62%); box-shadow: 0 0 0 5px #2a1a10, 0 6px 0 5px #0006, inset 0 -8px 0 var(--dk); pointer-events: none; transition: transform .38s cubic-bezier(.3, 1.8, .5, 1), box-shadow .3s ease-out; will-change: transform; } /* release: springs back past 1 and settles */
 /* The outline is painted once: a stroked copy of the word under it (::before), not 16 text-shadows (iOS Safari
    ignores paint-order on HTML text). The word's own shadow drops under it; over the outline it's the same colour. */
-#pad .word { text-shadow: 0 2px 8px #0000002e; } #pad.fig-drac .word, #pad.fig-bou .word { text-shadow: 0 1px 0 var(--dk), 0 2px 6px #0006; } /* white on the light yellow (sand) needs a darker edge */ /* plain white, just a soft shadow for contrast */
+#pad .word { text-shadow: 0 2px 8px #0000002e; } #pad.fig-drac .word, #pad.fig-bou .word, #pad.fig-campanar .word { text-shadow: 0 1px 0 var(--dk), 0 2px 6px #0006; } /* white on the light yellow (sand) needs a darker edge */ /* plain white, just a soft shadow for contrast */
 #pad .arr { font-size: 18px; line-height: 1; color: #fff; text-shadow: 0 1px 4px #0000002e; margin-bottom: 2px; }
 #pad button:hover { filter: none; }
 #pad button:active { transform: none; }
@@ -288,6 +288,13 @@ kbd { display: inline-block; min-width: 14px; padding: 0 4px; border: 1px solid 
 /* the corner button itself, smaller: same disc, gold edge, glows (select-chrome.css :is(#free, …)) and glyph */
 .news-free { position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; box-sizing: border-box; border: 2px solid var(--button-border); border-radius: 50%; color: var(--button-text); }
 .news-free svg { width: 22px; height: 22px; fill: currentColor; }
+/* a season's new songs: their covers two by two, each title under its cover; the games hint does not apply */
+#news-menu.news-with-songs .news-where { display: none; }
+.news-songs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+.news-songs li { display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; text-align: center; }
+.news-song-art { display: grid; place-items: center; width: 72px; aspect-ratio: 1; border-radius: 16px; background: linear-gradient(160deg, var(--c1), var(--c2)); }
+.news-song-art .hs-note-svg { width: 84%; height: 84%; }
+.news-songs b { font: 800 17px/1.15 'Baloo 2', system-ui, sans-serif; color: #f5c518; text-wrap: balance; }
 /* Release news with several games: the same ribbon, backdrop and shortcut hint. Each game is a column as wide as its
    square poster (which carries the game's logo, so it gets all the width), its name and line centred under it, and a
    small «Juga» at the foot of the column, level with its neighbour's whatever the lines wrap to. */

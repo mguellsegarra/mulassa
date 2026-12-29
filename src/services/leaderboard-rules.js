@@ -1,6 +1,7 @@
 import { checkAlias } from './alias-rules.js';
-import { CURRENT_SCORE_VERSION, SHORT_SCORE_VERSION, DRAC_SCORE_VERSION, BOU_SCORE_VERSION, MEDLEY_BOARD_ID, MEDLEY_SCORE_VERSION } from '../game/score-scale.js';
+import { CURRENT_SCORE_VERSION, SHORT_SCORE_VERSION, DRAC_SCORE_VERSION, BOU_SCORE_VERSION, MEDLEY_BOARD_ID, MEDLEY_SCORE_VERSION, SONG_BOARDS } from '../game/score-scale.js';
 import { strippedRun } from '../core/flags.js';
+import { PLAYABLE_IDS } from '../figures/index.js';
 // Charts retain their own raw counts and validation; the server combines their comparable points.
 export const LEADERBOARD_VERSION = CURRENT_SCORE_VERSION;
 export const EXPECTED_JUDGMENTS = Object.freeze([108, 133, 240]);
@@ -19,14 +20,19 @@ export const VERSION_RULES = Object.freeze({
   [DRAC_SCORE_VERSION]: rules([106, 200, 277], [225000, 267000, 302000], [171000, 165000, 157000], 'drac-valls'),
   [BOU_SCORE_VERSION]: rules([155, 227, 356], [205000, 248000, 323000], [122000, 126000, 130000], 'bou-tradicional-valls'),
   [MEDLEY_SCORE_VERSION]: rules([82, 133, 248], [115000, 149000, 210000], [67000, 68000, 63000], MEDLEY_BOARD_ID),
+  'aligot-v1': rules([68, 124, 190], [107000, 143000, 178000], [67000, 67000, 62000], 'aligot'),
+  'bequetero-v1': rules([63, 94, 155], [104000, 123000, 158000], [67000, 67000, 62000], 'bequetero'),
+  'polca-ours-v1': rules([65, 115, 194], [102000, 133000, 188000], [63000, 58000, 60000], 'polca-ours'),
+  'polca-cervesa-v1': rules([61, 93, 168], [98000, 122000, 163000], [63000, 68000, 63000], 'polca-cervesa'),
 });
-// Only these may be published from this client. The two older Mulassa versions stay readable as history.
-const PUBLISHABLE = [LEADERBOARD_VERSION, DRAC_SCORE_VERSION, BOU_SCORE_VERSION, MEDLEY_SCORE_VERSION];
+// Only these may be published from this client (the server also checks each one's ranking window). The two older Mulassa
+// versions stay readable as history.
+const PUBLISHABLE = [LEADERBOARD_VERSION, DRAC_SCORE_VERSION, BOU_SCORE_VERSION, ...Object.keys(SONG_BOARDS)];
 export const FIGURE_VERSIONS = Object.freeze(Object.fromEntries(PUBLISHABLE.map(v => [VERSION_RULES[v].figureId, v])));
 
 function matchesRunFigure(version, id) {
   if (id == null) return true; // the immutable submission needs only the version
-  if (version === MEDLEY_SCORE_VERSION) return typeof id === 'string' && id !== MEDLEY_BOARD_ID && Object.hasOwn(FIGURE_VERSIONS, id);
+  if (SONG_BOARDS[version]) return typeof id === 'string' && id !== SONG_BOARDS[version] && PLAYABLE_IDS.includes(id);
   return id === VERSION_RULES[version].figureId;
 }
 
@@ -51,6 +57,7 @@ export function validResult(result) {
 export function snapshotResult(game, { reason, query, debugUsed = false }) {
   const version = game.figureVersion ?? LEADERBOARD_VERSION;
   if (!PUBLISHABLE.includes(version) || !matchesRunFigure(version, game.figureId)) return null;
+  if (game.runRanked === false) return null; // an «Assaig»: the song's board was not open when the run started
   if (reason !== 'end' || game.practice || debugUsed || ['autoplay', 'from', 'view', 'canco'].some(k => query.has(k)) || strippedRun(query)) return null; // ?perf alone is public: a real run
   const result = { version, difficulty: game.diff,
     counts: Object.freeze({ perfect: game.counts.perfect, good: game.counts.good, miss: game.counts.miss }),

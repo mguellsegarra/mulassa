@@ -43,6 +43,7 @@
   "hud.results.clearSub": "La piazza festeggia il tuo ballo!",
   "hud.results.failTitle": "RIPROVIAMO!",
   "hud.results.failSub": "Allena il ritmo e riconquista la piazza",
+  "hud.results.rehearsal": "Prova · la classifica apre il 1° gennaio",
   "hud.results.good": "BENE",
   "hud.results.miss": "FLOP",
   "hud.results.streak": "SERIE",
@@ -61,5 +62,7 @@
   "hud.results.hintMove": "Segui la freccia: sinistra o destra",
   "hud.results.hintEarly": "Anticipi un po’ troppo: aspetta il battito",
   "hud.results.hintLate": "Arrivi tardi: anticipa il battito",
-  "hud.results.hintClean": "Ballo completo senza errori!"
+  "hud.results.hintClean": "Ballo completo senza errori!",
+  "hud.card.altCampanar": "il Gegant del Campanar de Valls",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

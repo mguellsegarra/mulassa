@@ -269,6 +269,8 @@
   "ui.select.newSong": "Nova",
   "ui.select.yourRecord": "El teu rècord",
   "ui.select.localOnly": "En aquest dispositiu",
+  "ui.select.rehearsal": "Assaig",
+  "ui.select.rankedSoon": "Obre l’1 de gener",
   "ui.select.listen": "Escolta",
   "ui.select.stop": "Atura",
   "ui.select.back": "Enrere",
@@ -459,9 +461,15 @@
   "ui.news.alchemyDesc": "Combina elements i crea’n de nous",
   "ui.news.play": "Juga",
   "ui.news.playGame": "Juga a {name}",
+  "ui.news.winterTitle": "Hivern 2027",
+  "ui.news.winterText": "Quatre cançons noves, cadascuna amb la seva classificació",
   "ui.homeSelect.towns": "Pobles",
   "ui.homeSelect.changeFigure": "Canvia de figura",
   "ui.homeSelect.play": "A BALLAR!",
   "ui.homeSelect.watch": "Mira el ball",
-  "ui.homeSelect.github": "Col·labora a GitHub"
+  "ui.homeSelect.github": "Col·labora a GitHub",
+  "ui.photo.act.campanar.q": "saluda",
+  "ui.photo.act.campanar.e": "volta ràpida",
+  "ui.photo.moveCampanar": "Mou el Gegant del Campanar",
+  "ui.photo.nowCampanar": "Ara mous el Gegant del Campanar"
 }

@@ -9,6 +9,8 @@ import { plazaNight, nightLook } from '../figures/common/night.js';
 import { dracGlow } from '../figures/drac/drac-objects.js';
 import { bouGlow } from '../figures/bou/bou-objects.js';
 import { mulaGlow } from '../figures/mulassa/mula-objects.js';
+import { campanar, campanarGlow } from '../figures/campanar/campanar-objects.js';
+import { PHOTO } from '../game/photo-control.js';
 import { confettiGlow } from './confetti.js';
 import { song, BEAT } from '../game/figure-song.js';
 import { beatAtTime } from '../core/beat-grid.js';
@@ -116,7 +118,7 @@ const nadalSnow = buildNadalSnow();
 let nadalN = 0, nadalBeat = 0, nadalSnowFall = 0, nadalSnowTime = 0;
 export function nadalFrame(dt, now) {
   const isNadal = song.stage === 'nadal';
-  const active = isNadal && (G.state === 'play' || G.state === 'results' || G.state === 'select') && !G.practice;
+  const active = isNadal && (G.state === 'play' || G.state === 'results' || (G.state === 'select' && !PHOTO.on)) && !G.practice;
   const was = nadalN;
   nadalN = active ? Math.min(1, was + (1 - was) * (1 - Math.exp(-Math.max(0, dt) / 0.25))) : 0;
   if (!nadalN && !was) return;
@@ -124,6 +126,7 @@ export function nadalFrame(dt, now) {
   const on = nadalN > 0.01;
   nadalBulbs.visible = on;
   if (nadalSnow) nadalSnow.visible = on;
+  campanar?.setNight(on);
 
   // The song's beat, carried on by itself on the results (the song's clock has stopped: the lights would jump)
   nadalBeat = G.state === 'results' ? nadalBeat + dt / BEAT : now;
@@ -134,7 +137,7 @@ export function nadalFrame(dt, now) {
   // here it is nearly all the light there is, so that flashed the whole plaça (+64% in one frame)
   plazaNight(nadalN, NADAL_NIGHT);
   if (on) { hemi.intensity = 1.6; sun.color.set(LIGHT.sun); }
-  mulaGlow.value = bouGlow.value = dracGlow.value = 0.62 * nadalN;
+  mulaGlow.value = bouGlow.value = dracGlow.value = campanarGlow.value = 0.62 * nadalN;
   confettiGlow.value = 0.9 * nadalN; // paper reads lit at night
 
   // Twinkling llumets; in the finale the colours run along the string, each melting into the next (never a step)

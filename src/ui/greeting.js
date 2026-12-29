@@ -40,5 +40,7 @@ export function setupGreeting({ stats, seasonEnd, account, hint = { show: () => 
     poke() { if (!settled) setTimeout(greet, 0); },
     // another profile may own the session now: its notices are pending until shown (this visit, if nothing was told yet)
     accountChanged() { owner++; init = null; settled = false; greet(); }, // told stays: one sheet per visit, whoever owns it
+    // something new to tell mid-visit (a season turned at midnight): ask again, even if this visit's sheet was told
+    rearm() { settled = false; told = false; greet(); },
   };
 }

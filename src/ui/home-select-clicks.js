@@ -3,8 +3,8 @@ import { FIGURES } from '../game/figures.js';
 import { songById } from '../game/figure-song.js';
 import { compatModalHtml } from './home-select-render.js';
 
-export function bindHomeSelectClicks({ ui, sel, modal, preview, hearts, sfx, onHowto }) {
-  const { topEl, stepHdEl, bodyEl, compatEl } = ui;
+export function bindHomeSelectClicks({ ui, sel, modal, preview, hearts, busy, sfx, onHowto }) {
+  const { topEl, stepHdEl, bodyEl, secBtn, priBtn, compatEl } = ui;
   topEl.addEventListener('click', e => {
     const b = e.target.closest?.('[data-goto]');
     if (!b) return;
@@ -71,5 +71,12 @@ export function bindHomeSelectClicks({ ui, sel, modal, preview, hearts, sfx, onH
     if (figEl) { sel.pickFigure(figEl.dataset.figId, figEl.dataset.figId === sel.figure.id); return; }
     const lvlEl = e.target.closest?.('[data-level]');
     if (lvlEl) sel.pickLevel(Number(lvlEl.dataset.level));
+  });
+
+  secBtn.addEventListener('click', () => { if (sel.stepIndex > 1) sel.goStep(sel.stepIndex - 1); });
+  priBtn.addEventListener('click', () => {
+    if (priBtn.disabled || busy()) return;
+    if (sel.stepIndex < 3) sel.goStep(sel.stepIndex + 1);
+    else sel.play();
   });
 }

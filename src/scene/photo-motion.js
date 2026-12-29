@@ -23,7 +23,7 @@ function photoSafe(x, z, yaw, dragon = traitsOf(PHOTO.id).wideClearance) {
 }
 function beginPhoto(m) { // every body starts where the figure on show stands: Tab swaps them in place
   PHOTO.ready = true;
-  for (const p of [PHOTO.mula, PHOTO.drac, PHOTO.bou]) Object.assign(p, { x: m.pos.x, z: m.pos.y, yaw: m.yaw });
+  for (const p of [PHOTO.mula, PHOTO.drac, PHOTO.bou, PHOTO.campanar]) Object.assign(p, { x: m.pos.x, z: m.pos.y, yaw: m.yaw });
 }
 export function tickPhoto(dt, m, pivot) {
   if (!PHOTO.ready) beginPhoto(m);

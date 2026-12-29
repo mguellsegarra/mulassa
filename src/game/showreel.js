@@ -9,7 +9,7 @@
 // cameras.js frames REEL.shot inside the free band (a hard edge keeps her in it).
 import { menuSong, song, selectedFigure, isOwnSong } from './figure-song.js';
 import { songStructure } from './choreo/song-structure.js';
-import { MULASSA, DRAC, BOU } from './figures.js';
+import { MULASSA, DRAC, BOU, CAMPANAR } from './figures.js';
 
 // The menu loop's tempo, for when it is silent (Silenci, still loading): its loop's beats over its length
 const REEL_LOOP = menuSong.ambientLoop, REEL_LOOP_BEATS = REEL_LOOP.beats, REEL_BPM = REEL_LOOP_BEATS * 60 / (REEL_LOOP.end - REEL_LOOP.start);
@@ -88,6 +88,10 @@ export const SHOWREELS = {
     [80, 'high', 'cut'], [112, 'right', 'glide'], [144, 'wide', 'glide'], [172, 'front', 'glide'], // the lateral pass; the turns
     [192, 'left', 'cut'], [224, 'high', 'glide'], [256, 'right', 'glide'], // the start; the festive turns
     [288, 'front', 'glide'], // the ending and the settle (a glide: a cut there read as a jolt)
+  ] },
+  [CAMPANAR.id]: { start: 8, loop: 192, fill: 0.76, shots: [
+    [0, 'wide', 'cut'], [24, 'left', 'glide'], [56, 'front', 'glide'], [88, 'right', 'glide'],
+    [120, 'high', 'cut'], [152, 'front', 'glide'],
   ] },
 };
 
