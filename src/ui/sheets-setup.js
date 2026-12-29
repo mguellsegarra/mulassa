@@ -20,11 +20,12 @@ import { setupGreeting } from './greeting.js';
 import { setupDeviceHint } from './device-hint.js';
 import { setupFreeGate } from './free-gate.js';
 import { setupNews } from './news-sheet.js';
+import { watchSongDates } from './song-calendar.js';
 import { hasPlayed } from '../game/records.js';
 import { setupInstall } from './install-app.js';
 import { softwareGl } from '../scene/stage.js';
 import { makeDanceChart } from '../game/chart.js';
-import { song, FINALE_T } from '../game/figure-song.js';
+import { song, FINALE_T, openSongs } from '../game/figure-song.js';
 import { setupShare } from './share-ui.js';
 import { reportAccount } from '../services/account-report.js';
 import { setupProfile } from './profile-ui.js';
@@ -154,7 +155,7 @@ const board = setupBoard({ focusIn,
   onRecover: () => profile.open('recover', () => board.openPublish()), // «Recupera’l» on the publish sheet: recover, then publish
   onConfirm: () => profile.open('link'), // «Confirma el correu» under «Publicat!»
   onCard: p => card.open(p), onSeasons: f => seasons.open(f), // over the board, which stays under them
-  acceptStats, currentFigure: () => select?.song?.id ?? select?.figure?.id,
+  acceptStats, currentFigure: () => select?.song?.id ?? select?.figure?.id, rankedRun: () => G.shareRun?.ranked !== false,
   // «Juga amb …» on an empty board: only with the selector right under it (not over results, Perfil or the Saló de la fama)
   canPlay: () => G.state === 'select' && !viewMode && [...document.querySelectorAll('dialog[open]')].every(d => d.id === 'board-menu'),
   onPlay: id => select.show(id),
@@ -201,7 +202,7 @@ sheets.freeGate = setupFreeGate({ focusIn, store, onEnter: () => enterFree() });
 const NAME_BACK = { pop: '/pop/', lane: '/lane/' };
 const nameFor = globalThis.location?.hash?.match(/^#nom-(pop|lane)(-canvi)?$/);
 if (nameFor) { history.replaceState(null, '', location.pathname + location.search); profile.open(nameFor[2] ? 'rename' : 'create', () => location.replace(localHref(NAME_BACK[nameFor[1]]))); }
-const news = setupNews({ focusIn, store, played: () => hasPlayed(store), onGames: openGames, force: Q.has('novetats'), ...(!mockBoard && { service, notices: seenNotices }) }); // seen per profile on any device (the mock: device only); ?novetats on a dev host shows it again
+const news = setupNews({ focusIn, store, played: () => hasPlayed(store), onGames: openGames, onSongs: () => select.show(openSongs()[0]?.id), force: Q.has('novetats'), ...(!mockBoard && { service, notices: seenNotices }) }); // seen per profile on any device (the mock: device only); ?novetats on a dev host shows it again
 sheets.news = news;
 // The greeting waits for calm: a playable figure (Mulassa, Drac) on screen and no touch or key for a while, so its sheet never
 // lands on what a tap has just opened. Every touch restarts the wait; the timer asks again once it is calm.
@@ -243,6 +244,9 @@ const select = setupHomeSelect({ store, keyboard: () => keyboardNav, busy: () =>
   onWrite: request => writeToBox(request, () => select.refocus()), onSound: showMusic, hearts, onPanel: () => requestAnimationFrame(() => setTimeout(() => { gamesTip.update(); })) });
 hearts.load();
 sheets.select = select;
+// Midnight on 1 January 2027 (and any later song date): the seasons' cache, the selector's songs and boards, then the
+// greeting, which may now have a season's end or the new songs' news to tell
+watchSongDates({ onTurn: () => { forgetSeasons(service); select.rollover(); greeting.rearm(); } });
 sheets.lang = setupLang({ store, state: () => G.state }); // the language dropdown and the one-time suggestion
 sheets.watch = setupWatch({ select, busy: () => sheetUp() || viewMode, walk: enterFree });
 howtoMenu.addEventListener('close', () => select.refocus());

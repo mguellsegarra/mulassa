@@ -106,7 +106,7 @@ export function setupShare({ focusIn, restore = () => {}, hero = () => null, sta
     say('');
     const o = ++opens, openedRun = run, aliasAtOpen = store.get(ALIAS_KEY);
     rank = null;
-    const rankedRun = !run.version || ONLINE_SCORE_VERSIONS.has(run.version);
+    const rankedRun = run.ranked !== false && (!run.version || ONLINE_SCORE_VERSIONS.has(run.version));
     if (aliasAtOpen && rankedRun) Promise.resolve().then(() => standing(boardIdForRun(run.figureId, run.version))).then(value => {
       if (o !== opens || run !== openedRun || !menu.open || store.get(ALIAS_KEY) !== aliasAtOpen) return;
       rank = value; prepare();

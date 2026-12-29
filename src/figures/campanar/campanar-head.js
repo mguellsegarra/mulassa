@@ -24,11 +24,9 @@ export function addCampanarHeadAndCrown(v, P, C, yHead0, yCrown0) {
   // Back & sides of head end cleanly at yCrown0; stone base band protrudes cleanly past back & sides
   v.box(0, yHead0 - 0.01, -hw * 0.08, crW, hh + 0.01, hw * 0.84, C.cream, 0);
   v.box(0, yHead0 + 0.025, -hw * 0.12, crW + 0.018, 0.095, hw * 0.80, C.stone, 0);
-  // Front voxel face slab + clean blocky chin & ears (no coplanar overlaps)
+  // Front voxel face slab + ears (keep chin flush so low-angle light casts no dark band under the smile)
   const faceZ = hw * 0.50;
   v.box(0, yHead0, hw * 0.22, hw * 0.94, hh - 0.005, hw * 0.56, C.skin, 0);
-  v.box(0, yHead0 + 0.02, faceZ + 0.018, hw * 0.34, 0.085, 0.036, C.skin, 0);
-  v.box(0, yHead0, faceZ + 0.010, hw * 0.38, 0.020, 0.020, C.skinShade, 0);
   for (const s of [-1, 1]) {
     v.box(s * (hw / 2 + 0.048), yHead0 + hh * 0.44, 0.04, 0.11, 0.18, 0.09, C.skin, 0);
     v.box(s * (hw / 2 + 0.062), yHead0 + hh * 0.48, 0.092, 0.052, 0.085, 0.016, C.skinShade, 0);

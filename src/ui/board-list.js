@@ -9,7 +9,7 @@ import { mulaSpinner } from './loader.js';
 import { appendName, playerOf } from './profile-notes.js';
 import { figureSeasons, seasonLine, calendarSeason, closedSeasons, podiumList, ofSeason } from './seasons-ui.js';
 import { MULASSA } from '../game/figures.js';
-import { setupFigurePicker, PICKER_FIGURES, figurePortrait } from './figure-picker.js';
+import { setupFigurePicker, PICKER_FIGURES, figurePortrait, activeBoard } from './figure-picker.js';
 import { traitsOf } from '../figures/index.js';
 
 const BOARD_CAP = 500; // rows the list shows at most (10 pages): past it, «Mostrant els 500 primers»
@@ -44,7 +44,7 @@ export function setupBoardList({ doc, $, service, store, focusIn, minLoad, now, 
   const el = (tag, className, text) => { const e = doc.createElement(tag); e.className = className; if (text != null) e.textContent = text; return e; };
   // The picker takes the list's place in the sheet (header and links stay). A pick: its open season's board (from a closed
   // season, the shown figure too: back to now; the history has its own sheet)
-  const picker = setupFigurePicker({ doc, menu: boardMenu, focusIn, prefix: 'board-pick-',
+  const picker = setupFigurePicker({ doc, menu: boardMenu, focusIn, prefix: 'board-pick-', offers: id => activeBoard(id, now()),
     ids: { button: 'board-figure', pic: 'board-figure-pic', name: 'board-figure-name', picker: 'board-picker', list: 'board-figures', main: 'board-main' },
     onPick: id => { const change = figure !== id || season; figure = id; season = null; if (change) loadList({ min: 0 }); } });
   function setBoardStatus(text, { retry = false, publish = false, play = '', hint = '', kind = '', art = '' } = {}) {
@@ -275,8 +275,9 @@ export function setupBoardList({ doc, $, service, store, focusIn, minLoad, now, 
   function openBoard(onBack = null, which = {}) {
     if (!service.configured) return;
     if (!boardMenu.open || onBack) back = onBack; // a season picked over the open board keeps its way back
-    figure = figureOf(which.figure ?? runFigure() ?? currentFigure() ?? MULASSA.id).id;
     season = which.seasonId != null && which.version ? { seasonId: which.seasonId, version: which.version, name: which.name ?? '' } : null;
+    const want = which.figure ?? runFigure() ?? currentFigure() ?? MULASSA.id;
+    figure = figureOf(season || activeBoard(want, now()) ? want : MULASSA.id).id; // a song whose board is not open now: no empty season
     picker.show(false);
     loadList(); // drop the previous table before showModal() measures the dialog
     if (!boardMenu.open) boardMenu.showModal();

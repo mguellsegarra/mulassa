@@ -288,6 +288,13 @@ kbd { display: inline-block; min-width: 14px; padding: 0 4px; border: 1px solid 
 /* the corner button itself, smaller: same disc, gold edge, glows (select-chrome.css :is(#free, …)) and glyph */
 .news-free { position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; box-sizing: border-box; border: 2px solid var(--button-border); border-radius: 50%; color: var(--button-text); }
 .news-free svg { width: 22px; height: 22px; fill: currentColor; }
+/* a season's new songs: their covers two by two, each title under its cover; the games hint does not apply */
+#news-menu.news-with-songs .news-where { display: none; }
+.news-songs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+.news-songs li { display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; text-align: center; }
+.news-song-art { display: grid; place-items: center; width: 72px; aspect-ratio: 1; border-radius: 16px; background: linear-gradient(160deg, var(--c1), var(--c2)); }
+.news-song-art .hs-note-svg { width: 84%; height: 84%; }
+.news-songs b { font: 800 17px/1.15 'Baloo 2', system-ui, sans-serif; color: #f5c518; text-wrap: balance; }
 /* Release news with several games: the same ribbon, backdrop and shortcut hint. Each game is a column as wide as its
    square poster (which carries the game's logo, so it gets all the width), its name and line centred under it, and a
    small «Juga» at the foot of the column, level with its neighbour's whatever the lines wrap to. */

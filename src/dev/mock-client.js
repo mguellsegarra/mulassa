@@ -122,7 +122,7 @@ function mockClient({ world, taken, delay, account, now, fail, calls }) {
   for (const name of ['get_leaderboard_all', 'get_level_podium', 'get_player_card']) {
     const full = reads[name];
     reads[`${name}_v2`] = full;
-    if (name === 'get_player_card') reads.get_player_card_v3 = full; // the mock has no 1.6.x clients to hide the Medley from
+    if (name === 'get_player_card') reads.get_player_card_v3 = reads.get_player_card_v4 = full; // the mock has no older clients to hide songs from
     reads[name] = a => { const out = full(a); return out.data ? { ...out, data: out.data.map(({ badge_id, ...r }) => r) } : out; };
   }
   const writes = {
@@ -182,7 +182,7 @@ function mockClient({ world, taken, delay, account, now, fail, calls }) {
       lastStats = now();
       return ok(null);
     },
-    my_stats_v2() {
+    my_stats_v3() {
       if (!self) return no('leaderboard_auth_profile_missing', 401);
       const all = [...new Set([...baseline.days, ...days])].sort(), run = streaks(all, dayString(now()));
       return ok([{ buckets: sumBuckets([baseline.buckets, ...devices.values()]), days: all, days_played: all.length, current_streak: run.current, longest_streak: run.longest }]);

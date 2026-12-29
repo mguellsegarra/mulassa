@@ -89,7 +89,8 @@ export async function preparePages(directory, song) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const dist = fileURLToPath(new URL('../../dist', import.meta.url));
   const read = async name => JSON.parse(await readFile(new URL(`../../src/${name}`, import.meta.url), 'utf8'));
-  const songs = [await read('song-mulassa.json'), await read('song-drac.json'), await read('song-medley-nadalenc.json')];
+  const songs = await Promise.all(['song-mulassa.json', 'song-drac.json', 'song-medley-nadalenc.json',
+    'song-aligot.json', 'song-bequetero.json', 'song-polca-ours.json', 'song-polca-cervesa.json'].map(read));
   // an unreleased figure (src/figures/index.js) ships neither its song's audio nor its textures nor its share photo
   if (UNRELEASED_IDS.has('bou-tradicional-valls')) {
     for (const name of [(await read('song-bou.json')).audio.split('?')[0], 'share/bou-tradicional-valls.jpg']) await rm(resolve(dist, name), { force: true });

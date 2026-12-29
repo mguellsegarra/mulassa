@@ -2,7 +2,7 @@
 // seen once per profile on any device (the seen-notices registry), this device's own list without a profile.
 import assert from 'node:assert/strict';
 import { setCatalog } from '../../src/i18n/messages.js';
-setCatalog({ 'test.a.title': 'A', 'test.a.text': 'ta', 'test.b.title': 'B', 'test.b.text': 'tb' });
+setCatalog({ 'test.a.title': 'A', 'test.a.text': 'ta', 'test.b.title': 'B', 'test.b.text': 'tb', 'html.news.go': 'Go' });
 import { setupNews } from '../../src/ui/news-sheet.js';
 import { hasPlayed, recordPointsKey } from '../../src/game/records.js';
 import { createSeenNotices } from '../../src/services/seen-notices.js';

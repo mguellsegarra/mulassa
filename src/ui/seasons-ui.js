@@ -11,7 +11,7 @@ import { appendName, playerOf } from './profile-notes.js';
 import { FIGURE_NAMES } from './stats-view.js';
 import { MULASSA } from '../game/figures.js';
 import { SELECTOR_PORTRAITS } from './selector-portraits.js';
-import { setupFigurePicker, PICKER_FIGURES, figurePortrait } from './figure-picker.js';
+import { setupFigurePicker, PICKER_FIGURES, figurePortrait, hallBoard } from './figure-picker.js';
 
 const DAY = 864e5, SEASON_NAMES = [0, 1, 2, 3].map(i => tr(`ui.seasons.name.${i}`));
 // Europe/Madrid's offset at `t` (ms): seasons turn at 00:00 Catalan time
@@ -123,7 +123,7 @@ export const openSeason = (lists, t) => lists.flat().find(e => e.endsAt != null 
 // that board; entry null: the open season's) and «Tria temporada» (the seasons by year, in the same sheet). onCard(p): a player's card. One height: loading, empty, error inside its box.
 export function setupSeasons({ focusIn, service, onBoard = () => {}, onCard = () => {}, doc = document, now = () => Date.now(), minLoad = 600 }) {
   const $ = byId(doc), menu = $('seasons-menu'), view = $('seasons-list'), status = $('seasons-status'), retry = $('seasons-retry');
-  const picker = setupFigurePicker({ doc, menu, focusIn, prefix: 'seasons-fig-',
+  const picker = setupFigurePicker({ doc, menu, focusIn, prefix: 'seasons-fig-', offers: id => hallBoard(id, now()),
     ids: { button: 'seasons-figure', pic: 'seasons-figure-pic', name: 'seasons-figure-name', picker: 'seasons-picker', list: 'seasons-figures', main: 'seasons-main' },
     onPick: id => { if (figure !== id) { figure = id; load(); } } });
   let figure = 'mulassa-valls', req = 0, back = null, seasons = [], open = null, pick = 0, dance = 0;
@@ -258,7 +258,8 @@ export function setupSeasons({ focusIn, service, onBoard = () => {}, onCard = ()
   return {
     open(which = 'mulassa-valls', onBack = null) {
       if (!service.configured || menu.open) return;
-      figure = which; back = onBack; picker.show(false); view.replaceChildren(); fit(); // the last visit's view: not its height
+      figure = hallBoard(which, now()) ? which : 'mulassa-valls'; back = onBack; // a song before its first season: nothing to show yet
+      picker.show(false); view.replaceChildren(); fit(); // the last visit's view: not its height
       menu.showModal(); focusIn(menu, 'seasons-close');
       load();
     },

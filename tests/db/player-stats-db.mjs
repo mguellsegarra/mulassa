@@ -8,7 +8,7 @@ const { newStats, endRun, payload } = await import('../../src/game/stats.js');
 const { makeDanceChart } = await import('../../src/game/chart.js');
 const { TAP_SONGS } = await import('../../src/game/figure-song.js');
 const songs = Object.fromEntries(TAP_SONGS.map(s => [s.id, s.data]));
-const dancer = r => r.figure_id === 'medley-nadalenc' ? 'drac-valls' : r.figure_id;
+const dancer = r => TAP_SONGS.find(s => s.id === r.figure_id).figureId ?? 'drac-valls';
 const {db,q,as,player,migrate,uid,unlock} = await fixture();
 const bucket='mulassa-valls/mulassa-v3/2', other='drac-valls/drac-v1/0';
 const complete={runs:1,completed:1,collapsed:0,seconds:88,perfect:232,good:0,miss:8,

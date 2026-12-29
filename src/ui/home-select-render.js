@@ -2,7 +2,7 @@
 import { FIGURES, MULASSA, townOf, locationOf, playable, portraitArt, portraitPalette, portraitStand } from '../game/figures.js';
 import { traitsOf } from '../figures/index.js';
 import { DIFFS } from '../game/chart.js';
-import { songById } from '../game/figure-song.js';
+import { songById, isRanked } from '../game/figure-song.js';
 import { starsFor } from '../game/progress.js';
 import { SELECTOR_PORTRAITS, pendingSilhouette } from './selector-portraits.js';
 import { silhouetteBox } from './pending-silhouettes.js';
@@ -10,41 +10,11 @@ import { entityHtml, cardEntityHtml } from './figure-entities.js';
 import { escutImg } from './escuts.js';
 import { escapeHtml, pixelSvg, svgImg } from './select-strip.js';
 import { rankText } from './select-standings.js';
-import { ONLINE_SCORE_VERSIONS } from '../game/score-scale.js';
 import { songNoteSvg } from './song-covers.js';
 import { num } from './sheet-kit.js';
 import { tr } from '../i18n/messages.js';
-
-export const HS_TXT = Object.freeze({
-  get songsTitle() { return tr('ui.select.pickSong'); },
-  get figuresTitle() { return tr('html.select.aria'); },
-  get levelTitle() { return tr('ui.select.pickLevel'); },
-  get badgeNew() { return tr('ui.select.newSong'); },
-  get rankingTitle() { return tr('ui.standings.title'); },
-  get yourRecord() { return tr('ui.select.yourRecord'); },
-  get noRecord() { return tr('ui.standings.noRecord'); },
-  get localOnly() { return tr('ui.select.localOnly'); },
-  get listen() { return tr('ui.select.listen'); },
-  get stop() { return tr('ui.select.stop'); },
-  get back() { return tr('ui.select.back'); },
-  get close() { return tr('ui.common.close'); },
-  get change() { return tr('ui.select.change'); },
-  get changeSong() { return tr('ui.select.changeSong'); },
-  get changeFigure() { return tr('ui.homeSelect.changeFigure'); },
-  get unplayed() { return tr('ui.select.unplayed'); },
-  get play() { return tr('ui.homeSelect.play'); },
-  get unavailable() { return tr('ui.select.soonQ'); },
-  get watch() { return tr('ui.homeSelect.watch'); },
-  get walk() { return tr('html.howtoWalk'); },
-  get howto() { return tr('html.howtoTitle'); },
-  get allFigsBtn() { return tr('ui.select.showFigures'); },
-  get allFigsTitle() { return tr('ui.select.allFigures'); },
-  get selectFig() { return tr('ui.select.selectFigure'); },
-  get available() { return tr('ui.select.available'); },
-  playersCount: count => tr('ui.podium.count', { count, n: num(count) }),
-  stars: n => tr('ui.level.stars', { n }),
-  tempo: n => tr('ui.select.tempo', { n }),
-});
+import { HS_TXT } from './home-select-txt.js';
+export { HS_TXT };
 
 export const HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9a4.8 4.8 0 0 1 6.8-6.8l1 1 1-1a4.8 4.8 0 0 1 6.8 6.8z"/></svg>';
 const BOARD_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V12h5v8M9 20V6h6v14M15 20v-6h5v6"/></svg>';
@@ -108,15 +78,15 @@ function songOriginHtml(fig) {
 export function songBoardHtml(entry, standing, records, { ranked = false } = {}) {
   const recs = Array.isArray(records) ? records : [];
   const { best } = Array.isArray(records) ? bestOfSong(recs) : { best: records };
-  const opens = ranked && ONLINE_SCORE_VERSIONS.has(entry.version);
-  const hasOnline = opens || Boolean(standing?.rows?.length);
+  const live = isRanked(entry), opens = ranked && live;
+  const hasOnline = opens || Boolean(live && standing?.rows?.length);
   const failed = standing === false;
   const rows = standing?.rows?.slice(0, 3) ?? [];
   const total = standing?.total ?? rows.length;
   const rightLabel = standing?.pos ? rankText(standing) : HS_TXT.playersCount(total);
   const right = hasOnline
     ? (failed ? '' : standing ? `${escapeHtml(rightLabel)}${opens ? ' ›' : ''}` : '…')
-    : HS_TXT.localOnly;
+    : entry.rankedFrom > Date.now() ? HS_TXT.rankedSoon : HS_TXT.localOnly; // an «Assaig»: its board opens later
   let body = '';
   if (hasOnline) {
     let inner = '';
@@ -162,7 +132,9 @@ export function songRowHtml(entry, { selected, isNew, best, records, standing, r
   const [c1 = '#6e1e2b', c2 = '#3a1319'] = entry.hero || [];
   const accent = entry.accent || '#ffcf4f';
   const composer = entry.composerKey ? tr(entry.composerKey) : entry.composer;
-  const badgeHtml = isNew ? `<span class="hs-chip-new">${HS_TXT.badgeNew}</span>` : '';
+  const rehearsal = entry.rankedFrom > Date.now(); // played before its board opens: records stay on this device
+  const badgeHtml = rehearsal ? `<span class="hs-chip-new hs-chip-rehearsal">${HS_TXT.rehearsal}</span>`
+    : isNew ? `<span class="hs-chip-new">${HS_TXT.badgeNew}</span>` : '';
   const creditHtml = composer
     ? `<div class="hs-credit">${NOTE_MINI_SVG}<span class="hs-credit-t">${escapeHtml(composer)}${entry.year ? `<em>${escapeHtml(String(entry.year))}</em>` : ''}</span></div>`
     : '';
@@ -199,11 +171,11 @@ export function songRowHtml(entry, { selected, isNew, best, records, standing, r
 }
 
 export function startSwitchHtml(startBy) {
-  const isSong = startBy === 'songs';
+  const isFig = startBy === 'figures';
   return `<span class="hs-sw-lead">${escapeHtml(tr('ui.select.startLead'))}</span>`
     + `<div class="hs-sw" role="tablist" aria-label="${escapeHtml(tr('ui.select.startOrder'))}">`
-    + `<button type="button" class="hs-sw-btn${isSong ? ' on' : ''}" role="tab" aria-selected="${isSong}" data-start-by="songs">${escapeHtml(tr('ui.select.startSong'))}</button>`
-    + `<button type="button" class="hs-sw-btn${!isSong ? ' on' : ''}" role="tab" aria-selected="${!isSong}" data-start-by="figures">${escapeHtml(tr('ui.select.startFigure'))}</button>`
+    + `<button type="button" class="hs-sw-btn${isFig ? ' on' : ''}" role="tab" aria-selected="${isFig}" data-start-by="figures">${escapeHtml(tr('ui.select.startFigure'))}</button>`
+    + `<button type="button" class="hs-sw-btn${!isFig ? ' on' : ''}" role="tab" aria-selected="${!isFig}" data-start-by="songs">${escapeHtml(tr('ui.select.startSong'))}</button>`
     + '</div>';
 }
 
@@ -248,16 +220,20 @@ export function allFiguresBtnHtml() {
 
 export function figureRowsHtml(liveFigs, { selectedId, hearts }) {
   const rows = liveFigs.map(f => {
-    const on = f.id === selectedId, town = townOf(f), where = locationOf(f) || town?.name || '';
+    const on = f.id === selectedId, isNew = Boolean(traitsOf(f.id)?.novelty);
+    const town = townOf(f), where = locationOf(f) || town?.name || '';
     const count = hearts?.count(f.id) ?? 0, mine = hearts?.mine(f.id) ?? false;
     const heartBtn = `<button type="button" class="hs-row-heart${mine ? ' mine' : ''}${count > 0 ? ' has' : ''}" data-heart-id="${escapeHtml(f.id)}"`
       + ` aria-pressed="${mine}" aria-label="${escapeHtml(f.fullName || f.name)}">${HEART_SVG}<span>${count > 0 ? count : ''}</span></button>`;
     const townHtml = town ? `${escutImg(town.id)}<span>${escapeHtml(where)}</span>` : '';
     const entHtml = `<div class="hs-fig-row-entity">${entityHtml(f)}</div>`;
-    return `<div class="hs-fig-row${on ? ' on' : ''}" role="option" tabindex="${on ? 0 : -1}" aria-selected="${on}" data-fig-id="${escapeHtml(f.id)}"`
+    const titleHtml = isNew
+      ? `<div class="hs-fig-title-line"><b class="t">${escapeHtml(f.fullName || f.name)}</b><span class="hs-chip-new">${HS_TXT.badgeNew}</span></div>`
+      : `<b class="t">${escapeHtml(f.fullName || f.name)}</b>`;
+    return `<div class="hs-fig-row${isNew ? ' hs-fig-new' : ''}${on ? ' on' : ''}" role="option" tabindex="${on ? 0 : -1}" aria-selected="${on}" data-fig-id="${escapeHtml(f.id)}"`
       + ` style="--town:${town?.color || '#c8202f'};${figHeroVars(f)}">`
       + `<div class="hs-fig-row-art" style="${artVars(f, true)}">${figureArtHtml(f)}</div>`
-      + `<div class="hs-fig-row-info"><b class="t">${escapeHtml(f.fullName || f.name)}</b><div class="hs-fig-row-town">${townHtml}</div>${entHtml}</div>`
+      + `<div class="hs-fig-row-info">${titleHtml}<div class="hs-fig-row-town">${townHtml}</div>${entHtml}</div>`
       + `<div class="hs-rt">${heartBtn}</div>`
       + '</div>';
   }).join('');
@@ -285,7 +261,8 @@ export function summaryBarHtml(entry, figure, step, startBy = 'songs') {
   const figChange = figCanChange
     ? `<button type="button" class="btn btn-secondary hs-sm" data-goto="figures" aria-label="${escapeHtml(HS_TXT.changeFigure)}">${HS_TXT.change}</button>`
     : '';
-  const figRow = `<div class="hs-pick-row"><span class="hs-fig-thumb" style="--town:${town?.color || '#c8202f'};${figHeroVars(figure)}">${figureArtHtml(figure)}</span>`
+  const tallThumb = traitsOf(figure.id)?.tallThumb ? ' tall' : '';
+  const figRow = `<div class="hs-pick-row"><span class="hs-fig-thumb${tallThumb}" style="--town:${town?.color || '#c8202f'};${figHeroVars(figure)}">${figureArtHtml(figure)}</span>`
     + `<div class="info"><b class="t">${escapeHtml(figure.fullName || figure.name)}</b>`
     + `<div class="hs-meta"><span>${escapeHtml(locationOf(figure) || town?.name || '')}</span></div></div>${figChange}</div>`;
   if (step === 2) return `<div class="hs-picked">${startBy === 'figures' ? figRow : songRow}</div>`;

@@ -27,6 +27,7 @@ export function setupBoard({ focusIn, store = defaultStore, service = leaderboar
   onConfirm = null, // «Confirma el correu» under a guest's «Publicat!» ({ place }: Comparteix after it)
   onCard = () => {}, onSeasons = () => {}, // a name tapped (src/ui/player-card.js); «Temporades anteriors» (src/ui/seasons-ui.js) for a figure
   currentFigure = () => null, // the selected board, also for a song with a free choice of dancer
+  rankedRun = () => true, // false: the results screen's run was an «Assaig» (its song's board not open yet)
   canPlay = () => false, onPlay = () => {}, // an empty open board over the bare selector: «Juga amb …» leaves that figure selected there
   acceptStats = () => {}, // a publication showed the statistics note (src/services/stats-sync.js may send them now)
   online = () => globalThis.navigator?.onLine !== false, promptDelay = 900, now = () => Date.now(), minLoad = 1200,
@@ -107,7 +108,7 @@ export function setupBoard({ focusIn, store = defaultStore, service = leaderboar
     // every frame: only real changes touch the DOM. `show`: the results screen, once taps may land (after its first second).
     // The row (#results-actions) itself is src/ui/share-ui.js's: Comparteix is there even offline; these are its buttons.
     results(show) {
-      const offBoard = FIGURES.some(f => f.id === currentFigure() && !hasBoard(f)); // a figure whose server board is not enabled
+      const offBoard = FIGURES.some(f => f.id === currentFigure() && !hasBoard(f)) || !rankedRun(); // no server board for it (yet)
       const key = !show || !service.configured || offBoard ? 0 : canWrite && runs.snapshot && runs.published !== runs.snapshot ? 2 : 1;
       if (key === shown) return;
       if (doc.activeElement === resultsPublish || doc.activeElement === resultsBoard) doc.activeElement.blur?.(); // no focus on a hidden button

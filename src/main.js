@@ -7,7 +7,7 @@ import { analytics } from './services/analytics.js';
 import { sessionToken } from './services/supabase-client.js';
 import { loadStats } from './game/stats.js';
 import './services/update.js';
-import { song, selectedFigure, beatAt, BEAT, TAP_SONGS } from './game/figure-song.js';
+import { song, selectedFigure, beatAt, BEAT, openSongs } from './game/figure-song.js';
 import { adaptiveQuality } from './platform/adaptive-quality.js';
 import { waitForWarmup, linkPrograms } from './platform/boot.js';
 import { markLeaderboardDebugUse } from './services/leaderboard-result.js';
@@ -227,7 +227,7 @@ requestAnimationFrame(() => setTimeout(() => { // one paint first: that line sho
   const warmProgress = () => warmSteps + (renderer.info.programs ?? []).reduce((n, p) => n + (p.isReady() ? 1 : 0), 0);
   const warmup = () => localPeopleReady.then(() => { warmSteps++; return precompile(true); })
     .then(() => { warmSteps++; return linkPrograms(renderer.info.programs, { onSlice: () => warmSteps++ }); }).then(() => { if (loader.covering) warmDraw(); });
-  Promise.all([prepareFigureScenes(), waitForWarmup(warmup, { progress: warmProgress, cap: 8000 }), prepareFeaturedDance(TAP_SONGS)]).then(([, result]) => {
+  Promise.all([prepareFigureScenes(), waitForWarmup(warmup, { progress: warmProgress, cap: 8000 }), prepareFeaturedDance(openSongs())]).then(([, result]) => {
     if (window.__mulassaBootFailure) return;
     window.__mulassaSetBootPhase?.('frame');
     loadMark(result === 'ready' ? 'shaders' : 'shaders fallback');

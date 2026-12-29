@@ -3,6 +3,7 @@ import { byId, num, trSplit, posDisc } from './sheet-kit.js';
 import { tr } from '../i18n/messages.js';
 import { createSeenNotices } from '../services/seen-notices.js';
 import { FIGURE_NAMES } from './stats-view.js';
+import { hallBoard } from './figure-picker.js';
 import { calendarSeason, seasonLine, figureSeasons, openSeason, hallEl, htmlEl, nestSvg, pixelOf, CAL_SVG } from './seasons-ui.js';
 
 // --- «Tardor 2026 s’ha acabat» (#season-end-menu): once per profile and season (decision 17), at the first selector after a
@@ -41,7 +42,7 @@ export function setupSeasonEnd({ focusIn, service, store, notices = createSeenNo
     if (!userId) return null;
     await notices.load(userId);
     const t = now(), found = new Map(), lists = [];
-    for (const figure of Object.keys(FIGURE_NAMES)) {
+    for (const figure of Object.keys(FIGURE_NAMES).filter(f => hallBoard(f, t))) { // no request for a board not started yet
       const list = await figureSeasons(service, figure, t); lists.push(list);
       for (const e of list) {
         if (e.endsAt == null || e.endsAt > t || !e.myPosition || notices.seen(userId, seasonNotice(e.seasonId), seasonSeenKey(userId, e.seasonId))) continue;
@@ -53,7 +54,6 @@ export function setupSeasonEnd({ focusIn, service, store, notices = createSeenNo
     return newest ? { userId, season: newest, boards: newest.boards, open: openSeason(lists, t) } : null; // only a season shown is marked seen: the older ones wait their turn
   }
   function show({ userId, season, boards, open = calendarSeason(now()) }, onBack = null) {
-    notices.mark(userId, seasonNotice(season.id)); // once, even if closed at once
     $('season-end-title').textContent = tr('ui.seasons.ended', { name: season.name });
     const top = boards.filter(b => b.entry.myPosition <= 3).sort((a, b) => a.entry.myPosition - b.entry.myPosition)[0];
     hallFigure = (top ?? boards[0]).figure;
@@ -82,6 +82,7 @@ export function setupSeasonEnd({ focusIn, service, store, notices = createSeenNo
     body.replaceChildren(art, cheer, table, now2);
     back = onBack;
     menu.showModal(); focusIn(menu, 'season-end-ok');
+    notices.mark(userId, seasonNotice(season.id)); // once it is up (a refused showModal leaves it to tell next time), even if closed at once
   }
   $('season-end-ok').addEventListener('click', () => menu.close());
   $('season-end-close').addEventListener('click', () => menu.close());

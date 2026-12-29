@@ -1,0 +1,36 @@
+// Translated labels used across the home selector shell, rows, modal and gallery.
+import { num } from './sheet-kit.js';
+import { tr } from '../i18n/messages.js';
+
+export const HS_TXT = Object.freeze({
+  get songsTitle() { return tr('ui.select.pickSong'); },
+  get figuresTitle() { return tr('html.select.aria'); },
+  get levelTitle() { return tr('ui.select.pickLevel'); },
+  get badgeNew() { return tr('ui.select.newSong'); },
+  get rankingTitle() { return tr('ui.standings.title'); },
+  get yourRecord() { return tr('ui.select.yourRecord'); },
+  get noRecord() { return tr('ui.standings.noRecord'); },
+  get localOnly() { return tr('ui.select.localOnly'); },
+  get rehearsal() { return tr('ui.select.rehearsal'); },
+  get rankedSoon() { return tr('ui.select.rankedSoon'); },
+  get listen() { return tr('ui.select.listen'); },
+  get stop() { return tr('ui.select.stop'); },
+  get back() { return tr('ui.select.back'); },
+  get close() { return tr('ui.common.close'); },
+  get change() { return tr('ui.select.change'); },
+  get changeSong() { return tr('ui.select.changeSong'); },
+  get changeFigure() { return tr('ui.homeSelect.changeFigure'); },
+  get unplayed() { return tr('ui.select.unplayed'); },
+  get play() { return tr('ui.homeSelect.play'); },
+  get unavailable() { return tr('ui.select.soonQ'); },
+  get watch() { return tr('ui.homeSelect.watch'); },
+  get walk() { return tr('html.howtoWalk'); },
+  get howto() { return tr('html.howtoTitle'); },
+  get allFigsBtn() { return tr('ui.select.showFigures'); },
+  get allFigsTitle() { return tr('ui.select.allFigures'); },
+  get selectFig() { return tr('ui.select.selectFigure'); },
+  get available() { return tr('ui.select.available'); },
+  playersCount: count => tr('ui.podium.count', { count, n: num(count) }),
+  stars: n => tr('ui.level.stars', { n }),
+  tempo: n => tr('ui.select.tempo', { n }),
+});
