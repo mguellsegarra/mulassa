@@ -451,5 +451,9 @@
   "ui.homeSelect.changeFigure": "仲間を変更",
   "ui.homeSelect.play": "踊ろう！",
   "ui.homeSelect.watch": "踊りを見る",
-  "ui.homeSelect.github": "GitHubで協力する"
+  "ui.homeSelect.github": "GitHubで協力する",
+  "ui.photo.act.campanar.q": "おじぎ",
+  "ui.photo.act.campanar.e": "高速回転",
+  "ui.photo.moveCampanar": "Gegant del Campanarを動かす",
+  "ui.photo.nowCampanar": "Gegant del Campanarを操作中"
 }

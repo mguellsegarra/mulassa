@@ -475,5 +475,9 @@
   "ui.homeSelect.changeFigure": "Schimbă figura",
   "ui.homeSelect.play": "LA DANS!",
   "ui.homeSelect.watch": "Vezi dansul",
-  "ui.homeSelect.github": "Contribuie pe GitHub"
+  "ui.homeSelect.github": "Contribuie pe GitHub",
+  "ui.photo.act.campanar.q": "salută",
+  "ui.photo.act.campanar.e": "rotire rapidă",
+  "ui.photo.moveCampanar": "Mișcă Gegant del Campanar",
+  "ui.photo.nowCampanar": "Acum miști Gegant del Campanar"
 }

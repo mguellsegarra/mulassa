@@ -61,5 +61,7 @@
   "hud.results.hintMove": "Suis la flèche : gauche ou droite",
   "hud.results.hintEarly": "Tu joues trop tôt : attends le temps",
   "hud.results.hintLate": "Tu joues trop tard : anticipe le temps",
-  "hud.results.hintClean": "Danse finie sans erreur !"
+  "hud.results.hintClean": "Danse finie sans erreur !",
+  "hud.card.altCampanar": "le Gegant del Campanar de Valls",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

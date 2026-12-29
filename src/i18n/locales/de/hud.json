@@ -61,5 +61,7 @@
   "hud.results.hintMove": "Folge dem Pfeil: links oder rechts",
   "hud.results.hintEarly": "Du bist zu früh dran: Warte auf den Takt",
   "hud.results.hintLate": "Du bist spät dran: Achte auf den Takt",
-  "hud.results.hintClean": "Tanz ohne Fehler geschafft!"
+  "hud.results.hintClean": "Tanz ohne Fehler geschafft!",
+  "hud.card.altCampanar": "der Gegant del Campanar de Valls",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

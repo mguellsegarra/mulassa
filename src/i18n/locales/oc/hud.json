@@ -61,5 +61,7 @@
   "hud.results.hintMove": "Seguís era sageta: quèrra o dreta",
   "hud.results.hintEarly": "T’auances un shinhau massa: demora eth puls",
   "hud.results.hintLate": "Arribes tard: anticipa eth puls",
-  "hud.results.hintClean": "Balh complèt sense errors!"
+  "hud.results.hintClean": "Balh complèt sense errors!",
+  "hud.card.altCampanar": "eth Gegant del Campanar de Valls",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

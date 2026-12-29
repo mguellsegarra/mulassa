@@ -1,6 +1,7 @@
 import { checkAlias } from './alias-rules.js';
 import { CURRENT_SCORE_VERSION, SHORT_SCORE_VERSION, DRAC_SCORE_VERSION, BOU_SCORE_VERSION, MEDLEY_BOARD_ID, MEDLEY_SCORE_VERSION } from '../game/score-scale.js';
 import { strippedRun } from '../core/flags.js';
+import { PLAYABLE_IDS } from '../figures/index.js';
 // Charts retain their own raw counts and validation; the server combines their comparable points.
 export const LEADERBOARD_VERSION = CURRENT_SCORE_VERSION;
 export const EXPECTED_JUDGMENTS = Object.freeze([108, 133, 240]);
@@ -26,7 +27,7 @@ export const FIGURE_VERSIONS = Object.freeze(Object.fromEntries(PUBLISHABLE.map(
 
 function matchesRunFigure(version, id) {
   if (id == null) return true; // the immutable submission needs only the version
-  if (version === MEDLEY_SCORE_VERSION) return typeof id === 'string' && id !== MEDLEY_BOARD_ID && Object.hasOwn(FIGURE_VERSIONS, id);
+  if (version === MEDLEY_SCORE_VERSION) return typeof id === 'string' && id !== MEDLEY_BOARD_ID && PLAYABLE_IDS.includes(id);
   return id === VERSION_RULES[version].figureId;
 }
 

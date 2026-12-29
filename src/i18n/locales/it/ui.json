@@ -463,5 +463,9 @@
   "ui.homeSelect.changeFigure": "Cambia figura",
   "ui.homeSelect.play": "SI BALLA!",
   "ui.homeSelect.watch": "Guarda il ballo",
-  "ui.homeSelect.github": "Collabora su GitHub"
+  "ui.homeSelect.github": "Collabora su GitHub",
+  "ui.photo.act.campanar.q": "saluta",
+  "ui.photo.act.campanar.e": "giro veloce",
+  "ui.photo.moveCampanar": "Muovi il Gegant del Campanar",
+  "ui.photo.nowCampanar": "Ora muovi il Gegant del Campanar"
 }

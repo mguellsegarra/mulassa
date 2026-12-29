@@ -61,5 +61,7 @@
   "hud.results.hintMove": "Segueix la fletxa: esquerra o dreta",
   "hud.results.hintEarly": "T’avances una mica massa: espera el pols",
   "hud.results.hintLate": "Arribes tard: anticipa el pols",
-  "hud.results.hintClean": "Ball complet sense errors!"
+  "hud.results.hintClean": "Ball complet sense errors!",
+  "hud.card.altCampanar": "el Gegant del Campanar de Valls",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

@@ -451,5 +451,9 @@
   "ui.homeSelect.changeFigure": "캐릭터 바꾸기",
   "ui.homeSelect.play": "춤춰봐요!",
   "ui.homeSelect.watch": "춤 보기",
-  "ui.homeSelect.github": "GitHub에서 함께 만들기"
+  "ui.homeSelect.github": "GitHub에서 함께 만들기",
+  "ui.photo.act.campanar.q": "인사",
+  "ui.photo.act.campanar.e": "빠른 회전",
+  "ui.photo.moveCampanar": "Gegant del Campanar 움직이기",
+  "ui.photo.nowCampanar": "지금 Gegant del Campanar 조작 중"
 }

@@ -18,6 +18,7 @@ const SHARE_PHOTOS = {
   'mulassa-valls': '/share/mulassa-valls.jpg',
   'drac-valls': '/share/drac-valls.jpg',
   'bou-tradicional-valls': '/share/bou-tradicional-valls.jpg',
+  'gegant-campanar-valls': '/share/gegant-campanar-valls.jpg',
 };
 const photos = {};
 export const loadPhoto = figureId => (photos[figureId] ??= typeof Image === 'undefined' ? Promise.resolve(null) : new Promise(resolve => {
@@ -32,12 +33,13 @@ const CARD_THEMES = {
   'mulassa-valls': { name: 'MULASSA', bg: '#8a1628', ray: '#a8283e', ink: '#24050c' },
   'drac-valls': { name: 'DRAC', bg: '#1f8a4c', ray: '#2a9e5a', ink: '#0b2414' },
   'bou-tradicional-valls': { name: 'BOU', sub: 'hud.card.bouSub', bg: figThemes.bou.colors.pa, ray: figThemes.bou.colors.gua, ink: figThemes.bou.colors.paDk, rayA: 0.2 }, // its buttons' MA grana, faint rays of BRA sand (the light sand at 0.5 drowned the title); «Bou Tradicional» is its name
+  'gegant-campanar-valls': { name: 'CAMPANAR', sub: 'hud.card.campanarSub', bg: figThemes.campanar.colors.pa, ray: figThemes.campanar.colors.gua, ink: figThemes.campanar.colors.paDk, rayA: 0.22 },
 };
 // Catalan diacritics always, plus the active language's sample (hud.share.fontSample).
 export async function loadCardFonts(fonts) {
   if (!fonts) return;
   // i18n-ok: glyph sample to preload the fonts
-  const sample = `MULASSA DRAC BOU DE VALLS FÀCIL DIFÍCIL 0123456789 ${tr('hud.share.fontSample')}`;
+  const sample = `MULASSA DRAC BOU GEGANT CAMPANAR DE VALLS FÀCIL DIFÍCIL 0123456789 ${tr('hud.share.fontSample')}`;
   await Promise.all([600, 800].map(weight => fonts.load(`${weight} 80px "Baloo 2"`, sample)));
   await fonts.ready;
   if (fonts.check && ![600, 800].every(weight => fonts.check(`${weight} 80px "Baloo 2"`, sample))) throw new Error('card fonts unavailable');

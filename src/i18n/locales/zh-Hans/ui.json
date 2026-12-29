@@ -451,5 +451,9 @@
   "ui.homeSelect.changeFigure": "切换角色",
   "ui.homeSelect.play": "跳起来！",
   "ui.homeSelect.watch": "观看舞蹈",
-  "ui.homeSelect.github": "在GitHub参与开发"
+  "ui.homeSelect.github": "在GitHub参与开发",
+  "ui.photo.act.campanar.q": "行礼",
+  "ui.photo.act.campanar.e": "快速旋转",
+  "ui.photo.moveCampanar": "移动钟楼巨人",
+  "ui.photo.nowCampanar": "正在移动钟楼巨人"
 }

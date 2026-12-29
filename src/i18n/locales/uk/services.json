@@ -48,5 +48,6 @@
   "services.share.bou": "Мій танець Bou Tradicional de Valls: {pct} влучань на рівні {diff}. #Valls",
   "services.share.fail": "{mula} {pct} влучань на рівні {diff}… Mulassa вимагає реваншу. А як зіграєш ти? 💃",
   "services.share.record": "{mula}🔥 Новий рекорд: {score} очок на рівні {diff} ({pct} влучань) у танці Mulassa de Valls! 🎉",
-  "services.feedback.daily_limit": "Сьогодні ти вже надіслав 3 повідомлення. Знову написати можна буде з {time}"
+  "services.feedback.daily_limit": "Сьогодні ти вже надіслав 3 повідомлення. Знову написати можна буде з {time}",
+  "services.share.campanar": "Я станцював за Gegant del Campanar із Вальса з точністю {pct} на {diff}. #Valls"
 }

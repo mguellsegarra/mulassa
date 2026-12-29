@@ -48,5 +48,6 @@
   "services.share.bou": "Bou Tradicional de Valls dantzan jarri dut: {pct} asmatze. Maila: {diff}. #Valls",
   "services.share.fail": "{mula} {pct} asmatze, maila: {diff}… Mulassa errebantxa eske daukat. Eta zuk, zer moduz? 💃",
   "services.share.record": "{mula}🔥 Puntu-errekor berria: {score}, maila: {diff} ({pct} asmatze), Mulassa de Valls dantzan! 🎉",
-  "services.feedback.daily_limit": "Gaur 3 bidalketa egin dituzu jada. Berriro idatzi ahal izango duzu ordu honetatik aurrera: {time}"
+  "services.feedback.daily_limit": "Gaur 3 bidalketa egin dituzu jada. Berriro idatzi ahal izango duzu ordu honetatik aurrera: {time}",
+  "services.share.campanar": "Vallseko Gegant del Campanar dantzarazi dut {pct} asmatzearekin {diff} mailan. #Valls"
 }

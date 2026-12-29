@@ -61,5 +61,7 @@
   "hud.results.hintMove": "화살표를 따라 왼쪽이나 오른쪽으로 가요",
   "hud.results.hintEarly": "조금 빨라요. 박자를 기다려요",
   "hud.results.hintLate": "조금 늦어요. 박자를 미리 준비해요",
-  "hud.results.hintClean": "실수 없이 완주했어요!"
+  "hud.results.hintClean": "실수 없이 완주했어요!",
+  "hud.card.altCampanar": "발스의 Gegant del Campanar",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

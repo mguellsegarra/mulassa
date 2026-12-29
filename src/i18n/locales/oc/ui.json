@@ -463,5 +463,9 @@
   "ui.homeSelect.changeFigure": "Càmbia de figura",
   "ui.homeSelect.play": "A BALHAR!",
   "ui.homeSelect.watch": "Veir eth balh",
-  "ui.homeSelect.github": "Collabòra en GitHub"
+  "ui.homeSelect.github": "Collabòra en GitHub",
+  "ui.photo.act.campanar.q": "saluda",
+  "ui.photo.act.campanar.e": "vòlta rapida",
+  "ui.photo.moveCampanar": "Mòu eth Gegant del Campanar",
+  "ui.photo.nowCampanar": "Ara mòus eth Gegant del Campanar"
 }

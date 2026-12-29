@@ -61,5 +61,7 @@
   "hud.results.hintMove": "矢印に合わせて左か右へ",
   "hud.results.hintEarly": "少し早いよ。リズムを待とう",
   "hud.results.hintLate": "少し遅いよ。次の拍を意識して",
-  "hud.results.hintClean": "ノーミスでクリア！"
+  "hud.results.hintClean": "ノーミスでクリア！",
+  "hud.card.altCampanar": "バイスのGegant del Campanar",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

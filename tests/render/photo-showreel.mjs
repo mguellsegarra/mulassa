@@ -220,6 +220,10 @@ import { THREE, models, framing, dance, nodes, keyHandlers, windowHandlers, docu
     keyDown('Tab');
     assert(run('pfTip.innerHTML.includes("Ara mous el Bou") && pfHelp.textContent.includes("salta") && pfHelp.textContent.includes("guspires") && pfHelp.textContent.includes("s’alça") && !pfHelp.textContent.includes("guitza") && !pfHelp.textContent.includes("rugeix")'), 'the Bou comes next: it jumps, lifts its snout and burns its carretilles');
   }
+  if (run("PLAYABLE_IDS.includes('gegant-campanar-valls')")) {
+    keyDown('Tab');
+    assert(run('pfTip.innerHTML.includes("Ara mous el Gegant del Campanar") && pfHelp.textContent.includes("salta") && pfHelp.textContent.includes("volta ràpida") && pfHelp.textContent.includes("saluda")'), 'the Gegant del Campanar comes next: jumps, spins and bows');
+  }
   keyDown('Tab');
   assert(run('pfTip.innerHTML.includes("Ara mous la Mulassa")'), 'each switch identifies the actual actor');
   keyDown('Slash', { key: '?' });

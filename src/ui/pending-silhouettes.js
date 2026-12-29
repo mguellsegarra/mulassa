@@ -247,19 +247,6 @@ SILHOUETTE_DRAWINGS['gegant-calcot-valls'] = { vb: [20, 16], d: [
   'M116 56Q132 62 132 84L130 110Q127 115 124 110L124 84Q122 70 112 64Z', 'M84 56Q68 62 68 84L70 110Q73 115 76 110L76 84Q78 70 88 64Z',
   silFringe(80, 120, 136, 150, 6),
 ] };
-// The Gegant del Campanar (UAF), drawn comic: weathervane on a spire, a square toothed belfry with its rosettes, a square
-// face with a grin and a big nose to the left, square ears with their bells, the narrow tower (clock, window), cloth arms
-// and the long skirt. Its holes run against their shape's winding, so they stay open.
-SILHOUETTE_DRAWINGS['gegant-campanar-valls'] = { vb: [20, 16], d: [
-  'M98.8 0h2.4V14h-2.4Z', 'M86 2H108L112 4.5L108 7H86L89 4.5Z', 'M92 28L100 8L108 28Z', // vane and spire (a pole the gap check can see)
-  'M81 42V27L85 23L89 27L93 23L97 27L100 24L103 27L107 23L111 27L115 23L119 27V42Z' + oval(89, 34, 3) + oval(100, 33, 3.4) + oval(111, 34, 3),
-  'M80 40H120V64Q120 73 110 73H90Q80 73 80 64Z' + oval(91, 48, 3.5) + oval(109, 48, 3.5) + 'M88 58Q100 68 112 58Q100 63 88 58Z', // face
-  'M82 50L66 56Q64 60 68 61L82 60Z', // nose
-  'M76 46h5v14h-5Z', 'M119 46h5v14h-5Z', 'M71 58h6l1.5 7h-9Z', 'M123 58h6l1.5 7h-9Z', // ears and bells
-  'M90 72H110V106H90Z' + oval(100, 96, 3.6) + 'M97 78V87H103V78Z', // tower: clock, window
-  'M91 74Q85 76 85 86L86 118H90L89 86Z', 'M109 74Q115 76 115 86L114 118H110L111 86Z', // arms
-  'M90 104Q81.8 128 74 150H126Q118.2 128 110 104ZM97 116H103V126H97Z', // skirt and its window
-] };
 Object.assign(SILHOUETTE_DRAWINGS, moreDrawings({ oval, ring, carrierLeg })); // the second wave of figures (pending-silhouettes-more.js)
 Object.assign(SILHOUETTE_DRAWINGS, thirdDrawings({ oval, ring, carrierLeg })); // the third wave (pending-silhouettes-third.js)
 const DRAWN_INK = '#120b07', DRAWN_HALO = '#f5e3b8';

@@ -61,5 +61,7 @@
   "hud.results.hintMove": "跟着箭头，向左或向右",
   "hud.results.hintEarly": "稍微早了点，等准节拍",
   "hud.results.hintLate": "晚了一点，提前准备",
-  "hud.results.hintClean": "全曲零失误！"
+  "hud.results.hintClean": "全曲零失误！",
+  "hud.card.altCampanar": "瓦尔斯的钟楼巨人",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

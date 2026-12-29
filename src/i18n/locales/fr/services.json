@@ -48,5 +48,6 @@
   "services.share.bou": "J’ai fait danser le Bou Tradicional de Valls avec {pct} de réussite en {diff}. #Valls",
   "services.share.fail": "{mula} {pct} de réussite en {diff}… La Mulassa veut sa revanche. Et toi, tu ferais mieux ? 💃",
   "services.share.record": "{mula}🔥 Nouveau record : {score} points en {diff} ({pct} de réussite) avec la Mulassa de Valls ! 🎉",
-  "services.feedback.daily_limit": "Tu as déjà fait 3 envois aujourd'hui. Tu pourras écrire à nouveau à partir de {time}"
+  "services.feedback.daily_limit": "Tu as déjà fait 3 envois aujourd'hui. Tu pourras écrire à nouveau à partir de {time}",
+  "services.share.campanar": "J’ai fait danser le Gegant del Campanar de Valls avec {pct} de réussite en {diff}. #Valls"
 }

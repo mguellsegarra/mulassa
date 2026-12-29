@@ -48,5 +48,6 @@
   "services.share.bou": "Ich habe den Bou Tradicional de Valls tanzen lassen: {pct} Treffer auf {diff}. #Valls",
   "services.share.fail": "{mula} {pct} Treffer auf {diff}… Die Mulassa will Revanche. Wie würdest du abschneiden? 💃",
   "services.share.record": "{mula}🔥 Neuer Rekord: {score} Punkte auf {diff} ({pct} Treffer) beim Tanz der Mulassa de Valls! 🎉",
-  "services.feedback.daily_limit": "Du hast heute schon 3 Einsendungen gemacht. Ab {time} kannst du wieder schreiben"
+  "services.feedback.daily_limit": "Du hast heute schon 3 Einsendungen gemacht. Ab {time} kannst du wieder schreiben",
+  "services.share.campanar": "Ich habe den Gegant del Campanar de Valls mit {pct} Treffern auf {diff} tanzen lassen. #Valls"
 }

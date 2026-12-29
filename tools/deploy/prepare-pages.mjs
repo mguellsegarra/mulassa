@@ -74,6 +74,7 @@ export async function preparePages(directory, song) {
       || name === 'version.json' // vite.config.js buildStamp: the woken app's update check
       || name === 'uaf-logo.jpg' // /about/'s credits: the Unió Anelles de la Flama logo
       || name === 'share/bou-tradicional-valls.jpg' // the Bou's share photo, once it is released
+      || name === 'share/gegant-campanar-valls.jpg' // the Gegant del Campanar's share photo
       || ['robots.txt', 'sitemap.xml', 'llms.txt', 'index.md', 'tap/index.md', 'about/index.html', 'about/index.md'].includes(name); // tools/deploy/seo-pages.mjs + public/
     if (!allowed) throw new Error(`Unexpected deployment file: ${name}`);
     if ((await stat(resolve(root, name))).size > 25 * 1024 * 1024) {

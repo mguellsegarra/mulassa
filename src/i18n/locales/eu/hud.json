@@ -61,5 +61,7 @@
   "hud.results.hintMove": "Jarraitu geziari: ezker edo eskuin",
   "hud.results.hintEarly": "Goizegi zoaz: itxaron taupadari",
   "hud.results.hintLate": "Berandu zoaz: aurrea hartu taupadari",
-  "hud.results.hintClean": "Dantza osoa hutsik gabe!"
+  "hud.results.hintClean": "Dantza osoa hutsik gabe!",
+  "hud.card.altCampanar": "Vallseko Gegant del Campanar",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

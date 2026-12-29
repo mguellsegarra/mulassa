@@ -61,5 +61,7 @@
   "hud.results.hintMove": "Следуй стрелке: влево или вправо",
   "hud.results.hintEarly": "Чуть спешишь: дождись доли",
   "hud.results.hintLate": "Опаздываешь: готовься к доле заранее",
-  "hud.results.hintClean": "Весь танец без ошибок!"
+  "hud.results.hintClean": "Весь танец без ошибок!",
+  "hud.card.altCampanar": "Gegant del Campanar из Вальса",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

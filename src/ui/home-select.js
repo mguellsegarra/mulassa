@@ -65,12 +65,13 @@ export function setupHomeSelect({
   const modal = setupHomeSelectModal({
     doc, win, initialFigure: figure, keyboard, hearts, sfx, onWrite,
     onPick(f) {
+      figure = lastPlayable = f;
+      onSelect(figure);
       if (stepIndex === 1) {
         const own = songById(f.id);
         if (own) { preview.stop(false); switchSong(own); }
+        else if (startBy === 'figures') ensureCompatibleSongForFigure();
       }
-      figure = lastPlayable = f;
-      onSelect(figure);
       paintStep(false);
       if (keyboard()) ui.focusCurrent(viewOf());
     },

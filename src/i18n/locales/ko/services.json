@@ -48,5 +48,6 @@
   "services.share.bou": "Bou Tradicional de Valls 춤, {diff}에서 정확도 {pct} 달성했어요. #Valls",
   "services.share.fail": "{mula} {diff}에서 정확도 {pct}… Mulassa가 다시 해보래요. 얼마나 잘할 수 있어요? 💃",
   "services.share.record": "{mula}🔥 Mulassa de Valls 춤, {diff}에서 최고 점수 갱신! {score}점 (정확도 {pct}) 🎉",
-  "services.feedback.daily_limit": "오늘 이미 3번 보냈어요. {time}부터 다시 보낼 수 있어요"
+  "services.feedback.daily_limit": "오늘 이미 3번 보냈어요. {time}부터 다시 보낼 수 있어요",
+  "services.share.campanar": "발스의 Gegant del Campanar를 {diff}에서 정확도 {pct}로 춤추게 했어요! #Valls"
 }

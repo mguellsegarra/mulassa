@@ -463,5 +463,9 @@
   "ui.homeSelect.changeFigure": "Aldatu figura",
   "ui.homeSelect.play": "DANTZARA!",
   "ui.homeSelect.watch": "Ikusi dantza",
-  "ui.homeSelect.github": "Lagundu GitHub bidez"
+  "ui.homeSelect.github": "Lagundu GitHub bidez",
+  "ui.photo.act.campanar.q": "agurtu",
+  "ui.photo.act.campanar.e": "bira azkarra",
+  "ui.photo.moveCampanar": "Mugitu Gegant del Campanar",
+  "ui.photo.nowCampanar": "Orain Gegant del Campanar mugitzen duzu"
 }

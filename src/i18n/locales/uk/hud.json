@@ -61,5 +61,7 @@
   "hud.results.hintMove": "За стрілкою: ліворуч або праворуч",
   "hud.results.hintEarly": "Трохи поспішаєш: зачекай удару",
   "hud.results.hintLate": "Запізнюєшся: готуйся до удару",
-  "hud.results.hintClean": "Увесь танець без помилок!"
+  "hud.results.hintClean": "Увесь танець без помилок!",
+  "hud.card.altCampanar": "Gegant del Campanar із Вальса",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

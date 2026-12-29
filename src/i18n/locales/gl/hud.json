@@ -61,5 +61,7 @@
   "hud.results.hintMove": "Segue a frecha: esquerda ou dereita",
   "hud.results.hintEarly": "Adiántaste un pouco de máis: agarda o pulso",
   "hud.results.hintLate": "Chegas tarde: anticípate ao pulso",
-  "hud.results.hintClean": "Baile completo sen erros!"
+  "hud.results.hintClean": "Baile completo sen erros!",
+  "hud.card.altCampanar": "o Gegant del Campanar de Valls",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

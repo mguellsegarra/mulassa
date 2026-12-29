@@ -85,7 +85,8 @@ export function songCoverHtml(entry) {
 }
 
 // a figure's art sits on its own dance's colours (the song card's hero), so the row and the song read as one
-export const figHeroVars = f => { const [c1 = '#6e1e2b', c2 = '#3a1319'] = songById(f?.id)?.hero || []; return `--hs-c1:${c1};--hs-c2:${c2}`; };
+const FIG_HERO_FALLBACK = { 'gegant-campanar-valls': ['#7d6b47', '#2f2920'] };
+export const figHeroVars = f => { const [c1 = '#6e1e2b', c2 = '#3a1319'] = songById(f?.id)?.hero || FIG_HERO_FALLBACK[f?.id] || []; return `--hs-c1:${c1};--hs-c2:${c2}`; };
 
 function originParts(fig) {
   if (!fig) return null;
@@ -237,7 +238,7 @@ export function figureArtHtml(f) {
 export function artVars(f, isLive) {
   const art = portraitArt(f), grid = silhouetteBox(f.id) ?? (SELECTOR_PORTRAITS[f.id] ? null : [art[0].length + 2, art.length + 2]);
   const [w, body, foot] = grid ? [grid[0], grid[1] - 2, 1] : [160, 100, 8];
-  const stand = isLive ? portraitStand(f) / portraitStand(MULASSA) : portraitStand(f);
+  const stand = isLive ? Math.min(1.12, portraitStand(f) / portraitStand(MULASSA)) : portraitStand(f);
   return `--fw:${(stand * w / body).toFixed(3)};--foot:${(foot / w).toFixed(3)}`;
 }
 

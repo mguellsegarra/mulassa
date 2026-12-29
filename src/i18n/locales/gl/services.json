@@ -48,5 +48,6 @@
   "services.share.bou": "Fixen bailar o Bou Tradicional de Valls cun {pct} de acertos en {diff}. #Valls",
   "services.share.fail": "{mula} {pct} de acertos en {diff}… A Mulassa pídeme a desforra. E ti, como o farías? 💃",
   "services.share.record": "{mula}🔥 Novo récord de puntos: {score} en {diff} ({pct} de acertos) facendo bailar a Mulassa de Valls! 🎉",
-  "services.feedback.daily_limit": "Hoxe xa fixeches 3 envíos. Poderás volver escribir a partir das {time}"
+  "services.feedback.daily_limit": "Hoxe xa fixeches 3 envíos. Poderás volver escribir a partir das {time}",
+  "services.share.campanar": "Fixen bailar o Gegant del Campanar de Valls cun {pct} de acertos en {diff}. #Valls"
 }

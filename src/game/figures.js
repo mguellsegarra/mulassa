@@ -19,11 +19,12 @@ const playableSongs = {
 const townRank = f => TOWNS.findIndex(t => t.id === f.town);
 // Hidden entries keep their catalog data and portraits but cannot enter selector navigation.
 export const FIGURES = figureCatalog.figures.filter(f => f.selectorVisible !== false).map(f => ({
-  ...f, status: playableSongs[f.id] && PLAYABLE_IDS.includes(f.id) ? 'playable' : 'aviat', ...playableSongs[f.id],
+  ...f, status: PLAYABLE_IDS.includes(f.id) ? 'playable' : 'aviat', ...playableSongs[f.id],
 })).sort((a, b) => Number(b.status === 'playable') - Number(a.status === 'playable') || townRank(a) - townRank(b)); // stable: each town keeps its catalogue order
 export const MULASSA = FIGURES.find(f => f.id === 'mulassa-valls');
 export const DRAC = FIGURES.find(f => f.id === 'drac-valls');
 export const BOU = FIGURES.find(f => f.id === 'bou-tradicional-valls');
+export const CAMPANAR = FIGURES.find(f => f.id === 'gegant-campanar-valls');
 // The strip's last card invites a colla to propose its figure: no real town, no song, outside FIGURES (records, board).
 export const INVITE_TOWN = { id: 'el-teu-poble', name: tr('figures.invite.town'), color: '#c8202f' };
 export const INVITE = { id: 'la-teva-colla', name: tr('figures.invite.name'), fullName: tr('figures.invite.name'), town: INVITE_TOWN.id, entity: tr('figures.invite.entity'), status: 'aviat', invite: true };
@@ -31,7 +32,7 @@ export const townOf = f => f.town === INVITE_TOWN.id ? INVITE_TOWN : TOWNS.find(
 // «Població · Comarca» in Catalunya; elsewhere the island or the territory instead of the comarca (the data keeps them apart).
 export const locationOf = f => { const t = townOf(f); return t?.comarca || t?.island ? `${t.name} · ${t.island || (t.territory && t.territory !== 'Catalunya' ? t.territory : t.comarca)}` : ''; };
 export const playable = f => f.status === 'playable';
-export const hasBoard = f => playable(f) && (!f.noBoard || MOCK_BOARD); // online board eligibility (Classificació, ranking line, publishing)
+export const hasBoard = f => playable(f) && Boolean(f.version) && (!f.noBoard || MOCK_BOARD); // online board eligibility (Classificació, ranking line, publishing)
 // Shown before the fold: the playable figures (an unreleased one, src/figures/index.js, waits behind the fold)
 export const upFront = f => playable(f);
 
@@ -90,4 +91,4 @@ export const STAND = {
 export const portraitStand = figure => STAND[figure.id] ?? 0.8;
 // How heavily each figure lands in free mode (the Mulassa = 1): the one place that sets its «BUUUM» (audio.js thud),
 // lower, longer and louder with it. The Drac carries the fire kit and its heavier frame.
-export const FIGURE_WEIGHT = { 'mulassa-valls': 1, 'drac-valls': 1.5, 'bou-tradicional-valls': 1 };
+export const FIGURE_WEIGHT = { 'mulassa-valls': 1, 'drac-valls': 1.5, 'bou-tradicional-valls': 1, 'gegant-campanar-valls': 1.1 };

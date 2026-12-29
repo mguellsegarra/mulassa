@@ -61,5 +61,7 @@
   "hud.results.hintMove": "Urmează săgeata: stânga sau dreapta",
   "hud.results.hintEarly": "Te grăbești puțin: așteaptă bătaia",
   "hud.results.hintLate": "Întârzii: anticipează bătaia",
-  "hud.results.hintClean": "Dans încheiat fără greșeli!"
+  "hud.results.hintClean": "Dans încheiat fără greșeli!",
+  "hud.card.altCampanar": "Gegant del Campanar din Valls",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

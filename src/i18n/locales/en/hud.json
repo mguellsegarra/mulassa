@@ -61,5 +61,7 @@
   "hud.results.hintMove": "Follow the arrow: left or right",
   "hud.results.hintEarly": "A little too early: wait for the beat",
   "hud.results.hintLate": "You’re late: get ready for the beat",
-  "hud.results.hintClean": "Dance complete with no misses!"
+  "hud.results.hintClean": "Dance complete with no misses!",
+  "hud.card.altCampanar": "the Gegant del Campanar de Valls",
+  "hud.card.campanarSub": "G E G A N T  D E  V A L L S"
 }

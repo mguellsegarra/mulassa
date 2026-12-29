@@ -4,7 +4,7 @@ import dracSong from '../song-drac.json' with { type: 'json' };
 import bouSong from '../song-bou.json' with { type: 'json' };
 import medleySong from '../song-medley-nadalenc.json' with { type: 'json' };
 import { beatAtTime, timeAtBeat } from '../core/beat-grid.js';
-import { FIGURES, MULASSA, DRAC, BOU, recordKey, readFigureRecord, saveFigureRecord } from './figures.js';
+import { FIGURES, MULASSA, DRAC, BOU, playable, recordKey, readFigureRecord, saveFigureRecord } from './figures.js';
 import { MEDLEY_BOARD_ID, MEDLEY_SCORE_VERSION } from './score-scale.js';
 import { setFigureTheme } from './figure-theme.js';
 import { traitsOf } from '../figures/index.js';
@@ -55,10 +55,10 @@ export function setActiveSong(value) {
 }
 export function setFigureSong(value, { keepSong = false } = {}) {
   const figure = FIGURES.find(f => f.id === (typeof value === 'string' ? value : value?.id));
-  if (!figure || !FIGURE_SONGS[figure.id]) return false;
+  if (!figure || !playable(figure)) return false;
   selectedFigure = figure;
   setFigureTheme(traitsOf(figure.id).key); // buttons, words and colours follow the figure
-  if (!keepSong) applySongData(songById(figure.id) ?? TAP_SONGS[0]);
+  if (!keepSong) applySongData(songById(figure.id) ?? TAP_SONGS.find(s => !s.figureId) ?? TAP_SONGS[0]);
   return true;
 }
 export function songRecordKey(entry, level) {

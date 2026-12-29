@@ -1054,6 +1054,7 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
 .hs-fig-list { gap: 10px; }
 .hs-fig-row {
   position: relative;
+  flex: none;
   display: grid;
   grid-template-columns: 96px minmax(0, 1fr) auto;
   align-items: stretch;

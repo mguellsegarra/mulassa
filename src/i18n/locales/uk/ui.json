@@ -487,5 +487,9 @@
   "ui.homeSelect.changeFigure": "Змінити фігуру",
   "ui.homeSelect.play": "ДО ТАНЦЮ!",
   "ui.homeSelect.watch": "Дивитися танець",
-  "ui.homeSelect.github": "Долучитися на GitHub"
+  "ui.homeSelect.github": "Долучитися на GitHub",
+  "ui.photo.act.campanar.q": "уклін",
+  "ui.photo.act.campanar.e": "швидкий оберт",
+  "ui.photo.moveCampanar": "Рухай Gegant del Campanar",
+  "ui.photo.nowCampanar": "Зараз ти рухаєш Gegant del Campanar"
 }
