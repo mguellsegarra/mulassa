@@ -97,5 +97,12 @@
   "help.tap": "TOCCA",
   "help.never": "NON TOCCARE",
   "help.combo": "Più dita insieme, più punti",
-  "settings.promptOff": "Disattivato: non appare a fine partita"
+  "settings.promptOff": "Disattivato: non appare a fine partita",
+  "rank.season.0": "Inverno",
+  "rank.season.1": "Primavera",
+  "rank.season.2": "Estate",
+  "rank.season.3": "Autunno",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "restano {days} giorni",
+  "rank.seasonEndsToday": "finisce oggi"
 }

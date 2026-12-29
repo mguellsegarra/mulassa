@@ -13,7 +13,7 @@ import { bindHomeSelectKeys } from './home-select-keys.js';
 import { createHomeRehearsal } from './home-select-rehearsal.js';
 import { createSongStandings } from './home-select-standings.js';
 import {
-  orderedLiveFigures, openSongById, openFreeSong, isSongLockedForFigure,
+  defaultStartBy, orderedLiveFigures, openSongById, openFreeSong, isSongLockedForFigure,
   playableFigureForSong, compatibleSongForFigure, fallbackForClosedSong,
   resolveNextStep, shouldKeepPreview, recordHomePick,
 } from './home-select-rules.js';
@@ -33,7 +33,8 @@ export function setupHomeSelect({
   const { bodyEl } = ui;
 
   const qStep = Q.get('step');
-  let startBy = qStep === 'songs' ? 'songs' : 'figures';
+  let winterFlipped = defaultStartBy() === 'songs';
+  let startBy = qStep === 'songs' ? 'songs' : qStep === 'figures' ? 'figures' : defaultStartBy();
   let stepIndex = qStep === 'level' ? 3 : 1;
   let figure = live.find(f => f.id === firstFigure) ?? live[0] ?? MULASSA;
   let songEntry = (firstFigure && openSongById(firstFigure)) || fallbackForClosedSong(startBy, figure);
@@ -99,15 +100,12 @@ export function setupHomeSelect({
     switchSong(fallbackForClosedSong(startBy, figure));
     if (startBy === 'songs') ensurePlayableFigure(songEntry);
   }
-
   function ensurePlayableFigure(entry) {
     const target = playableFigureForSong(live, entry, figure, lastPlayable);
-    if (target && (target !== figure || !playable(figure))) {
-      figure = lastPlayable = target;
-      onSelect(figure);
-    }
+    if (!target || (target === figure && playable(figure))) return;
+    figure = lastPlayable = target;
+    onSelect(figure);
   }
-
   function ensureCompatibleSongForFigure() {
     const next = compatibleSongForFigure(figure, songEntry);
     if (next && next !== songEntry) switchSong(next);
@@ -258,6 +256,7 @@ export function setupHomeSelect({
       root.toggleAttribute('data-shown', on);
       doc.body.toggleAttribute('data-home-shown', on); // the corner sheets' zoom, without a :has() over [hidden]
       if (!on) { modal.close(); ui.closeCompat(); preview.stop(false); if (root.contains(doc.activeElement)) doc.activeElement.blur(); return; }
+      if (!winterFlipped && defaultStartBy() === 'songs') { winterFlipped = true; startBy = 'songs'; stepIndex = 1; }
       dropClosedSong();
       if (viewOf() === 'songs' && startBy === 'songs') ensurePlayableFigure(songEntry);
       if (rehearsal) { rehearsed.frame(); return; }
@@ -281,12 +280,13 @@ export function setupHomeSelect({
     },
     refocus() { if (shown && keyboard()) ui.focusCurrent(viewOf()); },
     reread() { boards.clear(); if (shown && viewOf() === 'songs') loadStanding(songEntry); },
-    // a song opened, closed or started ranking (midnight): a closed pick falls back, the list and boards are read again
+    // a song opened, closed or started ranking (midnight): switch to the new default tab, drop closed picks and reload boards
     rollover() {
       boards.clear();
-      if (!shown || rehearsing) return; // a run in progress keeps its song; visible() swaps a closed one on the way back
+      if (!shown || rehearsing) return; // a run in progress keeps its song; visible() flips to songs and swaps a closed one on return
+      if (!winterFlipped && defaultStartBy() === 'songs' && stepIndex === 1) { winterFlipped = true; startBy = 'songs'; }
       dropClosedSong();
-      if (viewOf() === 'songs') loadStanding(songEntry);
+      if (viewOf() === 'songs') { ensurePlayableFigure(songEntry); loadStanding(songEntry); }
       paint(); measure();
     },
     paintHearts() {

@@ -97,5 +97,12 @@
   "help.tap": "TOCA",
   "help.never": "NO TOQUES",
   "help.combo": "Más dedos a la vez, más puntos",
-  "settings.promptOff": "Desactivada: no sale al acabar la partida"
+  "settings.promptOff": "Desactivada: no sale al acabar la partida",
+  "rank.season.0": "Invierno",
+  "rank.season.1": "Primavera",
+  "rank.season.2": "Verano",
+  "rank.season.3": "Otoño",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "quedan {days} días",
+  "rank.seasonEndsToday": "termina hoy"
 }

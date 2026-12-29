@@ -98,5 +98,12 @@
   "help.tap": "ATINGE",
   "help.never": "NU ATINGE",
   "help.combo": "Degete simultan, puncte în plus",
-  "settings.promptOff": "Dezactivată: nu apare după partidă"
+  "settings.promptOff": "Dezactivată: nu apare după partidă",
+  "rank.season.0": "Iarnă",
+  "rank.season.1": "Primăvară",
+  "rank.season.2": "Vară",
+  "rank.season.3": "Toamnă",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "mai sunt {days} zile",
+  "rank.seasonEndsToday": "se încheie azi"
 }

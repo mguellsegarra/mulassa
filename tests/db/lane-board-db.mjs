@@ -81,7 +81,7 @@ try {
 {
   const { db, q, player, migrate, at, as } = await fixture();
   try {
-    await migrate({ exclude: ['202612020001_lane_played_until.sql', '202612030001_lane_speed_v5.sql'] });
+    await migrate({ exclude: ['202612020001_lane_played_until.sql', '202612030001_lane_speed_v5.sql', '202612300002_minigame_seasons.sql'] });
     const old = await player('Vell');
     await q("insert into leaderboard_private.lane_runs (user_id, seed, score, ticks, created_at) values ($1, 1, 400, 1800, '2026-10-20 09:58:00+02')", [old]);
     await q("insert into leaderboard_private.lane_best (user_id, score, achieved_at) values ($1, 400, '2026-10-20 09:58:00+02')", [old]);

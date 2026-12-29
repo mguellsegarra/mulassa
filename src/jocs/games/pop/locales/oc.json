@@ -97,5 +97,12 @@
   "help.tap": "TÒCA",
   "help.never": "NON TÒQUES",
   "help.combo": "Mai de dets amassa, mai de punts",
-  "settings.promptOff": "Desactivada: non ges en acabar era partida"
+  "settings.promptOff": "Desactivada: non ges en acabar era partida",
+  "rank.season.0": "Iuèrn",
+  "rank.season.1": "Primauera",
+  "rank.season.2": "Estiu",
+  "rank.season.3": "Tardor",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "demoren {days} dies",
+  "rank.seasonEndsToday": "s’acabe aué"
 }

@@ -2,7 +2,7 @@
 import { FIGURES, MULASSA, townOf, locationOf, playable, portraitArt, portraitPalette, portraitStand } from '../game/figures.js';
 import { traitsOf } from '../figures/index.js';
 import { DIFFS } from '../game/chart.js';
-import { songById, isRanked } from '../game/figure-song.js';
+import { HIVERN_2027_AT, songById, isRanked } from '../game/figure-song.js';
 import { starsFor } from '../game/progress.js';
 import { SELECTOR_PORTRAITS, pendingSilhouette } from './selector-portraits.js';
 import { silhouetteBox } from './pending-silhouettes.js';
@@ -171,11 +171,12 @@ export function songRowHtml(entry, { selected, isNew, best, records, standing, r
 }
 
 export function startSwitchHtml(startBy) {
-  const isFig = startBy === 'figures';
+  const isFig = startBy === 'figures', songsFirst = Date.now() >= HIVERN_2027_AT;
+  const figBtn = `<button type="button" class="hs-sw-btn${isFig ? ' on' : ''}" role="tab" aria-selected="${isFig}" data-start-by="figures">${escapeHtml(tr('ui.select.startFigure'))}</button>`;
+  const songBtn = `<button type="button" class="hs-sw-btn${!isFig ? ' on' : ''}" role="tab" aria-selected="${!isFig}" data-start-by="songs">${escapeHtml(tr('ui.select.startSong'))}</button>`;
   return `<span class="hs-sw-lead">${escapeHtml(tr('ui.select.startLead'))}</span>`
     + `<div class="hs-sw" role="tablist" aria-label="${escapeHtml(tr('ui.select.startOrder'))}">`
-    + `<button type="button" class="hs-sw-btn${isFig ? ' on' : ''}" role="tab" aria-selected="${isFig}" data-start-by="figures">${escapeHtml(tr('ui.select.startFigure'))}</button>`
-    + `<button type="button" class="hs-sw-btn${!isFig ? ' on' : ''}" role="tab" aria-selected="${!isFig}" data-start-by="songs">${escapeHtml(tr('ui.select.startSong'))}</button>`
+    + (songsFirst ? `${songBtn}${figBtn}` : `${figBtn}${songBtn}`)
     + '</div>';
 }
 

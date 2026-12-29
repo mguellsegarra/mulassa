@@ -99,5 +99,12 @@
   "help.tap": "НАТИСКАЙ",
   "help.never": "НЕ НАТИСКАЙ",
   "help.combo": "Більше пальців разом, більше очок",
-  "settings.promptOff": "Вимкнено: не з’являється після гри"
+  "settings.promptOff": "Вимкнено: не з’являється після гри",
+  "rank.season.0": "Зима",
+  "rank.season.1": "Весна",
+  "rank.season.2": "Літо",
+  "rank.season.3": "Осінь",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "днів до кінця: {days}",
+  "rank.seasonEndsToday": "завершується сьогодні"
 }

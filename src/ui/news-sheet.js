@@ -10,6 +10,7 @@ import { HIVERN_2027_AT, songById } from '../game/figure-song.js';
 import { songNoteSvg } from './song-covers.js';
 const NEWS_POSTERS = { lane: '/news-lane.jpg', memory: '/news-memory.jpg', alchemy: '/news-alchemy.jpg' };
 const SEEN_KEY = 'news-seen';
+const HIVERN_2027_NEWS_UNTIL = Date.parse('2027-02-01T00:00:00+01:00');
 export const NEWS = [
   { id: 'jocs-1', title: 'ui.news.title', text: 'ui.news.text', games: [{ id: 'pop', name: 'Mulassa Pop' }] }, // a game's name is its brand, the same in every language
   { id: '1.5.0', title: 'ui.news.twoGames', games: [
@@ -17,8 +18,8 @@ export const NEWS = [
     { id: 'memory', name: 'Mulassa Memory', desc: 'ui.news.memoryDesc' },
   ] },
   { id: '1.7.0', title: 'ui.news.newGame', games: [{ id: 'alchemy', name: 'Mulassa Alchemy', desc: 'ui.news.alchemyDesc' }] },
-  // `from`: told (and marked seen) only from then on; before it the entry does not exist
-  { id: 'hivern-2027', from: HIVERN_2027_AT, title: 'ui.news.winterTitle', text: 'ui.news.winterText', go: 'ui.select.pickSong',
+  // `from`/`until`: shown only inside the window; before `from` or after `until` the entry does not exist
+  { id: 'hivern-2027', from: HIVERN_2027_AT, until: HIVERN_2027_NEWS_UNTIL, title: 'ui.news.winterTitle', text: 'ui.news.winterText', go: 'ui.select.pickSong',
     songs: ['aligot', 'bequetero', 'polca-ours', 'polca-cervesa'] },
 ];
 
@@ -84,7 +85,7 @@ export function setupNews({
     async show(onBack = null, still = () => true) {
       if (menu.open) return false;
       const t = now();
-      news = all.filter(n => !n.from || t >= n.from); // a dated entry before its day is not there: not told, not marked seen
+      news = all.filter(n => (!n.from || t >= n.from) && (!n.until || t < n.until)); // outside its window the entry is neither shown nor marked seen
       const owner = await reader(), here = seen();
       for (const id of here) if (owner && !notices.seen(owner, noticeId(id))) notices.mark(owner, noticeId(id)); // seen here before the registry: sent up once
       const unseen = force ? news : news.filter(n => !here.includes(n.id) && !(owner && notices.seen(owner, noticeId(n.id))));

@@ -66,5 +66,12 @@
   "end.newRecord": "Record personnel",
   "home.creditsOpen": "Crédits",
   "home.credits": "Figures de",
-  "figure.exalcalde": "Ex-maire de Valls"
+  "figure.exalcalde": "Ex-maire de Valls",
+  "rank.season.0": "Hiver",
+  "rank.season.1": "Printemps",
+  "rank.season.2": "Été",
+  "rank.season.3": "Automne",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "encore {days} jours",
+  "rank.seasonEndsToday": "finit ce jour"
 }

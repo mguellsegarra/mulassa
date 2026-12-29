@@ -18,6 +18,9 @@ const {
 const { figureGroups, allFiguresModalListHtml } = await import('../../src/ui/home-select-gallery.js');
 const { tr } = await import('../../src/i18n/messages.js');
 
+const realNow = Date.now;
+Date.now = () => Date.parse('2026-12-30T12:00:00+01:00');
+
 const mulassaSong = songById(MULASSA.id);
 const dracSong = songById(DRAC.id);
 const bouSong = songById(BOU.id);
@@ -44,7 +47,7 @@ const medleySong = songById('medley-nadalenc');
   assert(!medleyHtml.includes('data-watch-song'), 'Medley Nadalenc has no "Mira el ball" button');
   assert(medleyHtml.includes('data-open-board'), 'Medley Nadalenc has a public board before a dancer is chosen');
   assert(!medleyHtml.includes(HS_TXT.localOnly));
-  assert(medleyHtml.includes('hs-chip-new'), 'unplayed novelty song renders the new badge');
+  assert(medleyHtml.includes('hs-chip-new'), 'novelty song renders the new badge');
 
   const boardLocal = songBoardHtml(medleySong, null, null, { ranked: false });
   assert(!boardLocal.includes('data-open-board') && boardLocal.includes(HS_TXT.localOnly));
@@ -732,4 +735,22 @@ for (const native of [true, false]) {
   assert.deepEqual(events.boards, [medleySong.id, MULASSA.id], 'each song opens its own board');
 }
 
+{ // From 1 Jan 2027 00:00 Europe/Madrid: opens on songs (Cançó first), Medley closed, rollover on return from a run flips once.
+  const pre = createHarness();
+  assert.equal(pre.root.getAttribute('data-step'), 'figures', 'before midnight: starts on figures');
+  pre.api.visible(false); // player enters a run just before midnight
+  Date.now = () => Date.parse('2027-01-02T12:00:00+01:00');
+  pre.api.visible(true); // returns after midnight
+  assert.equal(pre.root.getAttribute('data-step'), 'songs', 'returning after midnight flips to songs once');
+  const post = createHarness();
+  assert.equal(post.root.getAttribute('data-step'), 'songs', 'after midnight: opens on songs');
+  const hd = post.$('hs-step-hd').innerHTML;
+  assert(hd.indexOf('data-start-by="songs"') < hd.indexOf('data-start-by="figures"'), 'after midnight: Cançó tab comes first');
+  assert(!post.$('hs-body').innerHTML.includes('data-song-id="medley-nadalenc"'), 'after midnight: Medley is retired');
+  for (const id of ['aligot', 'bequetero', 'polca-ours', 'polca-cervesa']) {
+    assert(post.$('hs-body').innerHTML.includes(`data-song-id="${id}"`), `after midnight: ${id} is open`);
+  }
+}
+
+Date.now = realNow;
 console.log('home selector flow, render helpers, modal, keyboard, preview, hearts and standings ok');

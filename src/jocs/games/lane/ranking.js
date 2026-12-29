@@ -2,4 +2,4 @@
 // RPCs and lane-score, a kept run measured by its metres. Loaded only when needed.
 import { rankingService } from '../../ranking/service.js';
 
-export const { me, board, player, publish, keep, pending, forget } = rankingService('lane', run => run.metres);
+export const { me, board, player, seasons, publish, keep, pending, forget } = rankingService('lane', run => run.metres, { seasonal: true });

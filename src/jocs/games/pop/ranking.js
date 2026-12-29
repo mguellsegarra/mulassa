@@ -2,4 +2,4 @@
 // RPCs and pop-score, a kept run measured by its points. Loaded only when needed.
 import { rankingService } from '../../ranking/service.js';
 
-export const { me, board, player, publish, keep, pending, forget } = rankingService('pop', run => run.points);
+export const { me, board, player, seasons, publish, keep, pending, forget } = rankingService('pop', run => run.points, { seasonal: true });

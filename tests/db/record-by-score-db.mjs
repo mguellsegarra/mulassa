@@ -47,7 +47,11 @@ try {
     has_function_privilege('authenticated',oid,'execute') auth from pg_proc where proname='submit_result'`))[0];
   assert(fn.prosecdef && !fn.anon && fn.auth && String(fn.proconfig).includes('search_path=""'), 'same security and grants');
   // The SQL Editor smoke test (rolled back) also runs here, on the whole migration chain.
-  await db.exec('reset role');
+  // Pin now() before 2027-01-01 so replaying the historical 202610200002_seasons.sql seed stays valid in 2027+.
+  await db.exec(`reset role;
+    select set_config('test.now','2026-10-20 10:00:00+02',false);
+    create or replace function pg_catalog.now() returns timestamptz language sql stable as
+      $$select current_setting('test.now')::timestamptz$$;`);
   for (const f of readdirSync(migrations).filter(f => f.endsWith('.sql') && f > migration).sort()) await db.exec(sql(f));
   const smoke = await db.exec(readFileSync(new URL('../../supabase/tests/leaderboards-smoke.sql', import.meta.url), 'utf8'));
   assert(smoke.some(r => r.rows?.[0]?.validation?.startsWith('PASS')), 'smoke test passes');

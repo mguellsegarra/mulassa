@@ -68,5 +68,12 @@
   "end.newRecord": "Особистий рекорд",
   "home.creditsOpen": "Автори",
   "home.credits": "Фігури від",
-  "figure.exalcalde": "Ексмер Valls"
+  "figure.exalcalde": "Ексмер Valls",
+  "rank.season.0": "Зима",
+  "rank.season.1": "Весна",
+  "rank.season.2": "Літо",
+  "rank.season.3": "Осінь",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "днів до кінця: {days}",
+  "rank.seasonEndsToday": "завершується сьогодні"
 }

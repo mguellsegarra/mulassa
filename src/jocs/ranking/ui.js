@@ -6,6 +6,7 @@ import { playerName, boardRow } from '#plassa/board.js';
 import { localHref } from '#plassa/locale.js';
 import { rankingChunk } from '../settings-chunk.js';
 import { openPages, nextPage, wanted, capped, CAP } from './board-pages.js';
+import { createSeasonBar } from './seasons.js';
 
 export const SUPABASE = !!import.meta.env.VITE_SUPABASE_URL;
 export const RANKING = SUPABASE || import.meta.env.DEV;
@@ -19,7 +20,7 @@ const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? 
 // shows it. askName(run nodes): the name step opening by itself after a nameless run (src/jocs/settings.js promptName)
 export function setupRankingUI({
   game, service: rawService, body: bodyOf, raiseBest = () => {}, sub: underName = () => [],
-  cells: cellsOf = null, cardStats = null, onBoardMe = null, syncCustom = null,
+  cells: cellsOf = null, cardStats = null, onBoardMe = null, syncCustom = null, seasonal = false,
   runLine: lineOf = () => [], t, focusBack, askName = () => {}, onAccount = null,
 }) {
   const $ = id => document.getElementById(id), service = rankingChunk(game, rawService);
@@ -140,22 +141,26 @@ export function setupRankingUI({
   // list's end comes into view; the player's own row further down comes with its neighbours after a «…» whose button brings
   // the pages between (board-pages.js): nothing loads above the own row on its own, so it never moves away. It opens at the
   // own row; one link goes to the top or back to it. The sheet keeps one height (style.css). A late answer is dropped.
-  let pages = null, moreSeen = null, boardWho = null;
+  let pages = null, moreSeen = null, boardWho = null, boardSeason = null;
+  const seasonBar = seasonal ? createSeasonBar($('board-menu')?.querySelector?.('.board-sheet'), { t, onPick: id => openBoard(id, false) }) : null;
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function openBoard() {
+  function openBoard(seasonId = null, focusClose = true) {
+    const sid = typeof seasonId === 'number' ? seasonId : null;
     const list = $('board-list'), note = $('board-note'), jump = $('board-jump'), req = ++boardReq;
     list.replaceChildren(); list.scrollTop = 0;
     jump.classList.add('off'); jump.classList.remove('none'); delete jump.dataset.state; pages = null;
     note.hidden = false; note.textContent = t('rank.loading');
-    onBoardMe?.(null); // no stale sign-in prompt while loading or after an error
+    onBoardMe?.(null);
     $('board-menu').hidden = false;
-    $('board-close').focus({ focusVisible: false });
-    service().then(m => Promise.all([m, m.me().catch(() => ({})), marks()])).then(async ([m, meState, art]) => {
-      const { place } = meState;
-      const s = await openPages(m.board, place);
+    if (focusClose) $('board-close').focus({ focusVisible: false });
+    service().then(m => Promise.all([m, m.me(sid).catch(() => ({})), marks(), seasonal ? m.seasons?.().catch(() => null) : null])).then(async ([m, meState, art, seasons]) => {
+      const activeSeason = boardSeason = seasonBar ? seasonBar.paint(seasons, sid) : null;
+      const fetchPage = (off, lim) => (activeSeason == null ? m.board(off, lim) : m.board(off, lim, activeSeason));
+      const s = await openPages(fetchPage, meState.place);
       if (req !== boardReq) return;
+      const { place } = meState;
       boardWho = meState.uid !== undefined ? { uid: meState.uid ?? null, name: meState.name ?? null } : null;
-      const look = lookOf(art), li = r => boardRow(r, { look, onOpen: () => openCard(r.public_id), cells: rowCells(r), sub: underName(r) });
+      const look = lookOf(art), li = r => boardRow(r, { look, onOpen: () => openCard(r.public_id, activeSeason), cells: rowCells(r), sub: underName(r) });
       // the top's end: «Carregant-ne més…», a retry, the cap's note; the gap: «…» and its button
       const more = el('li', 'more'), gap = el('li', 'gap'), gapBtn = el('button', 'btn-link');
       gapBtn.type = 'button'; gapBtn.addEventListener('click', loadMore);
@@ -168,7 +173,7 @@ export function setupRankingUI({
       if (ghost) list.append(...ghost);
       note.hidden = s.top.length > 0;
       note.textContent = t('rank.empty');
-      pages = { s, m, li, more, gap, gapBtn, ghost, req, busy: false, failed: false };
+      pages = { s, fetchPage, li, more, gap, gapBtn, ghost, req, busy: false, failed: false };
       status();
       moreSeen?.disconnect();
       moreSeen = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && !pages?.s.near.length) loadMore(); }, { root: list, rootMargin: '0px 0px 240px' });
@@ -176,7 +181,7 @@ export function setupRankingUI({
       list.scrollTop = meTop() ?? 0;
       jump.classList.toggle('none', !list.querySelector('.me')); // not on the board: no row to go back to, no link (nor its room)
       jumpLabel();
-      onBoardMe?.(meState, { refresh: openBoard });
+      onBoardMe?.(meState, { refresh: () => openBoard(boardSeason) });
     }).catch(() => { if (req === boardReq) note.textContent = t('rank.error'); });
   }
   function status() {
@@ -200,7 +205,7 @@ export function setupRankingUI({
     p.busy = true;
     status();
     try {
-      const { rows, joined } = await nextPage(p.m.board, p.s);
+      const { rows, joined } = await nextPage(p.fetchPage, p.s);
       if (p.req !== boardReq) return;
       const added = rows.map(p.li);
       p.more.before(...added);
@@ -252,13 +257,13 @@ export function setupRankingUI({
 
   // a player's card: their best and place here, their published runs and average
   let opener = null; // what had the focus when the card opened: it gets it back
-  function openCard(publicId) {
+  function openCard(publicId, seasonId = null) {
     opener = document.activeElement;
     const req = ++cardReq, title = $('card-name'), stats = $('card-stats');
     title.textContent = t('rank.loading'); stats.replaceChildren();
     $('card-menu').hidden = false;
     $('card-close').focus({ focusVisible: false });
-    service().then(m => Promise.all([m.player(publicId), marks()])).then(([p, art]) => {
+    service().then(m => Promise.all([seasonId == null ? m.player(publicId) : m.player(publicId, seasonId), marks()])).then(([p, art]) => {
       if (req !== cardReq) return;
       if (!p) { title.textContent = t('rank.error'); return; }
       title.replaceChildren();
