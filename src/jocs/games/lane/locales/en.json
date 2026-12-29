@@ -66,5 +66,12 @@
   "end.newRecord": "Personal best",
   "home.creditsOpen": "Credits",
   "home.credits": "Figures from",
-  "figure.exalcalde": "Valls’ ex-mayor"
+  "figure.exalcalde": "Valls’ ex-mayor",
+  "rank.season.0": "Winter",
+  "rank.season.1": "Spring",
+  "rank.season.2": "Summer",
+  "rank.season.3": "Autumn",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "{days} days left",
+  "rank.seasonEndsToday": "ends today"
 }

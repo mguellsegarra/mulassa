@@ -65,5 +65,12 @@
   "end.newRecord": "개인 최고 기록",
   "home.creditsOpen": "크레딧",
   "home.credits": "인형 소속",
-  "figure.exalcalde": "Valls 전 시장"
+  "figure.exalcalde": "Valls 전 시장",
+  "rank.season.0": "겨울",
+  "rank.season.1": "봄",
+  "rank.season.2": "여름",
+  "rank.season.3": "가을",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "{days}일 남음",
+  "rank.seasonEndsToday": "오늘 종료"
 }

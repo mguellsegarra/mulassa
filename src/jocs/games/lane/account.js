@@ -14,7 +14,7 @@ export const settings = () => loadSettings().then(m => { onSettings?.(m); onSett
 export function setupAccount({ t, raiseBest }) {
   const $ = id => document.getElementById(id);
   const rankingUI = setupRankingUI({
-    game: 'lane', t, raiseBest,
+    game: 'lane', t, raiseBest, seasonal: true,
     service: () => (SUPABASE ? import('./ranking.js') : import('./ranking-mock.js')),
     body: r => ({ v: RUN_VERSION, seed: r.seed, ticks: r.ticks, moves: [...r.log], metres: r.metres }),
     runLine: b => [document.createTextNode(t('end.metres', { m: b.metres }))],

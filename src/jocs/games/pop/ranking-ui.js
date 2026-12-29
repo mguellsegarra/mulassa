@@ -9,7 +9,7 @@ export { RANKING } from '../../ranking/ui.js';
 const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text });
 
 export const setupRankingUI = ({ t, ...rest }) => setupBoard({
-  ...rest, t, game: 'pop', raiseBest,
+  ...rest, t, game: 'pop', seasonal: true, raiseBest,
   service: () => (SUPABASE ? import('./ranking.js') : import('./ranking-mock.js')),
   body: run => ({ v: RUN_VERSION, seed: run.seed, level: run.level, cols: run.game.cols, rows: run.game.rows, ticks: run.ticks, taps: run.log, points: run.game.points, hits: run.game.hits }),
   sub: r => (r.level == null ? [] : [levelPill(r.level, t(`level.${r.level}`))]),

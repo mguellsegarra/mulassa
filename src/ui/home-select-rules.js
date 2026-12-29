@@ -1,8 +1,11 @@
 // Pure availability, ordering and compatibility rules for the 3-step home selector.
 import { FIGURES, MULASSA, playable } from '../game/figures.js';
 import { traitsOf } from '../figures/index.js';
-import { openSongs, songById, songAnalyticsId } from '../game/figure-song.js';
+import { HIVERN_2027_AT, openSongs, songById, songAnalyticsId } from '../game/figure-song.js';
 import { analytics } from '../services/analytics.js';
+
+// Before Hivern 2027 the Campanar leads (Figura first); from 1 Jan 2027 00:00 the 4 new songs lead (Cançó first).
+export const defaultStartBy = (now = Date.now()) => (now >= HIVERN_2027_AT ? 'songs' : 'figures');
 
 // Release novelty figure first so the default Figura tab opens on it.
 export const orderedLiveFigures = () => FIGURES.filter(playable)

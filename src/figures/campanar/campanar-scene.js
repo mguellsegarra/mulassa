@@ -32,7 +32,7 @@ function tickCampanarNight(on, _beat, dt) {
   if (!campanarNightLevel && !was) return;
   const lit = campanarNightLevel > 0.01;
   plazaNight(campanarNightLevel, CAMPANAR_NIGHT);
-  hemi.intensity = lit ? 1.6 : LIGHT.hemi;
+  hemi.intensity = LIGHT.hemi + (1.6 - LIGHT.hemi) * campanarNightLevel;
   sun.color.set(LIGHT.sun);
   campanar?.setNight(lit);
   campanarGlow.value = 0.65 * campanarNightLevel;

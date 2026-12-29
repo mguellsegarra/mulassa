@@ -63,6 +63,11 @@ const busy = make({ service: server([]) });
 assert.equal(await busy.sheet.show(null, () => false), false, 'the selector moved on during the read: not shown');
 assert.equal(busy.store.get('news-seen'), null, 'and still pending');
 
+const expired = make({ news: [{ ...NEWS[0], until: Date.now() - 1000 }] });
+assert.equal(await expired.sheet.show(), false, 'an expired notice is not shown');
+const active = make({ news: [{ ...NEWS[0], until: Date.now() + 60_000 }] });
+assert.equal(await active.sheet.show(), true, 'an active timed notice is shown');
+
 assert.equal(hasPlayed(kv()), false);
 assert.equal(hasPlayed(kv([['stats-v1', '{}']])), true);
 assert.equal(hasPlayed(kv([[recordPointsKey(2), '{}']])), true);

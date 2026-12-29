@@ -18,7 +18,7 @@ async function rpc(c, name, args) {
   return data;
 }
 
-export function rankingService(game, scoreOf) {
+export function rankingService(game, scoreOf, { seasonal = false } = {}) {
   const PENDING = `${game}-pending`; // the best run made with no name yet (or offline): sent once there is one
   const pending = () => { try { return JSON.parse(store.get(PENDING)) || null; } catch { return null; } };
   // the kept run becomes the signed-in account's as it goes out; one kept by another account gives way to this run
@@ -43,23 +43,37 @@ export function rankingService(game, scoreOf) {
     },
     // the player's name on the boards (null: none), whether somebody else has it now (released: mulassa.cat renames it), and
     // their best and place here (null: not on it)
-    async me() {
+    async me(season = null) {
       const { c, signed, uid } = await client();
       if (!signed) return { name: null, released: false, uid: null, place: null };
-      const [profile, rows] = await Promise.all([rpc(c, 'my_profile_v2'), rpc(c, `my_${game}`)]);
+      const [profile, rows] = await Promise.all([rpc(c, 'my_profile_v2'), rpc(c, `my_${game}`, season == null ? undefined : { p_season: season })]);
       const p = profile?.[0], row = rows?.[0];
       return { name: p && !p.released ? p.alias : null, released: !!p?.released, uid, place: row ? { ...row, score: row.score, position: Number(row.position), public_id: p?.public_id } : null };
     },
     // a page of the board by row index (board-pages.js); the server gives 50 at most
-    async board(offset = 0, limit = 50) {
+    async board(offset = 0, limit = 50, season = null) {
       const { c } = await client();
-      return (await rpc(c, `get_${game}_board`, { p_offset: offset, p_limit: limit })).map(r => ({ ...r, position: Number(r.position) }));
+      const args = season == null ? { p_offset: offset, p_limit: limit } : { p_offset: offset, p_limit: limit, p_season: season };
+      return (await rpc(c, `get_${game}_board`, args)).map(r => ({ ...r, position: Number(r.position) }));
     },
     // a player's card by the public id the board shows, or null
-    async player(publicId) {
+    async player(publicId, season = null) {
       const { c } = await client();
-      const row = (await rpc(c, `get_${game}_player`, { p_public_id: publicId }))?.[0];
+      const args = season == null ? { p_public_id: publicId } : { p_public_id: publicId, p_season: season };
+      const row = (await rpc(c, `get_${game}_player`, args))?.[0];
       return row ? { ...row, position: Number(row.position), ...(row.runs == null ? {} : { runs: Number(row.runs) }) } : null;
+    },
+    // seasons list (current open season + archived seasons with participants), newest first
+    async seasons() {
+      if (!seasonal) return null;
+      const { c } = await client();
+      return (await rpc(c, `get_${game}_seasons`)).map(r => ({
+        id: Number(r.season_id), name: r.name,
+        startsAt: Date.parse(r.starts_at), endsAt: r.ends_at ? Date.parse(r.ends_at) : null,
+        participants: Number(r.participants),
+        myPosition: r.my_position == null ? null : Number(r.my_position), myScore: r.my_score,
+        podium: r.podium ?? [],
+      }));
     },
     // → { score, best, improved, position }; throws { code }: 'noname', 'released', '<game>_rate_limited', '<game>_seed_used', 'unavailable'…
     async publish(run) {

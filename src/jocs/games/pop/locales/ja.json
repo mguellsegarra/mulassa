@@ -96,5 +96,12 @@
   "help.tap": "タップ",
   "help.never": "タップしないで",
   "help.combo": "同時に使う指が多いほど高得点",
-  "settings.promptOff": "オフにするとゲームの終了時に表示しません"
+  "settings.promptOff": "オフにするとゲームの終了時に表示しません",
+  "rank.season.0": "冬",
+  "rank.season.1": "春",
+  "rank.season.2": "夏",
+  "rank.season.3": "秋",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "あと{days}日",
+  "rank.seasonEndsToday": "今日まで"
 }

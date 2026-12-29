@@ -99,5 +99,12 @@
   "help.tap": "НАЖИМАЙ",
   "help.never": "НЕ НАЖИМАЙ",
   "help.combo": "Больше пальцев разом, больше очков",
-  "settings.promptOff": "Выключено: без предложения после игры"
+  "settings.promptOff": "Выключено: без предложения после игры",
+  "rank.season.0": "Зима",
+  "rank.season.1": "Весна",
+  "rank.season.2": "Лето",
+  "rank.season.3": "Осень",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "осталось дней: {days}",
+  "rank.seasonEndsToday": "конец сегодня"
 }

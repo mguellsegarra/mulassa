@@ -67,5 +67,12 @@
   "end.newRecord": "Record personal",
   "home.creditsOpen": "Credite",
   "home.credits": "Figuri de la",
-  "figure.exalcalde": "Fost primar din Valls"
+  "figure.exalcalde": "Fost primar din Valls",
+  "rank.season.0": "Iarnă",
+  "rank.season.1": "Primăvară",
+  "rank.season.2": "Vară",
+  "rank.season.3": "Toamnă",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "mai sunt {days} zile",
+  "rank.seasonEndsToday": "se încheie azi"
 }

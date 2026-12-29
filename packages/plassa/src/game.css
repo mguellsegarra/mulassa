@@ -264,6 +264,12 @@ svg.podium { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap
  2026); 46 px, a row's own height, so the jump to the own row lands where it should */
 #board-list > li:not(.gap, .more) { content-visibility: auto; contain-intrinsic-size: auto 46px; } /* rows only: «…» and the end line are another height */
 .board-sheet .board-jump { flex: none; align-self: center; margin-block: -4px; padding-block: 0; }
+.board-season { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; }
+.board-season-tabs { display: flex; justify-content: center; gap: 6px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.board-season-tabs::-webkit-scrollbar { display: none; }
+.board-season-tab { flex: none; min-height: 36px; padding: 6px 14px; border: 1px solid #fff3d62e; border-radius: 999px; background: #fff3d60d; color: var(--muted); font: 700 13px/1.2 var(--font); cursor: pointer; white-space: nowrap; }
+.board-season-tab.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
+.board-season-sub { margin: 0; font-size: 13px; color: var(--muted); text-align: center; }
 .board-sheet .board-jump.off { visibility: hidden; } .board-sheet .board-jump.none, .board-sheet:has(#board-note:not([hidden])) .board-jump { display: none; } /* loading, empty, error: no phantom jump slot pushing #board-note off-centre */
 .board-list li.more { display: grid; place-items: center; min-height: 40px; color: var(--muted); font-size: 14px; }
 /* These links already have a full touch target. Their absolute slop would spill over other controls. */

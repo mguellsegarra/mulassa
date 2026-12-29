@@ -97,5 +97,12 @@
   "help.tap": "ANTIPPEN",
   "help.never": "NICHT TIPPEN",
   "help.combo": "Mehr Finger zugleich, mehr Punkte",
-  "settings.promptOff": "Aus: kein Hinweis nach dem Spiel"
+  "settings.promptOff": "Aus: kein Hinweis nach dem Spiel",
+  "rank.season.0": "Winter",
+  "rank.season.1": "Frühling",
+  "rank.season.2": "Sommer",
+  "rank.season.3": "Herbst",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "noch {days} Tage",
+  "rank.seasonEndsToday": "endet heute"
 }

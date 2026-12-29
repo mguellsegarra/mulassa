@@ -66,5 +66,12 @@
   "end.newRecord": "Persönliche Bestmarke",
   "home.creditsOpen": "Mitwirkende",
   "home.credits": "Figuren von",
-  "figure.exalcalde": "Valls’ Ex-Bgm."
+  "figure.exalcalde": "Valls’ Ex-Bgm.",
+  "rank.season.0": "Winter",
+  "rank.season.1": "Frühling",
+  "rank.season.2": "Sommer",
+  "rank.season.3": "Herbst",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "noch {days} Tage",
+  "rank.seasonEndsToday": "endet heute"
 }

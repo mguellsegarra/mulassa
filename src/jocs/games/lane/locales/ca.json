@@ -66,5 +66,12 @@
   "end.newRecord": "Millor marca personal",
   "home.creditsOpen": "Crèdits",
   "home.credits": "Figures de",
-  "figure.exalcalde": "Antic alcalde de Valls"
+  "figure.exalcalde": "Antic alcalde de Valls",
+  "rank.season.0": "Hivern",
+  "rank.season.1": "Primavera",
+  "rank.season.2": "Estiu",
+  "rank.season.3": "Tardor",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "queden {days} dies",
+  "rank.seasonEndsToday": "s’acaba avui"
 }

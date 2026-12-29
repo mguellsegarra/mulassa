@@ -96,5 +96,12 @@
   "help.tap": "点击",
   "help.never": "不要点",
   "help.combo": "同时用的手指越多，得分越高",
-  "settings.promptOff": "关闭后，游戏结束不再提示"
+  "settings.promptOff": "关闭后，游戏结束不再提示",
+  "rank.season.0": "冬季",
+  "rank.season.1": "春季",
+  "rank.season.2": "夏季",
+  "rank.season.3": "秋季",
+  "rank.seasonLine": "{name}·{rest}",
+  "rank.seasonDays": "还剩{days}天",
+  "rank.seasonEndsToday": "今天结束"
 }

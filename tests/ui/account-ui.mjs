@@ -348,7 +348,7 @@ const service = (o = {}) => ({ configured: true, asked: [], async seasons(f) { t
   for (const f of listeners) f({ type: 'changed' });
   assert.equal((await figureSeasons(svc, 'mulassa-valls', NOW + 4000))[0].myPosition, 4, 'an account event: asked again'); assert.equal(asked, 1);
 }
-// --- several ended seasons unseen: the newest first; the older ones are not marked until they are shown
+// --- several ended seasons unseen: only the newest is shown and older skipped ones are marked seen so they never stack
 {
   const mem = new Map(), store = { get: k => mem.get(k) ?? null, set: (k, v) => mem.set(k, v) };
   const ended = id => ({ seasonId: id, name: `Temporada ${id}`, endsAt: NOW - id * DAY, version: 'v', previousDance: false, players: 10, podium: pod, myPosition: id });
@@ -362,7 +362,7 @@ const service = (o = {}) => ({ configured: true, asked: [], async seasons(f) { t
     const shown = await end.check();
     if (shown) { told.push($('season-end-title').textContent); $('season-end-ok').click(); }
   }
-  assert.deepEqual(told, ['Temporada 3 s’ha acabat', 'Temporada 2 s’ha acabat', 'Temporada 1 s’ha acabat'], 'one at a time, newest first, none lost');
+  assert.deepEqual(told, ['Temporada 3 s’ha acabat'], 'only the newest ended season shows; older skipped ones never pile up');
   assert.deepEqual([1, 2, 3].map(id => mem.get(`seen:u1:season:${id}`)), ['1', '1', '1']);
 }
 // --- the greeting: what a profile has pending, told when the selector is idle; one sheet per visit (page load)

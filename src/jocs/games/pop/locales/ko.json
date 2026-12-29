@@ -96,5 +96,12 @@
   "help.tap": "터치",
   "help.never": "누르지 마",
   "help.combo": "동시에 손가락을 더 쓰면 점수도 쑥",
-  "settings.promptOff": "끄면 게임이 끝나도 나오지 않아요"
+  "settings.promptOff": "끄면 게임이 끝나도 나오지 않아요",
+  "rank.season.0": "겨울",
+  "rank.season.1": "봄",
+  "rank.season.2": "여름",
+  "rank.season.3": "가을",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "{days}일 남음",
+  "rank.seasonEndsToday": "오늘 종료"
 }

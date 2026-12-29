@@ -66,5 +66,12 @@
   "end.newRecord": "Marka pertsonala",
   "home.creditsOpen": "Kredituak",
   "home.credits": "Figurak",
-  "figure.exalcalde": "Vallsko alkate ohia"
+  "figure.exalcalde": "Vallsko alkate ohia",
+  "rank.season.0": "Negua",
+  "rank.season.1": "Udaberria",
+  "rank.season.2": "Uda",
+  "rank.season.3": "Udazkena",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "{days} egun falta dira",
+  "rank.seasonEndsToday": "gaur amaitzen da"
 }

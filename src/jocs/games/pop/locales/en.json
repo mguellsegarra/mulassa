@@ -97,5 +97,12 @@
   "help.tap": "TAP",
   "help.never": "DON’T TAP",
   "help.combo": "More fingers at once, more points",
-  "settings.promptOff": "Off: no prompt after the game"
+  "settings.promptOff": "Off: no prompt after the game",
+  "rank.season.0": "Winter",
+  "rank.season.1": "Spring",
+  "rank.season.2": "Summer",
+  "rank.season.3": "Autumn",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "{days} days left",
+  "rank.seasonEndsToday": "ends today"
 }

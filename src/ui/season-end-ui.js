@@ -50,10 +50,12 @@ export function setupSeasonEnd({ focusIn, service, store, notices = createSeenNo
         found.get(e.seasonId).boards.push({ figure, entry: e });
       }
     }
-    const newest = [...found.values()].sort((a, b) => b.id - a.id)[0];
-    return newest ? { userId, season: newest, boards: newest.boards, open: openSeason(lists, t) } : null; // only a season shown is marked seen: the older ones wait their turn
+    const ordered = [...found.values()].sort((a, b) => b.id - a.id);
+    const newest = ordered[0], olderIds = ordered.slice(1).map(s => s.id);
+    // older skipped seasons are marked seen when the newest shows, so they never pile up
+    return newest ? { userId, season: newest, boards: newest.boards, olderIds, open: openSeason(lists, t) } : null;
   }
-  function show({ userId, season, boards, open = calendarSeason(now()) }, onBack = null) {
+  function show({ userId, season, boards, olderIds = [], open = calendarSeason(now()) }, onBack = null) {
     $('season-end-title').textContent = tr('ui.seasons.ended', { name: season.name });
     const top = boards.filter(b => b.entry.myPosition <= 3).sort((a, b) => a.entry.myPosition - b.entry.myPosition)[0];
     hallFigure = (top ?? boards[0]).figure;
@@ -83,6 +85,7 @@ export function setupSeasonEnd({ focusIn, service, store, notices = createSeenNo
     back = onBack;
     menu.showModal(); focusIn(menu, 'season-end-ok');
     notices.mark(userId, seasonNotice(season.id)); // once it is up (a refused showModal leaves it to tell next time), even if closed at once
+    for (const id of olderIds) notices.mark(userId, seasonNotice(id));
   }
   $('season-end-ok').addEventListener('click', () => menu.close());
   $('season-end-close').addEventListener('click', () => menu.close());

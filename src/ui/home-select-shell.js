@@ -156,7 +156,7 @@ export function mountHomeSelectShell(doc, win, root) {
       bodyEl.innerHTML = ordered.map(({ entry, locked }) => {
         const recs = recordsOf(entry), { best } = bestOfSong(recs);
         return songRowHtml(entry, {
-          selected: !locked && entry.id === songEntry.id, isNew: Boolean(entry.novelty) && recs.every(r => !r),
+          selected: !locked && entry.id === songEntry.id, isNew: Boolean(entry.novelty),
           best, records: recs, standing: standingOf(entry), ranked,
           playing: previewSongId === entry.id,
           previewProgress: previewSongId === entry.id ? previewProgress : 0,

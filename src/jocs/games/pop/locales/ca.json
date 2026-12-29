@@ -97,5 +97,12 @@
   "help.tap": "TOCA",
   "help.never": "NO TOQUIS",
   "help.combo": "Més dits alhora, més punts",
-  "settings.promptOff": "Desactivada: no surt en acabar la partida"
+  "settings.promptOff": "Desactivada: no surt en acabar la partida",
+  "rank.season.0": "Hivern",
+  "rank.season.1": "Primavera",
+  "rank.season.2": "Estiu",
+  "rank.season.3": "Tardor",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "queden {days} dies",
+  "rank.seasonEndsToday": "s’acaba avui"
 }

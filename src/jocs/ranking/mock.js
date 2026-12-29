@@ -9,7 +9,7 @@ const BADGES = ['colla-vella', null, 'senyera', null, 'town:valls', null, null, 
 const wait = v => new Promise(go => setTimeout(() => go(v), 400));
 const fail = code => Object.assign(new Error(code), { code });
 
-export function rankingMock({ scoreOf, extra = () => ({}), mine: mineOf = () => ({}), named: madeName, step: k = 1, compare = (a, b) => b.score - a.score, sameRank = (a, b) => a.score === b.score, seedRows = null, seedMineCols = () => ({}), mergeMine = null }) {
+export function rankingMock({ scoreOf, extra = () => ({}), mine: mineOf = () => ({}), named: madeName, step: k = 1, compare = (a, b) => b.score - a.score, sameRank = (a, b) => a.score === b.score, seedRows = null, seedMineCols = () => ({}), mergeMine = null, seasonal = false }) {
   const q = new URLSearchParams(location.search);
   const N = Math.min(Math.max(Number(q.get('jugadors')) || NAMES.length, 1), 100000);
   const step = (N > NAMES.length ? 4 : 17) * k; // the short board keeps its old points
@@ -26,25 +26,43 @@ export function rankingMock({ scoreOf, extra = () => ({}), mine: mineOf = () => 
     if (alias) lastAlias = alias;
     return alias;
   }
-  const ranked = alias => {
-    const all = [...rows, ...(mine == null ? [] : [{ alias: alias || lastAlias, score: mine, ...mineCols, is_self: Boolean(alias), released: false, verified: false, badge_id: null, public_id: 'mock-me' }])]
+  const HIVERN_AT = Date.parse('2027-01-01T00:00:00+01:00');
+  const isWinter = () => seasonal && (Date.now() >= HIVERN_AT || q.has('hivern'));
+  const currentSeasonId = () => (isWinter() ? 2 : 1);
+  const ranked = (alias, season = currentSeasonId()) => {
+    const base = isWinter() && season === 2 ? [] : rows;
+    const includeMine = mine != null && (!isWinter() || season === 2);
+    const all = [...base, ...(includeMine ? [{ alias: alias || lastAlias, score: mine, ...mineCols, is_self: Boolean(alias), released: false, verified: false, badge_id: null, public_id: 'mock-me' }] : [])]
       .sort(compare);
     let pos = 0;
     return all.map((r, i) => ({ ...r, position: pos = i && sameRank(r, all[i - 1]) ? pos : i + 1, total: all.length }));
   };
   return {
-    async me() {
+    async me(season = null) {
       const alias = await selfAlias();
-      const self = ranked(alias).find(r => r.is_self);
+      const self = ranked(alias, season ?? currentSeasonId()).find(r => r.is_self);
       return wait({ name: alias, released: false, uid: alias ? 'mock-uid' : null, place: self ? { ...self, score: self.score, position: self.position, public_id: self.public_id } : null });
     },
-    async board(offset = 0, limit = 50) {
+    async board(offset = 0, limit = 50, season = null) {
       if (offset && q.has('falla-pagina') && ++pages % 2) return new Promise((_, no) => setTimeout(() => no(fail('unavailable')), 400));
-      return wait(ranked(await selfAlias()).slice(offset, offset + Math.min(limit, 50)));
+      return wait(ranked(await selfAlias(), season ?? currentSeasonId()).slice(offset, offset + Math.min(limit, 50)));
     },
-    async player(publicId) {
-      const r = ranked(await selfAlias()).find(o => o.public_id === publicId);
+    async player(publicId, season = null) {
+      const r = ranked(await selfAlias(), season ?? currentSeasonId()).find(o => o.public_id === publicId);
       return wait(r && { ...r, best: r.score, runs: 3 + r.score % 17, average: Math.round(r.score * .6) });
+    },
+    async seasons() {
+      if (!seasonal) return null;
+      const alias = await selfAlias();
+      const s1 = ranked(alias, 1);
+      if (!isWinter()) {
+        return wait([{ id: 1, name: 'Tardor 2026', startsAt: Date.parse('2026-10-01T00:00:00+02:00'), endsAt: HIVERN_AT, participants: s1.length, podium: s1.slice(0, 3) }]);
+      }
+      const s2 = ranked(alias, 2);
+      return wait([
+        { id: 2, name: 'Hivern 2027', startsAt: HIVERN_AT, endsAt: Date.parse('2027-04-01T00:00:00+02:00'), participants: s2.length, podium: s2.slice(0, 3) },
+        { id: 1, name: 'Tardor 2026', startsAt: Date.parse('2026-10-01T00:00:00+02:00'), endsAt: HIVERN_AT, participants: s1.length, podium: s1.slice(0, 3) },
+      ]);
     },
     async publish(run) {
       const alias = await selfAlias();

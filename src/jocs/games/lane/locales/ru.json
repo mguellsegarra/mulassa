@@ -68,5 +68,12 @@
   "end.newRecord": "Личный рекорд",
   "home.creditsOpen": "Авторы",
   "home.credits": "Фигуры от",
-  "figure.exalcalde": "Экс-мэр Valls"
+  "figure.exalcalde": "Экс-мэр Valls",
+  "rank.season.0": "Зима",
+  "rank.season.1": "Весна",
+  "rank.season.2": "Лето",
+  "rank.season.3": "Осень",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "осталось дней: {days}",
+  "rank.seasonEndsToday": "конец сегодня"
 }

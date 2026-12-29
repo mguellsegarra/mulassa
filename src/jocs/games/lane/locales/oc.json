@@ -66,5 +66,12 @@
   "end.newRecord": "Melhor marca",
   "home.creditsOpen": "Credits",
   "home.credits": "Figures de",
-  "figure.exalcalde": "Ex-cònsol de Valls"
+  "figure.exalcalde": "Ex-cònsol de Valls",
+  "rank.season.0": "Iuèrn",
+  "rank.season.1": "Primauera",
+  "rank.season.2": "Estiu",
+  "rank.season.3": "Tardor",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "demoren {days} dies",
+  "rank.seasonEndsToday": "s’acabe aué"
 }

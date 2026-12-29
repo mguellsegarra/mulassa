@@ -97,5 +97,12 @@
   "help.tap": "TOUCHE",
   "help.never": "NE TOUCHE PAS",
   "help.combo": "Doigts ensemble, points multipliés",
-  "settings.promptOff": "Désactivé : rien après la partie"
+  "settings.promptOff": "Désactivé : rien après la partie",
+  "rank.season.0": "Hiver",
+  "rank.season.1": "Printemps",
+  "rank.season.2": "Été",
+  "rank.season.3": "Automne",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "encore {days} jours",
+  "rank.seasonEndsToday": "finit ce jour"
 }

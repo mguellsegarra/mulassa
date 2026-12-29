@@ -97,5 +97,12 @@
   "help.tap": "UKITU",
   "help.never": "EZ UKITU",
   "help.combo": "Hatz gehiago batera, puntu gehiago",
-  "settings.promptOff": "Desaktibatuta: ez da agertzen partida amaitzean"
+  "settings.promptOff": "Desaktibatuta: ez da agertzen partida amaitzean",
+  "rank.season.0": "Negua",
+  "rank.season.1": "Udaberria",
+  "rank.season.2": "Uda",
+  "rank.season.3": "Udazkena",
+  "rank.seasonLine": "{name} · {rest}",
+  "rank.seasonDays": "{days} egun falta dira",
+  "rank.seasonEndsToday": "gaur amaitzen da"
 }

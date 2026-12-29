@@ -65,5 +65,12 @@
   "end.newRecord": "个人最佳",
   "home.creditsOpen": "制作名单",
   "home.credits": "人偶所属",
-  "figure.exalcalde": "Valls前市长"
+  "figure.exalcalde": "Valls前市长",
+  "rank.season.0": "冬季",
+  "rank.season.1": "春季",
+  "rank.season.2": "夏季",
+  "rank.season.3": "秋季",
+  "rank.seasonLine": "{name}·{rest}",
+  "rank.seasonDays": "还剩{days}天",
+  "rank.seasonEndsToday": "今天结束"
 }
