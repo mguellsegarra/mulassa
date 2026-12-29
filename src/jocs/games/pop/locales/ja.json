@@ -39,7 +39,7 @@
   },
   "rank.close": "閉じる",
   "rank.place": "現在{n}位",
-  "rank.newBest": "新記録！現在{n}位",
+  "rank.newBest": "シーズン新記録！現在{n}位",
   "rank.noName": "名前を決めてランキングに参加",
   "rank.publish": "結果を公開",
   "rank.error": "ランキングに接続できません",

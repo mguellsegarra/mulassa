@@ -40,7 +40,7 @@
   },
   "rank.close": "Pechar",
   "rank.place": "Estás no posto {n}",
-  "rank.newBest": "Novo récord! Posto {n}",
+  "rank.newBest": "Novo récord de tempada! Posto {n}",
   "rank.noName": "Pon un nome para saír na clasificación",
   "rank.publish": "Publica o resultado",
   "rank.error": "Sen conexión coa clasificación",

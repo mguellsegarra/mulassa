@@ -40,7 +40,7 @@
   },
   "rank.close": "Fermer",
   "rank.place": "Tu es au rang {n}",
-  "rank.newBest": "Nouveau record ! Rang {n}",
+  "rank.newBest": "Nouveau record de la saison ! Rang {n}",
   "rank.noName": "Choisis un nom pour le classement",
   "rank.publish": "Publie ton résultat",
   "rank.error": "Connexion au classement impossible",

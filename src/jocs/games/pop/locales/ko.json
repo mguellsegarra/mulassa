@@ -39,7 +39,7 @@
   },
   "rank.close": "닫기",
   "rank.place": "현재 {n}위",
-  "rank.newBest": "신기록! 현재 {n}위",
+  "rank.newBest": "시즌 신기록! 현재 {n}위",
   "rank.noName": "순위표에 올릴 이름을 정해 줘",
   "rank.publish": "결과 올리기",
   "rank.error": "순위표에 연결할 수 없어",

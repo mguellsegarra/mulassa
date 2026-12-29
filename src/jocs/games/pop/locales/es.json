@@ -40,7 +40,7 @@
   },
   "rank.close": "Cerrar",
   "rank.place": "Eres el número {n} del ránking",
-  "rank.newBest": "¡Nuevo récord! Número {n}",
+  "rank.newBest": "¡Nuevo récord de temporada! Número {n}",
   "rank.noName": "Ponte un nombre para salir en el ránking",
   "rank.publish": "Publica el resultado",
   "rank.error": "No se ha podido conectar al ránking",
