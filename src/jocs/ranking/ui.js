@@ -154,21 +154,19 @@ export function setupRankingUI({
     $('board-menu').hidden = false;
     if (focusClose) $('board-close').focus({ focusVisible: false });
     service().then(m => Promise.all([m, m.me(sid).catch(() => ({})), marks(), seasonal ? m.seasons?.().catch(() => null) : null])).then(async ([m, meState, art, seasons]) => {
-      const activeSeason = boardSeason = seasonBar ? seasonBar.paint(seasons, sid) : null;
+      if (req !== boardReq) return;
+      const activeSeason = boardSeason = seasonBar ? (seasonBar.paint(seasons, sid) ?? sid) : null;
       const fetchPage = (off, lim) => (activeSeason == null ? m.board(off, lim) : m.board(off, lim, activeSeason));
       const s = await openPages(fetchPage, meState.place);
       if (req !== boardReq) return;
       const { place } = meState;
       boardWho = meState.uid !== undefined ? { uid: meState.uid ?? null, name: meState.name ?? null } : null;
       const look = lookOf(art), li = r => boardRow(r, { look, onOpen: () => openCard(r.public_id, activeSeason), cells: rowCells(r), sub: underName(r) });
-      // the top's end: «Carregant-ne més…», a retry, the cap's note; the gap: «…» and its button
       const more = el('li', 'more'), gap = el('li', 'gap'), gapBtn = el('button', 'btn-link');
       gapBtn.type = 'button'; gapBtn.addEventListener('click', loadMore);
       gap.append(el('span', '', '…'), gapBtn);
       list.append(...s.top.map(li), more);
       if (s.near.length) list.append(gap, ...s.near.map(li));
-      // not among the rows (a long tie before it, or a few rows under the first page): the own row apart, as 1.3.0, until a
-      // page brings the real one (loadMore)
       const ghost = place && !s.top.some(r => r.is_self) && !s.near.length ? [el('li', 'gap', '…'), li({ ...place, alias: t('rank.you', { n: place.position }), is_self: true, verified: false })] : null;
       if (ghost) list.append(...ghost);
       note.hidden = s.top.length > 0;
