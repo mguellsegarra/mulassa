@@ -13,7 +13,7 @@ for (const id of PLAYABLE_IDS) {
   const t = FIGURE_TRAITS[id];
   assert(existsSync(new URL(`../../../src/figures/${t.key}/`, import.meta.url)), `${id}: its folder src/figures/${t.key}/`);
   assert(['balloon', 'carretilles', 'esquellot'].includes(t.drumroll), `${id}: a drumroll the HUD draws`);
-  assert(['fem', 'masc'].includes(t.article) && ['mula', 'drac'].includes(t.playCam) && [null, 'sparks'].includes(t.photoE), `${id}: known values`);
+  assert(['fem', 'masc'].includes(t.article) && ['mula', 'drac', 'campanar'].includes(t.playCam) && [null, 'sparks'].includes(t.photoE), `${id}: known values`);
   assert.equal(typeof t.novelty, 'boolean', `${id}: novelty is a yes or no`);
   assert.equal(traitsByKey(t.key), t); assert.equal(idOfKey(t.key), id); assert.equal(traitsOf(id), t);
 }

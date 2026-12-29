@@ -1171,6 +1171,13 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
 @media (max-width: 519px) {
   .hs-fig-row .t { font-size: 16.5px; }
   .hs-fig-new .t { font-size: 17px; }
+  /* Step 2 (with the song summary bar above): tighten rows so all 4 figures + gallery button fit without cutting off the top card */
+  .hs-top:not([hidden]) ~ .hs-scroll-wrap .hs-fig-list { gap: 8px; }
+  .hs-top:not([hidden]) ~ .hs-scroll-wrap .hs-fig-row { min-height: 82px; }
+  .hs-top:not([hidden]) ~ .hs-scroll-wrap .hs-fig-row-art { min-height: 82px; --st: 11px; --hz: 26px; }
+  .hs-top:not([hidden]) ~ .hs-scroll-wrap .hs-fig-row.hs-fig-new { min-height: 102px; }
+  .hs-top:not([hidden]) ~ .hs-scroll-wrap .hs-fig-new .hs-fig-row-art { min-height: 102px; --st: 13px; --hz: 30px; }
+  .hs-top:not([hidden]) ~ .hs-scroll-wrap .hs-fig-row-info { padding: 7px 8px 7px 11px; gap: 2px; }
 }
 @media (max-width: 359px) {
   .hs-fig-row { grid-template-columns: 78px minmax(0, 1fr) auto; min-height: 82px; padding-right: 10px; }
