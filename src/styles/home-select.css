@@ -403,7 +403,7 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   font-weight: 700;
   color: #fff3d6;
   line-height: 1.2;
-  margin-top: 4px;
+  margin-top: 7px;
 }
 .hs-auth-note {
   width: 13px;
@@ -425,7 +425,7 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 6px;
+  margin-top: 5px;
   font-variant-numeric: tabular-nums;
 }
 .hs-meta-pills .hs-pill {
@@ -655,7 +655,7 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   .hs-song .t { font-size: 17px; }
   .hs-credit { font-size: 13px; }
   .hs-meta { font-size: 12px; gap: 2px 8px; }
-  .hs-meta-pills { flex-wrap: nowrap; gap: 5px; margin-top: 5px; }
+  .hs-meta-pills { flex-wrap: nowrap; gap: 5px; margin-top: 4px; }
   .hs-meta-pills .hs-pill { padding: 2px 6px; font-size: 11px; gap: 4px; white-space: nowrap; }
   .hs-song-hero { padding: 12px 10px 10px 12px; gap: 8px; }
   .hs-cover-art { flex: 0 0 68px; width: 68px; height: 68px; }
