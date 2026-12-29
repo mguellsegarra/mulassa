@@ -60,7 +60,9 @@ export function createSeasonBar(sheet, { t, onPick }) {
     }
     const active = list.find(s => s.id === selectedId) ?? list[0];
     const multi = list.length > 1;
+    const hadFocus = tabs.contains(document.activeElement);
     tabs.hidden = !multi;
+    let activeBtn = null;
     if (multi) {
       tabs.replaceChildren(...list.map(s => {
         const b = document.createElement('button');
@@ -69,10 +71,11 @@ export function createSeasonBar(sheet, { t, onPick }) {
         b.setAttribute('role', 'tab');
         b.setAttribute('aria-selected', String(s.id === active.id));
         b.textContent = localizeSeasonName(s.name, t);
-        if (s.id === active.id) b.classList.add('on');
+        if (s.id === active.id) { b.classList.add('on'); activeBtn = b; }
         b.addEventListener('click', () => { if (s.id !== active.id) onPick(s.id); });
         return b;
       }));
+      if (hadFocus && activeBtn) activeBtn.focus({ focusVisible: false });
     } else {
       tabs.replaceChildren();
     }

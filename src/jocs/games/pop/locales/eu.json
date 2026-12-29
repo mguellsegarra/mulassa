@@ -40,7 +40,7 @@
   },
   "rank.close": "Itxi",
   "rank.place": "{n}. postuan zaude",
-  "rank.newBest": "Marka berria! {n}. postua",
+  "rank.newBest": "Denboraldiko marka berria! {n}. postua",
   "rank.noName": "Aukeratu izena sailkapenerako",
   "rank.publish": "Argitaratu emaitza",
   "rank.error": "Ezin da sailkapenera konektatu",

@@ -40,7 +40,7 @@
   },
   "rank.close": "Chiudi",
   "rank.place": "Sei al posto {n}",
-  "rank.newBest": "Nuovo record! Posto {n}",
+  "rank.newBest": "Nuovo record di stagione! Posto {n}",
   "rank.noName": "Scegli un nome per la classifica",
   "rank.publish": "Pubblica il risultato",
   "rank.error": "Connessione alla classifica fallita",

@@ -40,7 +40,7 @@
   },
   "rank.close": "Close",
   "rank.place": "You’re number {n}",
-  "rank.newBest": "New best! Number {n}",
+  "rank.newBest": "New season best! Number {n}",
   "rank.noName": "Choose a name to join the leaderboard",
   "rank.publish": "Post score",
   "rank.error": "Can’t connect to the leaderboard",

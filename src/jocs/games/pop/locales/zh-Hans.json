@@ -39,7 +39,7 @@
   },
   "rank.close": "关闭",
   "rank.place": "你排在第{n}名",
-  "rank.newBest": "新纪录！第{n}名",
+  "rank.newBest": "赛季新纪录！第{n}名",
   "rank.noName": "取个名字就能上榜",
   "rank.publish": "发布成绩",
   "rank.error": "无法连接排行榜",

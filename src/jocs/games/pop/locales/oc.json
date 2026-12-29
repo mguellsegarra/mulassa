@@ -40,7 +40,7 @@
   },
   "rank.close": "Barra",
   "rank.place": "Ès eth numèro {n} deth classament",
-  "rank.newBest": "Nau recòrd! Numèro {n}",
+  "rank.newBest": "Nau recòrd de sason! Numèro {n}",
   "rank.noName": "Triga un nòm entath classament",
   "rank.publish": "Publica eth resultat",
   "rank.error": "Non s’a pogut connectar ath classament",

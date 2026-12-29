@@ -40,7 +40,7 @@
   },
   "rank.close": "Tanca",
   "rank.place": "Ets el número {n} del rànquing",
-  "rank.newBest": "Nou rècord! Número {n} del rànquing",
+  "rank.newBest": "Nou rècord de temporada! Número {n} del rànquing",
   "rank.noName": "Posa’t un nom per sortir al rànquing",
   "rank.publish": "Publica el resultat",
   "rank.error": "No s’ha pogut connectar al rànquing",

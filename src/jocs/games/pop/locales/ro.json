@@ -41,7 +41,7 @@
   },
   "rank.close": "Închide",
   "rank.place": "Ești pe locul {n}",
-  "rank.newBest": "Record nou! Locul {n}",
+  "rank.newBest": "Record nou de sezon! Locul {n}",
   "rank.noName": "Alege un nume pentru clasament",
   "rank.publish": "Publică rezultatul",
   "rank.error": "Conexiunea la clasament a eșuat",
