@@ -7,7 +7,10 @@ import * as THREE from 'three';
 // separate scene so a decorative release pool fails even if initially hidden.
 const scene = new THREE.Scene(), G = { finale: true };
 const sun = new THREE.DirectionalLight(), hemi = new THREE.HemisphereLight();
-const context = vm.createContext({ THREE, scene, G, sun, hemi, LIGHT: { sky: '#fff0dc', sun: '#ffe6bd' },
+const selectedFigure = { id: 'mulassa-valls' };
+const context = vm.createContext({ THREE, scene, G, sun, hemi, selectedFigure,
+  traitsOf: id => ({ calmFinale: id === 'gegant-campanar-valls' }),
+  LIGHT: { sky: '#fff0dc', sun: '#ffe6bd' },
   renderProfile: { fireworks: 700 }, dummy: new THREE.Object3D(),
   rnd: (a, b) => (a + b) / 2, pick: values => values[0],
 });
@@ -19,6 +22,10 @@ assert.deepEqual(scene.children, [fireworks], 'the finale allocates only its fir
 run('animFinaleLights(0.1); firework(); animFireworks(1 / 60);');
 assert(fireworks.visible && fireworks.count > 0, 'the retained fireworks still burst');
 assert.notEqual(hemi.intensity, 1.6, 'the retained finale lights still pulse');
+selectedFigure.id = 'gegant-campanar-valls';
+run('animFinaleLights(0.1);');
+assert.equal(hemi.intensity, 1.6, 'calmFinale figures skip the per-beat hemisphere flash');
+selectedFigure.id = 'mulassa-valls';
 run('for (let i = 0; i < 180; i++) animFireworks(1 / 60);');
 assert.equal(fireworks.visible, false, 'the retained sparks expire');
 assert.deepEqual(scene.children, [fireworks], 'running the celebration never adds decorative release objects');

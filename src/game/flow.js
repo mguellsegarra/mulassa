@@ -257,6 +257,7 @@ export function finish(reason) {
   G.newRecord = !AUTOPLAY && !FROM && !Q.has('canco') && STARS < 0 && reason !== 'collapse' && beatsRecord(value, recordScore, G.previous);
   if (G.newRecord && !FINAL) saveSongRecord(store, selectedSong, G.diff, value, G.score, G.maxCombo);
   if (!FINAL && reason !== 'collapse') markSeen(store, selectedFigure);
+  G.finale = G.doublePoints = false; // stop finale lighting before the song clock stops so results don't jump
   G.state = 'results';
   G.resT = clock;
   const run = { figureId: selectedFigure.id, version: G.figureVersion, score: recordScore, pct: Math.round(value), diff: G.diff, reason: G.reason, stars: G.stars, newRecord: G.newRecord, maxCombo: G.maxCombo, t: G.resT, practice: false,

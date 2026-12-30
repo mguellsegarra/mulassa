@@ -25,25 +25,26 @@ export const FIGURE_TRAITS = Object.freeze({
     reelCalm: false,
     novelty: false, // the selector's newest figure: first in the strip, its card shining, until it is played (ui/select-ui.js)
     frameLength: true, // the selector and showreel frame her by her length, whatever her heading (scene/cameras.js): turned side on at once she outgrew a phone's frame
+    calmFinale: false, // daytime finale without the per-beat hemisphere brightness flash (scene/fx.js)
   }),
   'drac-valls': Object.freeze({
     sceneScale: 6.0 * 0.492 / 4.03, sceneReach: 6.0 * 0.492 / 4.03, domTheme: 'fig-drac',
     key: 'drac', drumroll: 'carretilles', article: 'masc', cardFile: 'drac-de-valls.jpg', cardAlt: 'hud.card.altDrac',
     shareKey: null, shareLines: 'services.share.drac.', shareEmoji: '🐉', playCam: 'drac', wideClearance: true, photoE: 'sparks',
-    photoBody: 'drac', springs: false, splashHost: false, splashPartner: true, splashSolo: false, landing: 0.9, frameLength: false, reelCalm: false, novelty: false,
+    photoBody: 'drac', springs: false, splashHost: false, splashPartner: true, splashSolo: false, landing: 0.9, frameLength: false, reelCalm: false, novelty: false, calmFinale: false,
   }),
   'bou-tradicional-valls': Object.freeze({
     sceneScale: 0.8, sceneReach: 0.9, domTheme: 'fig-bou',
     key: 'bou', drumroll: 'esquellot', article: 'masc', cardFile: 'bou-tradicional-de-valls.jpg', cardAlt: 'hud.card.altBou',
     shareKey: 'services.share.bou', shareLines: null, shareEmoji: null, playCam: 'mula', wideClearance: false, photoE: null,
     // reelCalm: the selector's showreel camera follows it slowly (scene/cameras.js)
-    photoBody: 'bou', springs: false, splashHost: false, splashPartner: false, splashSolo: true, landing: 0.9, frameLength: false, reelCalm: true, novelty: false,
+    photoBody: 'bou', springs: false, splashHost: false, splashPartner: false, splashSolo: true, landing: 0.9, frameLength: false, reelCalm: true, novelty: false, calmFinale: false,
   }),
   'gegant-campanar-valls': Object.freeze({
     sceneScale: 5.5 / 4.03, sceneReach: 0.9, domTheme: 'fig-campanar',
     key: 'campanar', drumroll: 'balloon', article: 'masc', cardFile: 'gegant-del-campanar-de-valls.jpg', cardAlt: 'hud.card.altCampanar',
     shareKey: 'services.share.campanar', shareLines: null, shareEmoji: null, playCam: 'campanar', wideClearance: false, photoE: null,
-    photoBody: 'campanar', springs: false, splashHost: false, splashPartner: false, splashSolo: true, landing: 1.1, frameLength: false, reelCalm: false, novelty: true, tallThumb: true,
+    photoBody: 'campanar', springs: false, splashHost: false, splashPartner: false, splashSolo: true, landing: 1.1, frameLength: false, reelCalm: false, novelty: true, tallThumb: true, calmFinale: true,
   }),
 });
 // The Bou and its online board ship in 1.4.0; apply the board migration before the client.

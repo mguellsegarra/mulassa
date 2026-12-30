@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { rnd, pick } from './models.js';
 import { G } from '../game/state.js';
+import { selectedFigure } from '../game/figure-song.js';
+import { traitsOf } from '../figures/index.js';
 import { sun, hemi, LIGHT, renderProfile, scene } from './stage.js';
 import { dummy } from './confetti.js';
 
@@ -9,6 +11,13 @@ let finaleDim = 0; // a figure's night (0-1) keeps the finale's lights low and h
 export const setFinaleDim = v => { finaleDim = v; };
 export function animFinaleLights(beat) {
   if (G.finale) {
+    if (traitsOf(selectedFigure.id).calmFinale) {
+      // Bright daytime figures (e.g. Campanar) skip the +64% per-beat brightness flash and keep a gentle hue shift.
+      sun.color.setHSL((beat * 0.13) % 1, 0.35, 0.86);
+      hemi.color.setHSL((beat * 0.13 + 0.5) % 1, 0.30, 0.92);
+      hemi.intensity = 1.6 * (1 - 0.95 * finaleDim);
+      return;
+    }
     const pulse1 = Math.max(0, 1 - (beat % 1) * 3);
     sun.color.setHSL((beat * 0.13) % 1, 0.55, 0.78); // (lighter than a full colour: at 0.62 the plaça read as night)
     hemi.color.setHSL((beat * 0.13 + 0.5) % 1, 0.5, 0.88);

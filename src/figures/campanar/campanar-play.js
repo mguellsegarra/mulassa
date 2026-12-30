@@ -192,17 +192,18 @@ export function animPlayableCampanar(dt, beat, live, reel) {
   } else {
     if (CAMPANAR_LIVE.parked) { CAMPANAR_LIVE.parked = false; CAMPANAR_JUMP.air = CAMPANAR_JUMP.airV = 0; }
     const activeBeat = reel ? REEL.beat : REEL_STILL.on || G.state === 'splash' ? stillBeat('gegant-campanar-valls', beat) : beat;
-    if (!G.collapseT || reel) CAMPANAR_ST.danceBeat = activeBeat;
+    // Freeze danceBeat on results so stopping audio (beat -> clock / BEAT) never snaps the giant to a different phrase.
+    if ((G.state !== 'results' || reel) && (!G.collapseT || reel)) CAMPANAR_ST.danceBeat = activeBeat;
     if (src === 'prac') {
       input.beat = beat; input.amp = 0.4; input.level = 0;
     } else {
       const p = CAMPANAR_PATH(song, songTimeAtBeat(CAMPANAR_ST.danceBeat));
-      const travelScale = src === 'play' || reel ? 1 : 0.35;
+      const travelScale = src === 'play' || src === 'results' || reel ? 1 : 0.35;
       tx = (p.x * CAMPANAR_COS + p.z * CAMPANAR_SIN) * travelScale;
       tz = (-p.x * CAMPANAR_SIN + p.z * CAMPANAR_COS) * travelScale;
       vx = (p.vx * CAMPANAR_COS + p.vz * CAMPANAR_SIN) * travelScale;
       vz = (-p.vx * CAMPANAR_SIN + p.vz * CAMPANAR_COS) * travelScale;
-      tyaw = FRONT + p.yaw; omega = G.paused || col > 0.5 ? 0 : p.vyaw;
+      tyaw = FRONT + p.yaw; omega = G.paused || G.state === 'results' || col > 0.5 ? 0 : p.vyaw;
       input.beat = CAMPANAR_ST.danceBeat; input.amp = p.amp; input.level = p.level;
       input.bow = p.bow; input.hop = p.hop;
     }

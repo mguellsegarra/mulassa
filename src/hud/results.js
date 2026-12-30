@@ -7,7 +7,7 @@ import { sheets } from '../ui/sheets.js';
 import { G, clock } from '../game/state.js';
 import { H, W, HH, SAFE, K } from './canvas.js';
 import { panel, text, textWidth } from './primitives.js';
-import { C, devScale, sprite } from './sprites.js';
+import { C, devScale, sprite, setSpriteBudget } from './sprites.js';
 import { trf } from '../game/figure-theme.js';
 import { elastic } from './praise.js';
 import { sparkle, tipChip } from './title.js';
@@ -57,6 +57,35 @@ function resultStars(n, x, y, r, t) {
   H.save(); H.setTransform(1, 0, 0, 1, 0, 0); H.drawImage(sp.c, Math.floor(ox), Math.floor(oy)); H.restore();
   drawStars(H, n, x, y, r, t, true);
 }
+// Pre-paint the static results labels in spare frames so the first results frame does not build ~20 text sprites at once.
+export const resultsWarmups = () => {
+  const pw = Math.min(340, W - 20);
+  return [
+    () => {
+      setSpriteBudget(8);
+      text(RES.clearTitle, 0, 0, Math.min(16, (pw - 20) / 16), C.gold);
+      text(RES.clearSub, 0, 0, Math.min(9, (pw - 20) / textWidth(RES.clearSub, 1)), C.cream);
+      text(RES.failTitle, 0, 0, Math.min(16, (pw - 20) / 16), C.blue);
+      text(RES.failSub, 0, 0, Math.min(9, (pw - 20) / textWidth(RES.failSub, 1)), C.cream);
+    },
+    () => {
+      setSpriteBudget(8);
+      text(RES.good, 0, 0, 9, C.cream, 'left');
+      text(RES.miss, 0, 0, 9, C.blue, 'left');
+      text(RES.streak, 0, 0, 9, C.pink, 'left');
+      text(RES.points, 0, 0, 9, C.score, 'left');
+      text(RES.hits, 0, 0, 9, C.cream, 'left');
+      text(RES.best, 0, 0, 9, C.cream, 'left');
+      text(RES.congrats, 0, 0, 7.5, C.gold);
+      text(RES.advice, 0, 0, 7.5, '#5fd4c8');
+    },
+    () => {
+      setSpriteBudget(8);
+      text(SITE_LABEL, 0, 0, 7, '#e8d8b8');
+      text(RES.back[COARSE.matches ? 0 : 1], 0, 0, 10.5, C.gold);
+    },
+  ];
+};
 export function drawResults() {
   H.fillStyle = 'rgba(42,26,16,0.4)'; H.fillRect(0, 0, W, HH);
   const lost = G.reason === 'collapse'; // a collapse is a defeat: no stars, no quality % (they would read as a pass)
