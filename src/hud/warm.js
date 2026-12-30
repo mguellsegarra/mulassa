@@ -9,6 +9,7 @@ import { bigWord } from './praise.js';
 import { W } from './canvas.js';
 import { streakWarmups, rollWarmups } from './lane.js';
 import { pillWarmups } from './top.js';
+import { resultsWarmups } from './results.js';
 
 fontsReady.then(() => warmStart()); // the splash waits for a tap: time to paint them (after the web fonts: they reset sprites)
 export function warmStart() {
@@ -17,5 +18,5 @@ export function warmStart() {
   warmups.push(() => text(tr('hud.banner.ready'), 0, 0, BANNER.ready(), C.cream),
     ...['3', '2', '1'].map(n => () => bigWord(n, 0, 0, 1, BANNER.count, 0, W - 12, BANNER.big())),
     () => bigWord(tr('hud.banner.go'), 0, 0, 1, BANNER.goCols, -0.05, W - 12, BANNER.go()), ...streakWarmups(), ...pillWarmups());
-  if (G.state === 'splash' || G.state === 'play') warmups.push(...rollWarmups());
+  if (G.state === 'splash' || G.state === 'play') warmups.push(...rollWarmups(), ...resultsWarmups());
 }
