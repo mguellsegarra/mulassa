@@ -14,7 +14,7 @@ console.log(`gl budget: ${soft ? 'software' : 'real GPU'} WebGL`);
 // figure at the selector and in play, measured plus HEADROOM. Raise one only for a deliberate new draw, and say so in docs/agents/graphics.md.
 const DRAWS = { selector: { minimal: 38, low: 38, medium: 60, high: 63 }, play: { minimal: 37, low: 38, medium: 60, high: 63 } };
 const HEADROOM = 4, MAX_PROGRAMS = 90, LEVELS = { minimal: -1, low: 0, medium: 1, high: 2 };
-const FIGURES = ['mulassa-valls', 'drac-valls', 'bou-tradicional-valls'];
+const FIGURES = ['mulassa-valls', 'drac-valls', 'bou-tradicional-valls', 'gegant-campanar-valls'];
 
 const server = await createServer({ root: fileURLToPath(new URL('../..', import.meta.url)), logLevel: 'silent', server: { port: 0, strictPort: false },
   plugins: [{ name: 'release-bou', transform: (code, id) => id.endsWith('src/figures/index.js') ? code.replace("new Set(['bou-tradicional-valls'])", 'new Set([])') : null }] });
@@ -69,7 +69,7 @@ const out = [], worst = { selector: {}, play: {} };
 const note = (where, name, s) => { worst[where][name] = Math.max(worst[where][name] ?? 0, s.draws); };
 try {
   { // selector: every figure at every profile; the second round (and the return to the start) must match the first
-    const page = await open('');
+    const page = await open('&step=figures');
     await page.keyboard.press('Enter'); // the splash's tap
     await page.waitForFunction(() => window.__dbg.G.state === 'select', null, { timeout: 30000 });
     // The budget is the selector with its UI: a pointer move now and then keeps the idle screen (and the Drac's night and fire on
@@ -79,13 +79,13 @@ try {
       const g = (await page.evaluate(() => window.__perfLive())).geos; calm = g === last ? calm + 1 : 0; last = g;
     }
     const pick = async id => {
-      // each figure's own song row on step 1 selects that figure; clicking the already-selected row would advance to step 3
+      // step 1 in figures mode lists every playable figure (including ones without their own song); clicking the selected row would advance to step 2
       await page.evaluate(i => {
-        const el = document.querySelector(`#home-select [data-song-id="${i}"]`);
-        if (!el) throw new Error(`song row not found: ${i}`);
+        const el = document.querySelector(`#home-select [data-fig-id="${i}"]`);
+        if (!el) throw new Error(`figure row not found: ${i}`);
         if (el.getAttribute('aria-selected') !== 'true') el.click();
       }, id);
-      await page.waitForFunction(want => document.querySelector('#home-select [data-song-id][aria-selected="true"]')?.dataset.songId === want, id, { timeout: 10000 });
+      await page.waitForFunction(want => document.querySelector('#home-select [data-fig-id][aria-selected="true"]')?.dataset.figId === want, id, { timeout: 10000 });
     };
     const round = async () => { const seen = {}; for (const id of FIGURES) { await pick(id); for (const name of Object.keys(LEVELS)) seen[`${id} ${name}`] = await sample(page, name); } return seen; };
     for (const id of FIGURES) { await pick(id); await sample(page, 'medium'); } // warms: a first visit builds some things lazily
@@ -108,7 +108,7 @@ try {
     clearInterval(awake);
     assert.deepEqual(page.errors, []);
   }
-  for (const [figura, id] of [['mulassa', FIGURES[0]], ['drac', FIGURES[1]]]) { // in play: the lane, the colla, the effects
+  for (const [figura, id] of [['mulassa', FIGURES[0]], ['drac', FIGURES[1]], ['campanar', FIGURES[3]]]) { // in play: the lane, the colla, the effects
     const page = await open(`&autoplay&from=40&figura=${figura}`);
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => window.__dbg.G.state === 'select', null, { timeout: 30000 });
