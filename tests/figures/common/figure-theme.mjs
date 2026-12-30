@@ -17,12 +17,12 @@ function themed(s) { // the text as the selected figure says it (cached: the HUD
 
 // A minimal page: the elements the theme touches, as index.html marks them.
 const el = (text, extra = {}) => ({ textContent: text, dataset: {}, attrs: { ...extra }, getAttribute(k) { return this.attrs[k]; }, setAttribute(k, v) { this.attrs[k] = v; } });
-const word = el('GUA'), aria = el('', { 'aria-label': 'GUA, esquerra' }), legend = el('GUAPA!'), anim = el('index.html fallback text'), padWord = el('PA'), face = { dataset: {}, innerHTML: '<path fill="#c0283c"/>' };
+const word = el('GUA'), aria = el('', { 'aria-label': 'GUA, esquerra' }), noteBoth = el('GUAPA'), legend = el('GUAPA!'), anim = el('index.html fallback text'), padWord = el('PA'), face = { dataset: {}, innerHTML: '<path fill="#c0283c"/>' };
 padWord.dataset.w = 'PA';
 const props = new Map(), classes = new Set();
 const themed = { classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) }, style: { setProperty: (k, v) => props.set(k, v), removeProperty: k => props.delete(k) } }; // the theme's readers (#pad, the legend, the sync pad), never <body>
 globalThis.document = {
-  querySelectorAll: sel => sel === '#pad, #controls-legend, #sync-pad' ? [themed] : sel.startsWith('#pad .gua [') ? [word] : sel.startsWith('#pad .pa [') ? [padWord] : sel === '#controls-legend .note.guapa + span [data-fig]' ? [legend] : sel === '#controls-legend small[data-fig]' ? [anim] : sel === '#pad .gua' ? [aria] : sel === '#howto-portrait' ? [face] : [],
+  querySelectorAll: sel => sel === '#pad, #controls-legend, #sync-pad' ? [themed] : sel.startsWith('#pad .gua [') ? [word] : sel.startsWith('#pad .pa [') ? [padWord] : sel === '#controls-legend .note.guapa' ? [noteBoth] : sel === '#controls-legend .note.guapa + span [data-fig]' ? [legend] : sel === '#controls-legend small[data-fig]' ? [anim] : sel === '#pad .gua' ? [aria] : sel === '#howto-portrait' ? [face] : [],
 };
 const { setFigureSong } = await import('../../../src/game/figure-song.js');
 const T = await import('../../../src/game/figure-theme.js'), { trf, practiceText } = T;
@@ -122,4 +122,10 @@ assert.equal(aria.attrs['aria-label'], 'GUA, esquerra'); assert.equal(anim.textC
 assert.deepEqual(T.figThemes.bou.chant, [['BOOOUUUUU!', 0, 3.4, 0.12]]);
 assert.deepEqual(['input.left', 'input.right', 'hit.both'].map(k => trf(k, 'bou')), ['BRA', 'MA', 'BRAMA!']);
 assert(lum(T.figThemes.bou.colors.gua) > 2.5 * lum(T.figThemes.bou.colors.pa), 'BRA and MA differ in lightness, not only hue');
+T.setFigureTheme('campanar');
+assert.equal(noteBoth.textContent, 'NING\nNANG', 'compound double note stacks in the help legend');
+assert.equal(noteBoth.dataset.stacked, '', 'stacked flag set on compound double note');
+T.setFigureTheme('mulassa');
+assert.equal(noteBoth.textContent, 'GUAPA');
+assert.equal('stacked' in noteBoth.dataset, false, 'stacked flag cleared for single-word double note');
 console.log('figure-theme ok');

@@ -26,7 +26,12 @@ const apply = t => {
     for (const name of figureDomClasses) b.classList.toggle(name, name === themeClass);
     for (const [k, v] of Object.entries(VARS)) themeClass ? b.style.setProperty(v, t.colors[k]) : b.style.removeProperty(v);
   }
-  for (const [selector, key] of figureDomText) document.querySelectorAll(selector).forEach(el => { el.textContent = trf(key); if (el.dataset.w) el.dataset.w = el.textContent; });
+  for (const [selector, key] of figureDomText) document.querySelectorAll(selector).forEach(el => {
+    const val = trf(key), stacked = key === 'input.both' && val.includes('-');
+    el.textContent = stacked ? val.replace('-', '\n') : val;
+    if (key === 'input.both') stacked ? (el.dataset.stacked = '') : delete el.dataset.stacked;
+    if (el.dataset.w) el.dataset.w = el.textContent;
+  });
   document.querySelectorAll('#howto-portrait').forEach(face => { // «Com es juga»'s ÀNIM row: the HUD's portrait of who dances
     face.dataset.base ??= face.innerHTML;
     face.innerHTML = themeClass ? portraitSvg({ id: idOfKey(t.id) }) : face.dataset.base;
