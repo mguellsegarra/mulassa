@@ -630,3 +630,26 @@ console.log('view mode ok');
   assert(order.indexOf('big') > Math.max(order.lastIndexOf('tail'), order.lastIndexOf('roll')), `doubles over the hold's tail and the roll's bar (${order})`);
 }
 console.log('lane doubles over tails and bars ok');
+
+// Compound double-note labels (e.g. NING-NANG) stack on two lines instead of shrinking to an unreadable single line.
+{
+  const draws = JSON.parse(run(`(() => {
+    const prevTheme = figTheme.id, savedText = text, out = { campanar: [], mulassa: [] };
+    text = (s, x, y, sz) => out[figTheme.id].push({ s, x, y, sz });
+    try {
+      setFigureTheme('campanar');
+      noteDisc('B', 100, 50, 14, true);
+      setFigureTheme('mulassa');
+      noteDisc('B', 100, 50, 14, true);
+    } finally {
+      text = savedText;
+      setFigureTheme(prevTheme);
+    }
+    return JSON.stringify(out);
+  })()`));
+  assert.deepEqual(draws.campanar.map(d => d.s), ['NING', 'NANG'], 'compound label stacks into two lines');
+  assert(draws.campanar[0].y < 50 && draws.campanar[1].y > 50, 'stacked lines straddle disc centre');
+  assert(draws.campanar[0].sz >= 6.5 && draws.campanar[1].sz >= 6.5, `stacked lines stay legible (${draws.campanar[0].sz})`);
+  assert.deepEqual(draws.mulassa.map(d => [d.s, d.sz]), [['GUAPA', 6.5]], 'single-word double label unchanged');
+}
+console.log('compound double note label ok');
