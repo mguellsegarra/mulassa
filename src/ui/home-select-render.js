@@ -133,8 +133,8 @@ export function songRowHtml(entry, { selected, isNew, best, records, standing, r
   const accent = entry.accent || '#ffcf4f';
   const composer = entry.composerKey ? tr(entry.composerKey) : entry.composer;
   const rehearsal = entry.rankedFrom > Date.now(); // played before its board opens: records stay on this device
-  const badgeHtml = rehearsal ? `<span class="hs-chip-new hs-chip-rehearsal">${HS_TXT.rehearsal}</span>`
-    : isNew ? `<span class="hs-chip-new">${HS_TXT.badgeNew}</span>` : '';
+  const badgeHtml = (isNew ? `<span class="hs-chip-new">${HS_TXT.badgeNew}</span>` : '')
+    + (rehearsal ? `<span class="hs-chip-new hs-chip-rehearsal">${HS_TXT.rehearsal}</span>` : '');
   const creditHtml = composer
     ? `<div class="hs-credit">${NOTE_MINI_SVG}<span class="hs-credit-t">${escapeHtml(composer)}${entry.year ? `<em>${escapeHtml(String(entry.year))}</em>` : ''}</span></div>`
     : '';

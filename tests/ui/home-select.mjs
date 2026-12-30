@@ -48,6 +48,9 @@ const medleySong = songById('medley-nadalenc');
   assert(medleyHtml.includes('data-open-board'), 'Medley Nadalenc has a public board before a dancer is chosen');
   assert(!medleyHtml.includes(HS_TXT.localOnly));
   assert(medleyHtml.includes('hs-chip-new'), 'novelty song renders the new badge');
+  const rehearsalNewHtml = songRowHtml({ ...medleySong, rankedFrom: Date.now() + 60_000 }, { selected: false, isNew: true, best: null, standing: null, ranked: true });
+  assert(rehearsalNewHtml.includes(`<span class="hs-chip-new">${HS_TXT.badgeNew}</span>`) && rehearsalNewHtml.includes('hs-chip-rehearsal'),
+    'novelty song before rankedFrom renders both the new and rehearsal badges');
 
   const boardLocal = songBoardHtml(medleySong, null, null, { ranked: false });
   assert(!boardLocal.includes('data-open-board') && boardLocal.includes(HS_TXT.localOnly));
