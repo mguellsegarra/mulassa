@@ -5,11 +5,11 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 const html = readFileSync('index.html', 'utf8'), main = readFileSync('tap/index.html', 'utf8');
 const ids = [...html.matchAll(/data-game="([\w-]+)"/g)].map(m => m[1]);
-assert.deepEqual(ids, ['alchemy', 'tap', 'pop', 'memory', 'lane'], 'games home card order');
+assert.deepEqual(ids, ['tap', 'alchemy', 'pop', 'memory', 'lane'], 'games home card order');
 const ribbons = [...html.matchAll(/data-game="([\w-]+)"[\s\S]*?<\/a>/g)].filter(m => m[0].includes('class="ribbon"')).map(m => m[1]);
-assert.deepEqual(ribbons, ['alchemy'], 'only Alchemy carries the Nou! ribbon');
+assert.deepEqual(ribbons, [], 'no game carries the Nou! ribbon');
 for (const id of ids.filter(i => !i.startsWith('aviat-'))) assert(html.includes(`<a class="game-card" href="/${id}/" data-chooses data-game="${id}"`), `${id}'s card is a real link to its page`);
-assert(/<a id="games-hero-play" href="\/alchemy\/"/.test(html), '«Juga» defaults to the first card');
+assert(/<a id="games-hero-play" href="\/tap\/"/.test(html), '«Juga» defaults to the first card');
 assert(!ids.includes('lliure'), 'free play is not a card: its door is the help sheet\'s #howto-walk');
 assert(main.includes('id="howto-walk"'), 'free play keeps a way in');
 for (const id of ids) {
