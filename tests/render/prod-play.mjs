@@ -28,39 +28,55 @@ try {
   await page.waitForFunction(() => window.__dbg.G.state === 'select', null, { timeout: 30000 });
   // an unanswered language tip must not outlive the splash: it covers the dock's button and takes its tap
   assert(await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(!document.getElementById('lang-tip')))))), 'the language tip is gone with the splash');
-  // wait for the 3-step song-first home selector to mount on step 1 (songs)
-  await page.waitForFunction(() => {
+  // wait for the 3-step home selector to mount on step 1 (figures before Hivern 2027, songs from 1 Jan 2027 00:00 Madrid)
+  const winter = Date.now() >= Date.parse('2027-01-01T00:00:00+01:00');
+  const firstStep = winter ? 'songs' : 'figures';
+  const firstAttr = winter ? 'data-song-id' : 'data-fig-id';
+  await page.waitForFunction(([step, attr]) => {
     const el = document.getElementById('select');
-    return el?.hasAttribute('data-home-v2') && el.dataset.step === 'songs'
-      && document.querySelector('#home-select [data-song-id][aria-selected="true"]');
-  }, null, { timeout: 30000 });
-  const selectedSong = () => page.evaluate(() => document.querySelector('#home-select [data-song-id][aria-selected="true"]')?.dataset.songId);
-  const selectSong = async id => {
-    if (await selectedSong() === id) return;
-    await page.click(`#home-select [data-song-id="${id}"]`);
-    await page.waitForFunction(want => document.querySelector('#home-select [data-song-id][aria-selected="true"]')?.dataset.songId === want, id, { timeout: 10000 });
+    return el?.hasAttribute('data-home-v2') && el.dataset.step === step
+      && document.querySelector(`#home-select [${attr}][aria-selected="true"]`);
+  }, [firstStep, firstAttr], { timeout: 30000 });
+  const selectedItem = attr => page.evaluate(a => document.querySelector(`#home-select [${a}][aria-selected="true"]`)?.getAttribute(a), attr);
+  const selectItem = async (attr, id) => {
+    if (await selectedItem(attr) === id) return;
+    await page.click(`#home-select [${attr}="${id}"]`);
+    await page.waitForFunction(([a, want]) => document.querySelector(`#home-select [${a}][aria-selected="true"]`)?.getAttribute(a) === want, [attr, id], { timeout: 10000 });
   };
   const bouPending = UNRELEASED_IDS.has('bou-tradicional-valls');
-  assert.equal(await selectedSong(), 'medley-nadalenc', 'the song list opens on the Medley Nadalenc, first in the list');
-  assert.equal(await page.evaluate(() => document.getElementById('hs-sec').hidden), true, 'the back button is hidden on the songs step');
-  assert.equal(await page.evaluate(() => document.getElementById('hs-pri').disabled), false, 'the primary button is enabled on the songs step');
-  // the Medley opens step 2 (playable figures): the Bou appears there if and only if UNRELEASED_IDS leaves it released
-  await selectSong('medley-nadalenc');
-  await page.click('#hs-pri');
-  await page.waitForFunction(() => document.getElementById('select')?.dataset.step === 'figures', null, { timeout: 10000 });
-  assert.equal(await page.evaluate(() => document.getElementById('hs-sec').hidden), false, 'the back button is visible on the figures step');
-  assert.equal(await page.evaluate(() => Boolean(document.querySelector('#home-select [data-fig-id="bou-tradicional-valls"]'))), !bouPending, 'the production selector follows the Bou release switch');
-  await page.click('#hs-sec');
-  await page.waitForFunction(() => document.getElementById('select')?.dataset.step === 'songs', null, { timeout: 10000 });
-  const targetSong = bouPending ? 'mulassa-valls' : 'bou-tradicional-valls';
-  await selectSong(targetSong);
-  assert.equal(await selectedSong(), targetSong, 'the target song is selected');
-  // wait until the primary button rests on screen before tapping it
-  await page.waitForFunction(() => {
+  const targetId = bouPending ? 'mulassa-valls' : 'bou-tradicional-valls';
+  assert.equal(await page.evaluate(() => document.getElementById('hs-sec').hidden), true, 'the back button is hidden on step 1');
+  assert.equal(await page.evaluate(() => document.getElementById('hs-pri').disabled), false, 'the primary button is enabled on step 1');
+  const waitPriReady = () => page.waitForFunction(() => {
     const b = document.getElementById('hs-pri'), r = b.getBoundingClientRect(), y = Math.round(r.top);
     const still = y === window.__nextY; window.__nextY = y;
     return !b.disabled && still && r.bottom <= innerHeight;
   }, null, { timeout: 10000, polling: 100 });
+  if (winter) {
+    assert.equal(await selectedItem('data-song-id'), 'aligot', 'from Hivern 2027 the song list opens on Aligot, first in the list');
+    await page.click('#hs-pri');
+    await page.waitForFunction(() => document.getElementById('select')?.dataset.step === 'figures', null, { timeout: 10000 });
+    assert.equal(await page.evaluate(() => document.getElementById('hs-sec').hidden), false, 'the back button is visible on the figures step');
+    assert.equal(await page.evaluate(() => Boolean(document.querySelector('#home-select [data-fig-id="bou-tradicional-valls"]'))), !bouPending, 'the production selector follows the Bou release switch');
+    await page.click('#hs-sec');
+    await page.waitForFunction(() => document.getElementById('select')?.dataset.step === 'songs', null, { timeout: 10000 });
+    await selectItem('data-song-id', targetId);
+    assert.equal(await selectedItem('data-song-id'), targetId, 'the target song is selected');
+  } else {
+    assert.equal(await selectedItem('data-fig-id'), 'gegant-campanar-valls', 'before Hivern 2027 the selector opens on Gegant del Campanar');
+    assert.equal(await page.evaluate(() => Boolean(document.querySelector('#home-select [data-fig-id="bou-tradicional-valls"]'))), !bouPending, 'the production selector follows the Bou release switch');
+    await page.click('#hs-pri');
+    await page.waitForFunction(() => document.getElementById('select')?.dataset.step === 'songs', null, { timeout: 10000 });
+    assert.equal(await page.evaluate(() => document.getElementById('hs-sec').hidden), false, 'the back button is visible on the songs step');
+    await page.click('#hs-sec');
+    await page.waitForFunction(() => document.getElementById('select')?.dataset.step === 'figures', null, { timeout: 10000 });
+    await selectItem('data-fig-id', targetId);
+    assert.equal(await selectedItem('data-fig-id'), targetId, 'the target figure is selected');
+    await waitPriReady();
+    await page.click('#hs-pri');
+    await page.waitForFunction(() => document.getElementById('select')?.dataset.step === 'songs', null, { timeout: 10000 });
+  }
+  await waitPriReady();
   await page.click('#hs-pri');
   await page.waitForFunction(() => document.getElementById('select')?.dataset.step === 'level', null, { timeout: 2000 })
     .catch(() => assert.fail('one tap on the primary button did not open the level step'));
