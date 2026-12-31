@@ -1,7 +1,7 @@
 // Pure-voxel Gegant del Campanar model & generic giant choreography contract.
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { buildCampanar } from '../../../src/figures/campanar/campanar.js';
+import { buildCampanar, vallsClockMinutes } from '../../../src/figures/campanar/campanar.js';
 import { GIANT_VOCAB } from '../../../src/figures/common/giant-vocab.js';
 import { createChoreo, newChoreoPose } from '../../../src/game/choreo/planner.js';
 import medleySong from '../../../src/song-medley-nadalenc.json' with { type: 'json' };
@@ -35,6 +35,22 @@ rig.setNight(true);
 assert.notEqual(rig.clockMesh.material, dayMat, 'night mode switches clock to self-lit material');
 rig.setNight(false);
 assert.equal(rig.clockMesh.material, dayMat, 'day mode restores original clock material');
+
+// Real Valls clock (Europe/Madrid CET/CEST) and clockwise hand angles
+assert.equal(vallsClockMinutes(Date.UTC(2026, 0, 15, 10, 30)), 11 * 60 + 30, 'winter CET is UTC+1');
+assert.equal(vallsClockMinutes(Date.UTC(2026, 2, 29, 0, 59)), 1 * 60 + 59, '1 min before March DST switch stays CET');
+assert.equal(vallsClockMinutes(Date.UTC(2026, 2, 29, 1, 0)), 3 * 60, 'March last Sunday 01:00 UTC jumps to 03:00 CEST');
+assert.equal(vallsClockMinutes(Date.UTC(2026, 6, 15, 10, 30)), 12 * 60 + 30, 'summer CEST is UTC+2');
+assert.equal(vallsClockMinutes(Date.UTC(2026, 9, 25, 0, 59)), 2 * 60 + 59, '1 min before October DST switch stays CEST');
+assert.equal(vallsClockMinutes(Date.UTC(2026, 9, 25, 1, 0)), 2 * 60, 'October last Sunday 01:00 UTC returns to 02:00 CET');
+assert.equal(vallsClockMinutes(Date.UTC(2026, 11, 31, 23, 15)), 15, 'midnight wraps into next civil day');
+assert.equal(vallsClockMinutes(Date.UTC(2027, 2, 28, 1, 0)), 3 * 60, 'year cache recomputes for 2027 March DST switch');
+rig.setClock(3 * 60);
+assert.ok(Math.abs(rig.clockHands.hour.rotation.z + Math.PI / 2) < 1e-6, '3:00 points hour hand right (-pi/2)');
+assert.ok(Math.abs(rig.clockHands.minute.rotation.z) < 1e-6, '3:00 points minute hand up (0)');
+rig.setClock(6 * 60 + 30);
+assert.ok(Math.abs(rig.clockHands.hour.rotation.z + (6.5 / 12) * Math.PI * 2) < 1e-6, '6:30 advances hour hand halfway');
+assert.ok(Math.abs(rig.clockHands.minute.rotation.z + Math.PI) < 1e-6, '6:30 points minute hand down (-pi)');
 
 // Generic giant dance vocabulary plans Medley Nadalenc with wide travel, spins and zero hops
 const dance = createChoreo(medleySong, GIANT_VOCAB);
