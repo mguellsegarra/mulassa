@@ -59,7 +59,7 @@ const HARMONY = [
 
 export const OURS = {
   id: 'ours',
-  title: "Polca d'Ours",
+  title: 'Polca d’Ours', // i18n-ok: song title is a proper name
   held: true,
   bpm: [136, 168],
   phrases: [0, 16, 32, 48, 64, 80, 96, 112],

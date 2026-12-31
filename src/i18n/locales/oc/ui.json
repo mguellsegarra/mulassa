@@ -63,6 +63,7 @@
   "ui.board.stale": "Aguest resultat ja non se pòt publicar",
   "ui.board.streak": "seria {n}",
   "ui.board.takenElsewhere": "Aguest subernòm ja ei de bèth un. S’ei tòn e i confirmères eth corrèu, {link}",
+  "ui.board.withArticle.elided": "eth {name}",
   "ui.board.withArticle.fem": "era {name}",
   "ui.board.withArticle.masc": "eth {name}",
   "ui.card.aSeason": "ua sason",

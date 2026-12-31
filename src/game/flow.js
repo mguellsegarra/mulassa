@@ -117,7 +117,7 @@ function watched() { // the plaça cheers the dance; ui/watch-ui.js then offers 
   reportWatch('end');
   chip.stop();
   markSeen(store, selectedFigure); // the whole ball watched ends the new figure's shine, as a record does
-  Object.assign(G, { state: 'results', resT: clock, reason: 'clear', shareRun: null });
+  Object.assign(G, { finale: false, doublePoints: false, state: 'results', resT: clock, reason: 'clear', shareRun: null });
   burst(M.pos.x, M.pos.y);
   chip.sfx('ovation');
 }

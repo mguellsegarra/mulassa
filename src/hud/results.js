@@ -29,11 +29,15 @@ const RES = {
 // "TOCA PER TORNAR" button at the bottom.
 // Keep CSS pixels free for the DOM actions: measured height includes desktop UI scaling and wrapped labels.
 // Before measurement, estimate compact 48 px rows, 12 px apart; publish and retry each own a row on narrow screens.
-const NARROW = matchMedia('(max-width: 639px)');
+const NARROW = matchMedia('(max-width: 639px)'), WIDE_ROW = matchMedia('(min-width: 640px) and (min-height: 520px)');
 const ROW_GAP = 20, BELOW_EXTRA = 8, resultsRow = document.getElementById('results-actions');
 let rowSeen = 0; // the row's real height once laid out (a wrap the estimate below missed must never sit on the tip)
 try { new ResizeObserver(() => { rowSeen = resultsRow.offsetHeight; }).observe(resultsRow); } catch { /* old browser / tests: the estimate alone */ }
-const resultsReserve = () => { // rows of 48, 12 apart. Publish and retry each wrap onto their own row on a narrow phone.
+const resultsReserve = () => { // matches board.css: 56px*--ui (2 rows when publishable) on roomy screens, 48px compact otherwise
+  if (WIDE_ROW.matches) {
+    const ui = K / 2, rows = sheets.board.publishable ? 2 : 1;
+    return Math.max(rows * 56 * ui + (rows - 1) * 12 * ui, rowSeen);
+  }
   const rows = 1 + (sheets.board.publishable && NARROW.matches ? 1 : 0) + (NARROW.matches ? 1 : 0);
   return Math.max(rows * 48 + (rows - 1) * 12, rowSeen);
 };

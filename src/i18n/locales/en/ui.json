@@ -63,6 +63,7 @@
   "ui.board.stale": "This score can no longer be posted",
   "ui.board.streak": "streak {n}",
   "ui.board.takenElsewhere": "That nickname is taken. If it’s yours and you confirmed your email, {link}",
+  "ui.board.withArticle.elided": "the {name}",
   "ui.board.withArticle.fem": "the {name}",
   "ui.board.withArticle.masc": "the {name}",
   "ui.card.aSeason": "a season",

@@ -16,7 +16,7 @@ const { DRAC_NIGHTS, dracNightWindows } = await import('../../src/figures/drac/d
 // Production song catalogue: the Hivern 2027 releases first, then Medley Nadalenc and every playable figure's own ball.
 assert.deepEqual(
   TAP_SONGS.map(s => s.id),
-  ['aligot', 'bequetero', 'polca-ours', 'polca-cervesa', 'medley-nadalenc', BOU.id, DRAC.id, MULASSA.id],
+  ['bequetero', 'polca-ours', 'polca-cervesa', 'aligot', 'medley-nadalenc', BOU.id, DRAC.id, MULASSA.id],
   'production catalogue lists Hivern 2027 songs, Medley Nadalenc, Bou, Drac and Mulassa in order',
 );
 assert.equal(new Set(TAP_SONGS.map(s => s.id)).size, TAP_SONGS.length, 'song ids are unique');

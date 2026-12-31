@@ -63,6 +63,7 @@
   "ui.board.stale": "이 결과는 더 이상 올릴 수 없어요",
   "ui.board.streak": "{n}연속",
   "ui.board.takenElsewhere": "이미 쓰는 별명이에요. 내 별명이고 이메일을 인증했다면 {link}해요",
+  "ui.board.withArticle.elided": "{name}",
   "ui.board.withArticle.fem": "{name}",
   "ui.board.withArticle.masc": "{name}",
   "ui.card.aSeason": "한 시즌",

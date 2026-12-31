@@ -63,6 +63,7 @@
   "ui.board.stale": "Acest rezultat nu mai poate fi publicat",
   "ui.board.streak": "serie {n}",
   "ui.board.takenElsewhere": "Această poreclă este deja folosită. Dacă e a ta și ai confirmat e-mailul, {link}",
+  "ui.board.withArticle.elided": "{name}",
   "ui.board.withArticle.fem": "{name}",
   "ui.board.withArticle.masc": "{name}",
   "ui.card.aSeason": "un sezon",

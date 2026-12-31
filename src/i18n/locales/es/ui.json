@@ -63,6 +63,7 @@
   "ui.board.stale": "Este resultado ya no se puede publicar",
   "ui.board.streak": "racha {n}",
   "ui.board.takenElsewhere": "Este apodo ya es de alguien. Si es tuyo y confirmaste el correo, {link}",
+  "ui.board.withArticle.elided": "el {name}",
   "ui.board.withArticle.fem": "la {name}",
   "ui.board.withArticle.masc": "el {name}",
   "ui.card.aSeason": "una temporada",

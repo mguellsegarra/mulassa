@@ -63,6 +63,7 @@
   "ui.board.stale": "Этот результат уже нельзя опубликовать",
   "ui.board.streak": "серия {n}",
   "ui.board.takenElsewhere": "Этот ник уже занят. Если он твой и ты подтверждал почту, {link}",
+  "ui.board.withArticle.elided": "{name}",
   "ui.board.withArticle.fem": "{name}",
   "ui.board.withArticle.masc": "{name}",
   "ui.card.aSeason": "сезон",

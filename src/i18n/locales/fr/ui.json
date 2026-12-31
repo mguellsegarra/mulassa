@@ -63,6 +63,7 @@
   "ui.board.stale": "Ce résultat ne peut plus être publié",
   "ui.board.streak": "série {n}",
   "ui.board.takenElsewhere": "Ce pseudo est déjà pris. S’il est à toi et que tu as confirmé ton e-mail, {link}",
+  "ui.board.withArticle.elided": "l’{name}",
   "ui.board.withArticle.fem": "la {name}",
   "ui.board.withArticle.masc": "le {name}",
   "ui.card.aSeason": "une saison",

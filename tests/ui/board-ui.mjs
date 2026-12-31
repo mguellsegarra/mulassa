@@ -318,17 +318,25 @@ const BOARD = page(0, 60, 22);
   board.openBoard(); T.alls.at(-1).resolve([]); await tick(); await tick();
   assert.equal($('board-play-name').textContent, 'Juga amb la Mulassa');
   board.openBoard(null, { figure: 'medley-nadalenc' }); T.alls.at(-1).resolve([]); await tick(); await tick();
-  assert.equal($('board-play-name').textContent, 'Juga el Medley', 'a song is played, not danced with');
+  assert.equal($('board-play-name').textContent, 'Balla el Medley', 'a song is danced, not played with');
   $('board-play').click();
   assert.deepEqual(played, ['drac-valls', 'medley-nadalenc']);
   where.selector = false; board.openBoard(); T.alls.at(-1).resolve([]); await tick(); await tick();
   assert($('board-play').hidden, 'no selector under the board (results, another sheet): no button');
   board.openBoard(null, { figure: 'medley-nadalenc' }); T.alls.at(-1).resolve([]); await tick(); await tick();
-  assert.equal($('board-hint').textContent, 'Juga el Medley i publica el resultat per estrenar la classificació');
+  assert.equal($('board-hint').textContent, 'Balla el Medley i publica el resultat per estrenar la classificació');
   where.selector = true; setRun(RUN); board.results(true); board.openBoard(); T.alls.at(-1).resolve([]); await tick(); await tick();
   assert(!$('board-publish').hidden && $('board-play').hidden, 'a run to publish: only its primary');
   board.openBoard(null, { figure: 'mulassa-valls', seasonId: 0, version: 'mulassa-v2-short', name: 'Estrena 2026' }); T.alls.at(-1).resolve([]); await tick(); await tick();
   assert($('board-play').hidden, 'a closed season: nothing to play for');
+}
+{ // Hivern 2027 song articles: elided vowel (l’Aligot) and title carrying its own article (El Bequetero)
+  const { board, $, T, env } = make({ canPlay: () => true });
+  env.t = Date.parse('2027-01-02T12:00:00Z') - NOW;
+  board.openBoard(null, { figure: 'aligot' }); T.alls.at(-1).resolve([]); await tick(); await tick();
+  assert.equal($('board-play-name').textContent, 'Balla l’Aligot', 'vowel-initial song elides its article');
+  board.openBoard(null, { figure: 'bequetero' }); T.alls.at(-1).resolve([]); await tick(); await tick();
+  assert.equal($('board-play-name').textContent, 'Balla El Bequetero', 'song title carrying its own article does not double it');
 }
 // --- results row: publish only for an eligible, unpublished run with publishing on; the board button whenever configured
 {
