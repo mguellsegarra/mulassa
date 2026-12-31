@@ -1,7 +1,8 @@
 """Polca d'Ours (traditional), 2/4. Both voices and harmony come from ours.js.
 
 After the eight-beat count-in, play the whole score and reprise the second
-A phrase with a rising xaranga close. The roll overlaps the score before the drop.
+A phrase with a clean E7 -> Am cadence onto the final downbeat. The roll
+overlaps the score before the drop.
 Run: uv run --python 3.11 --with numpy --with scipy --with soundfile --with mido tools/music/build_polca_ours.py [--json-only]
 """
 import hashlib
@@ -27,11 +28,12 @@ LIFT = INTRO + 96
 FINALE = INTRO + 112
 BUILD = FINALE - 4
 REPRISE = INTRO + 128
-CADENCE = REPRISE + 12
-SEGMENTS = [(0, 32, 'A'), (32, 96, 'B'), (96, 128, 'C'), (16, 28, 'C')]
-# Duration, lead and counter for the four-beat run into the last downbeat.
-CLOSE = [(0.5, 72, 69), (0.5, 74, 71), (1, 76, 72), (0.5, 77, 74), (0.5, 79, 76), (1, 80, 74)]
-CLOSE_BAND = [('Am', 45), ('Am', 48), ('Dm', 50), ('E7', 52)]
+CADENCE_MARK = REPRISE + 12
+CADENCE = REPRISE + 15
+SEGMENTS = [(0, 32, 'A'), (32, 96, 'B'), (96, 128, 'C'), (16, 31, 'C')]
+# Duration, lead and counter for the one-beat E7 cadence into the last downbeat.
+CLOSE = [(1.0, 68, 74)]
+CLOSE_BAND = [('E7', 40)]
 TEMPO = [(0, 136), (INTRO + 32, 138), (LIFT, 142), (REPRISE, 144)]
 
 PAT = {
@@ -80,7 +82,7 @@ def unfold():
         ctr.append([at, duration, second, 'C'])
         at += duration
     assert at == CADENCE + len(CLOSE_BAND) == 152
-    mel.append([at, 1.85, 81, 'C'])
+    mel.append([at, 1.15, 69, 'C'])
     ctr.append([at, 1.3, 76, 'C'])
     for i, (chord, _) in enumerate(CLOSE_BAND):
         add_chord(CADENCE + i, chord)
@@ -109,7 +111,7 @@ def tempo_grid(final):
 
 # ------------------------------------------------------------------ chart
 def build_chart(mel, final, sec):
-    big = {*range(INTRO, REPRISE + 1, 16), CADENCE, final}
+    big = {*range(INTRO, REPRISE + 1, 16), CADENCE_MARK, final}
     taps = []
     for s, _, m, label in mel:
         if BUILD <= s < FINALE:
@@ -123,9 +125,9 @@ def build_chart(mel, final, sec):
         elif off == 0:
             level = 1 if idx % 8 == 3 and s < FINALE else 0
         elif off == 1:
-            extra = label == 'C' and s < CADENCE and (s >= FINALE or idx % 4 == 2)
+            extra = label == 'C' and s < CADENCE_MARK and (s >= FINALE or idx % 4 == 2)
             level = 1 if idx % 2 or extra else 2
-        elif (idx % 2 == 0 and s < REPRISE and (s < FINALE or off > 1)) or s == CADENCE - 0.5:
+        elif (idx % 2 == 0 and s < REPRISE and (s < FINALE or off > 1)) or s == CADENCE_MARK - 0.5:
             continue
         else:
             level = 2
@@ -234,11 +236,11 @@ def build_accompaniment(mel, chords, bars, final, taps, tones):
         beat = CADENCE + i
         bass.append((beat, 0.78, low))
         stabs.append((beat, chord))
+        stabs.append((beat + 0.5, chord))
         for kind, gain in [('boom', 0.94), ('kick', 0.84), ('tim', 0.58),
                            ('fclap', 0.9 if beat % 2 else 0.36), ('don', 0.58)]:
             hits.append((beat, kind, gain))
-        hits.extend((beat + j / 4, 'snare', 0.14 + 0.028 * (4 * i + j)) for j in range(4))
-        hits.append((beat + 0.5, 'ohat', 0.78))
+        hits.extend([(beat + 0.5, 'ohat', 0.85), (beat + 0.5, 'tim', 0.52)])
     hits.extend((final, kind, 1.0) for kind in ('boom', 'kick', 'crash', 'don', 'fclap', 'tim'))
     stabs.append((final, 'Am'))
     bass.append((final, 1.32, 45))
