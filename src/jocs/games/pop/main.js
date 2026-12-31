@@ -148,19 +148,27 @@ if (import.meta.env.DEV) window.__pop = { board, get game() { return flow.game; 
 // a chunk that never answers (4 s from here) is let go: the boot screen would otherwise wait on it for good, and ⚙ loads it again on its tap
 const sheetsLoad = settings().catch(() => null); // the browser tip waits for it whole (below): only the boot lets it go
 const sheetsCode = Promise.race([sheetsLoad, new Promise(go => setTimeout(go, 4000, null))]);
+window.__gameBootStep = 'warm'; // where a stalled or failed boot stood (plassa/boot-watchdog.js)
 await board.warm();
+window.__gameBootStep = 'hero';
 await hero.warm();
+window.__gameBootStep = 'fonts';
 await document.fonts.ready;
 // the record's place on the board comes with the menu, not after it (the pill would widen under the player's eyes); a slow
 // network waits 1.5 s at most, and the place then joins late
+window.__gameBootStep = 'ranking';
 await Promise.race([rankingUI.sync().catch(() => {}), new Promise(go => setTimeout(go, 1500))]);
 // the first frame of each 3D scene, still under the boot screen: it is the costly one, and the blurred home over an undrawn
 // board showed an empty night for a moment as the boot screen faded
+window.__gameBootStep = 'sheets';
 const sheetsWarm = (await sheetsCode)?.warm();
 board.frame(0);
 hero.frame(0);
+window.__gameBootStep = 'frame';
 await new Promise(go => requestAnimationFrame(() => requestAnimationFrame(go)));
+window.__gameBootStep = 'sheets';
 await sheetsWarm;
+window.__gameBootStep = 'lines';
 await lines.finished(); // never a line cut mid-read (at most one line's turn, 3.5 s)
 booted = true;
 requestAnimationFrame(() => {

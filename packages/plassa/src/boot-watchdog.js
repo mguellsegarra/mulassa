@@ -5,14 +5,14 @@
    __gameBootWords from the inline boot language selection. __gameFail shows the same card later (a GPU gone for good). */
 (function () {
   var root = document.documentElement, shown = false, seen = 0, last = Date.now();
-  window.__gameFail = function (title, text, reason, cause) {
+  window.__gameFail = function (title, text, reason, cause, ev) {
     var boot = document.getElementById('boot'), W = window.__gameBootWords || {};
     if (shown || !boot) return;
     shown = true;
     /* step: the boot's await it was on (window.__gameBootStep, set by the game's main.js), to tell where a deadline stalled */
     window.__mulassaBootFailure = { phase: 'init', reason: reason || 'startup', cause: cause, step: window.__gameBootStep,
       errName: window.__gameBootErrorName, at: window.__gameBootErrorAt, visibleMs: seen }; /* plassa/errors.js reports it */
-    if (window.__mulassaReportBoot) window.__mulassaReportBoot();
+    if (window.__mulassaReportBoot) window.__mulassaReportBoot(ev);
     root.classList.remove('ready');
     boot.className = 'cover fail';
     boot.hidden = false;
@@ -23,9 +23,19 @@
     boot.querySelector('button').textContent = W.retry || 'Torna-ho a provar';
     boot.querySelector('button').onclick = function () { location.reload(); };
   };
-  var early = function (reason, cause) { if (!root.classList.contains('ready')) window.__gameFail(null, null, reason, cause); };
+  var early = function (reason, cause, ev) { if (!root.classList.contains('ready')) window.__gameFail(null, null, reason, cause, ev); };
   /* __gameBootError: what stopped it, for a look in the console (never sent: errors.js reports the reason, a fixed cause:
      error, rejection or resource:<TAG> for a file of ours that did not load, and the error's name and place) */
+  /* first frame from our own origin in a stack: /path.js:line:col only, never messages, queries or other origins */
+  var ownAt = function (stack) {
+    if (typeof stack !== 'string' || !location.origin || location.origin === 'null') return;
+    var pre = location.origin + '/', i = 0, m;
+    while ((i = stack.indexOf(pre, i)) !== -1) {
+      m = stack.slice(i + location.origin.length).match(/^(\/[\w./-]{1,120}\.js:\d{1,7}:\d{1,7})(?!\d)/);
+      if (m) return m[1];
+      i += pre.length;
+    }
+  };
   /* a file from another site that fails to load is not ours to fail on: the host adds its analytics script to the page, and
      an ad blocker stopping it showed this card on beta over a game that had loaded */
   var theirs = function (t) { var url = t && (t.src || t.href) || ''; return url && url.indexOf(location.origin + '/') !== 0; };
@@ -41,12 +51,16 @@
     if (!root.classList.contains('ready')) {
       window.__gameBootError = e.message;
       window.__gameBootErrorName = e.error && e.error.name; /* errName and at (a file of ours, line and column) do go to errors.js */
-      if (e.filename && e.filename.indexOf(location.origin + '/') === 0) window.__gameBootErrorAt = e.filename.slice(location.origin.length) + ':' + e.lineno + ':' + e.colno;
+      window.__gameBootErrorAt = e.filename && e.filename.indexOf(location.origin + '/') === 0
+        ? e.filename.slice(location.origin.length) + ':' + e.lineno + ':' + e.colno
+        : ownAt(e.error && e.error.stack);
     }
-    early(tag === 'SCRIPT' ? 'module-load' : 'startup', tag ? 'resource:' + tag : 'error'); }, true);
+    early(tag === 'SCRIPT' ? 'module-load' : 'startup', tag ? 'resource:' + tag : 'error', e); }, true);
   addEventListener('unhandledrejection', function (e) { if (!root.classList.contains('ready')) {
-    window.__gameBootError = String(e.reason && e.reason.stack || e.reason); window.__gameBootErrorName = e.reason && e.reason.name; }
-    early('startup', 'rejection'); });
+    window.__gameBootError = String(e.reason && e.reason.stack || e.reason);
+    window.__gameBootErrorName = e.reason && e.reason.name;
+    window.__gameBootErrorAt = ownAt(e.reason && e.reason.stack);
+  } early('startup', 'rejection', e); });
   (function tick() { /* only time on screen counts: a tab opened in the background is not stuck */
     var now = Date.now();
     /* a tick is a second: a longer gap is a page iOS froze (a locked phone, hidden left false), not a boot stuck on screen */

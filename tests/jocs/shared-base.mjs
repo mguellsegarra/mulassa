@@ -71,6 +71,10 @@ for (const id of games) {
   for (const name of ['setUiSound', 'soundOnPress', 'setupSheetKeys', 'onPageLeave', 'closeOnBackdrop', 'onEveryGesture'])
     assert(new RegExp(`\\b${name}\\(`).test(main), `${dir}/main.js: wire ${name} from packages/plassa/src/`);
   assert(main.includes("import '#plassa/focus.js'"), `${dir}/main.js: import '#plassa/focus.js' (keyboard vs pointer)`);
+  const steps = readdirSync(join(root, dir)).filter(f => f.endsWith('.js'))
+    .flatMap(f => [...read(`${dir}/${f}`).matchAll(/window\.__gameBootStep\s*=\s*'([^']+)'/g)].map(m => m[1]));
+  assert(steps.length > 0, `${dir}: mark window.__gameBootStep on boot awaits (plassa/boot-watchdog.js)`);
+  for (const step of steps) assert.match(step, /^[a-z]{1,12}$/, `${dir}: invalid __gameBootStep '${step}'`);
 }
 
 // The launcher's selector (index.html) is a Plassa page too: the shell, the boot screen with the shared watchdog (a failed module
