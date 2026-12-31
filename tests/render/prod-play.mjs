@@ -53,7 +53,7 @@ try {
     return !b.disabled && still && r.bottom <= innerHeight;
   }, null, { timeout: 10000, polling: 100 });
   if (winter) {
-    assert.equal(await selectedItem('data-song-id'), 'aligot', 'from Hivern 2027 the song list opens on Aligot, first in the list');
+    assert.equal(await selectedItem('data-song-id'), 'bequetero', 'from Hivern 2027 the song list opens on El Bequetero, first in the list');
     await page.click('#hs-pri');
     await page.waitForFunction(() => document.getElementById('select')?.dataset.step === 'figures', null, { timeout: 10000 });
     assert.equal(await page.evaluate(() => document.getElementById('hs-sec').hidden), false, 'the back button is visible on the figures step');

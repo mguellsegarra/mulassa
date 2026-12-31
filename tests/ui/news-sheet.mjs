@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { setCatalog } from '../../src/i18n/messages.js';
 setCatalog({ 'test.a.title': 'A', 'test.a.text': 'ta', 'test.b.title': 'B', 'test.b.text': 'tb', 'html.news.go': 'Go' });
-import { setupNews } from '../../src/ui/news-sheet.js';
+import { NEWS as PROD_NEWS, setupNews } from '../../src/ui/news-sheet.js';
 import { hasPlayed, recordPointsKey } from '../../src/game/records.js';
 import { createSeenNotices } from '../../src/services/seen-notices.js';
 
@@ -67,6 +67,9 @@ const expired = make({ news: [{ ...NEWS[0], until: Date.now() - 1000 }] });
 assert.equal(await expired.sheet.show(), false, 'an expired notice is not shown');
 const active = make({ news: [{ ...NEWS[0], until: Date.now() + 60_000 }] });
 assert.equal(await active.sheet.show(), true, 'an active timed notice is shown');
+
+assert.deepEqual(PROD_NEWS.map(n => n.id), ['hivern-2027'], 'only timed release news remains in production NEWS');
+assert.ok(PROD_NEWS.every(n => Number.isFinite(n.until)), 'every production NEWS entry expires');
 
 assert.equal(hasPlayed(kv()), false);
 assert.equal(hasPlayed(kv([['stats-v1', '{}']])), true);

@@ -112,9 +112,9 @@ function animateFrameScene(dt, beat, vt, live, pendingSel, menuHeard) {
   if (PERF) PERF.crowd += performance.now() - c0; // ?perf: the crowd's own share of the js
   animConfetti(dt);
   animFireworks(dt);
+  animFinaleLights(beat);
   dracFrame(dt, vt); // the Drac's fire, red smoke and traca; nothing for the Mulassa
   bouFrame(dt, vt); // the Bou's disco night and carretilles
-  animFinaleLights(beat);
   nadalFrame(dt, beat);
 
 }

@@ -19,14 +19,11 @@ export const HIVERN_2027_AT = Date.parse('2027-01-01T00:00:00+01:00');
 // Every production song, newest release first. availableFrom/Until gate the selector; rankedFrom/Until gate the online board
 // (the server's versions.ranked_from/until). A song past its dates stays here: the Saló de la fama and old records still name it.
 export const TAP_SONGS = Object.freeze([
-  { id: 'aligot', title: 'Aligot', composer: 'Manel Saderra i Puigferrer', year: null,
-    data: aligotSong, figureId: null, cover: null, version: 'aligot-v1', novelty: true, rankedFrom: HIVERN_2027_AT,
-    motif: 'aligot', hero: ['#2f5d3a', '#142a1a'], accent: '#c8f08a' },
   { id: 'bequetero', title: 'El Bequetero', composer: 'Gustavo Pascual Falcó', year: 1942, // i18n-ok: song title and composer are proper names
     data: bequeteroSong, figureId: null, cover: null, version: 'bequetero-v1', novelty: true,
     availableFrom: HIVERN_2027_AT, rankedFrom: HIVERN_2027_AT,
     motif: 'bequetero', hero: ['#7a3b12', '#341808'], accent: '#ffb46e' },
-  { id: 'polca-ours', title: "Polca d'Ours", composerKey: 'ui.select.traditional', year: null,
+  { id: 'polca-ours', title: 'Polca d’Ours', composerKey: 'ui.select.traditional', year: null, // i18n-ok: song title is a proper name
     data: polcaOursSong, figureId: null, cover: null, version: 'polca-ours-v1', novelty: true,
     availableFrom: HIVERN_2027_AT, rankedFrom: HIVERN_2027_AT,
     motif: 'polca-ours', hero: ['#3d4f6b', '#1a2333'], accent: '#d6e6ff' },
@@ -34,6 +31,9 @@ export const TAP_SONGS = Object.freeze([
     data: polcaCervesaSong, figureId: null, cover: null, version: 'polca-cervesa-v1', novelty: true,
     availableFrom: HIVERN_2027_AT, rankedFrom: HIVERN_2027_AT,
     motif: 'polca-cervesa', hero: ['#8a6a12', '#3a2c08'], accent: '#ffe27a' },
+  { id: 'aligot', title: 'Aligot', composer: 'Manel Saderra i Puigferrer', year: null,
+    data: aligotSong, figureId: null, cover: null, version: 'aligot-v1', novelty: true, rankedFrom: HIVERN_2027_AT,
+    motif: 'aligot', hero: ['#2f5d3a', '#142a1a'], accent: '#c8f08a' },
   { id: MEDLEY_BOARD_ID, title: 'Medley Nadalenc', composerKey: 'ui.select.traditional', year: null,
     data: medleySong, figureId: null, cover: null, version: MEDLEY_SCORE_VERSION,
     availableUntil: HIVERN_2027_AT, rankedUntil: HIVERN_2027_AT,

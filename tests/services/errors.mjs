@@ -153,6 +153,33 @@ function fakeWindow() {
   assert(opts.beforeSend({ exception: { values: [{ mechanism: { type: 'generic', handled: true } }] } }, {}), 'explicit captures still go');
   assert(opts.beforeSend({ message: 'audio-unavailable', level: 'warning' }, {}), 'warnings still go');
 }
+// Pre-bundle watchdog runs before errors.js's own window listeners: handing the causing rejection/error to __mulassaReportBoot
+// captures that original exception once (with held: true) before boot-failed sets dead = true, while muting cascades after it.
+{
+  const { readFileSync } = await import('node:fs'), { runInNewContext } = await import('node:vm');
+  const source = readFileSync(new URL('../../packages/plassa/src/errors.js', import.meta.url), 'utf8');
+  const bridge = source.slice(source.indexOf('if (w) {\n  let bootReported'), source.indexOf("if (MODE === 'development'"));
+  const win = fakeWindow(), sent = [];
+  const S = { captureException: (e, h) => sent.push(['exception', e, h]), captureMessage: (m, h) => sent.push(['message', m, h]), addBreadcrumb() {} };
+  let ready;
+  // Watchdog registers before createErrors (same order as inline <script> before module).
+  win.addEventListener('unhandledrejection', e => {
+    win.__mulassaBootFailure = { phase: 'init', reason: 'startup', cause: 'rejection', step: 'warm', errName: e.reason?.name, at: '/assets/alq-1.js:1:2' };
+    win.__mulassaReportBoot?.(e);
+  });
+  const api = createErrors({ mode: 'production', win, idle: f => f(), load: () => new Promise(r => { ready = () => r(S); }) });
+  const opts = sentryOptions({ dsn: DSN, environment: 'production', release: 'r', dead: api.dead });
+  runInNewContext(bridge, { w: win, errors: api });
+  const cause = new Error('boot rejection');
+  win.fire('unhandledrejection', { reason: cause });
+  win.fire('unhandledrejection', { reason: new Error('cascade after card') });
+  win.fire('error', { error: new Error('error after card') });
+  await new Promise(r => setTimeout(r)); ready(); await new Promise(r => setTimeout(r));
+  assert.equal(sent.filter(s => s[0] === 'exception').length, 1, 'causing rejection captured once, cascades dropped');
+  assert.equal(sent[0][1], cause);
+  assert(opts.beforeSend({ exception: { values: [{ mechanism: { type: 'onunhandledrejection', handled: false } }] } }, sent[0][2]), 'held causing exception passes beforeSend despite dead page');
+  assert.deepEqual(sent.find(s => s[0] === 'message')?.[2]?.tags, { issue: 'boot-failed', phase: 'init', reason: 'startup', cause: 'rejection', step: 'warm', errName: 'Error', at: '/assets/alq-1.js:1:2' });
+}
 assert.deepEqual(['TypeError', 'ReferenceError', 'SyntaxError', 'Whatever', undefined].map(n => errorName({ name: n })), ['TypeError', 'ReferenceError', 'SyntaxError', 'Other', 'Other'], 'standard diagnostic names stay recognizable while arbitrary names are rejected');
 console.log('crash reports: gating, scrubbing, early buffer ok');
 

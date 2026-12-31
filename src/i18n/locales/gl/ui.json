@@ -63,6 +63,7 @@
   "ui.board.stale": "Este resultado xa non se pode publicar",
   "ui.board.streak": "racha {n}",
   "ui.board.takenElsewhere": "Este alcume xa ten dono. Se é teu e confirmaches o correo, {link}",
+  "ui.board.withArticle.elided": "o {name}",
   "ui.board.withArticle.fem": "a {name}",
   "ui.board.withArticle.masc": "o {name}",
   "ui.card.aSeason": "unha temporada",

@@ -63,6 +63,7 @@
   "ui.board.stale": "Emaitza hau ezin da jada argitaratu",
   "ui.board.streak": "bolada: {n}",
   "ui.board.takenElsewhere": "Goitizen hori beste norbaitena da. Zurea bada eta posta baieztatu bazenuen, {link}",
+  "ui.board.withArticle.elided": "{name}",
   "ui.board.withArticle.fem": "{name}",
   "ui.board.withArticle.masc": "{name}",
   "ui.card.aSeason": "denboraldi bat",

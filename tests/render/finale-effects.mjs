@@ -32,4 +32,6 @@ assert.deepEqual(scene.children, [fireworks], 'running the celebration never add
 G.finale = false;
 run('animFinaleLights(0);');
 assert.equal(hemi.intensity, 1.6, 'leaving the finale restores the lights');
+assert.equal(sun.color.getHexString(), 'ffe6bd', 'leaving a calmFinale restores sun.color to LIGHT.sun');
+assert.equal(hemi.color.getHexString(), 'fff0dc', 'leaving a calmFinale restores hemi.color to LIGHT.sky');
 console.log('finale lights and fireworks only, no decorative balloon release ok');

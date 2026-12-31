@@ -12,15 +12,9 @@ const NEWS_POSTERS = { lane: '/news-lane.jpg', memory: '/news-memory.jpg', alche
 const SEEN_KEY = 'news-seen';
 const HIVERN_2027_NEWS_UNTIL = Date.parse('2027-02-01T00:00:00+01:00');
 export const NEWS = [
-  { id: 'jocs-1', title: 'ui.news.title', text: 'ui.news.text', games: [{ id: 'pop', name: 'Mulassa Pop' }] }, // a game's name is its brand, the same in every language
-  { id: '1.5.0', title: 'ui.news.twoGames', games: [
-    { id: 'lane', name: 'Mulassa Lane', desc: 'ui.news.laneDesc' },
-    { id: 'memory', name: 'Mulassa Memory', desc: 'ui.news.memoryDesc' },
-  ] },
-  { id: '1.7.0', title: 'ui.news.newGame', games: [{ id: 'alchemy', name: 'Mulassa Alchemy', desc: 'ui.news.alchemyDesc' }] },
   // `from`/`until`: shown only inside the window; before `from` or after `until` the entry does not exist
   { id: 'hivern-2027', from: HIVERN_2027_AT, until: HIVERN_2027_NEWS_UNTIL, title: 'ui.news.winterTitle', text: 'ui.news.winterText', go: 'ui.select.pickSong',
-    songs: ['aligot', 'bequetero', 'polca-ours', 'polca-cervesa'] },
+    songs: ['bequetero', 'polca-ours', 'polca-cervesa', 'aligot'] },
 ];
 
 function newsGameCard(template, game) {

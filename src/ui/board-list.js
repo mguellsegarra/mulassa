@@ -14,7 +14,7 @@ import { traitsOf } from '../figures/index.js';
 
 const BOARD_CAP = 500; // rows the list shows at most (10 pages): past it, «Mostrant els 500 primers»
 
-const withArticle = f => tr(`ui.board.withArticle.${f.article ?? traitsOf(f.id).article}`, { name: f.name });
+const withArticle = f => f.article === 'none' ? f.name : tr(`ui.board.withArticle.${f.article ?? traitsOf(f.id).article}`, { name: f.name });
 const CLOUD_OFF = '<svg viewBox="0 0 24 24"><path d="M8 18h9.5a3.5 3.5 0 0 0 .4-7A6 6 0 0 0 7 9.1 4.5 4.5 0 0 0 8 18zM4 4l16 16"/></svg>';
 
 // canPublish(): a run on the results screen not yet published (with runFigure() its figure) for «Publica el teu resultat»;

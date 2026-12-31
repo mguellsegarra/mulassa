@@ -1,7 +1,8 @@
 """Polca d'Ours (traditional), 2/4. Both voices and harmony come from ours.js.
 
 After the eight-beat count-in, play the whole score and reprise the second
-A phrase with a rising xaranga close. The roll overlaps the score before the drop.
+A phrase with a clean E7 -> Am cadence onto the final downbeat. The roll
+overlaps the score before the drop.
 Run: uv run --python 3.11 --with numpy --with scipy --with soundfile --with mido tools/music/build_polca_ours.py [--json-only]
 """
 import hashlib
@@ -10,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 import numpy as np
-from scipy.signal import lfilter
+from scipy.signal import butter, filtfilt, lfilter
 
 sys.path.insert(0, str(Path(__file__).parent))
 from synth import SR, hz, put, additive, adsr, note_gate, swell, noise, lp
@@ -27,11 +28,12 @@ LIFT = INTRO + 96
 FINALE = INTRO + 112
 BUILD = FINALE - 4
 REPRISE = INTRO + 128
-CADENCE = REPRISE + 12
-SEGMENTS = [(0, 32, 'A'), (32, 96, 'B'), (96, 128, 'C'), (16, 28, 'C')]
-# Duration, lead and counter for the four-beat run into the last downbeat.
-CLOSE = [(0.5, 72, 69), (0.5, 74, 71), (1, 76, 72), (0.5, 77, 74), (0.5, 79, 76), (1, 80, 74)]
-CLOSE_BAND = [('Am', 45), ('Am', 48), ('Dm', 50), ('E7', 52)]
+CADENCE_MARK = REPRISE + 12
+CADENCE = REPRISE + 15
+SEGMENTS = [(0, 32, 'A'), (32, 96, 'B'), (96, 128, 'C'), (16, 31, 'C')]
+# Duration, lead and counter for the one-beat E7 cadence into the last downbeat.
+CLOSE = [(1.0, 68, 74)]
+CLOSE_BAND = [('E7', 40)]
 TEMPO = [(0, 136), (INTRO + 32, 138), (LIFT, 142), (REPRISE, 144)]
 
 PAT = {
@@ -40,7 +42,7 @@ PAT = {
     'C':    dict(kick='x...x...', clap='....x...', ohat='..x...x.', hat='xoxoxoxo'),
     'F':    dict(boom='x...x...', fclap='....x...'),
 }
-GAIN = dict(lead=0.22, counter=0.065, pad=0.05, stab=0.12, arp=0.14, bass=0.33, drums=0.58, taiko=0.30, club=1.8)
+GAIN = dict(lead=0.36, counter=0.075, pad=0.02, stab=0.09, arp=0.14, bass=0.22, drums=0.42, taiko=0.24, club=1.05)
 
 
 def read_source():
@@ -80,7 +82,7 @@ def unfold():
         ctr.append([at, duration, second, 'C'])
         at += duration
     assert at == CADENCE + len(CLOSE_BAND) == 152
-    mel.append([at, 1.85, 81, 'C'])
+    mel.append([at, 1.15, 69, 'C'])
     ctr.append([at, 1.3, 76, 'C'])
     for i, (chord, _) in enumerate(CLOSE_BAND):
         add_chord(CADENCE + i, chord)
@@ -109,7 +111,7 @@ def tempo_grid(final):
 
 # ------------------------------------------------------------------ chart
 def build_chart(mel, final, sec):
-    big = {*range(INTRO, REPRISE + 1, 16), CADENCE, final}
+    big = {*range(INTRO, REPRISE + 1, 16), CADENCE_MARK, final}
     taps = []
     for s, _, m, label in mel:
         if BUILD <= s < FINALE:
@@ -123,9 +125,9 @@ def build_chart(mel, final, sec):
         elif off == 0:
             level = 1 if idx % 8 == 3 and s < FINALE else 0
         elif off == 1:
-            extra = label == 'C' and s < CADENCE and (s >= FINALE or idx % 4 == 2)
+            extra = label == 'C' and s < CADENCE_MARK and (s >= FINALE or idx % 4 == 2)
             level = 1 if idx % 2 or extra else 2
-        elif (idx % 2 == 0 and s < REPRISE and (s < FINALE or off > 1)) or s == CADENCE - 0.5:
+        elif (idx % 2 == 0 and s < REPRISE and (s < FINALE or off > 1)) or s == CADENCE_MARK - 0.5:
             continue
         else:
             level = 2
@@ -234,11 +236,11 @@ def build_accompaniment(mel, chords, bars, final, taps, tones):
         beat = CADENCE + i
         bass.append((beat, 0.78, low))
         stabs.append((beat, chord))
+        stabs.append((beat + 0.5, chord))
         for kind, gain in [('boom', 0.94), ('kick', 0.84), ('tim', 0.58),
                            ('fclap', 0.9 if beat % 2 else 0.36), ('don', 0.58)]:
             hits.append((beat, kind, gain))
-        hits.extend((beat + j / 4, 'snare', 0.14 + 0.028 * (4 * i + j)) for j in range(4))
-        hits.append((beat + 0.5, 'ohat', 0.78))
+        hits.extend([(beat + 0.5, 'ohat', 0.85), (beat + 0.5, 'tim', 0.52)])
     hits.extend((final, kind, 1.0) for kind in ('boom', 'kick', 'crash', 'don', 'fclap', 'tim'))
     stabs.append((final, 'Am'))
     bass.append((final, 1.32, 45))
@@ -307,26 +309,21 @@ def riser(length):
 
 
 def gralla_lead(f, dur, detune=0.0):
-    """Festive gralla/brass: nasal body boosted around 1.2-2.2 kHz, a tongued attack, a late gentle vibrato on held notes."""
-    t = np.arange(int(dur * SR)) / SR
-    vib = 0.0055 if dur > 0.35 else 0.0
-    ph = 2 * np.pi * f * 2 ** (detune / 1200) * np.cumsum(1 + vib * np.sin(2 * np.pi * 5.6 * t) * np.clip((t - 0.14) / 0.25, 0, 1)) / SR
-    amps = [(n, n ** -1.05 * (1 + 1.8 * np.exp(-((n * f - 1700) / 600) ** 2)) * (0.7 if n % 2 == 0 else 1.0))
-            for n in range(1, 24) if n * f < 5200]
-    w = sum(a * np.sin(n * ph) for n, a in amps) / np.sqrt(sum(a * a for _, a in amps))
-    w = np.tanh(w * 1.4) / np.tanh(1.4)  # brass punch without buzz
-    tongue = (noise[:len(t)] - lp(noise[:len(t)], 0.6)) * np.exp(-t / 0.010) * 0.10
-    return lp(w + tongue, 0.12) * adsr(t, dur, 0.006, 0.07, 0.82, 0.10)
+    """Warm additive lead matching the Mulassa/Drac house style, without nasal resonance or attack clicks."""
+    vib = 0.004 if dur > 0.4 else 0.0
+    w, t = additive(f, dur, 1.25, 0.35, detune, vib, fmax=5200)
+    return w * adsr(t, dur, 0.008, 0.035, 0.80, 0.22) * 0.78
 
 
 def render(mel, ctr, chords, hits, bass, stabs, arp, sec, final, tones):
     N = int((sec(final + 2) + 2.0) * SR)
     stem = {k: np.zeros((N, 2)) for k in GAIN}
     span = lambda b, d: sec(b + d) - sec(b)
-    voices = ((0, 0, 1.0), (6, -0.35, 0.45), (-6, 0.35, 0.45))
-    for rows, key, cfg in ((mel, 'lead', voices), (ctr, 'counter', voices[1:3])):
+    voices = ((0, 0, 1.0), (5, -0.5, 0.22), (-5, 0.5, 0.22))
+    ctr_voices = ((0, 0.12, 0.85),)  # single counter voice avoids mono phase cancellation
+    for rows, key, cfg in ((mel, 'lead', voices), (ctr, 'counter', ctr_voices)):
         for s, d, m, _ in rows:
-            total = max(0.05, span(s, d) - 0.014) + 0.08
+            total = max(0.05, span(s, d) - 0.014) + 0.022
             if key == 'counter' and s in (14, 30, 142):
                 total = span(s, d)  # finish the release before the passing C
             if s == final:
@@ -338,8 +335,8 @@ def render(mel, ctr, chords, hits, bass, stabs, arp, sec, final, tones):
                 put(stem[key], sec(s), w * g, pan)
     for s, e, c in chords:
         dur = span(s, e - s)
-        for m in voicing(tones[c], 50):
-            for det, pan in ((-10, -0.8), (10, 0.8)):
+        for m in voicing(tones[c], 57):
+            for det, pan in ((-8, -0.8), (8, 0.8)):
                 w, t = additive(hz(m), dur + 0.2, 2.0, 1.0, det, fmax=2800)
                 put(stem['pad'], sec(s), w * adsr(t, dur + 0.2, 0.14, 0.2), pan)
     for s, c in stabs:
@@ -367,7 +364,7 @@ def render(mel, ctr, chords, hits, bass, stabs, arp, sec, final, tones):
             put(stem['drums'], sec(b), swell(v, span(b, v) / v) * 1.15)
             continue
         if kind == 'kick': kicks.append(b)
-        drum = drum_909(kind, v)
+        drum = drum_909(kind, v, 0.25 if kind == 'kick' else 1.5)
         if b == final and kind == 'crash':
             drum = note_gate(drum, len(drum) / SR, 0.24)
         put(stem[BUS.get(kind, 'drums')], sec(b), drum, PAN.get(kind, 0))
@@ -386,11 +383,12 @@ def render(mel, ctr, chords, hits, bass, stabs, arp, sec, final, tones):
     for k in ('pad', 'stab', 'bass', 'arp'):
         stem[k] *= duck[:, None]
     dry = sum(stem[k] * g for k, g in GAIN.items())
-    send = (stem['lead'] + stem['counter']) * 0.24 + stem['pad'] * 0.05 + stem['stab'] * 0.08 + stem['arp'] * 0.08 + stem['drums'] * 0.06
+    hp_b, hp_a = butter(2, 300 / (SR / 2), btype='high')
+    send = filtfilt(hp_b, hp_a, (stem['lead'] + stem['counter']) * 0.22 + stem['arp'] * 0.06, axis=0)
     # The third impulse in the seeded sequence gives this arrangement its room sound.
     for _ in range(3):
         room = reverb_ir()
-    mix = master(dry, send, room, N) * (10 ** (1.3 / 20))  # about -15 LUFS, like the other Tap songs
+    mix = master(dry, send, room, N)
     fade, tail = int(1.3 * SR), int((sec(final + 2) + 0.35) * SR)
     mix[tail:tail + fade] *= np.linspace(1, 0, fade)[:, None][:len(mix) - tail]
     mix[tail + fade:] = 0

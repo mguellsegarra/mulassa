@@ -111,9 +111,13 @@ const music = Promise.race([prepareAudio(), new Promise(go => setTimeout(go, 800
 // The built settings chunk imports this entry back: awaited at the top level it waited for this very await, and every boot sat
 // out the 4 s above. As in Lane, the module finishes first.
 async function showMenu() {
+  window.__gameBootStep = 'fonts'; // where a stalled or failed boot stood (plassa/boot-watchdog.js)
   await Promise.race([ready, new Promise(r => setTimeout(r, 10e3))]);
+  window.__gameBootStep = 'warm';
   await Promise.all([game.warm(), sheetsCode.then(sheets => sheets?.warm())]);
+  window.__gameBootStep = 'music';
   await music;
+  window.__gameBootStep = 'lines';
   await lines.finished();
   requestAnimationFrame(() => {
     document.documentElement.classList.add('ready');

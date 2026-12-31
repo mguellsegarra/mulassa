@@ -7,7 +7,7 @@ import { SELECTOR_PORTRAITS } from './selector-portraits.js';
 
 // Every board ever: the figures', then each free-choice song's (newest first), past or still to come. Which ones a picker
 // offers right now is activeBoard() (Classificació) or hallBoard() (the Saló de la fama).
-const SONG_SHORT = { 'medley-nadalenc': 'Medley' }, SONG_ARTICLE = { 'polca-ours': 'fem', 'polca-cervesa': 'fem' };
+const SONG_SHORT = { 'medley-nadalenc': 'Medley' }, SONG_ARTICLE = { bequetero: 'none', aligot: 'elided', 'polca-ours': 'fem', 'polca-cervesa': 'fem' };
 const SONG_BOARDS = TAP_SONGS.filter(s => !s.figureId);
 export const PICKER_FIGURES = [...FIGURES.filter(hasBoard), ...SONG_BOARDS.map(s => ({
   id: s.id, name: SONG_SHORT[s.id] ?? s.title, fullName: s.title, note: noteSrc(s), article: SONG_ARTICLE[s.id] ?? 'masc',

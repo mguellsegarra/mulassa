@@ -63,6 +63,7 @@
   "ui.board.stale": "Este resultado já não pode ser publicado",
   "ui.board.streak": "combo {n}",
   "ui.board.takenElsewhere": "Esta alcunha já tem dono. Se é tua e confirmaste o e-mail, {link}",
+  "ui.board.withArticle.elided": "o {name}",
   "ui.board.withArticle.fem": "a {name}",
   "ui.board.withArticle.masc": "o {name}",
   "ui.card.aSeason": "uma temporada",

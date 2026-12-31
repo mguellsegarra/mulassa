@@ -63,6 +63,7 @@
   "ui.board.stale": "这条成绩已无法发布",
   "ui.board.streak": "连击{n}",
   "ui.board.takenElsewhere": "这个昵称已被占用。如果是你的，并且验证过邮箱，可以{link}",
+  "ui.board.withArticle.elided": "{name}",
   "ui.board.withArticle.fem": "{name}",
   "ui.board.withArticle.masc": "{name}",
   "ui.card.aSeason": "一个赛季",

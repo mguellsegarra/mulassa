@@ -63,6 +63,7 @@
   "ui.board.stale": "Non puoi più pubblicare questo risultato",
   "ui.board.streak": "serie {n}",
   "ui.board.takenElsewhere": "Questo soprannome è già in uso. Se è tuo e avevi confermato l’email, {link}",
+  "ui.board.withArticle.elided": "l’{name}",
   "ui.board.withArticle.fem": "la {name}",
   "ui.board.withArticle.masc": "il {name}",
   "ui.card.aSeason": "una stagione",

@@ -8,21 +8,24 @@ import { sun, hemi, LIGHT, renderProfile, scene } from './stage.js';
 import { dummy } from './confetti.js';
 
 let finaleDim = 0; // a figure's night (0-1) keeps the finale's lights low and hides the voxel fireworks (grey cubes in a dark fog; figures/drac/drac-show.js)
+let finaleLit = false; // tracks whether finale lighting modified sun/hemi so calmFinale (intensity 1.6) still restores colours on exit
 export const setFinaleDim = v => { finaleDim = v; };
 export function animFinaleLights(beat) {
   if (G.finale) {
+    finaleLit = true;
     if (traitsOf(selectedFigure.id).calmFinale) {
-      // Bright daytime figures (e.g. Campanar) skip the +64% per-beat brightness flash and keep a gentle hue shift.
-      sun.color.setHSL((beat * 0.13) % 1, 0.35, 0.86);
-      hemi.color.setHSL((beat * 0.13 + 0.5) % 1, 0.30, 0.92);
+      // Bright daytime figures (e.g. Campanar) skip the per-beat brightness flash and keep a warm hue shift.
+      sun.color.setHSL((beat * 0.13) % 1, 0.45, 0.78);
+      hemi.color.setHSL((beat * 0.13 + 0.5) % 1, 0.38, 0.86);
       hemi.intensity = 1.6 * (1 - 0.95 * finaleDim);
       return;
     }
     const pulse1 = Math.max(0, 1 - (beat % 1) * 3);
-    sun.color.setHSL((beat * 0.13) % 1, 0.55, 0.78); // (lighter than a full colour: at 0.62 the plaça read as night)
-    hemi.color.setHSL((beat * 0.13 + 0.5) % 1, 0.5, 0.88);
-    hemi.intensity = (1.4 + pulse1 * 0.9) * (1 - 0.95 * finaleDim);
-  } else if (hemi.intensity !== 1.6) {
+    sun.color.setHSL((beat * 0.13) % 1, 0.55, 0.74); // (lighter than a full colour: at 0.62 the plaça read as night)
+    hemi.color.setHSL((beat * 0.13 + 0.5) % 1, 0.45, 0.82);
+    hemi.intensity = (1.35 + pulse1 * 0.35) * (1 - 0.95 * finaleDim);
+  } else if (finaleLit) {
+    finaleLit = false;
     sun.color.set(LIGHT.sun); hemi.color.set(LIGHT.sky); hemi.intensity = 1.6;
   }
 }

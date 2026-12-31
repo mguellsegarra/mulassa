@@ -87,24 +87,24 @@ export function sentryOptions({ dsn, tunnel, environment, release, tags = () => 
 
 // win: the window (null = off); load(): resolves to the Sentry module, already initialised.
 export function createErrors({ mode, win, load, idle }) {
-  const off = { on: false, context() {}, report() {}, breadcrumb() {}, capture() {}, start() {} };
+  const off = { on: false, context() {}, report() {}, breadcrumb() {}, capture() {}, captureBootEvent() {}, start() {} };
   if (!mode || !win) return off;
   if (win.__mulassaErrors) return win.__mulassaErrors; // one reporter a page: a game page loads Plassa's copy and the main game's (the sheets' leaderboard); a second one started Sentry again, without the game's context
   let sentry = null, loading = false, getTags = () => ({}), dead = false;
   const pending = [];
   let pointer = '';
   const hold = (kind, send) => pending.filter(p => p.kind === kind).length < BUFFER[kind] && pending.push({ kind, send });
+  const run = (f, kind = 'report') => (sentry ? f(sentry) : hold(kind, f));
   const early = e => {
-    if (dead || (e.error ?? e.reason)?.mulassaReported) return; // after the error card, or shown to the player and reported already
+    if (dead || !e || (e.error ?? e.reason)?.mulassaReported) return; // after the error card, or shown to the player and reported already
     const mechanism = type => ({ mechanism: { type, handled: false }, data: { held: true } }); // held: it came before any card
-    if (e.type === 'unhandledrejection') hold('exception', S => S.captureException(e.reason, mechanism('onunhandledrejection')));
-    else if (e.error || (e.message && e.message !== 'Script error.')) hold('exception', S => S.captureException(e.error ?? e.message, mechanism('onerror')));
+    if (e.type === 'unhandledrejection') run(S => S.captureException(e.reason, mechanism('onunhandledrejection')), 'exception');
+    else if (e.error || (e.message && e.message !== 'Script error.')) run(S => S.captureException(e.error ?? e.message, mechanism('onerror')), 'exception');
   };
   const onPointer = e => { pointer = e.pointerType || pointer; };
   win.addEventListener('error', early);
   win.addEventListener('unhandledrejection', early);
   win.addEventListener('pointerdown', onPointer, { capture: true, passive: true });
-  const run = (f, kind = 'report') => (sentry ? f(sentry) : hold(kind, f));
   const api = {
     on: true, mode,
     tags() {
@@ -125,6 +125,7 @@ export function createErrors({ mode, win, load, idle }) {
       run(S => S.addBreadcrumb({ category: 'game', message: kind, level: 'info', data, timestamp }), 'breadcrumb');
     },
     capture(error, data = {}) { run(S => S.captureException(error, { tags: data }), 'exception'); },
+    captureBootEvent: early, // called by the pre-bundle watchdog before boot-failed marks the page dead
     start() {
       if (loading) return;
       loading = true;
@@ -165,7 +166,7 @@ export const errors = createErrors({
 // Also forward a failure that happened before this module arrived. Existing consent/dev gates apply.
 if (w) {
   let bootReported = false;
-  w.__mulassaReportBoot = () => {
+  w.__mulassaReportBoot = trigger => {
     const failure = w.__mulassaBootFailure;
     if (!failure || bootReported || w.__mulassaBooted === 'no-webgl' || failure.reason === 'webgl-not-restored') return; // each has its own report (stage.js, pause-actions.js)
     bootReported = true;
@@ -177,6 +178,8 @@ if (w) {
     if (typeof failure.step === 'string' && /^[a-z]{1,12}$/.test(failure.step)) timing.step = failure.step; // a game's boot step, a word from its own code
     if (typeof failure.errName === 'string' && /^[A-Z][A-Za-z]{0,39}$/.test(failure.errName)) timing.errName = failure.errName; // TypeError…, never its message
     if (typeof failure.at === 'string' && /^\/[\w./-]{1,120}\.js:\d{1,7}:\d{1,7}$/.test(failure.at)) timing.at = failure.at; // our bundle's file:line:col
+    // Capture the causing error/rejection before boot-failed sets dead = true (the watchdog runs ahead of errors.js's listener).
+    if (trigger) errors.captureBootEvent?.(trigger);
     errors.report('boot-failed', { phase, reason, ...timing });
     errors.start();
   };

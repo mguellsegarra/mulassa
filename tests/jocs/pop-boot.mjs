@@ -54,8 +54,22 @@ assert.deepEqual([p.parts.h2.textContent, p.parts.button.textContent], ['Oops', 
   r.listeners.error({ target: {}, message: 'x', error: { name: 'Error' }, filename: 'chrome-extension://abc/x.js', lineno: 1, colno: 2 });
   assert.equal(r.win.__mulassaBootFailure.at, undefined, 'another origin\'s file is not ours to name');
   const s = page();
-  s.listeners.unhandledrejection({ reason: { name: 'NotAllowedError' } });
-  assert.equal(s.win.__mulassaBootFailure.errName, 'NotAllowedError');
+  let trigger = null;
+  s.win.__mulassaReportBoot = ev => { trigger = ev; };
+  const rej = { type: 'unhandledrejection', reason: { name: 'NotAllowedError',
+    stack: 'NotAllowedError: private text\n    at chrome-extension://abc/x.js:1:2\n    at go (https://mulassa.cat/assets/alq-Ab1.js:1:234)\n    at https://mulassa.cat/assets/main.js:9:8' } };
+  s.listeners.unhandledrejection(rej);
+  assert.deepEqual([s.win.__mulassaBootFailure.errName, s.win.__mulassaBootFailure.at], ['NotAllowedError', '/assets/alq-Ab1.js:1:234'], 'rejection keeps first own-origin frame');
+  assert.equal(trigger, rej, 'watchdog hands the causing event to __mulassaReportBoot');
+  const sf = page();
+  sf.listeners.unhandledrejection({ reason: { name: 'Error', stack: 'warm@https://mulassa.cat/assets/alq-Ab1.js:12:34\n@https://other.test/a.js:1:1' } });
+  assert.equal(sf.win.__mulassaBootFailure.at, '/assets/alq-Ab1.js:12:34', 'Safari/Firefox stack frame');
+  const ext = page();
+  ext.listeners.unhandledrejection({ reason: { name: 'Error', stack: 'Error: https://mulassa.cat/fr/alchemy/?token=1\n    at https://other.test/a.js:1:2\n    at https://mulassa.cat/assets/a.js?q=1:3:4' } });
+  assert.equal(ext.win.__mulassaBootFailure.at, undefined, 'query strings and other origins are never reported as at');
+  const fb = page();
+  fb.listeners.error({ target: {}, message: 'x', error: { name: 'TypeError', stack: 'TypeError: x\n    at https://mulassa.cat/assets/pop-1.js:5:6' } });
+  assert.equal(fb.win.__mulassaBootFailure.at, '/assets/pop-1.js:5:6', 'error without filename falls back to own-origin stack frame');
 }
 
 // Sentry gets a fixed cause (never the message): which kind of failure showed the card
