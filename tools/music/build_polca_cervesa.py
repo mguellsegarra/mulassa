@@ -25,6 +25,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
+from scipy.signal import butter, filtfilt
 from synth import SR, hz, lp, put, additive, adsr, note_gate, swell, noise
 from build_drac import reverb_ir, master
 from build_medley_nadalenc import bass_midi, drum_909, rave_stab, clean_techno_bass, mp3, PAN, BUS
@@ -63,7 +64,7 @@ PAT = {
     'C':    dict(kick='x...x...', clap='..x...x.', hat='xoxoxoxo', ohat='..o...o.'),
 }
 PAT['F'] = PAT['C'] | dict(clap='....x...', ohat='..x...x.')  # finale: clap on the backbeat only, off-beats for the open hat
-GAIN = dict(lead=0.22, counter=0.065, pad=0.05, stab=0.12, arp=0.14, bass=0.33, drums=0.58, taiko=0.30, club=1.8)  # the festival bombo leads the finale
+GAIN = dict(lead=0.36, counter=0.075, pad=0.02, stab=0.09, arp=0.14, bass=0.22, drums=0.42, taiko=0.24, club=1.05)  # balanced phone-safe mix
 BED = ('pad', 'stab', 'bass', 'arp')
 FESTIVAL = ('boom', 'fclap', 'riser')
 
@@ -261,16 +262,10 @@ def retongue(rows, final):
 
 
 def gralla_lead(f, dur, detune=0.0):
-    """Festive gralla/brass: nasal body boosted around 1.2-2.2 kHz, a tongued attack, a late gentle vibrato on held notes."""
-    t = np.arange(int(dur * SR)) / SR
-    vib = 0.0055 if dur > 0.35 else 0.0
-    ph = 2 * np.pi * f * 2 ** (detune / 1200) * np.cumsum(1 + vib * np.sin(2 * np.pi * 5.6 * t) * np.clip((t - 0.14) / 0.25, 0, 1)) / SR
-    amps = [(n, n ** -1.05 * (1 + 1.8 * np.exp(-((n * f - 1700) / 600) ** 2)) * (0.7 if n % 2 == 0 else 1.0))
-            for n in range(1, 24) if n * f < 5200]
-    w = sum(a * np.sin(n * ph) for n, a in amps) / np.sqrt(sum(a * a for _, a in amps))
-    w = np.tanh(w * 1.4) / np.tanh(1.4)  # brass punch without buzz
-    tongue = (noise[:len(t)] - lp(noise[:len(t)], 0.6)) * np.exp(-t / 0.010) * 0.10
-    return lp(w + tongue, 0.12) * adsr(t, dur, 0.006, 0.07, 0.82, 0.10)
+    """Warm additive lead matching the Mulassa/Drac house style, without nasal resonance or attack clicks."""
+    vib = 0.004 if dur > 0.4 else 0.0
+    w, t = additive(f, dur, 1.25, 0.35, detune, vib, fmax=5200)
+    return w * adsr(t, dur, 0.008, 0.035, 0.80, 0.22) * 0.78
 
 
 # ------------------------------------------------------------------ festival drums, ported from lane/festival.js + band.js
@@ -352,10 +347,11 @@ def render(mel, ctr, chords, hits, bass, stabs, arp, sec, final):
     N = int((sec(final + 2) + 2.0) * SR)
     stem = {k: np.zeros((N, 2)) for k in GAIN}
     span = lambda b, d: sec(b + d) - sec(b)
-    voices = ((0, 0, 1.0), (6, -0.35, 0.45), (-6, 0.35, 0.45))  # two grallas a hair apart, as on the Aligot
-    for rows, key, cfg in ((mel, 'lead', voices), (ctr, 'counter', voices[1:3])):
+    voices = ((0, 0, 1.0), (5, -0.5, 0.22), (-5, 0.5, 0.22))
+    ctr_voices = ((0, 0.12, 0.85),)  # single counter voice avoids mono phase cancellation
+    for rows, key, cfg in ((mel, 'lead', voices), (ctr, 'counter', ctr_voices)):
         for s, d, m, _ in rows:
-            total = max(0.05, span(s, d) - 0.014) + 0.08
+            total = max(0.05, span(s, d) - 0.014) + 0.022
             for det, pan, g in cfg:
                 w = gralla_lead(hz(m), total, det)
                 if abs(s - final) < 1e-6:
@@ -363,8 +359,8 @@ def render(mel, ctr, chords, hits, bass, stabs, arp, sec, final):
                 put(stem[key], sec(s), w * g, pan)
     for s, e, c in chords:
         dur = span(s, e - s)
-        for m in voicing(c, 50):
-            for det, pan in ((-10, -0.8), (10, 0.8)):
+        for m in voicing(c, 57):
+            for det, pan in ((-8, -0.8), (8, 0.8)):
                 w, t = additive(hz(m), dur + 0.2, 2.0, 1.0, det, fmax=2800)
                 put(stem['pad'], sec(s), w * adsr(t, dur + 0.2, 0.14, 0.2), pan)
     for s, c, *low in stabs:
@@ -388,7 +384,7 @@ def render(mel, ctr, chords, hits, bass, stabs, arp, sec, final):
             put(stem['club'], at, riser(span(b, v)) if kind == 'riser' else (boom if kind == 'boom' else fclap)(at, v))
             continue
         if kind == 'kick': kicks.append(b)
-        put(stem[BUS.get(kind, 'drums')], sec(b), drum_909(kind, v), PAN.get(kind, 0))
+        put(stem[BUS.get(kind, 'drums')], sec(b), drum_909(kind, v, 0.25 if kind == 'kick' else 1.5), PAN.get(kind, 0))
     duck = np.ones(N)
     for b in kicks:
         i = int(sec(b) * SR)
@@ -404,8 +400,9 @@ def render(mel, ctr, chords, hits, bass, stabs, arp, sec, final):
     for k in BED:
         stem[k] *= duck[:, None]
     dry = sum(stem[k] * g for k, g in GAIN.items())
-    send = (stem['lead'] + stem['counter']) * 0.24 + stem['pad'] * 0.05 + stem['stab'] * 0.08 + stem['arp'] * 0.08 + stem['drums'] * 0.06
-    mix = master(dry, send, reverb_ir(), N) * (10 ** (0.9 / 20))  # about -15 LUFS, like the other Tap songs
+    hp_b, hp_a = butter(2, 300 / (SR / 2), btype='high')
+    send = filtfilt(hp_b, hp_a, (stem['lead'] + stem['counter']) * 0.22 + stem['arp'] * 0.06, axis=0)
+    mix = master(dry, send, reverb_ir(), N)
     fade, tail = int(1.3 * SR), int((sec(final + 2) + 0.35) * SR)
     mix[tail:tail + fade] *= np.linspace(1, 0, fade)[:, None][:len(mix) - tail]
     mix[tail + fade:] = 0
