@@ -28,6 +28,24 @@ function campanarDiscZ(v, cx, cy, zBase, r, t, color) {
   v.box(cx, cy - hMid / 2 - hCap, z, wCap, hCap, t, color, 0);
 }
 
+// Valls civil time (Europe/Madrid, EU Directive 2000/84/EC): CET (UTC+1) in winter, CEST (UTC+2) from the last Sunday
+// of March 01:00 UTC to the last Sunday of October 01:00 UTC. Year bounds are cached so frame updates allocate nothing.
+const CLOCK_DAY = 1440, CLOCK_MIN = 60000;
+let clockYearStart = Infinity, clockNextYear = -Infinity, clockSummer = 0, clockWinter = 0;
+const lastSundayUtc = (y, m) => Date.UTC(y, m, 31 - new Date(Date.UTC(y, m, 31)).getUTCDay(), 1);
+export function vallsClockMinutes(ms = Date.now()) {
+  if (ms < clockYearStart || ms >= clockNextYear) {
+    const y = new Date(ms).getUTCFullYear();
+    clockYearStart = Date.UTC(y, 0, 1);
+    clockNextYear = Date.UTC(y + 1, 0, 1);
+    clockSummer = lastSundayUtc(y, 2);
+    clockWinter = lastSundayUtc(y, 9);
+  }
+  const offset = ms >= clockSummer && ms < clockWinter ? 120 : 60;
+  const m = (ms / CLOCK_MIN + offset) % CLOCK_DAY;
+  return m < 0 ? m + CLOCK_DAY : m;
+}
+
 // 7 articulated voxel skirt tiers: tier 0 holds the carrier viewing window cleanly (zero seam clipping/flicker),
 // tiers 1..6 form 6 billowing pleated bell tiers with dramatic centrifugal sail expansion.
 function buildCampanarSkirt(P, C, yTorso0) {
@@ -102,8 +120,11 @@ function addCampanarTower(v, P, C, yTorso0) {
   // Clean smaller clock at ~68% chest height (embedded into wall, staggered Z, zero air gap or coplanar faces)
   const clockY = yTorso0 + th * 0.68, clockR = tw * 0.155, clockZ = tw / 2 - 0.004;
   campanarDiscZ(v, 0, clockY, clockZ, clockR + 0.022, 0.022, C.cream);
-  v.box(0, clockY, clockZ + 0.032, 0.012, clockR * 0.56, 0.008, C.clockMark, 0);
-  v.box(-clockR * 0.15, clockY - 0.008, clockZ + 0.037, clockR * 0.36, 0.012, 0.008, C.clockMark, 0);
+  const tickR = clockR * 0.78, tickLen = clockR * 0.17, tickW = 0.010;
+  v.box(0, clockY + tickR - tickLen / 2, clockZ + 0.031, tickW, tickLen, 0.004, C.clockMark, 0);
+  v.box(0, clockY - tickR - tickLen / 2, clockZ + 0.031, tickW, tickLen, 0.004, C.clockMark, 0);
+  v.box(tickR, clockY - tickW / 2, clockZ + 0.031, tickLen, tickW, 0.004, C.clockMark, 0);
+  v.box(-tickR, clockY - tickW / 2, clockZ + 0.031, tickLen, tickW, 0.004, C.clockMark, 0);
   // Fixed shoulder bridges on upper torso corners
   for (const s of [-1, 1]) v.box(s * (tw / 2 + 0.052), yTorso0 + th - 0.13, 0, 0.13, 0.11, 0.12, C.arm, 0);
   return { clockY, clockR, clockZ };
@@ -141,6 +162,20 @@ export function buildCampanar() {
   campanarDiscZ(clockVox, 0, clockY, clockZ + 0.018, clockR, 0.012, C.clockDay);
   const clockMesh = clockVox.mesh();
   body.add(clockMesh);
+
+  // Live clock hands pivoted at the dial centre (staggered Z planes so dial, ticks, hour and minute hands never z-fight)
+  const hourVox = new Vox();
+  hourVox.box(0, -0.010, 0, 0.014, clockR * 0.54, 0.006, C.clockMark, 0);
+  const clockHour = hourVox.mesh();
+  clockHour.position.set(0, clockY, clockZ + 0.035);
+  body.add(clockHour);
+
+  const minVox = new Vox();
+  minVox.box(0, -0.012, 0, 0.010, clockR * 0.78, 0.006, C.clockMark, 0);
+  minVox.box(0, -0.009, 0.001, 0.018, 0.018, 0.007, C.clockMark, 0);
+  const clockMinute = minVox.mesh();
+  clockMinute.position.set(0, clockY, clockZ + 0.042);
+  body.add(clockMinute);
 
   const eyes = [], pupils = [];
   for (const s of [-1, 1]) {
@@ -209,11 +244,19 @@ export function buildCampanar() {
 
   const clockMatNight = new THREE.MeshBasicMaterial({ color: C.clockNight });
   let clockMatDay = clockMesh.material;
+  const setClock = minutes => {
+    const m = ((minutes % CLOCK_DAY) + CLOCK_DAY) % CLOCK_DAY;
+    clockHour.rotation.z = -(m / 720) * Math.PI * 2;
+    clockMinute.rotation.z = -((m % 60) / 60) * Math.PI * 2;
+  };
+  const updateClock = (ms = Date.now()) => setClock(vallsClockMinutes(ms));
+  updateClock();
   // Dramatic 7-tier centrifugal cloth-sail profile: tier 0 stays rigid around the viewing window, tiers 1..6 billow wide
   const sail = [0, 0.14, 0.30, 0.48, 0.68, 0.88, 1.08];
   const totalH = yDia + 0.09 + P.cageH * 0.85;
   return {
     root, body, skirtTiers, feet, arms, bells, vane, eyes, pupils, clockMesh,
+    clockHands: { hour: clockHour, minute: clockMinute }, setClock, updateClock,
     armFlare: P.armFlare, totalH, yHead0, yCrown0, yTorso0, clockY,
     hemClearance(f, up) {
       const k = sail[6] * f;

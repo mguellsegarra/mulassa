@@ -143,6 +143,7 @@ export function poseCampanarHero() {
   // The fixed share camera needs clearance above the rod. Its snapshot restores root scale.
   campanar.root.scale.setScalar(0.89);
   campanar.root.position.set(0, 0, 0); campanar.root.rotation.set(0, FRONT, 0);
+  campanar.updateClock();
   poseCampanarBody(campanar, { beat: 0.25, amp: 0.5, level: 1, bow: 0, hop: 0, omega: 0, speed: 0, col: 0, pitch: 0, roll: 0 }, 0);
   for (let i = 0; i < 2; i++) { campanar.feet[i].position.set((i ? 1 : -1) * 0.17, 0, 0.04); campanar.feet[i].rotation.y = 0; }
   Object.assign(CAMPANAR_ST, saved);
@@ -217,6 +218,7 @@ export function animPlayableCampanar(dt, beat, live, reel) {
   input.omega = omega; input.speed = Math.hypot(vx, vz); input.col = driving || parked || src === 'prac' ? 0 : col;
   CAMPANAR_INP.pitch = S.pitch.x * 0.5; CAMPANAR_INP.roll = S.roll.x * 0.5;
   poseCampanarBody(campanar, CAMPANAR_INP, G.paused ? 0 : dt);
+  campanar.updateClock();
   updateCampanarFeet(campanar, input.speed, omega, input.amp, 1 - input.col, air, G.paused ? 0 : dt);
   M.pos.set(ox, oz); M.pivot.copy(M.pos); M.yaw = oyaw; M.yawVel = omega;
   M.dancing = G.state === 'play' || reel;
