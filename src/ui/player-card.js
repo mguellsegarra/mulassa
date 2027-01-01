@@ -12,9 +12,9 @@ import { VERSION_RULES } from '../services/leaderboard-rules.js';
 import { DIFFS } from '../game/chart.js';
 import { figureOfVersion } from '../figures/index.js';
 
-// The skeleton's numbers: never shown (transparent, profile.css), they only give the tiles their loaded size. Every figure
-// played, wide numbers and hours: the longest «Mulassa 1000 · Drac 1000 · …» and «10 h 10 min» lines; the answer keeps that height (load), so the card never moves
-const SKELETON = statsData(Object.fromEntries(Object.keys(FIGURE_NAMES).map(f => [`${f}/-/1`, { runs: 1000, seconds: 36600, bestCombo: 120, perfect: 90, good: 6, miss: 4 }])));
+// The skeleton's numbers: never shown (transparent, profile.css), they only give the tiles a steady loading size.
+// Capped at three figures so a shorter answer never leaves a tall empty gap as the catalogue grows
+const SKELETON = statsData(Object.fromEntries(Object.keys(FIGURE_NAMES).slice(0, 3).map(f => [`${f}/-/1`, { runs: 1000, seconds: 36600, bestCombo: 120, perfect: 90, good: 6, miss: 4 }])));
 
 export function setupCard({ focusIn, service, doc = document, now = () => Date.now(), minLoad = 600 }) {
   const $ = byId(doc), menu = $('card-menu'), head = $('card-name'), note = $('card-note'), from = $('card-from'), box = $('card-stats'), status = $('card-status');

@@ -66,7 +66,10 @@ const bucket = o => ({ runs: 0, completed: 0, collapsed: 0, seconds: 0, perfect:
   box.id = 'card-stats';
   renderStats(doc, box, d, { podiums: [{ position: 1, place: '1', text: 'a Estrena 2026 · Mulassa' }] });
   const text = box.textContent;
-  assert(/13 ballsMulassa\u00a011 · Drac\u00a02/.test(text) && /15 mina la plaça/.test(text) && /120la millor ratxa/.test(text) && /\d+%de precisió mitjana/.test(text), 'four facts');
+  assert(/13 ballsMulassa\u00a011Drac\u00a02/.test(text) && /15 min a la plaça/.test(text) && /120la millor ratxa/.test(text) && /\d+%de precisió mitjana/.test(text), 'four facts');
+  const figs = box.find(e => e.tag === 'ul' && e.className === 'stat-figs');
+  assert(figs && figs.attrs.role === 'list' && figs.children.length === 2, 'figure breakdown renders as an accessible pill list');
+  assert(box.find(e => e.className?.includes?.('stat-k-drum stat-w')) && box.find(e => e.className?.includes?.('stat-k-clock stat-w')), 'runs and time span full width');
   assert(/1Podi a Estrena 2026 · Mulassa/.test(text), 'the podiums as achievements');
   assert(/1.100 PERFECTE · 112 BÉ · 64 ERROR/.test(text) && /La plaça s’ha quedat sense ànim 1 cop/.test(text) && /90 de 112 cops dobles/.test(text) && /5 de 72 estrelles/.test(text), 'public since judgements and falls too');
   assert(!/Has jugat|seguits ara|rècord|Aviat|On se t’escapen/.test(text), 'a card: no days, no streaks, no errors per kind');
@@ -227,7 +230,7 @@ const service = (o = {}) => ({ configured: true, asked: [], async seasons(f) { t
   assert.deepEqual(asked, ['id-baldufa'], 'asked by public id, never by name; the repeated taps ask nothing more');
   assert(!f.$('card-stats').inert && !('pending' in f.$('card-stats').dataset), 'loaded: the skeleton gone');
   assert.equal(f.$('card-stats').style.minHeight, `${f.$('card-stats').offsetHeight}px`, 'but its height stays: a shorter answer never shrinks the card, a longer one is the skeleton\'s worst case');
-  assert(/3 h 12 mina la plaça/.test(f.$('card-stats').textContent) && !/Has jugat|dies/.test(f.$('card-stats').textContent), 'the totals, never the days');
+  assert(/3 h 12 min a la plaça/.test(f.$('card-stats').textContent) && !/Has jugat|dies/.test(f.$('card-stats').textContent), 'the totals, never the days');
   assert(/1Podi a Tardor 2026 · Mulassa de Valls \(ball anterior\)/.test(f.$('card-stats').textContent), 'its podiums, with the season\'s name');
   card = { ...card, alias: 'Portadora', verified: true, released: false, totals: {}, podiums: [] };
   c.open({ alias: 'Portadora', verified: true, publicId: 'id-portadora' }); await tick(); await tick(); // over itself: a new card

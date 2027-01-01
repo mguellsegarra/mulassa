@@ -279,8 +279,16 @@ span.player-name { display: inline-flex; align-items: baseline; min-width: 0; }
 .stat-k-drum { --h: #e8b26a; } .stat-k-clock { --h: #7fb2f0; } .stat-k-flame { --h: #ff9f6e; } .stat-k-target { --h: #7ee081; }
 .stat-fact { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; column-gap: 10px; padding: 12px; }
 .stat-fact .stat-ico { grid-row: 1 / 3; margin-top: 2px; }
-.stat-fact b { min-width: 0; color: var(--h); font-size: clamp(17px, 5.4vw, 21px); line-height: 1.15; white-space: normal; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.stat-fact span:not(.stat-ico) { color: #e8d8b8; font-size: 13px; line-height: 1.3; }
+.stat-fact > b, .stat-inline > b { min-width: 0; color: var(--h); font-size: clamp(17px, 5.4vw, 21px); line-height: 1.15; white-space: normal; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.stat-fact > span:not(.stat-ico), .stat-inline > span { color: #e8d8b8; font-size: 13px; line-height: 1.3; }
+/* full-width headline tiles: the runs breakdown scales with many figures, and the time stays on one balanced row */
+.stat-fact.stat-w { grid-column: 1 / -1; align-items: center; }
+.stat-fact.stat-w .stat-ico { grid-row: 1; margin-top: 0; }
+.stat-k-drum { row-gap: 8px; }
+.stat-figs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.stat-figs li { min-width: 0; max-width: 100%; padding: 2px 9px; border-radius: 999px; background: #1a0f0859; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--h) 14%, transparent); color: #e8d8b8; font-size: 13px; line-height: 19px; overflow-wrap: anywhere; }
+.stat-figs b { color: var(--h); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stat-inline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
 .stat-wins { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
 .stat-wins li { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 999px; background: linear-gradient(90deg, #f5c51829, #f5c51808); color: #fff3d6; font-size: 15px; line-height: 1.25; }
 .stat-wins b { color: #f5c518; } /* gold as text: a celebration */
@@ -374,9 +382,9 @@ body:has(:is(#board-menu, #seasons-menu, #account-menu)[open]) #card-menu { widt
 @media (prefers-reduced-motion: reduce) { .card-box [data-pending] :is(.stat-fact, .stat-toggle) { animation: none; } }
 .card-box .board-status .stat-ico { display: block; width: 40px; height: 40px; margin: 0 auto 8px; color: #b5a385; } .card-box .board-status .stat-ico svg { stroke-width: 1.6; }
 @media (max-width: 400px) { .stat-fact { padding: 10px; column-gap: 8px; } }
-@media (max-width: 359px) { #card-menu { padding-inline: 14px; } #account-menu, #card-menu:has(> .sheet-bar:not([hidden])) { padding-inline: 6px; } /* the scroll bar's inset (share.css) already keeps the margins */ .stat-fact { padding: 8px; column-gap: 6px; } .stat-fact span:not(.stat-ico) { font-size: 12px; } .stat-fact b { font-size: 19px; } .stat-fact .stat-ico { width: 22px; height: 22px; }
+@media (max-width: 359px) { #card-menu { padding-inline: 14px; } #account-menu, #card-menu:has(> .sheet-bar:not([hidden])) { padding-inline: 6px; } /* the scroll bar's inset (share.css) already keeps the margins */ .stat-fact { padding: 8px; column-gap: 6px; } .stat-fact > span:not(.stat-ico), .stat-inline > span, .stat-figs li { font-size: 12px; } .stat-figs li { padding: 1px 8px; line-height: 18px; } .stat-fact > b, .stat-inline > b { font-size: 19px; } .stat-fact .stat-ico { width: 22px; height: 22px; }
   .stat-lines li { grid-template-columns: 22px minmax(0, 1fr); column-gap: 6px; padding: 8px; } .stat-lines .stat-ico { width: 22px; height: 22px; } } /* the lines keep the tiles' compact inset */
-/* The detailed labels need whole words on phones; the four headline facts stay paired. */
+/* The detailed labels need whole words on phones; streak and accuracy stay paired. */
 @media (max-width: 519px) { .stat-lines { grid-template-columns: 1fr; } }
 /* portrait phones: the % goes under the points (board-list.js .pct-sub), so the name gets its column's room: a 16-letter
    name with «TU» on one line from 375 px, a 16-letter verified name on one line at 320 */
