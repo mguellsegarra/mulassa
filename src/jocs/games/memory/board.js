@@ -1,7 +1,7 @@
 // The three.js side: a green table, the cards and their moves. Knows nothing about the rules.
 import * as THREE from 'three';
 import { bestGrid, CARD } from './game.js';
-import { frontCanvas, backCanvas, paintFront, paintBack } from './card-art.js';
+import { frontCanvas, backCanvas, paintFront, paintBack, loadCardFont, loadBackImage } from './card-art.js';
 import { createTable } from './table.js';
 import { pictureOf } from './figures.js';
 import { rendererOrCard } from '#plassa/gpu-guard.js';
@@ -75,9 +75,8 @@ export async function createBoard(canvas) {
     waits.add(id);
   });
 
-  // Art
-  const campanar = new Image(); campanar.src = '/jocs/memory/cards/back.svg';
-  const [floor] = await Promise.all([createTable(renderer, THICK), document.fonts.load("800 40px 'Baloo 2'"), campanar.decode()]);
+  // Art: a failed font or card-back SVG must not abort boot; cards fall back to the system font and red card stock.
+  const [floor, , campanar] = await Promise.all([createTable(renderer, THICK), loadCardFont(), loadBackImage()]);
   scene.add(floor);
   // Sharper when a card is drawn small: the GPU's default mipmap level blurs the picture and its name.
   const crisp = m => {
