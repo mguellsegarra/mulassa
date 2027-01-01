@@ -97,9 +97,25 @@ function line(doc, ul, key, text, sub = '', wide = false) {
 export function renderStats(doc, box, d, { own = false, onSync = null, podiums = [] } = {}) {
   box.replaceChildren();
   const facts = el(doc, 'div', 'stat-facts');
-  const figures = Object.entries(d.byFigure).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([f, n]) => `${SHORT[f] ?? f}\u00a0${num(n)}`).join(' · '); // breaks at the dot, never «Drac / 11»; the short name: a half-width tile
-  for (const [key, big, sub] of [['drum', count('ui.stats.runs', d.runs), figures], ['clock', playTime(d.seconds), tr('ui.stats.atPlaza')],
-    ['flame', num(d.bestCombo), tr('ui.stats.bestStreak')], ['target', d.accuracy == null ? '—' : `${Math.round(d.accuracy)}%`, tr('ui.stats.avgAccuracy')]]) {
+  const byFig = Object.entries(d.byFigure).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+  const drum = el(doc, 'div', 'stat-fact stat-k-drum stat-w');
+  drum.append(icon(doc, 'drum'), el(doc, 'b', '', count('ui.stats.runs', d.runs)));
+  if (byFig.length) {
+    const figs = el(doc, 'ul', 'stat-figs'); figs.setAttribute('role', 'list');
+    for (const [f, n] of byFig) {
+      const li = el(doc, 'li', '');
+      li.append(textNode(doc, `${SHORT[f] ?? f}\u00a0`), el(doc, 'b', '', num(n)));
+      figs.appendChild(li);
+    }
+    drum.appendChild(figs);
+  }
+  facts.appendChild(drum);
+  const clock = el(doc, 'div', 'stat-fact stat-k-clock stat-w');
+  const clockText = el(doc, 'span', 'stat-inline');
+  clockText.append(el(doc, 'b', '', playTime(d.seconds)), textNode(doc, ' '), el(doc, 'span', '', tr('ui.stats.atPlaza')));
+  clock.append(icon(doc, 'clock'), clockText);
+  facts.appendChild(clock);
+  for (const [key, big, sub] of [['flame', num(d.bestCombo), tr('ui.stats.bestStreak')], ['target', d.accuracy == null ? '—' : `${Math.round(d.accuracy)}%`, tr('ui.stats.avgAccuracy')]]) {
     const f = el(doc, 'div', `stat-fact stat-k-${key}`);
     f.append(icon(doc, key), el(doc, 'b', '', big), el(doc, 'span', '', sub));
     facts.appendChild(f);
