@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createGame, bestGrid, CARD } from '../../src/jocs/games/memory/game.js';
 import { LEVELS, pictureOf } from '../../src/jocs/games/memory/figures.js';
 import { createDeals } from '../../src/jocs/games/memory/decks.js';
+import { loadCardFont, loadBackImage, paintBack } from '../../src/jocs/games/memory/card-art.js';
 
 const figs = ['a', 'b'].map(name => ({ name }));
 const noShuffle = () => .999; // j === i: the deck stays as built: a, b, a, b
@@ -119,4 +120,117 @@ test('corrupt saved progress sanitizes to 0 and in-session progress survives sto
   failSet = false;
   assert.equal(markDone(1), true);
   assert.equal(store.get('memory-levels-done'), '2');
+});
+
+test('loadCardFont tolerates rejected font loads, missing FontFaceSet, and stalls', async () => {
+  const prevDoc = globalThis.document;
+  try {
+    globalThis.document = { fonts: { load: () => Promise.reject(new DOMException('offline', 'NetworkError')) } };
+    await assert.doesNotReject(() => loadCardFont(50));
+
+    globalThis.document = { fonts: { load: () => new Promise(() => {}) } };
+    await assert.doesNotReject(() => loadCardFont(15));
+
+    globalThis.document = {};
+    await assert.doesNotReject(() => loadCardFont(50));
+  } finally {
+    if (prevDoc === undefined) delete globalThis.document;
+    else globalThis.document = prevDoc;
+  }
+});
+
+test('loadBackImage uses load event, tolerates decode() rejection, errors, cached state, and stalls', async () => {
+  const prevImage = globalThis.Image;
+  try {
+    // 1. load event fires, decode() rejects with EncodingError -> still returns the loaded image
+    globalThis.Image = class {
+      set src(v) {
+        this._src = v;
+        queueMicrotask(() => { this.naturalWidth = 480; this.onload?.(); });
+      }
+      decode() { return Promise.reject(new DOMException('bad image', 'EncodingError')); }
+    };
+    const decodedFail = await loadBackImage('/jocs/memory/cards/back.svg', 50);
+    assert.ok(decodedFail && decodedFail.naturalWidth === 480, 'load event wins even when decode() rejects');
+
+    // 2. load event fires, decode() hangs -> timeout still returns the loaded image and clears handlers
+    globalThis.Image = class {
+      set src(v) {
+        this._src = v;
+        queueMicrotask(() => { this.naturalWidth = 480; this.onload?.(); });
+      }
+      decode() { return new Promise(() => {}); }
+    };
+    const hungDecode = await loadBackImage('/jocs/memory/cards/back.svg', 15);
+    assert.ok(hungDecode && hungDecode.naturalWidth === 480, 'hung decode after load still resolves with the image');
+    assert.equal(hungDecode.onload, null);
+    assert.equal(hungDecode.onerror, null);
+
+    // 3. onerror fires -> resolves to null without throwing
+    globalThis.Image = class {
+      set src(v) { this._src = v; queueMicrotask(() => this.onerror?.(new Error('network'))); }
+    };
+    assert.equal(await loadBackImage('/jocs/memory/cards/back.svg', 50), null);
+
+    // 4. Already complete in cache (valid vs broken)
+    globalThis.Image = class {
+      set src(v) { this._src = v; this.complete = true; this.naturalWidth = 480; }
+      decode() { return Promise.resolve(); }
+    };
+    assert.equal((await loadBackImage('/jocs/memory/cards/back.svg', 50))?.naturalWidth, 480);
+
+    globalThis.Image = class {
+      set src(v) { this._src = v; this.complete = true; this.naturalWidth = 0; }
+    };
+    assert.equal(await loadBackImage('/jocs/memory/cards/back.svg', 50), null);
+
+    // 5. Stalled image never fires load/error -> resolves to null on timeout
+    globalThis.Image = class {
+      set src(v) { this._src = v; }
+    };
+    assert.equal(await loadBackImage('/jocs/memory/cards/back.svg', 15), null);
+  } finally {
+    if (prevImage === undefined) delete globalThis.Image;
+    else globalThis.Image = prevImage;
+  }
+});
+
+test('paintBack draws the SVG when loaded and falls back to red card stock when missing or broken', () => {
+  const makeCtx = (throwDraw = false) => {
+    const ops = [];
+    const ctx = {
+      drawImage: (...a) => { if (throwDraw) throw new Error('broken'); ops.push(['drawImage', ...a]); },
+      fillRect: (...a) => ops.push(['fillRect', ctx.fillStyle, ...a]),
+      beginPath: () => ops.push(['beginPath']),
+      roundRect: (...a) => ops.push(['roundRect', ...a]),
+      fill: () => ops.push(['fill', ctx.fillStyle]),
+      stroke: () => ops.push(['stroke', ctx.strokeStyle]),
+      fillText: (...a) => ops.push(['fillText', ...a]),
+    };
+    return { canvas: { getContext: () => ctx }, ops };
+  };
+
+  // Normal loaded SVG
+  const ok = makeCtx();
+  paintBack(ok.canvas, { naturalWidth: 480, naturalHeight: 640 });
+  assert.equal(ok.ops.filter(o => o[0] === 'drawImage').length, 1);
+  assert.equal(ok.ops.filter(o => o[0] === 'fillRect').length, 0);
+  assert.ok(ok.ops.some(o => o[0] === 'fillText' && o[1] === 'mulassa.cat'));
+
+  // Missing (null), zero-width broken image, or throwing drawImage -> red fallback + pill
+  for (const [pic, throwDraw] of [[null, false], [{ naturalWidth: 0, width: 0 }, false], [{ naturalWidth: 480 }, true]]) {
+    const fb = makeCtx(throwDraw);
+    paintBack(fb.canvas, pic);
+    assert.ok(fb.ops.some(o => o[0] === 'fillRect' && o[1] === '#c0283c'), 'draws red card stock');
+    assert.ok(fb.ops.some(o => o[0] === 'fillText' && o[1] === 'mulassa.cat'), 'still draws pill text');
+  }
+});
+
+test('Memory boot guards font and card-back waits against failures and stalls', () => {
+  const board = readFileSync(new URL('../../src/jocs/games/memory/board.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../../src/jocs/games/memory/main.js', import.meta.url), 'utf8');
+  assert.ok(board.includes('loadCardFont()') && board.includes('loadBackImage()'));
+  assert.ok(!board.includes('document.fonts.load('), 'no unguarded document.fonts.load in board.js');
+  assert.ok(!board.includes('campanar.decode('), 'no bare campanar.decode in board.js');
+  assert.ok(!/await\s+document\.fonts\.ready\s*;/.test(main), 'main.js bounds document.fonts.ready');
 });

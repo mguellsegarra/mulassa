@@ -276,7 +276,7 @@ deals.warm(LEVELS[doneCount()]);
 new ResizeObserver(() => layout()).observe($('area'));
 await yieldBoot();
 window.__gameBootStep = 'fonts';
-await document.fonts.ready;
+await Promise.race([document.fonts.ready, new Promise(go => setTimeout(go, 4000))]);
 window.__gameBootStep = 'sheets';
 await sheets.warm();
 window.__gameBootStep = 'music';
