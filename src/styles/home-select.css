@@ -734,6 +734,7 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   column-gap: inherit;
 }
 .hs-tr-lvl { font-size: 12.5px; font-weight: 800; white-space: nowrap; justify-self: start; }
+.hs-tr-lvl-short { display: none; }
 .hs-tr + .hs-tr { border-top: 1px solid #ffffff12; }
 .hs-tr .p {
   width: 22px;
@@ -748,7 +749,9 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
 }
 .hs-tr.p2 .p { background: #d9dde3; }
 .hs-tr.p3 .p { background: #e0a070; }
-.hs-tr .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hs-tr-who { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.hs-tr-who > :is(.verified-check, .player-badge) { translate: 0 -.05em; }
+.hs-tr .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hs-tr .n.guest { color: #b5a385; }
 .hs-tr .n.released { opacity: .8; }
 .hs-tr.self .n { color: #f5c518; font-weight: 800; }
@@ -790,6 +793,15 @@ img.hs-note-svg { position: absolute; left: 50%; top: 50%; pointer-events: none;
   .hs-mine { font-size: 12px; margin-top: 4px; padding-top: 4px; }
   .hs-mine-rt { gap: 5px; }
   .hs-mine-rt .hs-stars { font-size: 11px; }
+}
+@media (max-width: 374px) {
+  .hs-board-body.hs-ranked { grid-template-columns: 20px minmax(0, 1fr) auto auto; column-gap: 4px; }
+  .hs-board-body.hs-ranked .hs-tr { gap: 4px; }
+  .hs-board-body.hs-ranked .hs-tr .p { width: 18px; height: 18px; font-size: 11px; }
+  .hs-tr-who { gap: 4px; }
+  .hs-tr-lvl { text-align: center; min-width: 14px; }
+  .hs-tr-lvl-full { display: none; }
+  .hs-tr-lvl-short { display: inline; }
 }
 
 /* A card with no town row (the Medley) gives that room to its board, so every open card is the same height */

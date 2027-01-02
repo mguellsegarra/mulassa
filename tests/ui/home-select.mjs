@@ -71,7 +71,37 @@ const medleySong = songById('medley-nadalenc');
   assert(boardRanked.includes('<span class="n">Timbaler</span>'), 'verified player keeps plain name class');
   assert(boardRanked.includes('<span class="n guest">Lauu</span>'), 'guest player gets muted guest class');
   assert(boardRanked.includes('<span class="n guest released">Estrella</span>'), 'released guest keeps both guest and released classes');
-  assert.equal(boardRanked.match(/hs-tr-lvl/g)?.length, 3, 'every ranked row keeps a difficulty slot so scores stay aligned');
+  assert.equal(boardRanked.match(/class="hs-tr-lvl[" ]/g)?.length, 3, 'every ranked row keeps a difficulty slot so scores stay aligned');
+
+  // Inline standings badges, verified checks, escaping and responsive difficulty labels.
+  const badgeCases = songBoardHtml(mulassaSong, {
+    total: 4,
+    rows: [
+      { alias: 'Portadora', verified: true, badge_id: 'town:valls', difficulty: 2, score: 194520 },
+      { alias: 'Capgròs', verified: true, badge_id: null, difficulty: 1, score: 178340 },
+      { alias: '<Img>&"Test"', verified: true, badge_id: 'town:from-the-future', difficulty: 0, score: 120000 },
+    ],
+  }, null, { ranked: true });
+  const badgeRows = badgeCases.split('<div class="hs-tr ').slice(1);
+  assert.equal(badgeRows.length, 3);
+  assert(badgeRows[0].includes('class="player-badge"') && badgeRows[0].includes('data-tip="Valls"') && badgeRows[0].includes('aria-label="'),
+    'known badge renders .player-badge with data-tip and aria-label');
+  assert(badgeRows[1].includes('class="verified-check"') && !badgeRows[1].includes('data-tip='),
+    'verified player without badge renders .verified-check with no data-tip');
+  assert(badgeRows[2].includes('class="verified-check"') && !badgeRows[2].includes('class="player-badge"'),
+    'unknown badge_id falls back to .verified-check');
+  assert(badgeRows[2].includes('&lt;Img&gt;&amp;&quot;Test&quot;') && !badgeRows[2].includes('<Img>'),
+    'alias HTML characters are escaped');
+  const guestRow = songBoardHtml(mulassaSong, {
+    total: 1,
+    rows: [{ alias: 'Convidat', verified: false, badge_id: 'town:valls', difficulty: 0, score: 50000 }],
+  }, null, { ranked: true });
+  assert(!guestRow.includes('player-badge') && !guestRow.includes('verified-check'),
+    'guest row renders neither badge nor verified check');
+  assert(badgeRows[0].includes('aria-label="DIFÍCIL"') && badgeRows[0].includes('hs-tr-lvl-full" aria-hidden="true">DIFÍCIL</span>') && badgeRows[0].includes('hs-tr-lvl-short" aria-hidden="true">D</span>'),
+    'difficulty renders full/short spans with localized aria-label');
+  assert(badgeRows[1].includes('aria-label="NORMAL"') && badgeRows[1].includes('hs-tr-lvl-short" aria-hidden="true">N</span>'));
+  assert(badgeRows[2].includes('aria-label="FÀCIL"') && badgeRows[2].includes('hs-tr-lvl-short" aria-hidden="true">F</span>'));
 }
 
 { // Summary bar at step 3: own-dance songs lock the figure (no data-goto="figures"); Medley allows changing it.

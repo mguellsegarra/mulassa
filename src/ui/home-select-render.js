@@ -12,6 +12,8 @@ import { escapeHtml, pixelSvg, svgImg } from './select-strip.js';
 import { rankText } from './select-standings.js';
 import { songNoteSvg } from './song-covers.js';
 import { num } from './sheet-kit.js';
+import { badgeOf } from './player-badges.js';
+import { CHECK_SVG, VERIFIED } from './profile-notes.js';
 import { tr } from '../i18n/messages.js';
 import { HS_TXT } from './home-select-txt.js';
 export { HS_TXT };
@@ -75,6 +77,15 @@ function songOriginHtml(fig) {
     + '</div>';
 }
 
+// Mirrors checkBadge in src/ui/profile-notes.js (keep classes, ARIA and data-tip in sync).
+function rowBadgeHtml(r) {
+  if (r.verified !== true) return '';
+  const badge = badgeOf(r.badge_id ?? r.badgeId ?? null);
+  if (!badge) return `<span class="verified-check" role="img" aria-label="${escapeHtml(VERIFIED)}">${CHECK_SVG}</span>`;
+  const label = tr('ui.badge.label', { status: VERIFIED, name: badge.name });
+  return `<span class="player-badge" role="img" aria-label="${escapeHtml(label)}" data-tip="${escapeHtml(badge.name)}">${badge.art()}</span>`;
+}
+
 export function songBoardHtml(entry, standing, records, { ranked = false } = {}) {
   const recs = Array.isArray(records) ? records : [];
   const { best } = Array.isArray(records) ? bestOfSong(recs) : { best: records };
@@ -97,12 +108,17 @@ export function songBoardHtml(entry, standing, records, { ranked = false } = {})
       inner = '<div class="hs-sk" aria-hidden="true"><span></span><span></span><span></span></div>';
     } else if (rows.length) {
       inner = rows.map((r, i) => {
-        const diff = r.difficulty != null && DIFFS[r.difficulty]
-          ? `<span class="hs-tr-lvl lvt${r.difficulty}">${DIFFS[r.difficulty].name}</span>`
+        const lvl = r.difficulty != null ? DIFFS[r.difficulty] : null;
+        const [lvlShort = ''] = lvl ? [...lvl.name] : [];
+        const diff = lvl
+          ? `<span class="hs-tr-lvl lvt${r.difficulty}" aria-label="${escapeHtml(lvl.name)}">`
+            + `<span class="hs-tr-lvl-full" aria-hidden="true">${escapeHtml(lvl.name)}</span>`
+            + `<span class="hs-tr-lvl-short" aria-hidden="true">${escapeHtml(lvlShort)}</span></span>`
           : '<span class="hs-tr-lvl" aria-hidden="true"></span>';
         const nameCls = `n${r.verified === true ? '' : ' guest'}${r.released === true ? ' released' : ''}`;
         return `<div class="hs-tr p${i + 1}${r.is_self ? ' self' : ''}"><span class="p">${i + 1}</span>`
-          + `<span class="${nameCls}">${escapeHtml(r.alias)}</span>${diff}<span class="s">${num(r.score)}</span></div>`;
+          + `<span class="hs-tr-who"><span class="${nameCls}">${escapeHtml(r.alias)}</span>${rowBadgeHtml(r)}</span>`
+          + `${diff}<span class="s">${num(r.score)}</span></div>`;
       }).join('');
     } else {
       inner = `<p class="hs-empty">${escapeHtml(tr('ui.board.emptyTitle'))}</p>`;
